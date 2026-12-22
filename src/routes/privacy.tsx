@@ -83,6 +83,26 @@ function PrivacyPage() {
         </li>
       </ul>
 
+      <h2>Live classes and live quizzes</h2>
+      <ul>
+        <li>
+          If you take part, we save when you joined a class, the questions you send, your ratings,
+          your quiz answers and scores, any nickname you choose, and any concern you report.
+        </li>
+        <li>
+          The host of a class or quiz can see these with your first name. Your linked mentor can see
+          your attendance and quiz scores. Only administrators can see a concern you report.
+        </li>
+        <li>
+          Other students can see only a leaderboard nickname, and only if you choose to appear.
+        </li>
+        <li>
+          Classes run on Google Meet or Zoom. They receive the name you join with, and your voice or
+          video if you turn them on, under their own rules. We tell you before you join if a class
+          will be recorded.
+        </li>
+      </ul>
+
       <h2>Other companies</h2>
       <p>
         Lovable hosts this website and our accounts, and our lettering comes from Google Fonts. Like

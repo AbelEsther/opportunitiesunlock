@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import { carryForward, findNeeds, makePlan, type Plan, type Setup } from "./plan";
+import { carryForward, currentWeek, findNeeds, makePlan, type Plan, type Setup } from "./plan";
 import { markTest, weakTopics, type Result, type Seen, type Session } from "./session";
 import type { Bank } from "./subjects";
 import type { Lesson, Note } from "../tutor/lesson";
@@ -217,6 +217,29 @@ export function changeSlot(id: string, change: { done?: boolean; doneOn?: string
         }
       : old,
   );
+}
+
+/**
+ * Puts topics into next week's plan, or into this week if there is no next week.
+ * They replace sessions that are not done yet, as weak quiz topics do.
+ */
+export function addToPlan(topics: readonly { subject: string; topic: string }[], now: Date) {
+  let done: "added" | "already" | "no-plan" = "no-plan";
+  updateStudy((old) => {
+    if (!old.plan) return old;
+    const week = currentWeek(old.plan, now);
+    const text = JSON.stringify(old.plan.slots);
+    for (const after of [week, week - 1]) {
+      const plan = carryForward(old.plan, after, topics);
+      if (JSON.stringify(plan.slots) !== text) {
+        done = "added";
+        return { ...old, plan };
+      }
+    }
+    done = "already";
+    return old;
+  });
+  return done as "added" | "already" | "no-plan";
 }
 
 export function setLesson(lesson: Lesson | null) {

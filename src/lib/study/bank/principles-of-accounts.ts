@@ -1,4 +1,4 @@
 import { past } from "./make";
-import workedPapers from "./past/worked/principles-of-accounts.json";
+import pastPapers from "./past/principles-of-accounts.json";
 
-export const questions = past("acc", workedPapers, true);
+export const questions = past("acc", pastPapers);

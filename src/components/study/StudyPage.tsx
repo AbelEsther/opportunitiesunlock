@@ -12,8 +12,11 @@ import { cn } from "@/lib/utils";
 
 const linkClass =
   "inline-flex min-h-11 items-center rounded-full px-3 font-semibold hover:bg-secondary sm:px-4";
-/** Closer together on phones, so that all four links fit on one line. */
-const navClass = cn(linkClass, "whitespace-nowrap px-1.5 text-[0.9375rem] sm:text-base");
+/** Two rows of three on phones, or two in a row with large text. One line on wider screens. */
+const navClass = cn(
+  linkClass,
+  "justify-center whitespace-nowrap px-1 text-[0.9375rem] sm:px-3 sm:text-base",
+);
 const activeProps = { className: "bg-deep text-deep-foreground hover:bg-deep" };
 
 /** Keeps a saved offline copy up to date after the site, the subjects or the week changes. */
@@ -48,7 +51,7 @@ export function StudyPage({
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b bg-background print:hidden">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 py-2 sm:px-6 md:h-20 md:flex-nowrap md:py-0">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 py-2 sm:px-6 lg:h-20 lg:flex-nowrap lg:py-0">
           <Link
             to="/"
             className="shrink-0 rounded-md"
@@ -58,7 +61,7 @@ export function StudyPage({
           </Link>
           <Link
             to="/account"
-            className={cn(linkClass, "gap-2 md:order-last")}
+            className={cn(linkClass, "gap-2 lg:order-last")}
             activeProps={activeProps}
           >
             <CircleUser className="size-5" aria-hidden="true" />
@@ -66,13 +69,19 @@ export function StudyPage({
           </Link>
           <nav
             aria-label="Study"
-            className="-mx-2 flex w-full flex-wrap justify-between py-1 sm:justify-start md:ml-auto md:w-auto"
+            className="-mx-2 grid w-full grid-cols-[repeat(auto-fit,minmax(6.75rem,1fr))] py-1 sm:flex sm:justify-start lg:ml-auto lg:w-auto"
           >
             <Link to="/" className={navClass}>
               {site.homeLabel}
             </Link>
             <Link to="/practice" className={navClass} activeProps={activeProps}>
               {site.practiceLabel}
+            </Link>
+            <Link to="/quizzes" className={navClass} activeProps={activeProps}>
+              {site.quizzesLabel}
+            </Link>
+            <Link to="/live-classes" className={navClass} activeProps={activeProps}>
+              {site.classesLabel}
             </Link>
             <Link to="/study-plan" className={navClass} activeProps={activeProps}>
               {site.planLabel}

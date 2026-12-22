@@ -3,6 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { AccountTypes } from "@/components/account/AccountTypes";
 import { MentorHome } from "@/components/account/MentorHome";
 import { StudentDetails } from "@/components/account/StudentDetails";
+import { LiveNotices } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,6 +48,7 @@ function AccountPage() {
           : undefined
       }
     >
+      <LiveNotices />
       {"admin" in account && account.admin ? (
         <Link to="/admin" className={buttonClass("cta", "mb-10")}>
           Open the admin pages
@@ -138,6 +140,9 @@ function Body({ account }: { account: Account }) {
             </Link>
             <Link to="/study-tutor" className={buttonClass("outline")}>
               Open the {site.tutorLabel}
+            </Link>
+            <Link to="/live-classes" className={buttonClass("outline")}>
+              See {site.classesLabel.toLowerCase()}
             </Link>
           </div>
         </div>

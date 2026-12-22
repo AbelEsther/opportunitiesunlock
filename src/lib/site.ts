@@ -22,6 +22,8 @@ export const site = {
   mentorsLabel: "For mentors",
   schoolsLabel: "For schools",
   practiceLabel: "Practice",
+  quizzesLabel: "Quizzes",
+  classesLabel: "Live classes",
   planLabel: "Study plan",
   tutorLabel: "Study Tutor",
   installLabel: "Install the app",

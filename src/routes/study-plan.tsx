@@ -14,9 +14,12 @@ import {
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
+import { EventRows } from "@/components/live/EventRows";
+import { LiveNotices } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { datesOn } from "@/lib/jamb/dates";
+import { useLiveEvents } from "@/lib/live/use-events";
 import { site } from "@/lib/site";
 import {
   currentWeek,
@@ -61,6 +64,7 @@ function StudyPlan() {
       title="Study plan"
       intro="Your weaker topics come up more often. Tick each session when you finish it."
     >
+      <LiveNotices />
       {!study ? (
         <Loading />
       ) : study.plan && study.setup ? (
@@ -77,9 +81,23 @@ function StudyPlan() {
           >
             {study.sessions["readiness"] ? "Continue the readiness test" : site.readinessLabel}
           </Link>
+          <LiveSoon />
         </div>
       )}
     </StudyPage>
+  );
+}
+
+/** A student with no plan yet can still see what is coming up. */
+function LiveSoon() {
+  const today = toDay(new Date());
+  const events = useLiveEvents().filter(({ date }) => date >= today);
+  if (events.length === 0) return null;
+  return (
+    <section className="mt-12">
+      <h2 className="mb-4 text-2xl font-bold">Your live classes and quizzes</h2>
+      <EventRows events={events.slice(0, 10)} />
+    </section>
   );
 }
 
@@ -185,6 +203,7 @@ function WeekView({ study, plan, setup }: { study: StudyState; plan: Plan; setup
   const dates = Array.from({ length: 7 }, (_, i) => toDay(addDays(start, i)));
   const slots = plan.slots.filter((slot) => slot.week === week);
   const used = dates.filter((date) => slots.some((slot) => slot.date === date));
+  const events = useLiveEvents().filter(({ date }) => dates.includes(date));
 
   return (
     <section>
@@ -194,6 +213,12 @@ function WeekView({ study, plan, setup }: { study: StudyState; plan: Plan; setup
         previous={{ label: "Previous week", go: week > 1 ? () => setWeek(week - 1) : null }}
         next={{ label: "Next week", go: week < plan.weeks ? () => setWeek(week + 1) : null }}
       />
+      {events.length ? (
+        <div className="mt-6">
+          <h3 className="mb-3 text-xl font-bold">Live this week</h3>
+          <EventRows events={events} />
+        </div>
+      ) : null}
       {used.length ? (
         <div className="mt-6 divide-y border-y">
           {used.map((date) => (
@@ -345,6 +370,8 @@ function MonthView({ plan, setup }: { plan: Plan; setup: Setup }) {
     end: endOfWeek(endOfMonth(month), monday),
   });
   const chosen = plan.slots.filter((slot) => slot.date === selected);
+  const events = useLiveEvents();
+  const live = events.filter(({ date }) => date === selected);
   const chosenWeek = chosen[0]?.week;
 
   return (
@@ -370,12 +397,13 @@ function MonthView({ plan, setup }: { plan: Plan; setup: Setup }) {
           const date = toDay(day);
           const slots = plan.slots.filter((slot) => slot.date === date);
           const jamb = datesOn(date);
+          const joined = events.filter((event) => event.date === date);
           return (
             <button
               key={date}
               type="button"
               aria-pressed={date === selected}
-              aria-label={`${format(day, "d MMMM")}, ${slots.length} ${slots.length === 1 ? "session" : "sessions"}${jamb.map(({ title }) => `, JAMB: ${title}`).join("")}`}
+              aria-label={`${format(day, "d MMMM")}, ${slots.length} ${slots.length === 1 ? "session" : "sessions"}${jamb.map(({ title }) => `, JAMB: ${title}`).join("")}${joined.map(({ detail, title }) => `, ${detail}: ${title}`).join("")}`}
               onClick={() => setSelected(date)}
               className={cn(
                 "flex min-h-14 flex-col items-center gap-1.5 rounded-lg border-2 p-1 sm:min-h-20 sm:p-2",
@@ -399,6 +427,14 @@ function MonthView({ plan, setup }: { plan: Plan; setup: Setup }) {
                   JAMB
                 </span>
               ) : null}
+              {joined.length ? (
+                <span
+                  className="rounded border-2 border-foreground px-0.5 text-xs font-bold"
+                  aria-hidden="true"
+                >
+                  Live
+                </span>
+              ) : null}
               <span className="flex gap-0.5" aria-hidden="true">
                 {slots.map((slot) => (
                   <span
@@ -416,6 +452,11 @@ function MonthView({ plan, setup }: { plan: Plan; setup: Setup }) {
           <strong>JAMB: {item.title}.</strong> {item.note}
         </p>
       ))}
+      {live.length ? (
+        <div className="mt-8">
+          <EventRows events={live} />
+        </div>
+      ) : null}
       {chosen.length && chosenWeek !== undefined ? (
         <div className="mt-8 border-y">
           <DayRow
@@ -429,7 +470,8 @@ function MonthView({ plan, setup }: { plan: Plan; setup: Setup }) {
         </div>
       ) : (
         <p className="mt-8 text-lg">
-          Nothing is planned for {format(parseISO(selected), "EEEE d MMMM")}.
+          {live.length ? "No study sessions are" : "Nothing is"} planned for{" "}
+          {format(parseISO(selected), "EEEE d MMMM")}.
         </p>
       )}
     </section>

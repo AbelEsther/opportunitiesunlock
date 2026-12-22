@@ -4,6 +4,8 @@ import { ArrowRight, Search } from "lucide-react";
 import { useState } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
+import { LiveProgress } from "@/components/live/LiveProgress";
+import { LiveNotices } from "@/components/live/parts";
 import { Encouragement } from "@/components/study/Encouragement";
 import { Loading, ScoreBar, StudyPage } from "@/components/study/StudyPage";
 import {
@@ -47,12 +49,14 @@ function Practice() {
       title="Practice"
       intro="Full-length, timed practice in one subject at a time. Some questions come from past JAMB papers, and we wrote the rest."
     >
+      <LiveNotices />
       {study ? (
         <div className="grid gap-16">
           <NextStep study={study} />
           <SubjectList study={study} />
           <MockExam study={study} />
           <Progress study={study} />
+          <LiveProgress />
         </div>
       ) : (
         <Loading />
@@ -143,7 +147,8 @@ function SubjectList({ study }: { study: StudyState }) {
                   ) : null}
                 </h3>
                 <p className="mt-1 text-muted-foreground">
-                  {subject.questions} questions, {subject.minutes} minutes
+                  {subject.questions} questions, {subject.minutes} minutes, picked from{" "}
+                  {subject.inBank.toLocaleString("en-GB")} each time
                   {last ? `. Last score: ${percent(last.right, last.total)}%` : ""}
                 </p>
               </div>
@@ -200,7 +205,9 @@ const nameOf = (result: Result) =>
         ? `Tutor quiz: ${result.topics[0]?.topic}`
         : result.kind === "mock"
           ? "Mock exam"
-          : `${result.subjects[0]} practice`;
+          : result.kind === "quick"
+            ? `${result.subjects[0]} quick quiz`
+            : `${result.subjects[0]} practice`;
 
 function Progress({ study }: { study: StudyState }) {
   if (study.results.length === 0 && study.studied.length === 0 && !study.setup) return null;

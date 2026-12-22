@@ -1,7 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 
+import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
+import { useLive } from "@/lib/live/api";
+import type { MenteeProgress } from "@/lib/live/types";
+import { percent } from "@/lib/study/session";
 import type { Tables } from "@/integrations/supabase/types";
 
 export function MentorHome({ mentor }: { mentor: Tables<"mentors"> }) {
@@ -41,10 +46,26 @@ function Students({ id }: { id: string }) {
       return data;
     },
   });
+  // Missing until the live quizzes and classes are switched on, so no error is shown for it.
+  const live = useLive<MenteeProgress[]>("mentee_progress", {}, { who: id });
   if (query.isError) return <p className="text-lg">We could not load your students. Try again.</p>;
   if (!query.data) return <Loading />;
   return (
     <section>
+      <div className="mb-10 flex flex-wrap gap-3">
+        <Link to="/live-classes/host" className={buttonClass("cta")}>
+          Schedule a class
+        </Link>
+        <Link to="/quizzes/host" className={buttonClass("cta")}>
+          Create a live quiz
+        </Link>
+        <Link to="/live-classes" className={buttonClass("outline")}>
+          Your classes
+        </Link>
+        <Link to="/quizzes" className={buttonClass("outline")}>
+          Your quizzes
+        </Link>
+      </div>
       <h2 className="text-2xl font-bold">Your students</h2>
       {query.data.length === 0 ? (
         <p className="mt-3 text-lg">You are approved. We will link you with a student soon.</p>
@@ -56,13 +77,40 @@ function Students({ id }: { id: string }) {
               <p className="text-muted-foreground">
                 {student.subjects.join(", ")}. Exam year {student.exam_year}.
               </p>
+              <Live row={live.data?.find(({ id }) => id === student.user_id)} />
             </li>
           ))}
         </ul>
       )}
       <p className="mt-6 max-w-2xl text-muted-foreground">
-        Weekly scores and messages are not connected yet. They will appear here when they are.
+        Scores from a student’s own practice and end-of-week quizzes, and messages, are not
+        connected yet. They will appear here when they are.
       </p>
     </section>
+  );
+}
+
+/** Real activity only: nothing shows until the student has been invited to something. */
+function Live({ row }: { row: MenteeProgress | undefined }) {
+  if (!row || row.classes.total + row.quizzes.length === 0) return null;
+  const missed = row.classes.total - row.classes.attended;
+  return (
+    <div className="mt-2">
+      {row.classes.total ? (
+        <p>
+          Live classes: attended {row.classes.attended}, missed {missed}.
+        </p>
+      ) : null}
+      {row.quizzes.slice(0, 3).map((quiz) => (
+        <p key={quiz.title + quiz.closed} className="break-words">
+          {quiz.title}:{" "}
+          <strong>
+            {quiz.right === null
+              ? "quiz not completed"
+              : `${percent(quiz.right, quiz.of)}% (${quiz.right} of ${quiz.of})`}
+          </strong>
+        </p>
+      ))}
+    </div>
   );
 }

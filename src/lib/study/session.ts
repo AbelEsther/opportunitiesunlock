@@ -1,7 +1,7 @@
 import type { Bank } from "./subjects";
 import type { Question } from "./types";
 
-export type TestKind = "readiness" | "practice" | "quiz" | "mock";
+export type TestKind = "readiness" | "practice" | "quiz" | "mock" | "quick";
 
 export type TestItem = {
   subject: string;
@@ -118,6 +118,22 @@ export function startTest(
     choose(entriesFor(bank, subject), count, seen, random),
   );
   return newSession(kind, null, entries, minutes, random);
+}
+
+/** A short quiz on topics the student picks, apart from the study plan. */
+export function startQuickQuiz(
+  bank: Bank,
+  subject: string,
+  topics: readonly string[],
+  count: number,
+  minutes: number,
+  seen: Seen,
+  random: () => number = Math.random,
+) {
+  const entries = entriesFor(bank, subject).filter(({ question }) =>
+    topics.includes(question.topic),
+  );
+  return newSession("quick", null, choose(entries, count, seen, random), minutes, random);
 }
 
 export function startQuiz(

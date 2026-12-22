@@ -10,6 +10,7 @@ describe("Question bank", async () => {
     (name, subject) => {
       const questions = bank[name] ?? [];
       expect(questions.length).toBeGreaterThanOrEqual(subject.questions);
+      expect(subject.inBank, "Update inBank in subjects.ts").toBe(questions.length);
       expect(new Set(questions.map((q) => q.id)).size).toBe(questions.length);
       expect(new Set(questions.map((q) => q.topic))).toEqual(new Set(subject.topics));
       for (const question of questions) {

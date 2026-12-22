@@ -1,5 +1,5 @@
 import { generated, near, past, show, written, type Row, type Template } from "./make";
-import workedPapers from "./past/worked/mathematics.json";
+import pastPapers from "./past/mathematics.json";
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
 const fraction = (top: number, bottom: number) => {
@@ -650,5 +650,5 @@ export const questions = [
       "With four observations, average the middle two: (4 + 6)/2.",
     ],
   ]),
-  ...past("mat", workedPapers, true),
+  ...past("mat", pastPapers),
 ];

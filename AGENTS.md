@@ -57,6 +57,16 @@ use the editor.
 - `src/lib/study/bank/past/*.json` holds `[question, correct answer, three wrong answers]` by topic.
   About one printed answer in ten was wrong, so never import an answer key without checking it.
 - `worked: true` marks papers without an answer key whose answers no teacher has reviewed; results pages then
-  say "our answer". The owner confirmed on 22 December 2026 that the first 2,283 had been reviewed.
+  say "our answer". The owner confirmed on 22 December 2026 that all 5,127 without a key had been reviewed.
 - Put unreviewed answers in `past/worked/<subject>.json` and pass `true` to `past()`.
 - Do not add the PDFs themselves, or link to them. Do not claim that JAMB approves this site.
+
+## Live quizzes and live classes
+
+- The database part is `docs/database/live-quizzes-and-classes.sql`. Lovable applies it as a migration; until
+  then the pages say "not open yet" (`isMissing` in `src/lib/live/api.ts`). If it changes after that, add a new
+  file with only the change.
+- The `live_*` tables have no grants or policies on purpose. All access goes through the `live_*` functions, which
+  check who is asking. Never return `meeting_url` or correct answers to students from anywhere else.
+- Notices and reminders show inside the site only. Never say that an email, text or phone alert was sent.
+- `/quizzes/quick` and the end-of-week quiz need no account. Keep them working without the database.

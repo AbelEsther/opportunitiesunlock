@@ -7,8 +7,7 @@ import { resourceLinks, site } from "@/lib/site";
 import { buttonClass } from "./buttons";
 import { Wordmark } from "./Logo";
 
-const wideLink =
-  "whitespace-nowrap rounded-full px-1.5 py-2 font-medium hover:bg-secondary xl:px-3.5";
+const wideLink = "whitespace-nowrap rounded-full px-2 py-2 text-[0.9375rem] font-medium hover:bg-secondary";
 const phoneLink = "block rounded-lg px-3 py-3 text-lg font-medium hover:bg-secondary";
 
 /** The Resources button and its list on wide screens. */
@@ -106,12 +105,18 @@ export function SiteHeader() {
           <Wordmark />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="hidden items-center xl:flex">
           <Link to="/" className={wideLink}>
             {site.homeLabel}
           </Link>
           <Link to="/practice" className={wideLink}>
             {site.practiceLabel}
+          </Link>
+          <Link to="/quizzes" className={wideLink}>
+            {site.quizzesLabel}
+          </Link>
+          <Link to="/live-classes" className={wideLink}>
+            {site.classesLabel}
           </Link>
           <Link to="/study-tutor" className={wideLink}>
             {site.tutorLabel}
@@ -130,7 +135,7 @@ export function SiteHeader() {
             to="/login"
             className={buttonClass(
               "ghost",
-              "hidden min-h-11 whitespace-nowrap px-3 sm:inline-flex xl:px-4",
+              "hidden min-h-11 whitespace-nowrap px-3 sm:inline-flex xl:px-2",
             )}
           >
             {site.loginLabel}
@@ -143,7 +148,7 @@ export function SiteHeader() {
           </Link>
           <button
             type="button"
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-foreground lg:hidden"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-foreground xl:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -162,7 +167,7 @@ export function SiteHeader() {
         <nav
           id="mobile-menu"
           aria-label="Main"
-          className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t bg-background lg:hidden"
+          className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t bg-background xl:hidden"
         >
           <ul className="mx-auto max-w-6xl px-4 pt-3 pb-24 sm:px-6">
             <li>
@@ -173,6 +178,16 @@ export function SiteHeader() {
             <li>
               <Link to="/practice" onClick={close} className={phoneLink}>
                 {site.practiceLabel}
+              </Link>
+            </li>
+            <li>
+              <Link to="/quizzes" onClick={close} className={phoneLink}>
+                {site.quizzesLabel}
+              </Link>
+            </li>
+            <li>
+              <Link to="/live-classes" onClick={close} className={phoneLink}>
+                {site.classesLabel}
               </Link>
             </li>
             <li>

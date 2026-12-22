@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { Impact } from "@/components/admin/Impact";
 import { People } from "@/components/admin/People";
+import { Reports } from "@/components/admin/Reports";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAdminData } from "@/lib/account/admin";
@@ -32,7 +33,7 @@ function AdminPage() {
   const account = useAccount();
   const admin = "admin" in account && account.admin;
   const query = useAdminData(admin);
-  const [tab, setTab] = useState<"People" | "Impact">("People");
+  const [tab, setTab] = useState<"People" | "Reports" | "Impact">("People");
 
   return (
     <StudyPage title="Admin">
@@ -60,19 +61,27 @@ function AdminPage() {
         <Loading />
       ) : (
         <>
+          <div className="mb-8 flex flex-wrap gap-3 print:hidden">
+            <Link to="/live-classes/host" className={buttonClass("cta")}>
+              Schedule a class
+            </Link>
+            <Link to="/quizzes/host" className={buttonClass("cta")}>
+              Create a live quiz
+            </Link>
+          </div>
           <div
             className="mb-10 inline-flex rounded-full border-2 border-foreground p-1 print:hidden"
             role="group"
             aria-label="Admin pages"
           >
-            {(["People", "Impact"] as const).map((name) => (
+            {(["People", "Reports", "Impact"] as const).map((name) => (
               <button
                 key={name}
                 type="button"
                 aria-pressed={tab === name}
                 onClick={() => setTab(name)}
                 className={cn(
-                  "min-h-11 rounded-full px-6 font-semibold",
+                  "min-h-11 rounded-full px-4 font-semibold sm:px-6",
                   tab === name && "bg-foreground text-background",
                 )}
               >
@@ -80,7 +89,13 @@ function AdminPage() {
               </button>
             ))}
           </div>
-          {tab === "People" ? <People data={query.data} /> : <Impact data={query.data} />}
+          {tab === "People" ? (
+            <People data={query.data} />
+          ) : tab === "Reports" ? (
+            <Reports who={"email" in account ? account.email : ""} />
+          ) : (
+            <Impact data={query.data} />
+          )}
         </>
       )}
     </StudyPage>
