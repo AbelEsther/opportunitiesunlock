@@ -3,10 +3,11 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { TestPage } from "@/components/study/TestPage";
+import { readingText } from "@/lib/jamb/reading-text";
 import { startTest } from "@/lib/study/session";
 import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { useStudy } from "@/lib/study/store";
-import { findBySlug } from "@/lib/study/subjects";
+import { ENGLISH, findBySlug } from "@/lib/study/subjects";
 
 export const Route = createFileRoute("/practice/$subject")({
   loader: ({ params }) => {
@@ -65,9 +66,16 @@ function PracticeSubject() {
             )
           }
           after={
-            <Link to="/practice" className={buttonClass("cta")}>
-              Choose another subject
-            </Link>
+            <>
+              <Link to="/practice" className={buttonClass("cta")}>
+                Choose another subject
+              </Link>
+              {subject.name === ENGLISH ? (
+                <Link to="/reading-text" className={buttonClass("outline")}>
+                  See the {readingText.year} reading text
+                </Link>
+              ) : null}
+            </>
           }
         />
       ) : (

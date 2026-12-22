@@ -23,7 +23,7 @@ export const Route = createFileRoute("/exam-day")({
 });
 
 const checklist = [
-  "I have printed my exam slip",
+  "I have my printed JAMB exam slip",
   "I know my exam date, time and centre",
   "I have visited the centre, or know how to get there",
   "I have planned my transport and a second way to get there",
@@ -62,11 +62,13 @@ function ExamDay() {
         </ul>
 
         <h2>What to bring</h2>
-        <p>
-          For the 2026 exam, candidates were told to bring only a printed exam slip and an ordinary
-          HB pencil. JAMB has not confirmed the list for 2027 on the pages we could check:{" "}
-          <strong>[TO CONFIRM]</strong>.
-        </p>
+        <ul>
+          <li>
+            <strong>Your printed JAMB exam slip.</strong> You need it to enter the exam. Print a
+            spare copy too.
+          </li>
+        </ul>
+        <p>Read your slip carefully, in case JAMB asks you to bring anything else.</p>
 
         <h2>What not to bring</h2>
         <p>

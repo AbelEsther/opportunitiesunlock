@@ -25,6 +25,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link to="/reading-text" className={linkClass}>
+                JAMB 2027 reading text
+              </Link>
+            </li>
+            <li>
               <Link to="/course-checker" className={linkClass}>
                 Course and subject checker
               </Link>

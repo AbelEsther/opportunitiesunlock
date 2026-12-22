@@ -156,4 +156,16 @@ describe("Student material", () => {
     expect(quiz.safeParse({ questions: Array(5).fill(item) }).success).toBe(true);
     expect(quiz.safeParse({ questions: Array(4).fill(item) }).success).toBe(false);
   });
+
+  it("is told not to invent the story of the reading text", () => {
+    const { system } = explainPrompt({
+      subject: "Use of English",
+      topic: "Wounds to Wings",
+      style: "Simple",
+      example: "Football",
+      material: null,
+    });
+    expect(system).toContain('"Wounds to Wings" by Samuel Adekoya. You have not read it.');
+    expect(system).not.toContain("${");
+  });
 });

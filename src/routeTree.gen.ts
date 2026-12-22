@@ -27,6 +27,7 @@ import { Route as MockExamRouteImport } from './routes/mock-exam'
 import { Route as MyNotesRouteImport } from './routes/my-notes'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReadinessTestRouteImport } from './routes/readiness-test'
+import { Route as ReadingTextRouteImport } from './routes/reading-text'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as StudyPlanRouteImport } from './routes/study-plan'
 import { Route as StudyTutorRouteImport } from './routes/study-tutor'
@@ -125,6 +126,11 @@ const ReadinessTestRoute = ReadinessTestRouteImport.update({
   path: '/readiness-test',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReadingTextRoute = ReadingTextRouteImport.update({
+  id: '/reading-text',
+  path: '/reading-text',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -180,6 +186,7 @@ export interface FileRoutesByFullPath {
   '/my-notes': typeof MyNotesRoute
   '/privacy': typeof PrivacyRoute
   '/readiness-test': typeof ReadinessTestRoute
+  '/reading-text': typeof ReadingTextRoute
   '/reset-password': typeof ResetPasswordRoute
   '/study-plan': typeof StudyPlanRoute
   '/study-tutor': typeof StudyTutorRoute
@@ -207,6 +214,7 @@ export interface FileRoutesByTo {
   '/my-notes': typeof MyNotesRoute
   '/privacy': typeof PrivacyRoute
   '/readiness-test': typeof ReadinessTestRoute
+  '/reading-text': typeof ReadingTextRoute
   '/reset-password': typeof ResetPasswordRoute
   '/study-plan': typeof StudyPlanRoute
   '/study-tutor': typeof StudyTutorRoute
@@ -235,6 +243,7 @@ export interface FileRoutesById {
   '/my-notes': typeof MyNotesRoute
   '/privacy': typeof PrivacyRoute
   '/readiness-test': typeof ReadinessTestRoute
+  '/reading-text': typeof ReadingTextRoute
   '/reset-password': typeof ResetPasswordRoute
   '/study-plan': typeof StudyPlanRoute
   '/study-tutor': typeof StudyTutorRoute
@@ -264,6 +273,7 @@ export interface FileRouteTypes {
     | '/my-notes'
     | '/privacy'
     | '/readiness-test'
+    | '/reading-text'
     | '/reset-password'
     | '/study-plan'
     | '/study-tutor'
@@ -291,6 +301,7 @@ export interface FileRouteTypes {
     | '/my-notes'
     | '/privacy'
     | '/readiness-test'
+    | '/reading-text'
     | '/reset-password'
     | '/study-plan'
     | '/study-tutor'
@@ -318,6 +329,7 @@ export interface FileRouteTypes {
     | '/my-notes'
     | '/privacy'
     | '/readiness-test'
+    | '/reading-text'
     | '/reset-password'
     | '/study-plan'
     | '/study-tutor'
@@ -346,6 +358,7 @@ export interface RootRouteChildren {
   MyNotesRoute: typeof MyNotesRoute
   PrivacyRoute: typeof PrivacyRoute
   ReadinessTestRoute: typeof ReadinessTestRoute
+  ReadingTextRoute: typeof ReadingTextRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   StudyPlanRoute: typeof StudyPlanRoute
   StudyTutorRoute: typeof StudyTutorRoute
@@ -483,6 +496,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReadinessTestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reading-text': {
+      id: '/reading-text'
+      path: '/reading-text'
+      fullPath: '/reading-text'
+      preLoaderRoute: typeof ReadingTextRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -554,6 +574,7 @@ const rootRouteChildren: RootRouteChildren = {
   MyNotesRoute: MyNotesRoute,
   PrivacyRoute: PrivacyRoute,
   ReadinessTestRoute: ReadinessTestRoute,
+  ReadingTextRoute: ReadingTextRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   StudyPlanRoute: StudyPlanRoute,
   StudyTutorRoute: StudyTutorRoute,
