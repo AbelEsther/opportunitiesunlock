@@ -13,6 +13,9 @@ export const site = {
   /** Shown in the FAQs. Replace this once the price is decided. */
   cost: "[TO CONFIRM]",
   syllabusUrl: "https://ibass.jamb.gov.ng/e-syllabus",
+  homeLabel: "Home",
+  resourcesLabel: "Resources",
+  mentorsLabel: "For mentors",
   practiceLabel: "Practice",
   planLabel: "Study plan",
   tutorLabel: "Study Tutor",
@@ -23,9 +26,11 @@ export const site = {
   independence: "We are independent and are not part of JAMB.",
 } as const;
 
-export const navLinks = [
-  { label: "How it works", hash: "how-it-works" },
-  { label: "Features", hash: "features" },
-  { label: "For mentors", hash: "for-mentors" },
-  { label: "FAQs", hash: "faqs" },
+/** The pages under "Resources" in the header menu. */
+export const resourceLinks = [
+  { label: "Key dates", to: "/key-dates" },
+  { label: "JAMB 2027 reading text", to: "/reading-text" },
+  { label: "Course and subject checker", to: "/course-checker" },
+  { label: "Exam-day guide", to: "/exam-day" },
+  { label: "After JAMB", to: "/after-jamb" },
 ] as const;

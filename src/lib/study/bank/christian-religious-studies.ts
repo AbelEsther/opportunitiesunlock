@@ -1,4 +1,4 @@
 import { past } from "./make";
-import workedPapers from "./past/worked/christian-religious-studies.json";
+import pastPapers from "./past/christian-religious-studies.json";
 
-export const questions = past("crs", workedPapers, true);
+export const questions = past("crs", pastPapers);

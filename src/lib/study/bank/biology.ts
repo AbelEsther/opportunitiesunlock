@@ -1,6 +1,5 @@
 import { past, written } from "./make";
 import pastPapers from "./past/biology.json";
-import workedPapers from "./past/worked/biology.json";
 
 export const questions = [
   ...written("bio", "Cells", [
@@ -404,5 +403,4 @@ export const questions = [
     ],
   ]),
   ...past("bio", pastPapers),
-  ...past("bio", workedPapers, true),
 ];
