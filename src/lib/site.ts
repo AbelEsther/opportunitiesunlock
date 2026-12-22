@@ -18,7 +18,7 @@ export const site = {
   installLabel: "Install the app",
   readinessLabel: "Take the readiness test",
   /** Shown on the Contact and Privacy pages. Leave empty until there is an address to publish. */
-  contactEmail: "",
+  contactEmail: "opportunitiesunlock@gmail.com",
   independence: "We are independent and are not part of JAMB.",
 } as const;
 

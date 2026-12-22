@@ -23,7 +23,7 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <TextPage title="Privacy" note="Draft for review. Last updated 22 December 2026.">
+    <TextPage title="Privacy" note="Last updated 22 December 2026.">
       <p>
         This page explains what {site.shortName} saves about you, why, and what you can do about it.
       </p>
@@ -108,9 +108,9 @@ function PrivacyPage() {
 
       <h2>How long we keep it</h2>
       <p>
-        We keep your account information while your account is open. After you close it, or if you
-        stop using it, we will delete it after <strong>[TO CONFIRM]</strong>. We keep a dated record
-        of a parent or guardian’s consent for as long as we need to show that we had it.
+        We keep your account information while your account is open. We delete it 5 years after you
+        close your account or stop using it. This includes our dated record of a parent or
+        guardian’s consent. You can ask us to delete your information sooner.
       </p>
 
       <h2>Your choices</h2>

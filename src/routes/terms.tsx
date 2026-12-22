@@ -22,7 +22,7 @@ export const Route = createFileRoute("/terms")({
 
 function TermsPage() {
   return (
-    <TextPage title="Terms" note="Draft for review. Last updated 22 December 2026.">
+    <TextPage title="Terms" note="Last updated 22 December 2026.">
       <p>By using this website, you agree to these terms.</p>
 
       <h2>What we offer</h2>
