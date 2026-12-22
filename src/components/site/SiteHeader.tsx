@@ -147,7 +147,7 @@ export function SiteHeader() {
           aria-label="Main"
           className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t bg-background lg:hidden"
         >
-          <ul className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+          <ul className="mx-auto max-w-6xl px-4 pt-3 pb-24 sm:px-6">
             <li>
               <Link to="/" onClick={close} className={phoneLink}>
                 {site.homeLabel}

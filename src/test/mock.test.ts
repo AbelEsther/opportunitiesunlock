@@ -31,7 +31,7 @@ describe("mock exam", () => {
   beforeEach(() => deleteStudy());
 
   it("has 180 different questions in the right shares for every choice of subjects", async () => {
-    expect(choices).toHaveLength(84);
+    expect(choices).toHaveLength(120);
     for (const names of choices) {
       const { session } = await mock(names);
       expect(new Set(session.items.map(({ id }) => id)).size).toBe(180);

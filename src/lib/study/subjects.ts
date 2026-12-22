@@ -132,6 +132,19 @@ export const subjects: readonly Subject[] = [
     load: () => import("./bank/literature"),
   },
   {
+    name: "Principles of Accounts",
+    slug: "principles-of-accounts",
+    ...other,
+    topics: [
+      "Books of accounts and basic concepts",
+      "Final accounts and control accounts",
+      "Company and partnership accounts",
+      "Branches, departments, clubs and manufacturing",
+      "Government accounting",
+    ],
+    load: () => import("./bank/principles-of-accounts"),
+  },
+  {
     name: "Commerce",
     slug: "commerce",
     ...other,
