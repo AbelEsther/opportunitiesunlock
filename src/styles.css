@@ -9,7 +9,6 @@
 @source "../src";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
 
 /*
  * Design system definition.
@@ -32,6 +31,17 @@
  */
 
 @theme inline {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --color-tint: var(--tint);
+  --color-tint-strong: var(--tint-strong);
+  --color-deep: var(--deep);
+  --color-deep-foreground: var(--deep-foreground);
+  --color-cta: var(--cta);
+  --color-cta-hover: var(--cta-hover);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-sky: var(--sky);
+  --shadow-lift: 0 24px 48px -28px color-mix(in oklab, var(--deep) 55%, transparent);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -75,75 +85,48 @@
 }
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.875rem;
+  /* Palette taken from the Opportunities Unlock logo */
   --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.36 0.11 280);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --card-foreground: oklch(0.36 0.11 280);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
-}
-
-.dark {
-  color-scheme: dark;
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: var(--card);
-  --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --primary: oklch(0.48 0.145 255);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.955 0.028 240);
+  --secondary-foreground: oklch(0.36 0.11 280);
+  --muted: oklch(0.965 0.018 245);
+  --muted-foreground: oklch(0.46 0.06 275);
+  --accent: oklch(0.955 0.028 240);
+  --accent-foreground: oklch(0.36 0.11 280);
+  --destructive: oklch(0.55 0.22 27);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.9 0.03 250);
+  --input: oklch(0.9 0.03 250);
+  --ring: oklch(0.48 0.145 255);
+  --tint: oklch(0.965 0.022 240);
+  --tint-strong: oklch(0.91 0.05 240);
+  --deep: oklch(0.26 0.095 280);
+  --deep-foreground: oklch(1 0 0);
+  --cta: oklch(0.73 0.165 55);
+  --cta-hover: oklch(0.78 0.15 60);
+  --cta-foreground: oklch(0.22 0.08 280);
+  --sky: oklch(0.68 0.14 235);
+  --chart-1: var(--primary);
+  --chart-2: var(--cta);
+  --chart-3: var(--sky);
+  --chart-4: var(--deep);
+  --chart-5: var(--tint-strong);
+  --sidebar: var(--tint);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 @layer base {
@@ -151,8 +134,117 @@
     border-color: var(--color-border);
   }
 
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* Sections with a bold colour behind them get a light focus ring. */
+@utility on-colour {
+  --ring: oklch(1 0 0);
+}
+
+/* The arched doorway: frame, opening, and two leaves that swing inwards. */
+@utility arch {
+  border-top-left-radius: 9999px;
+  border-top-right-radius: 9999px;
+}
+
+@utility door-opening {
+  perspective: 900px;
+}
+
+@utility door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background-color: var(--primary);
+  transition: transform 900ms cubic-bezier(0.22, 0.8, 0.25, 1);
+  &[data-side="left"] {
+    left: 0;
+    transform-origin: left center;
+    transform: rotateY(82deg);
+    border-right: 1px solid color-mix(in oklab, var(--deep) 60%, transparent);
+  }
+  &[data-side="right"] {
+    right: 0;
+    transform-origin: right center;
+    transform: rotateY(-82deg);
+    border-left: 1px solid color-mix(in oklab, var(--deep) 60%, transparent);
+  }
+  [data-open="false"] > & {
+    transform: rotateY(0deg);
+  }
+  [data-onload="true"] > &[data-side="left"] {
+    animation: door-left 1100ms cubic-bezier(0.22, 0.8, 0.25, 1) 500ms both;
+  }
+  [data-onload="true"] > &[data-side="right"] {
+    animation: door-right 1100ms cubic-bezier(0.22, 0.8, 0.25, 1) 500ms both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    animation: none !important;
+  }
+}
+
+@utility reveal {
+  transition:
+    opacity 600ms ease,
+    transform 600ms ease;
+  &[data-shown="false"] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@keyframes door-left {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(82deg);
+  }
+}
+
+@keyframes door-right {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-82deg);
   }
 }

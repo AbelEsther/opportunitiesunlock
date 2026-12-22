@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Site conventions
+- Wording shared across pages (button labels, site name, syllabus link) lives in `src/lib/site.ts`; never hard-code it in a page. Why: the owner wants labels changeable in one place.
+- Home-page building blocks live in `src/components/site/`; the arched doorway (`Door`, `ArchFrame`) is the brand motif and is reused rather than redrawn.
