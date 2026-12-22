@@ -147,6 +147,34 @@ export function setSession(key: string, session: Session) {
   updateStudy((old) => ({ ...old, sessions: { ...old.sessions, [key]: session } }));
 }
 
+export function toggleFlag(key: string, index: number) {
+  updateStudy((old) => {
+    const session = old.sessions[key];
+    if (!session) return old;
+    const flagged = session.flagged ?? [];
+    return {
+      ...old,
+      sessions: {
+        ...old.sessions,
+        [key]: {
+          ...session,
+          flagged: flagged.includes(index)
+            ? flagged.filter((other) => other !== index)
+            : [...flagged, index],
+        },
+      },
+    };
+  });
+}
+
+/** Closes a finished test. Its score stays in the results. */
+export function removeSession(key: string) {
+  updateStudy((old) => {
+    const { [key]: _, ...sessions } = old.sessions;
+    return { ...old, sessions };
+  });
+}
+
 export function finishTest(key: string, bank: Bank, now: Date) {
   updateStudy((old) => {
     const session = old.sessions[key];

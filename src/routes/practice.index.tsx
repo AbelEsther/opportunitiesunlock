@@ -51,6 +51,7 @@ function Practice() {
         <div className="grid gap-16">
           <NextStep study={study} />
           <SubjectList study={study} />
+          <MockExam study={study} />
           <Progress study={study} />
         </div>
       ) : (
@@ -165,6 +166,31 @@ function SubjectList({ study }: { study: StudyState }) {
   );
 }
 
+function MockExam({ study }: { study: StudyState }) {
+  const session = study.sessions["mock"];
+  const last = study.results.filter(({ kind }) => kind === "mock").at(-1);
+  return (
+    <section
+      aria-labelledby="mock"
+      className="flex flex-col gap-6 rounded-2xl bg-tint px-6 py-8 sm:px-8 md:flex-row md:items-center md:justify-between"
+    >
+      <div>
+        <h2 id="mock" className="text-3xl font-bold">
+          Full mock exam
+        </h2>
+        <p className="mt-2 max-w-xl text-lg">
+          All four subjects together: 180 questions in 2 hours, like the real exam.
+          {last ? ` Last score: ${percent(last.right, last.total)}%.` : ""}
+        </p>
+      </div>
+      <Link to="/mock-exam" className={buttonClass("cta", "shrink-0")}>
+        {session ? (session.finished ? "See answers" : "Continue the mock exam") : site.mockLabel}
+        <ArrowRight className="size-5" aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
+
 const nameOf = (result: Result) =>
   result.kind === "readiness"
     ? "Readiness test"
@@ -172,7 +198,9 @@ const nameOf = (result: Result) =>
       ? `Week ${result.week} quiz`
       : result.kind === "tutor"
         ? `Tutor quiz: ${result.topics[0]?.topic}`
-        : `${result.subjects[0]} practice`;
+        : result.kind === "mock"
+          ? "Mock exam"
+          : `${result.subjects[0]} practice`;
 
 function Progress({ study }: { study: StudyState }) {
   if (study.results.length === 0 && study.studied.length === 0 && !study.setup) return null;

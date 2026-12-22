@@ -68,6 +68,13 @@ export function TestReview({
               ))}
             </div>
           ) : null}
+          {session.kind === "mock" ? (
+            <p className="mb-8 max-w-xl text-lg">
+              With 100 marks for each subject, this is{" "}
+              <strong>{scores.reduce((sum, row) => sum + row.percent, 0)} out of 400</strong>. It
+              shows how you did on our questions. It does not predict your JAMB score.
+            </p>
+          ) : null}
           <h3 className="text-2xl font-bold">
             {weak.length > 0 ? "Work on these topics next" : "No weak topics this time"}
           </h3>
@@ -134,7 +141,9 @@ export function TestReview({
                   </span>
                   <div>
                     <p className="text-sm font-medium text-muted-foreground">
-                      Question {index + 1}, {question.topic}
+                      Question {index + 1}, {scores.length > 1 ? `${item.subject}: ` : ""}
+                      {question.topic}
+                      {session.flagged?.includes(index) ? ". You flagged this one." : ""}
                     </p>
                     {question.passage ? (
                       <details className="mt-2">

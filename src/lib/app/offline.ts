@@ -43,6 +43,7 @@ export async function saveForOffline(router: AnyRouter, study: StudyState) {
     : [];
   const pages = [
     "/practice",
+    "/mock-exam",
     "/get-started",
     "/readiness-test",
     "/study-plan",

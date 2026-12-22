@@ -336,4 +336,48 @@ export const questions = [
       "Enzymes in yeast change sugar to ethanol and carbon dioxide.",
     ],
   ]),
+  ...written("che", "Acids, bases and salts", [
+    [
+      "A solution with a pH of 2 is",
+      "Acidic",
+      "Neutral",
+      "Alkaline",
+      "Always pure water",
+      "On the usual aqueous pH scale, values below 7 are acidic.",
+    ],
+    [
+      "Which gas is released when dilute hydrochloric acid reacts with zinc?",
+      "Hydrogen",
+      "Oxygen",
+      "Nitrogen",
+      "Chlorine",
+      "Zinc reacts with dilute hydrochloric acid to form zinc chloride and hydrogen: Zn + 2HCl → ZnCl₂ + H₂.",
+    ],
+  ]),
+  ...written("che", "Atomic structure", [
+    [
+      "Isotopes of an element have the same number of",
+      "protons",
+      "neutrons",
+      "nucleons",
+      "neutron shells",
+      "Isotopes share an atomic number but differ in neutron number.",
+    ],
+    [
+      "An atom has 11 protons and 12 neutrons. What is its mass number?",
+      "23",
+      "11",
+      "12",
+      "1",
+      "Mass number is the total of protons and neutrons.",
+    ],
+    [
+      "Which particle has no electric charge?",
+      "Neutron",
+      "Proton",
+      "Electron",
+      "Sodium ion",
+      "A neutron is electrically neutral.",
+    ],
+  ]),
 ];

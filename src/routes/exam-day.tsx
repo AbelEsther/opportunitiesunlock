@@ -48,7 +48,9 @@ function ExamDay() {
             Print your exam slip from JAMB’s website and check your name, date, time and centre.
           </li>
           <li>Find your centre. If you can, travel there once at the same time of day.</li>
-          <li>Take one full practice paper in each subject, with the clock running.</li>
+          <li>
+            Take a full <Link to="/mock-exam">mock exam</Link>, with the clock running.
+          </li>
           <li>Go over your weak topics lightly. Do not start new ones.</li>
         </ul>
 

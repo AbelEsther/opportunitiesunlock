@@ -1,7 +1,7 @@
 import type { Bank } from "./subjects";
 import type { Question } from "./types";
 
-export type TestKind = "readiness" | "practice" | "quiz";
+export type TestKind = "readiness" | "practice" | "quiz" | "mock";
 
 export type TestItem = {
   subject: string;
@@ -17,6 +17,8 @@ export type Session = {
   items: TestItem[];
   /** The place chosen for each question (0 to 3), or null if not answered yet. */
   answers: (number | null)[];
+  /** Questions the student marked to check again. Tests saved before this was added have none. */
+  flagged?: number[];
   current: number;
   secondsLeft: number;
   finished: boolean;
@@ -105,7 +107,7 @@ function newSession(
 }
 
 export function startTest(
-  kind: "readiness" | "practice",
+  kind: "readiness" | "practice" | "mock",
   bank: Bank,
   asks: readonly Ask[],
   minutes: number,
@@ -181,4 +183,18 @@ export function subjectScores(result: Result) {
     const total = own.reduce((sum, topic) => sum + topic.total, 0);
     return { subject, right, total, percent: percent(right, total) };
   });
+}
+
+/** The full exam: Use of English and three other subjects, 180 questions in two hours. */
+export const MOCK_MINUTES = 120;
+
+/** Where each subject starts and ends in a test that keeps its subjects together. */
+export function subjectParts(items: readonly TestItem[]) {
+  const parts: { subject: string; from: number; to: number }[] = [];
+  items.forEach(({ subject }, index) => {
+    const part = parts.at(-1);
+    if (part?.subject === subject) part.to = index;
+    else parts.push({ subject, from: index, to: index });
+  });
+  return parts;
 }

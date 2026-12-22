@@ -9,6 +9,7 @@ export const site = {
   studentLabel: "Join as a student",
   mentorLabel: "Apply to be a mentor",
   loginLabel: "Log in",
+  mockLabel: "Take a mock exam",
   /** Shown in the FAQs. Replace this once the price is decided. */
   cost: "[TO CONFIRM]",
   syllabusUrl: "https://ibass.jamb.gov.ng/e-syllabus",
