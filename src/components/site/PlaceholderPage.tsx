@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { site } from "@/lib/site";
 
 import { buttonClass } from "./buttons";
-import { Logo } from "./Logo";
+import { Wordmark } from "./Logo";
 import { SiteFooter } from "./SiteFooter";
 
 /** A plain holding page for parts of the site that are not built yet. */
@@ -22,8 +22,12 @@ export function PlaceholderPage({
     <div className="flex min-h-screen flex-col">
       <header className="border-b bg-background">
         <div className="mx-auto flex h-20 max-w-6xl items-center px-4 sm:px-6">
-          <Link to="/" className="rounded-md" aria-label={`${site.shortName} home`}>
-            <Logo eager />
+          <Link
+            to="/"
+            className="rounded-md"
+            aria-label={`${site.name} ${site.byline.toLowerCase()}, home`}
+          >
+            <Wordmark />
           </Link>
         </div>
       </header>

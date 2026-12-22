@@ -7,8 +7,9 @@ import { currentWeek, weekTopics } from "@/lib/study/plan";
 import { startQuiz } from "@/lib/study/session";
 import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { useStudy } from "@/lib/study/store";
+import { site } from "@/lib/site";
 
-const title = "Weekly quiz | Opportunities Unlock JAMB Mentorship";
+const title = `Weekly quiz | ${site.name}`;
 const description = "A short quiz on the topics in your study plan this week.";
 
 export const Route = createFileRoute("/weekly-quiz/$week")({

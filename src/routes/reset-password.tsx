@@ -7,8 +7,9 @@ import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "@/lib/account/details";
 import { useAccount } from "@/lib/account/use-account";
+import { site } from "@/lib/site";
 
-const title = "Choose a new password | Opportunities Unlock JAMB Mentorship";
+const title = `Choose a new password | ${site.name}`;
 const description = "Choose a new password for your account.";
 
 export const Route = createFileRoute("/reset-password")({

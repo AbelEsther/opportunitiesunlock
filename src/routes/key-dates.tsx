@@ -6,8 +6,9 @@ import { OfficialLink } from "@/components/site/OfficialLink";
 import { TextPage } from "@/components/site/TextPage";
 import { countdown, datesSource, dateText, keyDates } from "@/lib/jamb/dates";
 import { cn } from "@/lib/utils";
+import { site } from "@/lib/site";
 
-const title = "Key dates | Opportunities Unlock JAMB Mentorship";
+const title = `Key dates | ${site.name}`;
 const description =
   "JAMB 2027 registration, mock exam, main exam and results dates, with countdowns.";
 

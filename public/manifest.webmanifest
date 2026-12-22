@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Opportunities Unlock JAMB Mentorship",
-  "short_name": "Opportunities",
+  "name": "UnlockJAMB by Opportunities Unlock",
+  "short_name": "UnlockJAMB",
   "description": "JAMB practice, a study plan and a study tutor.",
   "lang": "en-GB",
   "start_url": "/practice",

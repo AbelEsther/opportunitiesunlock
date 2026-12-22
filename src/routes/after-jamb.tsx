@@ -2,8 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { OfficialLink } from "@/components/site/OfficialLink";
 import { TextPage } from "@/components/site/TextPage";
+import { site } from "@/lib/site";
 
-const title = "After JAMB | Opportunities Unlock JAMB Mentorship";
+const title = `After JAMB | ${site.name}`;
 const description =
   "How to check your result, prepare for screening, change your course and follow your admission.";
 
@@ -38,7 +39,7 @@ function AfterJamb() {
         <p className="font-bold">Protect yourself from fake agents</p>
         <p className="mt-2">
           Nobody can sell you a higher score or a place. Never share your JAMB password or PIN with
-          anyone, including a mentor or anyone from {"Opportunities Unlock"}.
+          anyone, including a mentor or anyone from {site.name}.
         </p>
       </div>
 

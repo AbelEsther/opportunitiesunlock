@@ -7,7 +7,7 @@ import { ExplanationView } from "@/components/tutor/ExplanationView";
 import { site } from "@/lib/site";
 import { deleteNote, useStudy } from "@/lib/study/store";
 
-const title = "My Notes | Opportunities Unlock JAMB Mentorship";
+const title = `My Notes | ${site.name}`;
 const description = "Explanations you saved from the Study Tutor, ready to read without internet.";
 
 export const Route = createFileRoute("/my-notes")({

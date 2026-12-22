@@ -32,7 +32,7 @@ import { changeSlot, useStudy, type StudyState } from "@/lib/study/store";
 import { findSubject } from "@/lib/study/subjects";
 import { cn } from "@/lib/utils";
 
-const title = "Study plan | Opportunities Unlock JAMB Mentorship";
+const title = `Study plan | ${site.name}`;
 const description = "Your weekly JAMB study plan and timetable, built from your readiness test.";
 
 export const Route = createFileRoute("/study-plan")({

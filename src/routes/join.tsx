@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "@/lib/account/details";
 import { site } from "@/lib/site";
 
-const title = "Join as a student | Opportunities Unlock JAMB Mentorship";
+const title = `Join as a student | ${site.name}`;
 const description = "Create a free student account to use the Study Tutor.";
 
 export const Route = createFileRoute("/join")({
@@ -122,6 +122,12 @@ function JoinPage() {
           Have an account?{" "}
           <Link to="/login" search={mentor ? { as: "mentor" } : {}} className={linkClass}>
             {site.loginLabel}
+          </Link>
+        </p>
+        <p>
+          {mentor ? "Not a mentor? " : "Not a student? "}
+          <Link to="/account" className={linkClass}>
+            See every type of account
           </Link>
         </p>
         {mentor ? null : (

@@ -10,8 +10,9 @@ import { jambSubjects } from "@/lib/account/details";
 import { approvedCourses, checkCourse, type CourseResult } from "@/lib/jamb/courses";
 import { saveCourse, useStudy } from "@/lib/study/store";
 import { ENGLISH } from "@/lib/study/subjects";
+import { site } from "@/lib/site";
 
-const title = "Course and subject checker | Opportunities Unlock JAMB Mentorship";
+const title = `Course and subject checker | ${site.name}`;
 const description = "Check whether your JAMB subjects fit the course and university you want.";
 
 export const Route = createFileRoute("/course-checker")({

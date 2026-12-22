@@ -66,7 +66,7 @@ export function Impact({ data }: { data: AdminData }) {
           ))}
         </SelectField>
       </div>
-      <h2 className="mt-10 text-2xl font-bold">{site.shortName} impact summary</h2>
+      <h2 className="mt-10 text-2xl font-bold">{site.name} impact summary</h2>
       <p className="mt-1 text-muted-foreground">
         {about}. Report made on {today}.
       </p>

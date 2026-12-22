@@ -6,8 +6,9 @@ import { buttonClass } from "@/components/site/buttons";
 import { OfficialLink } from "@/components/site/OfficialLink";
 import { TextPage } from "@/components/site/TextPage";
 import { readingText } from "@/lib/jamb/reading-text";
+import { site } from "@/lib/site";
 
-const title = `${readingText.title}: JAMB ${readingText.year} reading text | Opportunities Unlock`;
+const title = `${readingText.title}: JAMB ${readingText.year} reading text | ${site.name}`;
 const description = `The JAMB ${readingText.year} reading text for Use of English is ${readingText.title} by ${readingText.author}. How to get it and how to read it well.`;
 
 export const Route = createFileRoute("/reading-text")({

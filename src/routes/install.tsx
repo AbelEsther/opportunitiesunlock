@@ -10,9 +10,8 @@ import { useInstall, useOnline } from "@/lib/app/use-app";
 import { site } from "@/lib/site";
 import { useStudy, type StudyState } from "@/lib/study/store";
 
-const title = "Install the app | Opportunities Unlock JAMB Mentorship";
-const description =
-  "Put Opportunities Unlock on your phone or computer, and study without internet.";
+const title = `Install the app | ${site.name}`;
+const description = `Put ${site.name} on your phone or computer, and study without internet.`;
 
 export const Route = createFileRoute("/install")({
   head: () => ({

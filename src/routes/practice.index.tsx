@@ -22,7 +22,7 @@ import { percent, type Result } from "@/lib/study/session";
 import { deleteStudy, latestReadiness, useStudy, type StudyState } from "@/lib/study/store";
 import { subjects } from "@/lib/study/subjects";
 
-const title = "Practice | Opportunities Unlock JAMB Mentorship";
+const title = `Practice | ${site.name}`;
 const description =
   "Timed JAMB-style practice: 60 questions in Use of English and 40 in every other subject.";
 

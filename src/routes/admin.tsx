@@ -8,9 +8,10 @@ import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAdminData } from "@/lib/account/admin";
 import { useAccount } from "@/lib/account/use-account";
 import { cn } from "@/lib/utils";
+import { site } from "@/lib/site";
 
-const title = "Admin | Opportunities Unlock JAMB Mentorship";
-const description = "For Opportunities Unlock administrators.";
+const title = `Admin | ${site.name}`;
+const description = `For ${site.name} administrators.`;
 
 export const Route = createFileRoute("/admin")({
   head: () => ({

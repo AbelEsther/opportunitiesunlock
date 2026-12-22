@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TextPage } from "@/components/site/TextPage";
 import { site } from "@/lib/site";
 
-const title = "Contact | Opportunities Unlock JAMB Mentorship";
+const title = `Contact | ${site.name}`;
 const description = "How to report a mistake, raise a concern or ask us a question.";
 
 export const Route = createFileRoute("/contact")({
@@ -38,7 +38,7 @@ const reasons = [
   },
   {
     title: "Something else",
-    subject: "Question for Opportunities Unlock",
+    subject: `Question about ${site.name}`,
     text: "This includes asking for a copy of your information, or asking us to correct or delete it.",
   },
 ] as const;

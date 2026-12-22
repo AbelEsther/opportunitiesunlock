@@ -6,7 +6,7 @@ import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAccount } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 
-const title = "Apply to be a mentor | Opportunities Unlock JAMB Mentorship";
+const title = `Apply to be a mentor | ${site.name}`;
 const description = "Help a student in Nigeria prepare for JAMB. Apply to be a mentor.";
 
 export const Route = createFileRoute("/become-a-mentor")({

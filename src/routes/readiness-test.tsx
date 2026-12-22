@@ -6,8 +6,9 @@ import { TestPage } from "@/components/study/TestPage";
 import { startTest } from "@/lib/study/session";
 import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { useStudy } from "@/lib/study/store";
+import { site } from "@/lib/site";
 
-const title = "Readiness test | Opportunities Unlock JAMB Mentorship";
+const title = `Readiness test | ${site.name}`;
 const description =
   "Forty questions in your four JAMB subjects, to show where you stand and build your study plan.";
 

@@ -8,6 +8,7 @@ import { startTest } from "@/lib/study/session";
 import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { useStudy } from "@/lib/study/store";
 import { ENGLISH, findBySlug } from "@/lib/study/subjects";
+import { site } from "@/lib/site";
 
 export const Route = createFileRoute("/practice/$subject")({
   loader: ({ params }) => {
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/practice/$subject")({
   },
   head: ({ loaderData }) => {
     const name = loaderData?.name ?? "Subject";
-    const title = `${name} practice | Opportunities Unlock JAMB Mentorship`;
+    const title = `${name} practice | ${site.name}`;
     const description = `Timed ${name} practice with as many questions as the real JAMB paper.`;
     return {
       meta: [

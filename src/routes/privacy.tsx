@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { TextPage } from "@/components/site/TextPage";
 import { site } from "@/lib/site";
 
-const title = "Privacy | Opportunities Unlock JAMB Mentorship";
+const title = `Privacy | ${site.name}`;
 const description =
   "What we save when you use the site, where it is kept, and the choices you have.";
 
@@ -25,7 +25,8 @@ function PrivacyPage() {
   return (
     <TextPage title="Privacy" note="Last updated 22 December 2026.">
       <p>
-        This page explains what {site.shortName} saves about you, why, and what you can do about it.
+        {site.name} is run by {site.owner}. This page explains what it saves about you, why, and
+        what you can do about it.
       </p>
 
       <h2>What stays on your device</h2>

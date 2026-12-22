@@ -9,8 +9,9 @@ import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { toDay, type Confidence, type Setup } from "@/lib/study/plan";
 import { saveSetup, useStudy, type StudyState } from "@/lib/study/store";
 import { ENGLISH, subjects } from "@/lib/study/subjects";
+import { site } from "@/lib/site";
 
-const title = "Get started | Opportunities Unlock JAMB Mentorship";
+const title = `Get started | ${site.name}`;
 const description =
   "Choose your JAMB subjects and study times, then take a 40-question readiness test.";
 

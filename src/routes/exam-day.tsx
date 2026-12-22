@@ -4,8 +4,9 @@ import { Printer } from "lucide-react";
 import { buttonClass } from "@/components/site/buttons";
 import { OfficialLink } from "@/components/site/OfficialLink";
 import { TextPage } from "@/components/site/TextPage";
+import { site } from "@/lib/site";
 
-const title = "Exam-day guide | Opportunities Unlock JAMB Mentorship";
+const title = `Exam-day guide | ${site.name}`;
 const description = "What to do before and on your JAMB exam day, with a checklist to print.";
 
 export const Route = createFileRoute("/exam-day")({
@@ -23,13 +24,13 @@ export const Route = createFileRoute("/exam-day")({
 });
 
 const checklist = [
-  "I have my printed JAMB exam slip",
+  "I have my printed JAMB exam slip, and a copy to keep",
   "I know my exam date, time and centre",
   "I have visited the centre, or know how to get there",
   "I have planned my transport and a second way to get there",
   "I know when I need to leave home",
   "I have read JAMB’s latest list of what I can bring",
-  "I will leave my phone, watch and calculator at home",
+  "I will leave my watch, phone, electronic devices, pens and bag at home",
   "Someone at home knows where I am going",
   "I have eaten and slept well",
 ] as const;
@@ -64,18 +65,35 @@ function ExamDay() {
         <h2>What to bring</h2>
         <ul>
           <li>
-            <strong>Your printed JAMB exam slip.</strong> You need it to enter the exam. Print a
-            spare copy too.
+            <strong>Your printed JAMB exam slip.</strong> You need it to enter the exam. Keep a copy
+            too, in case you need to look something up later.
           </li>
         </ul>
         <p>Read your slip carefully, in case JAMB asks you to bring anything else.</p>
 
         <h2>What not to bring</h2>
+        <p>Do not bring any of these to the examination centre:</p>
+        <ul>
+          <li>
+            <strong>Wristwatch</strong>
+          </li>
+          <li>
+            <strong>Mobile phone</strong>
+          </li>
+          <li>
+            <strong>Electronic devices</strong>, such as calculators, earpieces, cameras, storage
+            devices, smart glasses and smart rings
+          </li>
+          <li>
+            <strong>Pen or biro</strong>
+          </li>
+          <li>
+            <strong>Bag</strong>
+          </li>
+        </ul>
         <p>
-          Lists published for 2026 included phones, wristwatches, calculators, pens, books and
-          paper, earpieces, cameras, storage devices, smart glasses and rings, jewellery, bank cards
-          and purses. Treat all of these as not allowed. The 2027 list is{" "}
-          <strong>[TO CONFIRM]</strong>.
+          Lists published for 2026 also included books and paper, jewellery, bank cards and purses.
+          Leave those at home too.
         </p>
         <p>
           Check the current rules on{" "}
@@ -83,6 +101,21 @@ function ExamDay() {
           your exam. If you use glasses, a hearing aid, medicine or anything else you need for your
           health, ask JAMB about it well before the day.
         </p>
+
+        <h2>Rules to know</h2>
+        <ul>
+          <li>
+            <strong>Fingerprint check:</strong> it is compulsory at the centre.
+          </li>
+          <li>
+            <strong>Missing your exam:</strong> if you do not sit it on the date, at the time and at
+            the centre on your slip, you will be marked absent and lose the right to sit it.
+          </li>
+          <li>
+            <strong>Subjects:</strong> you cannot change your subjects at the centre. If one is
+            wrong on your slip, contact JAMB before the day.
+          </li>
+        </ul>
 
         <h2>At the centre</h2>
         <ul>

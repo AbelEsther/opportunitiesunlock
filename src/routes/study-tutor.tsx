@@ -14,7 +14,7 @@ import { useStudy, type StudyState } from "@/lib/study/store";
 import { DAILY_LIMIT } from "@/lib/tutor/schema";
 import { tutorSubjects } from "@/lib/tutor/topics";
 
-const title = "Study Tutor | Opportunities Unlock JAMB Mentorship";
+const title = `Study Tutor | ${site.name}`;
 const description =
   "Choose a JAMB topic or add your own notes, and have it explained in a way that suits you.";
 

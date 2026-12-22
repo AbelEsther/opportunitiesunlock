@@ -2,7 +2,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { CircleUser } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
-import { Logo } from "@/components/site/Logo";
+import { Wordmark } from "@/components/site/Logo";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { offlineIsOld, saveForOffline } from "@/lib/app/offline";
 import { useOnline } from "@/lib/app/use-app";
@@ -11,7 +11,9 @@ import { useIsSaved, useStudy } from "@/lib/study/store";
 import { cn } from "@/lib/utils";
 
 const linkClass =
-  "inline-flex min-h-11 items-center rounded-full px-3 font-semibold hover:bg-secondary sm:px-5";
+  "inline-flex min-h-11 items-center rounded-full px-3 font-semibold hover:bg-secondary sm:px-4";
+/** Closer together on phones, so that all four links fit on one line. */
+const navClass = cn(linkClass, "whitespace-nowrap px-1.5 text-[0.9375rem] sm:text-base");
 const activeProps = { className: "bg-deep text-deep-foreground hover:bg-deep" };
 
 /** Keeps a saved offline copy up to date after the site, the subjects or the week changes. */
@@ -47,8 +49,12 @@ export function StudyPage({
     <div className="flex min-h-screen flex-col">
       <header className="border-b bg-background print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 py-2 sm:px-6 md:h-20 md:flex-nowrap md:py-0">
-          <Link to="/" className="shrink-0 rounded-md" aria-label={`${site.shortName} home`}>
-            <Logo eager className="h-12 sm:h-14" />
+          <Link
+            to="/"
+            className="shrink-0 rounded-md"
+            aria-label={`${site.name} ${site.byline.toLowerCase()}, home`}
+          >
+            <Wordmark />
           </Link>
           <Link
             to="/account"
@@ -60,15 +66,18 @@ export function StudyPage({
           </Link>
           <nav
             aria-label="Study"
-            className="-mx-1 flex w-full justify-between py-1 sm:justify-start md:ml-auto md:w-auto"
+            className="-mx-2 flex w-full flex-wrap justify-between py-1 sm:justify-start md:ml-auto md:w-auto"
           >
-            <Link to="/practice" className={linkClass} activeProps={activeProps}>
+            <Link to="/" className={navClass}>
+              {site.homeLabel}
+            </Link>
+            <Link to="/practice" className={navClass} activeProps={activeProps}>
               {site.practiceLabel}
             </Link>
-            <Link to="/study-plan" className={linkClass} activeProps={activeProps}>
+            <Link to="/study-plan" className={navClass} activeProps={activeProps}>
               {site.planLabel}
             </Link>
-            <Link to="/study-tutor" className={linkClass} activeProps={activeProps}>
+            <Link to="/study-tutor" className={navClass} activeProps={activeProps}>
               {site.tutorLabel}
             </Link>
           </nav>

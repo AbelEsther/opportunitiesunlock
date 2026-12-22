@@ -3,7 +3,7 @@ import { ExternalLink } from "lucide-react";
 
 import { site } from "@/lib/site";
 
-import { Logo } from "./Logo";
+import { Logo, Wordmark } from "./Logo";
 
 const linkClass = "rounded underline-offset-4 hover:underline";
 
@@ -12,10 +12,10 @@ export function SiteFooter() {
     <footer className="border-t bg-background print:hidden">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-24 pt-12 sm:grid-cols-2 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr] md:items-start">
         <div className="sm:col-span-2 md:col-span-1">
-          <Logo />
-          <p className="mt-4 max-w-md text-muted-foreground">
-            {site.name}. {site.independence}
-          </p>
+          <Wordmark />
+          <p className="mt-3 font-semibold">{site.tagline}</p>
+          <p className="mt-4 max-w-md text-muted-foreground">{site.independence}</p>
+          <Logo className="mt-6 h-12 md:h-12" />
         </div>
         <nav aria-label="Guides">
           <ul className="grid gap-3 font-medium">
@@ -51,6 +51,11 @@ export function SiteFooter() {
             <li>
               <Link to="/install" className={linkClass}>
                 {site.installLabel}
+              </Link>
+            </li>
+            <li>
+              <Link to="/for-schools" className={linkClass}>
+                {site.schoolsLabel}
               </Link>
             </li>
             <li>

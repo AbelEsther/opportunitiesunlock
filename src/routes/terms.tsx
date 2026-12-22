@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { TextPage } from "@/components/site/TextPage";
 import { site } from "@/lib/site";
 
-const title = "Terms | Opportunities Unlock JAMB Mentorship";
+const title = `Terms | ${site.name}`;
 const description = "The rules for using the site, for students and for mentors.";
 
 export const Route = createFileRoute("/terms")({
@@ -27,8 +27,12 @@ function TermsPage() {
 
       <h2>What we offer</h2>
       <p>
-        {site.shortName} offers practice questions, study plans and mentoring to help students
-        prepare for JAMB. {site.independence}
+        {site.name} offers practice questions, study plans and mentoring to help students prepare
+        for JAMB. {site.independence}
+      </p>
+      <p>
+        It is free for students. Schools pay to use it with their own students and teachers, on
+        terms we agree with each school.
       </p>
 
       <h2>What we cannot promise</h2>

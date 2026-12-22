@@ -16,6 +16,7 @@ import { startApp } from "@/lib/app/use-app";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { site } from "@/lib/site";
 
 function NotFoundComponent() {
   return (
@@ -85,13 +86,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Opportunities Unlock JAMB Mentorship" },
+      { title: site.name },
       {
         name: "description",
         content:
           "JAMB preparation for Nigerian students: a personal study plan, practice and a real mentor.",
       },
-      { property: "og:title", content: "Opportunities Unlock JAMB Mentorship" },
+      { property: "og:title", content: site.name },
       {
         property: "og:description",
         content:
@@ -100,7 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#ffffff" },
-      { name: "apple-mobile-web-app-title", content: "Opportunities" },
+      { name: "apple-mobile-web-app-title", content: site.name },
     ],
     links: [
       {

@@ -9,8 +9,9 @@ import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { MOCK_MINUTES, startTest } from "@/lib/study/session";
 import { removeSession, useStudy, type StudyState } from "@/lib/study/store";
 import { ENGLISH, findSubject, subjects } from "@/lib/study/subjects";
+import { site } from "@/lib/site";
 
-const title = "Mock exam | Opportunities Unlock JAMB Mentorship";
+const title = `Mock exam | ${site.name}`;
 const description =
   "A full JAMB-style mock exam: 180 questions in four subjects, with 2 hours on the clock.";
 

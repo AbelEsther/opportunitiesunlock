@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { resourceLinks, site } from "@/lib/site";
 
 import { buttonClass } from "./buttons";
-import { Logo } from "./Logo";
+import { Wordmark } from "./Logo";
 
-const wideLink = "rounded-full px-2.5 py-2 font-medium hover:bg-secondary xl:px-4";
+const wideLink =
+  "whitespace-nowrap rounded-full px-1.5 py-2 font-medium hover:bg-secondary xl:px-3.5";
 const phoneLink = "block rounded-lg px-3 py-3 text-lg font-medium hover:bg-secondary";
 
 /** The Resources button and its list on wide screens. */
@@ -97,8 +98,12 @@ export function SiteHeader() {
         Skip to content
       </a>
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
-        <Link to="/" className="shrink-0 rounded-md" aria-label={`${site.shortName} home`}>
-          <Logo eager />
+        <Link
+          to="/"
+          className="shrink-0 rounded-md"
+          aria-label={`${site.name} ${site.byline.toLowerCase()}, home`}
+        >
+          <Wordmark />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
@@ -115,13 +120,25 @@ export function SiteHeader() {
           <a href="/#for-mentors" className={wideLink}>
             {site.mentorsLabel}
           </a>
+          <Link to="/for-schools" className={wideLink}>
+            {site.schoolsLabel}
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link to="/login" className={buttonClass("ghost", "hidden min-h-11 px-4 sm:inline-flex")}>
+          <Link
+            to="/login"
+            className={buttonClass(
+              "ghost",
+              "hidden min-h-11 whitespace-nowrap px-3 sm:inline-flex xl:px-4",
+            )}
+          >
             {site.loginLabel}
           </Link>
-          <Link to="/join" className={buttonClass("cta", "header-join min-h-11 px-4 sm:px-5")}>
+          <Link
+            to="/join"
+            className={buttonClass("cta", "header-join min-h-11 whitespace-nowrap px-4 xl:px-5")}
+          >
             {site.joinLabel}
           </Link>
           <button
@@ -193,6 +210,11 @@ export function SiteHeader() {
               <a href="/#for-mentors" onClick={close} className={phoneLink}>
                 {site.mentorsLabel}
               </a>
+            </li>
+            <li>
+              <Link to="/for-schools" onClick={close} className={phoneLink}>
+                {site.schoolsLabel}
+              </Link>
             </li>
             <li className="mt-2 border-t pt-2 sm:hidden">
               <Link to="/join" onClick={close} className={phoneLink}>

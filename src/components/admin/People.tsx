@@ -248,10 +248,10 @@ function Consent({
   guardian: ReturnType<AdminData["guardians"]["get"]>;
 }) {
   const { busy, error, run } = useAction();
-  const subject = `Your consent for ${student.preferred_name} to use ${site.shortName}`;
+  const subject = `Your consent for ${student.preferred_name} to use ${site.name}`;
   const body = `Dear ${guardian?.guardian_name ?? ""},
 
-${student.full_name} has joined ${site.name}, a website that helps students prepare for JAMB, and gave us your name as their parent or guardian.
+${student.full_name} has joined ${site.name}, a website run by ${site.owner} that helps students prepare for JAMB, and gave us your name as their parent or guardian.
 
 Because they are under 18, we need your consent before they can:
 - use the Study Tutor, which is an AI that explains school topics

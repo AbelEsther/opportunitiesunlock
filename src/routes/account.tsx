@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 
+import { AccountTypes } from "@/components/account/AccountTypes";
 import { MentorHome } from "@/components/account/MentorHome";
 import { StudentDetails } from "@/components/account/StudentDetails";
 import { buttonClass } from "@/components/site/buttons";
@@ -9,8 +10,9 @@ import { useAccount, type Account } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 import { setLesson, useStudy } from "@/lib/study/store";
 
-const title = "Your account | Opportunities Unlock JAMB Mentorship";
-const description = "Your student account details.";
+const title = `Your account | ${site.name}`;
+const description =
+  "Create or log in to a student, mentor or school account, and see what each one includes.";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
@@ -37,7 +39,14 @@ function AccountPage() {
           ? "Finish your account"
           : "Your account";
   return (
-    <StudyPage title={title}>
+    <StudyPage
+      title={title}
+      intro={
+        account.status === "signed-out"
+          ? "Choose the account that fits you. Create one, or log in if you have one already."
+          : undefined
+      }
+    >
       {"admin" in account && account.admin ? (
         <Link to="/admin" className={buttonClass("cta", "mb-10")}>
           Open the admin pages
@@ -55,16 +64,7 @@ function Body({ account }: { account: Account }) {
     case "loading":
       return <Loading />;
     case "signed-out":
-      return (
-        <div className="flex flex-wrap gap-3">
-          <Link to="/login" className={buttonClass("cta")}>
-            {site.loginLabel}
-          </Link>
-          <Link to="/join" className={buttonClass("outline")}>
-            Create a student account
-          </Link>
-        </div>
-      );
+      return <AccountTypes />;
     case "unreachable":
       return (
         <div>
@@ -85,6 +85,14 @@ function Body({ account }: { account: Account }) {
             >
               Go to the mentor application
             </Link>
+            . Asking for your school?{" "}
+            <Link
+              to="/for-schools"
+              className="font-semibold text-primary underline underline-offset-4"
+            >
+              Go to {site.schoolsLabel}
+            </Link>
+            .
           </p>
           <StudentDetails chosen={study.setup?.subjects ?? []} />
         </>

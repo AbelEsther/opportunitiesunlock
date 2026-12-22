@@ -6,8 +6,9 @@ import { buttonClass } from "@/components/site/buttons";
 import { StudyPage } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "@/lib/account/details";
+import { site } from "@/lib/site";
 
-const title = "Reset your password | Opportunities Unlock JAMB Mentorship";
+const title = `Reset your password | ${site.name}`;
 const description = "Get a link to choose a new password.";
 
 export const Route = createFileRoute("/forgot-password")({

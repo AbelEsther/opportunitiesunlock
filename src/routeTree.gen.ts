@@ -17,6 +17,7 @@ import { Route as BecomeAMentorRouteImport } from './routes/become-a-mentor'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CourseCheckerRouteImport } from './routes/course-checker'
 import { Route as ExamDayRouteImport } from './routes/exam-day'
+import { Route as ForSchoolsRouteImport } from './routes/for-schools'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GetStartedRouteImport } from './routes/get-started'
 import { Route as InstallRouteImport } from './routes/install'
@@ -74,6 +75,11 @@ const CourseCheckerRoute = CourseCheckerRouteImport.update({
 const ExamDayRoute = ExamDayRouteImport.update({
   id: '/exam-day',
   path: '/exam-day',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForSchoolsRoute = ForSchoolsRouteImport.update({
+  id: '/for-schools',
+  path: '/for-schools',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -176,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/course-checker': typeof CourseCheckerRoute
   '/exam-day': typeof ExamDayRoute
+  '/for-schools': typeof ForSchoolsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/get-started': typeof GetStartedRoute
   '/install': typeof InstallRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/course-checker': typeof CourseCheckerRoute
   '/exam-day': typeof ExamDayRoute
+  '/for-schools': typeof ForSchoolsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/get-started': typeof GetStartedRoute
   '/install': typeof InstallRoute
@@ -233,6 +241,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/course-checker': typeof CourseCheckerRoute
   '/exam-day': typeof ExamDayRoute
+  '/for-schools': typeof ForSchoolsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/get-started': typeof GetStartedRoute
   '/install': typeof InstallRoute
@@ -263,6 +272,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/course-checker'
     | '/exam-day'
+    | '/for-schools'
     | '/forgot-password'
     | '/get-started'
     | '/install'
@@ -291,6 +301,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/course-checker'
     | '/exam-day'
+    | '/for-schools'
     | '/forgot-password'
     | '/get-started'
     | '/install'
@@ -319,6 +330,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/course-checker'
     | '/exam-day'
+    | '/for-schools'
     | '/forgot-password'
     | '/get-started'
     | '/install'
@@ -348,6 +360,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   CourseCheckerRoute: typeof CourseCheckerRoute
   ExamDayRoute: typeof ExamDayRoute
+  ForSchoolsRoute: typeof ForSchoolsRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GetStartedRoute: typeof GetStartedRoute
   InstallRoute: typeof InstallRoute
@@ -424,6 +437,13 @@ declare module '@tanstack/react-router' {
       path: '/exam-day'
       fullPath: '/exam-day'
       preLoaderRoute: typeof ExamDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/for-schools': {
+      id: '/for-schools'
+      path: '/for-schools'
+      fullPath: '/for-schools'
+      preLoaderRoute: typeof ForSchoolsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -564,6 +584,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   CourseCheckerRoute: CourseCheckerRoute,
   ExamDayRoute: ExamDayRoute,
+  ForSchoolsRoute: ForSchoolsRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   GetStartedRoute: GetStartedRoute,
   InstallRoute: InstallRoute,

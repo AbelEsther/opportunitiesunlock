@@ -2,20 +2,25 @@
  * Wording used in more than one place. Change a label here and it changes everywhere.
  */
 export const site = {
-  name: "Opportunities Unlock JAMB Mentorship",
-  shortName: "Opportunities Unlock",
+  name: "UnlockJAMB",
+  tagline: "Study smarter. Practise confidently.",
+  /** Always shown under the name, so nobody takes this for an official JAMB website. */
+  owner: "Opportunities Unlock",
+  byline: "By Opportunities Unlock",
   /** Header and closing button. Change this if joining stops being free. */
   joinLabel: "Join free",
   studentLabel: "Join as a student",
   mentorLabel: "Apply to be a mentor",
   loginLabel: "Log in",
   mockLabel: "Take a mock exam",
-  /** Shown in the FAQs. Replace this once the price is decided. */
-  cost: "[TO CONFIRM]",
+  schoolLabel: "Set up a school account",
+  /** Shown in the FAQs. */
+  cost: "It is free for students. Schools pay to use it with their own students and teachers. Contact us for a price.",
   syllabusUrl: "https://ibass.jamb.gov.ng/e-syllabus",
   homeLabel: "Home",
   resourcesLabel: "Resources",
   mentorsLabel: "For mentors",
+  schoolsLabel: "For schools",
   practiceLabel: "Practice",
   planLabel: "Study plan",
   tutorLabel: "Study Tutor",
@@ -23,7 +28,8 @@ export const site = {
   readinessLabel: "Take the readiness test",
   /** Shown on the Contact and Privacy pages. Leave empty until there is an address to publish. */
   contactEmail: "opportunitiesunlock@gmail.com",
-  independence: "We are independent and are not part of JAMB.",
+  independence:
+    "UnlockJAMB is run by Opportunities Unlock. We are independent and are not part of JAMB.",
 } as const;
 
 /** The pages under "Resources" in the header menu. */

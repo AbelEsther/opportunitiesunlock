@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/accordion";
 import { site } from "@/lib/site";
 
-const title = "Opportunities Unlock JAMB Mentorship | Study plan, practice and a mentor";
+const title = `${site.name} | ${site.tagline}`;
 const description =
   "Find out where you stand, follow a study plan made for you, and prepare for JAMB with a mentor beside you.";
 
@@ -135,7 +135,7 @@ function Hero() {
     <section className="overflow-hidden bg-tint">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-0 pt-12 sm:px-6 md:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8 lg:pt-20">
         <div className="lg:pb-20">
-          <Eyebrow>JAMB mentorship</Eyebrow>
+          <Eyebrow>{site.tagline}</Eyebrow>
           <h1 className="text-[2.75rem] font-extrabold sm:text-6xl lg:text-7xl">
             Your place at university starts here.
           </h1>
