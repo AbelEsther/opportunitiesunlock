@@ -121,7 +121,8 @@ export function RoleNote({ role, what }: { role: LiveLists["role"]; what: string
     return (
       <div className="max-w-2xl text-lg">
         <p>
-          Log in to see your {what}. Only students who are invited can open them, and it is free.
+          Log in to see your {what}. You need a free account, and only invited students can open
+          them.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link to="/login" className={buttonClass("cta")}>
@@ -190,7 +191,7 @@ export function LiveNotices() {
           <li key={item.id} className="py-2.5 font-semibold">
             {item.text}{" "}
             <Link
-              to={item.to === "class" ? "/live-classes/$id" : "/quizzes/$id"}
+              to={item.to === "class" ? "/live-classes/$id" : "/live-quizzes/$id"}
               params={{ id: item.item }}
               className={textLink}
             >

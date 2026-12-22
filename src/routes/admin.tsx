@@ -65,7 +65,7 @@ function AdminPage() {
             <Link to="/live-classes/host" className={buttonClass("cta")}>
               Schedule a class
             </Link>
-            <Link to="/quizzes/host" className={buttonClass("cta")}>
+            <Link to="/live-quizzes/host" className={buttonClass("cta")}>
               Create a live quiz
             </Link>
           </div>

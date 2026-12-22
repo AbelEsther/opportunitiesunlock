@@ -1,12 +1,13 @@
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { CircleUser } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
+import { DropMenu } from "@/components/site/DropMenu";
 import { Wordmark } from "@/components/site/Logo";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { offlineIsOld, saveForOffline } from "@/lib/app/offline";
 import { useOnline } from "@/lib/app/use-app";
-import { site } from "@/lib/site";
+import { site, tutorLinks } from "@/lib/site";
 import { useIsSaved, useStudy } from "@/lib/study/store";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +48,9 @@ export function StudyPage({
 }) {
   const saved = useIsSaved();
   const online = useOnline();
+  const inTutor = useRouterState({
+    select: ({ location }) => tutorLinks.some(({ to }) => location.pathname.startsWith(to)),
+  });
   useFreshOfflineCopy(online);
   return (
     <div className="flex min-h-screen flex-col">
@@ -86,9 +90,12 @@ export function StudyPage({
             <Link to="/study-plan" className={navClass} activeProps={activeProps}>
               {site.planLabel}
             </Link>
-            <Link to="/study-tutor" className={navClass} activeProps={activeProps}>
-              {site.tutorLabel}
-            </Link>
+            <DropMenu
+              right
+              label={site.tutorLabel}
+              links={tutorLinks}
+              className={cn(navClass, "w-full", inTutor && activeProps.className)}
+            />
           </nav>
         </div>
         {online ? null : (

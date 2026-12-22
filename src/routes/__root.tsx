@@ -11,8 +11,9 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { AccessibilityPanel } from "@/components/site/AccessibilityPanel";
+import { InstallBar } from "@/components/site/InstallBar";
 import { displayScript } from "@/lib/app/display";
-import { startApp } from "@/lib/app/use-app";
+import { installScript, startApp } from "@/lib/app/use-app";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -129,7 +130,7 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en-GB" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: displayScript }} />
+        <script dangerouslySetInnerHTML={{ __html: displayScript + installScript }} />
         <HeadContent />
       </head>
       <body>
@@ -146,6 +147,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <InstallBar />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <AccessibilityPanel />

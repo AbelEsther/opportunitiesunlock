@@ -23,6 +23,7 @@ export const site = {
   schoolsLabel: "For schools",
   practiceLabel: "Practice",
   quizzesLabel: "Quizzes",
+  liveQuizzesLabel: "Live quizzes",
   classesLabel: "Live classes",
   planLabel: "Study plan",
   tutorLabel: "Study Tutor",
@@ -33,6 +34,12 @@ export const site = {
   independence:
     "UnlockJAMB is run by Opportunities Unlock. We are independent and are not part of JAMB.",
 } as const;
+
+/** The pages under "Study Tutor" in the menus. Both need an account. */
+export const tutorLinks = [
+  { label: site.tutorLabel, to: "/study-tutor" },
+  { label: site.liveQuizzesLabel, to: "/live-quizzes" },
+] as const;
 
 /** The pages under "Resources" in the header menu. */
 export const resourceLinks = [

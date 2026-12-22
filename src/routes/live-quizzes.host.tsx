@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { ListState } from "@/components/live/parts";
+import { ListState, RoleNote } from "@/components/live/parts";
 import { QuizForm } from "@/components/live/QuizForm";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
@@ -15,7 +15,7 @@ const text = (value: unknown) => (typeof value === "string" && value ? value : u
 const title = `Create a live quiz | ${site.name}`;
 const description = "For mentors and administrators: create a live quiz.";
 
-export const Route = createFileRoute("/quizzes/host")({
+export const Route = createFileRoute("/live-quizzes/host")({
   validateSearch: (search: Record<string, unknown>): Search => ({
     id: text(search["id"]),
     copy: text(search["copy"]),
@@ -47,7 +47,9 @@ function HostPage() {
   );
   return (
     <StudyPage title={search.id ? "Change this quiz" : "Create a live quiz"}>
-      {lists.status !== "ready" ? (
+      {lists.role === "visitor" ? (
+        <RoleNote role={lists.role} what="live quizzes" />
+      ) : lists.status !== "ready" ? (
         <ListState lists={lists} what="Live quizzes" />
       ) : !host || old.isError || people.isError ? (
         <div>
@@ -56,8 +58,8 @@ function HostPage() {
               ? "We could not open this quiz. Check your connection, then try again."
               : "Only approved mentors and administrators can create a live quiz."}
           </p>
-          <Link to="/quizzes" className={buttonClass("cta", "mt-6")}>
-            Go to quizzes
+          <Link to="/live-quizzes" className={buttonClass("cta", "mt-6")}>
+            Go to live quizzes
           </Link>
         </div>
       ) : !people.data || (from && !old.data) ? (

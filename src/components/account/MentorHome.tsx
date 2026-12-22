@@ -56,13 +56,13 @@ function Students({ id }: { id: string }) {
         <Link to="/live-classes/host" className={buttonClass("cta")}>
           Schedule a class
         </Link>
-        <Link to="/quizzes/host" className={buttonClass("cta")}>
+        <Link to="/live-quizzes/host" className={buttonClass("cta")}>
           Create a live quiz
         </Link>
         <Link to="/live-classes" className={buttonClass("outline")}>
           Your classes
         </Link>
-        <Link to="/quizzes" className={buttonClass("outline")}>
+        <Link to="/live-quizzes" className={buttonClass("outline")}>
           Your quizzes
         </Link>
       </div>

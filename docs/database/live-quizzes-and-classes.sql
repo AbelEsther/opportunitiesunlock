@@ -362,7 +362,7 @@ begin
   if v_old.status = 'published' then
     perform public.live_notify(
       array(select i.student_id from public.live_quizzes q, public.live_invited(q.id, q.audience, q.subject, q.host_id, q.by_ou, q.closes_at) i where q.id = v_id),
-      'Quiz changed: ' || (p ->> 'title') || '. It opens ' || public.live_wat(v_opens) || '.', '/quizzes/' || v_id);
+      'Quiz changed: ' || (p ->> 'title') || '. It opens ' || public.live_wat(v_opens) || '.', '/live-quizzes/' || v_id);
   end if;
   return v_id;
 end $$;
@@ -386,7 +386,7 @@ begin
     when 'paused' then 'Quiz paused: ' || q.title || '. We will tell you when it opens again.'
     else case when q.status = 'paused' then 'Quiz open again: ' else 'New quiz: ' end || q.title || '. It opens '
       || public.live_wat(q.opens_at) || ' and closes ' || public.live_wat(q.closes_at) || '.'
-  end, '/quizzes/' || p_id);
+  end, '/live-quizzes/' || p_id);
 end $$;
 
 -- The quizzes this person may see, without any questions.
@@ -569,13 +569,13 @@ begin
     update public.live_quizzes set feedback = v where id = p_id;
     if v is not null and q.closes_at <= now() then
       perform public.live_notify(array(select student_id from public.live_quiz_attempts where quiz_id = p_id),
-        'There is feedback on the quiz ' || q.title || '.', '/quizzes/' || p_id);
+        'There is feedback on the quiz ' || q.title || '.', '/live-quizzes/' || p_id);
     end if;
   else
     update public.live_quiz_attempts set feedback = v where quiz_id = p_id and student_id = p_student;
     if not found then raise exception 'NOT_FOUND'; end if;
     if v is not null and q.closes_at <= now() then
-      perform public.live_notify(array[p_student], 'You have feedback on the quiz ' || q.title || '.', '/quizzes/' || p_id);
+      perform public.live_notify(array[p_student], 'You have feedback on the quiz ' || q.title || '.', '/live-quizzes/' || p_id);
     end if;
   end if;
 end $$;
@@ -595,7 +595,7 @@ begin
     and public.live_quiz_score(q.questions, a.paper, a.answers) <> public.live_quiz_score(v_new, a.paper, a.answers));
   update public.live_quizzes set questions = v_new where id = p_id;
   if q.closes_at <= now() then
-    perform public.live_notify(v_users, 'We corrected an answer in the quiz ' || q.title || ', so your score has changed.', '/quizzes/' || p_id);
+    perform public.live_notify(v_users, 'We corrected an answer in the quiz ' || q.title || ', so your score has changed.', '/live-quizzes/' || p_id);
   end if;
   return cardinality(v_users);
 end $$;
@@ -876,7 +876,7 @@ begin
   if v_kind = 'question' and q.host_id is not null then v_users := v_users || q.host_id; end if;
   perform public.live_notify(v_users,
     case when v_kind = 'question' then 'A student thinks a quiz question is wrong: ' || q.title || '.' else 'Someone has reported a concern.' end,
-    case when v_kind = 'question' then '/quizzes/' || v_quiz else '/admin' end);
+    case when v_kind = 'question' then '/live-quizzes/' || v_quiz else '/admin' end);
 end $$;
 
 create or replace function public.live_list_reports(p_quiz uuid default null) returns jsonb

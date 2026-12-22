@@ -51,7 +51,7 @@ export function QuizList({ items, now }: { items: readonly LiveQuiz[]; now: numb
               </p>
             </div>
             <Link
-              to="/quizzes/$id"
+              to="/live-quizzes/$id"
               params={{ id: quiz.id }}
               aria-label={`${label}: ${quiz.title}`}
               className={buttonClass(take ? "cta" : "outline", "shrink-0 self-start sm:self-auto")}

@@ -70,14 +70,26 @@ export function QuizHost({ quiz, who }: { quiz: LiveQuiz; who: string }) {
             </button>
           ) : null}
           {data.status !== "cancelled" && phase !== "closed" ? (
-            <Link to="/quizzes/host" search={{ id: quiz.id }} className={buttonClass("outline")}>
+            <Link
+              to="/live-quizzes/host"
+              search={{ id: quiz.id }}
+              className={buttonClass("outline")}
+            >
               Edit
             </Link>
           ) : null}
-          <Link to="/quizzes/host" search={{ copy: quiz.id }} className={buttonClass("outline")}>
+          <Link
+            to="/live-quizzes/host"
+            search={{ copy: quiz.id }}
+            className={buttonClass("outline")}
+          >
             Duplicate
           </Link>
-          <Link to="/quizzes/host" search={{ week: quiz.id }} className={buttonClass("outline")}>
+          <Link
+            to="/live-quizzes/host"
+            search={{ week: quiz.id }}
+            className={buttonClass("outline")}
+          >
             Draft next week’s quiz
           </Link>
           {data.status === "published" && phase !== "closed" ? (

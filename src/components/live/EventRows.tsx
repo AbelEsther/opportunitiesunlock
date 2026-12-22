@@ -9,7 +9,7 @@ export function EventRows({ events }: { events: readonly LiveEvent[] }) {
       {events.map((event) => (
         <li key={event.id} className="py-3">
           <Link
-            to={event.kind === "class" ? "/live-classes/$id" : "/quizzes/$id"}
+            to={event.kind === "class" ? "/live-classes/$id" : "/live-quizzes/$id"}
             params={{ id: event.id }}
             className="break-words text-lg font-bold text-primary underline underline-offset-4"
           >

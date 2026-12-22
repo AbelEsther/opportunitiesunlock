@@ -80,7 +80,11 @@ export function ClassStudent({ item, quizzes }: { item: LiveClass; quizzes: read
               </Link>
             ) : null}
             {quiz ? (
-              <Link to="/quizzes/$id" params={{ id: quiz.id }} className={buttonClass("outline")}>
+              <Link
+                to="/live-quizzes/$id"
+                params={{ id: quiz.id }}
+                className={buttonClass("outline")}
+              >
                 Go to the quiz: {quiz.title}
               </Link>
             ) : null}

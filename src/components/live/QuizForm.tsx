@@ -91,7 +91,7 @@ export function QuizForm({
         },
       }),
     );
-    if (saved) void navigate({ to: "/quizzes/$id", params: { id: saved.value } });
+    if (saved) void navigate({ to: "/live-quizzes/$id", params: { id: saved.value } });
   };
 
   return (

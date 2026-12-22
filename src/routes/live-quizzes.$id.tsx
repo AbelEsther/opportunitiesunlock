@@ -13,7 +13,7 @@ import { site } from "@/lib/site";
 const title = `Live quiz | ${site.name}`;
 const description = "One live quiz: when it opens, and how to take it.";
 
-export const Route = createFileRoute("/quizzes/$id")({
+export const Route = createFileRoute("/live-quizzes/$id")({
   head: () => ({
     meta: [
       { title },
@@ -42,14 +42,16 @@ function QuizPage() {
           : undefined
       }
     >
-      {lists.status !== "ready" ? (
+      {lists.role === "visitor" ? (
+        <RoleNote role={lists.role} what="live quizzes" />
+      ) : lists.status !== "ready" ? (
         <ListState lists={lists} what="Live quizzes" />
       ) : lists.role !== "student" && !isHost(lists.role) ? (
         <RoleNote role={lists.role} what="live quizzes" />
       ) : !quiz ? (
         <div>
           <p className="text-lg">We could not find this quiz, or you are not invited to it.</p>
-          <Link to="/quizzes" className={buttonClass("cta", "mt-6")}>
+          <Link to="/live-quizzes" className={buttonClass("cta", "mt-6")}>
             See your quizzes
           </Link>
         </div>

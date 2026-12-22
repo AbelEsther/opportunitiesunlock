@@ -69,4 +69,5 @@ use the editor.
 - The `live_*` tables have no grants or policies on purpose. All access goes through the `live_*` functions, which
   check who is asking. Never return `meeting_url` or correct answers to students from anywhere else.
 - Notices and reminders show inside the site only. Never say that an email, text or phone alert was sent.
+- Live quizzes sit under Study Tutor in the menus (`/live-quizzes`) and need a login, as the owner asked.
 - `/quizzes/quick` and the end-of-week quiz need no account. Keep them working without the database.

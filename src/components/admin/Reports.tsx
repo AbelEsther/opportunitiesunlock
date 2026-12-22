@@ -47,7 +47,7 @@ export function Reports({ who }: { who: string }) {
                 ) : null}
                 {report.quiz_id ? (
                   <Link
-                    to="/quizzes/$id"
+                    to="/live-quizzes/$id"
                     params={{ id: report.quiz_id }}
                     className={buttonClass("outline", "min-h-11")}
                   >

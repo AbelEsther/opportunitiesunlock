@@ -1,82 +1,61 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, Menu, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
-import { resourceLinks, site } from "@/lib/site";
+import { resourceLinks, site, tutorLinks } from "@/lib/site";
 
 import { buttonClass } from "./buttons";
+import { DropMenu } from "./DropMenu";
 import { Wordmark } from "./Logo";
 
-const wideLink = "whitespace-nowrap rounded-full px-2 py-2 text-[0.9375rem] font-medium hover:bg-secondary";
+const wideLink =
+  "whitespace-nowrap rounded-full px-2 py-2 text-[0.9375rem] font-medium hover:bg-secondary";
 const phoneLink = "block rounded-lg px-3 py-3 text-lg font-medium hover:bg-secondary";
 
-/** The Resources button and its list on wide screens. */
-function ResourcesMenu() {
+/** The same kind of list inside the phone menu. */
+function PhoneMenu({
+  label,
+  links,
+  onChoose,
+}: {
+  label: string;
+  links: typeof resourceLinks | typeof tutorLinks;
+  onChoose: () => void;
+}) {
   const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    const onLeave = (event: Event) => {
-      if (!box.current?.contains(event.target as Node)) setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onLeave);
-    document.addEventListener("focusin", onLeave);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onLeave);
-      document.removeEventListener("focusin", onLeave);
-    };
-  }, [open]);
-
+  const id = useId();
   return (
-    <div ref={box} className="relative">
+    <li>
       <button
-        ref={button}
         type="button"
         aria-expanded={open}
-        aria-controls="resources-menu"
+        aria-controls={id}
         onClick={() => setOpen((value) => !value)}
-        className={`${wideLink} inline-flex items-center gap-1`}
+        className={`${phoneLink} flex w-full items-center justify-between text-left`}
       >
-        {site.resourcesLabel}
+        {label}
         <ChevronDown
-          className={`size-4 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`size-5 transition-transform ${open ? "rotate-180" : ""}`}
           aria-hidden="true"
         />
       </button>
       {open ? (
-        <ul
-          id="resources-menu"
-          className="absolute left-0 top-full mt-2 w-max min-w-64 rounded-2xl border bg-background p-2 shadow-lg"
-        >
-          {resourceLinks.map((item) => (
+        <ul id={id} className="ml-3 border-l-2 pl-2">
+          {links.map((item) => (
             <li key={item.to}>
-              <Link
-                to={item.to}
-                onClick={() => setOpen(false)}
-                className="block rounded-lg px-3 py-2.5 font-medium hover:bg-secondary"
-              >
+              <Link to={item.to} onClick={onChoose} className={phoneLink}>
                 {item.label}
               </Link>
             </li>
           ))}
         </ul>
       ) : null}
-    </div>
+    </li>
   );
 }
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const [resources, setResources] = useState(false);
   const close = () => setOpen(false);
 
   useEffect(() => {
@@ -118,10 +97,8 @@ export function SiteHeader() {
           <Link to="/live-classes" className={wideLink}>
             {site.classesLabel}
           </Link>
-          <Link to="/study-tutor" className={wideLink}>
-            {site.tutorLabel}
-          </Link>
-          <ResourcesMenu />
+          <DropMenu label={site.tutorLabel} links={tutorLinks} className={wideLink} />
+          <DropMenu label={site.resourcesLabel} links={resourceLinks} className={wideLink} />
           <a href="/#for-mentors" className={wideLink}>
             {site.mentorsLabel}
           </a>
@@ -142,7 +119,7 @@ export function SiteHeader() {
           </Link>
           <Link
             to="/join"
-            className={buttonClass("cta", "header-join min-h-11 whitespace-nowrap px-4 xl:px-5")}
+            className={buttonClass("cta", "header-join min-h-11 whitespace-nowrap px-4")}
           >
             {site.joinLabel}
           </Link>
@@ -190,37 +167,8 @@ export function SiteHeader() {
                 {site.classesLabel}
               </Link>
             </li>
-            <li>
-              <Link to="/study-tutor" onClick={close} className={phoneLink}>
-                {site.tutorLabel}
-              </Link>
-            </li>
-            <li>
-              <button
-                type="button"
-                aria-expanded={resources}
-                aria-controls="mobile-resources"
-                onClick={() => setResources((value) => !value)}
-                className={`${phoneLink} flex w-full items-center justify-between text-left`}
-              >
-                {site.resourcesLabel}
-                <ChevronDown
-                  className={`size-5 transition-transform ${resources ? "rotate-180" : ""}`}
-                  aria-hidden="true"
-                />
-              </button>
-              {resources ? (
-                <ul id="mobile-resources" className="ml-3 border-l-2 pl-2">
-                  {resourceLinks.map((item) => (
-                    <li key={item.to}>
-                      <Link to={item.to} onClick={close} className={phoneLink}>
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </li>
+            <PhoneMenu label={site.tutorLabel} links={tutorLinks} onChoose={close} />
+            <PhoneMenu label={site.resourcesLabel} links={resourceLinks} onChoose={close} />
             <li>
               <a href="/#for-mentors" onClick={close} className={phoneLink}>
                 {site.mentorsLabel}
