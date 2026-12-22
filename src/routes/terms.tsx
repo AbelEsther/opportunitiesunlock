@@ -1,9 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { PlaceholderPage } from "@/components/site/PlaceholderPage";
+import { TextPage } from "@/components/site/TextPage";
+import { site } from "@/lib/site";
 
 const title = "Terms | Opportunities Unlock JAMB Mentorship";
-const description = "Our terms of use are being written and will be published here before student sign-up opens.";
+const description = "The rules for using the site, for students and for mentors.";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
@@ -20,5 +21,57 @@ export const Route = createFileRoute("/terms")({
 });
 
 function TermsPage() {
-  return <PlaceholderPage title="Terms" message="Our terms of use are being written and will be published here before student sign-up opens." />;
+  return (
+    <TextPage title="Terms" note="Draft, last updated 22 December 2026.">
+      <p>By using this website, you agree to these terms.</p>
+
+      <h2>What we offer</h2>
+      <p>
+        {site.shortName} offers practice questions, study plans and mentoring to help students
+        prepare for JAMB. {site.independence}
+      </p>
+
+      <h2>What we cannot promise</h2>
+      <ul>
+        <li>We cannot promise a particular JAMB score or a place at a university.</li>
+        <li>Our readiness test is an estimate. It is not a JAMB score.</li>
+        <li>
+          We write our own questions, and some may contain mistakes. Check anything important with
+          your textbook, your teacher or the{" "}
+          <a href={site.syllabusUrl} target="_blank" rel="noreferrer">
+            official JAMB syllabus
+          </a>
+          .
+        </li>
+      </ul>
+
+      <h2>Using the site fairly</h2>
+      <ul>
+        <li>Use the site for your own study, or to support a student.</li>
+        <li>Give true information about yourself, including your age.</li>
+        <li>Do not share your password or use another person’s account.</li>
+        <li>Do not copy our questions to sell or publish them.</li>
+        <li>Do not try to damage the site or see other people’s information.</li>
+      </ul>
+
+      <h2>Mentors and students</h2>
+      <p>These rules will apply when mentoring opens.</p>
+      <ul>
+        <li>We review every mentor’s application before linking them with a student.</li>
+        <li>Mentors and students must treat each other with respect.</li>
+        <li>Mentors must not ask students for money, gifts or private contact details.</li>
+        <li>Mentors must not ask for a student’s JAMB password or PIN.</li>
+        <li>Mentoring must stay on this website, where we can keep it safe.</li>
+      </ul>
+
+      <h2>If someone breaks these terms</h2>
+      <p>
+        We may suspend or close an account to protect other people. If you are worried about
+        someone’s behaviour, tell us through our <Link to="/contact">Contact page</Link>.
+      </p>
+
+      <h2>Changes to these terms</h2>
+      <p>We will show the date of the latest version at the top of this page.</p>
+    </TextPage>
+  );
 }

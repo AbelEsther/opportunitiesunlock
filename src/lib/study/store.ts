@@ -1,0 +1,173 @@
+import { useSyncExternalStore } from "react";
+
+import { carryForward, findNeeds, makePlan, type Plan, type Setup } from "./plan";
+import { markTest, weakTopics, type Result, type Seen, type Session } from "./session";
+import type { Bank } from "./subjects";
+
+/**
+ * A student's work, kept in this browser until it can be saved to their account.
+ * Everything goes through this file, so moving it to the database is a change in one place.
+ */
+export type StudyState = {
+  version: 1;
+  setup: Setup | null;
+  sessions: Record<string, Session>;
+  results: Result[];
+  plan: Plan | null;
+  seen: Seen;
+};
+
+const KEY = "opportunities-unlock-study";
+const empty: StudyState = {
+  version: 1,
+  setup: null,
+  sessions: {},
+  results: [],
+  plan: null,
+  seen: {},
+};
+
+let state: StudyState | null = null;
+let saved = true;
+const listeners = new Set<() => void>();
+
+function read(): StudyState {
+  if (state) return state;
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as StudyState | null;
+    state = stored?.version === 1 ? { ...empty, ...stored } : empty;
+  } catch {
+    state = empty;
+  }
+  return state;
+}
+
+export function updateStudy(change: (state: StudyState) => StudyState) {
+  state = change(read());
+  try {
+    window.localStorage.setItem(KEY, JSON.stringify(state));
+    saved = true;
+  } catch {
+    // Private browsing or a full device: the work still lasts until the page is closed.
+    saved = false;
+  }
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== KEY && event.key !== null) return;
+    state = null;
+    listener();
+  };
+  listeners.add(listener);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/** Null on the server and for the first moment in the browser, before saved work is read. */
+export const useStudy = () => useSyncExternalStore<StudyState | null>(subscribe, read, () => null);
+export const useIsSaved = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => saved,
+    () => true,
+  );
+
+export function deleteStudy() {
+  updateStudy(() => empty);
+}
+
+const sameSubjects = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((subject) => b.includes(subject));
+
+export const latestReadiness = (from: StudyState) =>
+  from.results
+    .filter(
+      (result) =>
+        result.kind === "readiness" &&
+        from.setup !== null &&
+        sameSubjects(result.subjects, from.setup.subjects),
+    )
+    .at(-1);
+
+/** Returns true if the student already has a readiness score for these subjects. */
+export function saveSetup(setup: Setup, today: Date) {
+  let planned = false;
+  updateStudy((old) => {
+    const next = { ...old, setup };
+    const readiness = latestReadiness(next);
+    planned = readiness !== undefined;
+    const { readiness: _, ...rest } = old.sessions;
+    const changed = !old.setup || !sameSubjects(old.setup.subjects, setup.subjects);
+    const sessions = Object.fromEntries(
+      Object.entries(changed ? rest : old.sessions).filter(([key]) => !key.startsWith("quiz:")),
+    );
+    return {
+      ...next,
+      sessions,
+      plan: readiness ? makePlan(setup, findNeeds(setup, readiness), today) : null,
+      results: next.results.filter((result) => result.kind !== "quiz"),
+    };
+  });
+  return planned;
+}
+
+export function changeSession(key: string, change: Partial<Session>) {
+  updateStudy((old) => {
+    const session = old.sessions[key];
+    if (!session) return old;
+    return { ...old, sessions: { ...old.sessions, [key]: { ...session, ...change } } };
+  });
+}
+
+export function setSession(key: string, session: Session) {
+  updateStudy((old) => ({ ...old, sessions: { ...old.sessions, [key]: session } }));
+}
+
+export function finishTest(key: string, bank: Bank, now: Date) {
+  updateStudy((old) => {
+    const session = old.sessions[key];
+    if (!session || session.finished) return old;
+    const result = markTest(session, bank, now.toISOString());
+    const seen = { ...old.seen };
+    for (const { id } of session.items) seen[id] = (seen[id] ?? 0) + 1;
+
+    let { plan } = old;
+    if (session.kind === "readiness" && old.setup) {
+      plan = makePlan(old.setup, findNeeds(old.setup, result), now);
+    } else if (session.kind === "quiz" && plan && session.week !== null) {
+      plan = carryForward(plan, session.week, weakTopics(result));
+    }
+    // A new readiness test starts a new plan, so quizzes from the old plan no longer apply.
+    const fresh = session.kind === "readiness";
+    const sessions = fresh
+      ? Object.fromEntries(Object.entries(old.sessions).filter(([k]) => !k.startsWith("quiz:")))
+      : old.sessions;
+    const results = fresh ? old.results.filter((r) => r.kind !== "quiz") : old.results;
+    return {
+      ...old,
+      plan,
+      seen,
+      results: [...results, result].slice(-200),
+      sessions: { ...sessions, [key]: { ...session, finished: true } },
+    };
+  });
+}
+
+export function changeSlot(id: string, change: { done?: boolean; date?: string }) {
+  updateStudy((old) =>
+    old.plan
+      ? {
+          ...old,
+          plan: {
+            ...old.plan,
+            slots: old.plan.slots.map((slot) => (slot.id === id ? { ...slot, ...change } : slot)),
+          },
+        }
+      : old,
+  );
+}

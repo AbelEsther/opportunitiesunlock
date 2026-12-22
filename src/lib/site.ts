@@ -10,6 +10,11 @@ export const site = {
   mentorLabel: "Become a mentor",
   loginLabel: "Log in",
   syllabusUrl: "https://ibass.jamb.gov.ng/e-syllabus",
+  practiceLabel: "Practice",
+  planLabel: "Study plan",
+  readinessLabel: "Take the readiness test",
+  /** Shown on the Contact and Privacy pages. Leave empty until there is an address to publish. */
+  contactEmail: "",
   independence: "We are independent and not affiliated with JAMB.",
 } as const;
 

@@ -32,3 +32,4 @@ use the editor.
 ## Site conventions
 - Wording shared across pages (button labels, site name, syllabus link) lives in `src/lib/site.ts`; never hard-code it in a page. Why: the owner wants labels changeable in one place.
 - Home-page building blocks live in `src/components/site/`; the arched doorway (`Door`, `ArchFrame`) is the brand motif and is reused rather than redrawn.
+- Student practice lives in `src/lib/study/` (questions, marking, plans) and `src/components/study/`. All reading and saving goes through `store.ts`; change it there when moving work into accounts. In `bank/`, the first option is always the correct one.

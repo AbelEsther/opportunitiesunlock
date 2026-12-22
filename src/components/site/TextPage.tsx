@@ -1,0 +1,35 @@
+import type { ReactNode } from "react";
+
+import { SiteFooter } from "./SiteFooter";
+import { SiteHeader } from "./SiteHeader";
+
+/** A plain reading page, such as the privacy policy. */
+export function TextPage({
+  title,
+  note,
+  children,
+}: {
+  title: string;
+  note?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <SiteHeader />
+      <main id="main" className="flex-1">
+        <div className="bg-tint">
+          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
+            <h1 className="text-4xl font-bold md:text-5xl">{title}</h1>
+            {note ? <p className="mt-4 text-muted-foreground">{note}</p> : null}
+          </div>
+        </div>
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
+          <div className="grid max-w-2xl gap-5 text-lg [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-6 [&_h2]:text-2xl [&_h2]:font-bold first:[&_h2]:mt-0 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-2 [&_ul]:pl-6">
+            {children}
+          </div>
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

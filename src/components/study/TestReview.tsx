@@ -1,0 +1,171 @@
+import { Check, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
+
+import { buttonClass } from "@/components/site/buttons";
+import {
+  isCorrect,
+  markTest,
+  PASS_MARK,
+  percent,
+  subjectScores,
+  weakTopics,
+  type Session,
+} from "@/lib/study/session";
+import type { Bank } from "@/lib/study/subjects";
+
+import { ScoreBar } from "./StudyPage";
+import { LETTERS } from "./TestRunner";
+
+/** Enough to act on without being a wall of bad news. */
+const MOST_TOPICS = 8;
+
+export function TestReview({
+  session,
+  bank,
+  onAgain,
+  after,
+}: {
+  session: Session;
+  bank: Bank;
+  onAgain: () => void;
+  after: ReactNode;
+}) {
+  const [wrongOnly, setWrongOnly] = useState(true);
+  const result = markTest(session, bank, "");
+  const weak = weakTopics(result);
+  const scores = subjectScores(result);
+  const more = weak.length - MOST_TOPICS;
+  const wrong = result.total - result.right;
+  const shown = session.items
+    .map((item, index) => ({ item, index, right: isCorrect(item, session.answers[index]) }))
+    .filter(({ right }) => !wrongOnly || !right);
+
+  return (
+    <div>
+      <section aria-labelledby="score" className="grid gap-10 lg:grid-cols-[auto_minmax(0,1fr)]">
+        <div className="arch mx-auto flex h-64 w-48 flex-col items-center justify-center bg-deep pt-6 text-deep-foreground lg:mx-0">
+          <h2 id="score" className="text-base font-semibold">
+            Your score
+          </h2>
+          <p className="font-display text-6xl font-extrabold leading-tight">
+            {percent(result.right, result.total)}%
+          </p>
+          <p>
+            {result.right} of {result.total}
+          </p>
+        </div>
+        <div>
+          {scores.length > 1 ? (
+            <div className="mb-8 grid gap-4">
+              {scores.map((row) => (
+                <ScoreBar
+                  key={row.subject}
+                  label={row.subject}
+                  value={row.percent}
+                  detail={`${row.right} of ${row.total}`}
+                />
+              ))}
+            </div>
+          ) : null}
+          <h3 className="text-2xl font-bold">
+            {weak.length > 0 ? "Work on these topics next" : "No weak topics this time"}
+          </h3>
+          {weak.length > 0 ? (
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {weak.slice(0, MOST_TOPICS).map((row) => (
+                <li
+                  key={`${row.subject}${row.topic}`}
+                  className="rounded-lg bg-secondary px-3 py-1.5"
+                >
+                  {scores.length > 1 ? <strong>{row.subject}: </strong> : null}
+                  {row.topic} ({row.right}/{row.total})
+                </li>
+              ))}
+              {more > 0 ? <li className="py-1.5">and {more} more</li> : null}
+            </ul>
+          ) : (
+            <p className="mt-2 text-lg text-muted-foreground">
+              You scored {PASS_MARK}% or more in every topic. Keep practising to stay there.
+            </p>
+          )}
+          <div className="mt-8 flex flex-wrap gap-3">{after}</div>
+        </div>
+      </section>
+
+      <section aria-labelledby="answers" className="mt-16">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+          <h2 id="answers" className="text-3xl font-bold">
+            Your answers
+          </h2>
+          {wrong > 0 ? (
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 font-medium">
+              <input
+                type="checkbox"
+                className="size-5 accent-primary"
+                checked={wrongOnly}
+                onChange={(event) => setWrongOnly(event.target.checked)}
+              />
+              Show only the {wrong} I got wrong
+            </label>
+          ) : null}
+        </div>
+        {shown.length === 0 ? (
+          <p className="mt-6 text-lg">You answered every question correctly. Well done.</p>
+        ) : (
+          <ol className="divide-y">
+            {shown.map(({ item, index, right }) => {
+              const question = bank[item.subject]?.find(({ id }) => id === item.id);
+              const given = session.answers[index] ?? null;
+              const correct = item.order.indexOf(0);
+              if (!question) return null;
+              return (
+                <li key={item.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 py-6">
+                  <span
+                    className={`inline-flex size-9 items-center justify-center rounded-full ${
+                      right ? "bg-primary text-primary-foreground" : "bg-cta text-cta-foreground"
+                    }`}
+                  >
+                    {right ? (
+                      <Check className="size-5" aria-label="Correct" />
+                    ) : (
+                      <X className="size-5" aria-label="Wrong" />
+                    )}
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">
+                      Question {index + 1}, {question.topic}
+                    </p>
+                    {question.passage ? (
+                      <details className="mt-2">
+                        <summary className="cursor-pointer font-semibold text-primary">
+                          Read the passage again
+                        </summary>
+                        <p className="mt-2 rounded-xl bg-tint px-4 py-3">{question.passage}</p>
+                      </details>
+                    ) : null}
+                    <p className="mt-1 text-lg font-medium">{question.prompt}</p>
+                    {right ? null : (
+                      <p className="mt-3">
+                        <strong>You chose:</strong>{" "}
+                        {given === null
+                          ? "no answer"
+                          : `${LETTERS[given]}. ${question.options[item.order[given] ?? 0]}`}
+                      </p>
+                    )}
+                    <p className="mt-1">
+                      <strong>Correct answer:</strong> {LETTERS[correct]}. {question.options[0]}
+                    </p>
+                    <p className="mt-2 text-muted-foreground">{question.why}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        <button type="button" className={buttonClass("outline", "mt-6")} onClick={onAgain}>
+          Start again with a new set
+        </button>
+      </section>
+    </div>
+  );
+}

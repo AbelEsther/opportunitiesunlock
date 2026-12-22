@@ -1,0 +1,73 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+
+import { buttonClass } from "@/components/site/buttons";
+import { Loading, StudyPage } from "@/components/study/StudyPage";
+import { TestPage } from "@/components/study/TestPage";
+import { startTest } from "@/lib/study/session";
+import { useStudy } from "@/lib/study/store";
+import { findBySlug } from "@/lib/study/subjects";
+
+export const Route = createFileRoute("/practice/$subject")({
+  loader: ({ params }) => {
+    const subject = findBySlug(params.subject);
+    if (!subject) throw notFound();
+    return { name: subject.name };
+  },
+  head: ({ loaderData }) => {
+    const name = loaderData?.name ?? "Subject";
+    const title = `${name} practice | Opportunities Unlock JAMB Mentorship`;
+    const description = `Timed ${name} practice with as many questions as the real JAMB paper.`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary" },
+      ],
+    };
+  },
+  component: PracticeSubject,
+});
+
+function PracticeSubject() {
+  const study = useStudy();
+  const subject = findBySlug(Route.useParams().subject);
+  if (!subject) return null;
+  return (
+    <StudyPage title={`${subject.name} practice`}>
+      {study ? (
+        <TestPage
+          key={subject.slug}
+          study={study}
+          testKey={`practice:${subject.slug}`}
+          subjects={[subject.name]}
+          facts={[
+            `There are ${subject.questions} questions, the same number as in JAMB, from all topics.`,
+            `You have ${subject.minutes} minutes, which is about 40 seconds a question, as in the real exam.`,
+            "The clock stops if you leave the page, and your answers are saved on this device.",
+            "The questions change each time, and new ones come first.",
+          ]}
+          startLabel="Start practising"
+          create={(bank) =>
+            startTest(
+              "practice",
+              bank,
+              [{ subject: subject.name, count: subject.questions }],
+              subject.minutes,
+              study.seen,
+            )
+          }
+          after={
+            <Link to="/practice" className={buttonClass("cta")}>
+              Choose another subject
+            </Link>
+          }
+        />
+      ) : (
+        <Loading />
+      )}
+    </StudyPage>
+  );
+}

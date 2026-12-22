@@ -3,7 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PlaceholderPage } from "@/components/site/PlaceholderPage";
 
 const title = "Become a mentor | Opportunities Unlock JAMB Mentorship";
-const description = "Mentor applications are not open yet. They are the next part of the site to be built.";
+const description =
+  "Mentor applications are not open yet. They are the next part of the site to be built.";
 
 export const Route = createFileRoute("/become-a-mentor")({
   head: () => ({
@@ -20,5 +21,10 @@ export const Route = createFileRoute("/become-a-mentor")({
 });
 
 function MentorPage() {
-  return <PlaceholderPage title="Become a mentor" message="Mentor applications are not open yet. They are the next part of the site to be built." />;
+  return (
+    <PlaceholderPage
+      title="Become a mentor"
+      message="Mentor applications are not open yet. They are the next part of the site to be built."
+    />
+  );
 }

@@ -36,12 +36,15 @@ export function SiteHeader() {
           {navLinks.map((item) => (
             <a
               key={item.hash}
-              href={`#${item.hash}`}
+              href={`/#${item.hash}`}
               className="rounded-full px-4 py-2 font-medium hover:bg-secondary"
             >
               {item.label}
             </a>
           ))}
+          <Link to="/practice" className="rounded-full px-4 py-2 font-medium hover:bg-secondary">
+            {site.practiceLabel}
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -59,7 +62,11 @@ export function SiteHeader() {
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+            {open ? (
+              <X className="size-5" aria-hidden="true" />
+            ) : (
+              <Menu className="size-5" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
@@ -70,7 +77,7 @@ export function SiteHeader() {
             {navLinks.map((item) => (
               <li key={item.hash}>
                 <a
-                  href={`#${item.hash}`}
+                  href={`/#${item.hash}`}
                   onClick={() => setOpen(false)}
                   className="block rounded-lg px-3 py-3 text-lg font-medium hover:bg-secondary"
                 >
@@ -78,6 +85,15 @@ export function SiteHeader() {
                 </a>
               </li>
             ))}
+            <li>
+              <Link
+                to="/practice"
+                onClick={() => setOpen(false)}
+                className="block rounded-lg px-3 py-3 text-lg font-medium hover:bg-secondary"
+              >
+                {site.practiceLabel}
+              </Link>
+            </li>
             <li className="mt-2 border-t pt-2 sm:hidden">
               <Link
                 to="/login"

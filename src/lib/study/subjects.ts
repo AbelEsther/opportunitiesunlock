@@ -1,0 +1,141 @@
+import type { Question } from "./types";
+
+/** Names match the student records in the database, so results can be saved to accounts later. */
+export const ENGLISH = "Use of English";
+
+type Subject = {
+  name: string;
+  slug: string;
+  /** In JAMB, Use of English has 60 questions and every other subject has 40. */
+  questions: number;
+  minutes: number;
+  topics: readonly string[];
+  load: () => Promise<{ questions: Question[] }>;
+};
+
+const other = { questions: 40, minutes: 27 } as const;
+
+export const subjects: readonly Subject[] = [
+  {
+    name: ENGLISH,
+    slug: "use-of-english",
+    questions: 60,
+    minutes: 40,
+    topics: [
+      "Comprehension",
+      "Synonyms",
+      "Antonyms",
+      "Concord",
+      "Sentence structure",
+      "Idioms and meaning",
+      "Oral English",
+    ],
+    load: () => import("./bank/english"),
+  },
+  {
+    name: "Mathematics",
+    slug: "mathematics",
+    ...other,
+    topics: [
+      "Number and numeration",
+      "Indices and logarithms",
+      "Algebra",
+      "Sequences and series",
+      "Geometry and mensuration",
+      "Trigonometry",
+      "Statistics and probability",
+      "Calculus",
+    ],
+    load: () => import("./bank/mathematics"),
+  },
+  {
+    name: "Physics",
+    slug: "physics",
+    ...other,
+    topics: [
+      "Motion",
+      "Forces and energy",
+      "Heat and matter",
+      "Waves and light",
+      "Electricity",
+      "Modern physics",
+    ],
+    load: () => import("./bank/physics"),
+  },
+  {
+    name: "Chemistry",
+    slug: "chemistry",
+    ...other,
+    topics: [
+      "Atomic structure",
+      "Periodic table and bonding",
+      "Moles and stoichiometry",
+      "Gas laws",
+      "Acids, bases and salts",
+      "Organic chemistry",
+    ],
+    load: () => import("./bank/chemistry"),
+  },
+  {
+    name: "Biology",
+    slug: "biology",
+    ...other,
+    topics: [
+      "Cells",
+      "Nutrition",
+      "Transport and respiration",
+      "Reproduction and growth",
+      "Genetics and evolution",
+      "Ecology",
+    ],
+    load: () => import("./bank/biology"),
+  },
+  {
+    name: "Economics",
+    slug: "economics",
+    ...other,
+    topics: [
+      "Basic concepts",
+      "Demand and supply",
+      "Production and costs",
+      "Markets and business",
+      "Money and banking",
+      "National income, tax and trade",
+    ],
+    load: () => import("./bank/economics"),
+  },
+  {
+    name: "Government",
+    slug: "government",
+    ...other,
+    topics: [
+      "Basic concepts",
+      "Systems of government",
+      "Constitution and organs of government",
+      "Pre-colonial and colonial Nigeria",
+      "Nigeria since nationalism",
+      "International relations",
+    ],
+    load: () => import("./bank/government"),
+  },
+  {
+    name: "Literature in English",
+    slug: "literature-in-english",
+    ...other,
+    topics: ["Figures of speech", "Sound and rhythm", "Poetry", "Drama", "Prose", "Literary terms"],
+    load: () => import("./bank/literature"),
+  },
+];
+
+export const findSubject = (name: string) => subjects.find((subject) => subject.name === name);
+export const findBySlug = (slug: string) => subjects.find((subject) => subject.slug === slug);
+
+export type Bank = Record<string, Question[]>;
+
+/** Downloads only the subjects a student needs, which keeps pages light on slow connections. */
+export async function loadBank(names: readonly string[]): Promise<Bank> {
+  const entries = await Promise.all(
+    names.map(async (name) => [name, (await findSubject(name)?.load())?.questions ?? []] as const),
+  );
+  return Object.fromEntries(entries);
+}

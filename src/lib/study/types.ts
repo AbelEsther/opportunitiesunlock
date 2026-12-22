@@ -1,0 +1,11 @@
+export type Question = {
+  id: string;
+  topic: string;
+  /** Questions of the same kind differ only in their numbers, so a test spreads them out. */
+  kind: string;
+  passage?: string;
+  prompt: string;
+  /** The correct answer is always first here. Tests shuffle the order before showing it. */
+  options: readonly [string, string, string, string];
+  why: string;
+};

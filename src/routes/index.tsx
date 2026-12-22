@@ -303,17 +303,20 @@ function Features() {
 
 function FormatStrip() {
   return (
-    <section aria-labelledby="format-heading" className="on-colour bg-primary text-primary-foreground">
+    <section
+      aria-labelledby="format-heading"
+      className="on-colour bg-primary text-primary-foreground"
+    >
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
         <Reveal>
           <h2 id="format-heading" className="max-w-2xl text-3xl font-bold md:text-4xl">
             Know the exam before you sit it.
           </h2>
-          <dl className="mt-10 grid grid-cols-3 gap-4 border-y border-primary-foreground/30 py-8">
+          <dl className="mt-10 grid grid-cols-[1.7fr_1fr_1fr] gap-4 border-y border-primary-foreground/30 py-8">
             {formatFacts.map((fact) => (
               <div key={fact.label} className="flex flex-col-reverse">
                 <dt className="text-base font-medium sm:text-xl">{fact.label}</dt>
-                <dd className="font-display text-6xl font-extrabold leading-none sm:text-8xl lg:text-9xl">
+                <dd className="font-display text-5xl font-extrabold leading-none sm:text-8xl lg:text-9xl">
                   {fact.figure}
                 </dd>
               </div>

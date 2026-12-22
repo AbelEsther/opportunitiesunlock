@@ -3,7 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PlaceholderPage } from "@/components/site/PlaceholderPage";
 
 const title = "Log in | Opportunities Unlock JAMB Mentorship";
-const description = "Logging in is not available yet. Accounts are the next part of the site to be built.";
+const description =
+  "Logging in is not available yet. Accounts are the next part of the site to be built.";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -20,5 +21,10 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
-  return <PlaceholderPage title="Log in" message="Logging in is not available yet. Accounts are the next part of the site to be built." />;
+  return (
+    <PlaceholderPage
+      title="Log in"
+      message="Logging in is not available yet. Accounts are the next part of the site to be built."
+    />
+  );
 }

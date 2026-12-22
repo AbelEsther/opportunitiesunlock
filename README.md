@@ -1,6 +1,12 @@
-# Opportunitiesunlock
+# Opportunities Unlock JAMB Mentorship
 
-Implement exactly the screenshot and nothing else
+A website that helps students in Nigeria prepare for JAMB with a readiness test, a weekly study
+plan, timed practice and a mentor.
+
+- **Questions** are in `src/lib/study/bank/`, one file per subject. The first option is always the
+  correct one; tests shuffle the order before showing it.
+- **Scoring, study plans and saving** are in `src/lib/study/`. Students' work is kept in their own
+  browser for now, through `store.ts`.
 
 This project was built with [Lovable](https://lovable.dev).
 

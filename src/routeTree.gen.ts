@@ -12,10 +12,16 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BecomeAMentorRouteImport } from './routes/become-a-mentor'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as GetStartedRouteImport } from './routes/get-started'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ReadinessTestRouteImport } from './routes/readiness-test'
+import { Route as StudyPlanRouteImport } from './routes/study-plan'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as PracticeIndexRouteImport } from './routes/practice.index'
+import { Route as PracticeSubjectRouteImport } from './routes/practice.$subject'
+import { Route as WeeklyQuizWeekRouteImport } from './routes/weekly-quiz.$week'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,6 +36,11 @@ const BecomeAMentorRoute = BecomeAMentorRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GetStartedRoute = GetStartedRouteImport.update({
+  id: '/get-started',
+  path: '/get-started',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinRoute = JoinRouteImport.update({
@@ -47,9 +58,34 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReadinessTestRoute = ReadinessTestRouteImport.update({
+  id: '/readiness-test',
+  path: '/readiness-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudyPlanRoute = StudyPlanRouteImport.update({
+  id: '/study-plan',
+  path: '/study-plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PracticeIndexRoute = PracticeIndexRouteImport.update({
+  id: '/practice/',
+  path: '/practice/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PracticeSubjectRoute = PracticeSubjectRouteImport.update({
+  id: '/practice/$subject',
+  path: '/practice/$subject',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WeeklyQuizWeekRoute = WeeklyQuizWeekRouteImport.update({
+  id: '/weekly-quiz/$week',
+  path: '/weekly-quiz/$week',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -57,29 +93,47 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
   '/contact': typeof ContactRoute
+  '/get-started': typeof GetStartedRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/readiness-test': typeof ReadinessTestRoute
+  '/study-plan': typeof StudyPlanRoute
   '/terms': typeof TermsRoute
+  '/practice/$subject': typeof PracticeSubjectRoute
+  '/weekly-quiz/$week': typeof WeeklyQuizWeekRoute
+  '/practice/': typeof PracticeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
   '/contact': typeof ContactRoute
+  '/get-started': typeof GetStartedRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/readiness-test': typeof ReadinessTestRoute
+  '/study-plan': typeof StudyPlanRoute
   '/terms': typeof TermsRoute
+  '/practice/$subject': typeof PracticeSubjectRoute
+  '/weekly-quiz/$week': typeof WeeklyQuizWeekRoute
+  '/practice': typeof PracticeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
   '/contact': typeof ContactRoute
+  '/get-started': typeof GetStartedRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/readiness-test': typeof ReadinessTestRoute
+  '/study-plan': typeof StudyPlanRoute
   '/terms': typeof TermsRoute
+  '/practice/$subject': typeof PracticeSubjectRoute
+  '/weekly-quiz/$week': typeof WeeklyQuizWeekRoute
+  '/practice/': typeof PracticeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -87,38 +141,62 @@ export interface FileRouteTypes {
     | '/'
     | '/become-a-mentor'
     | '/contact'
+    | '/get-started'
     | '/join'
     | '/login'
     | '/privacy'
+    | '/readiness-test'
+    | '/study-plan'
     | '/terms'
+    | '/practice/$subject'
+    | '/weekly-quiz/$week'
+    | '/practice/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/become-a-mentor'
     | '/contact'
+    | '/get-started'
     | '/join'
     | '/login'
     | '/privacy'
+    | '/readiness-test'
+    | '/study-plan'
     | '/terms'
+    | '/practice/$subject'
+    | '/weekly-quiz/$week'
+    | '/practice'
   id:
     | '__root__'
     | '/'
     | '/become-a-mentor'
     | '/contact'
+    | '/get-started'
     | '/join'
     | '/login'
     | '/privacy'
+    | '/readiness-test'
+    | '/study-plan'
     | '/terms'
+    | '/practice/$subject'
+    | '/weekly-quiz/$week'
+    | '/practice/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BecomeAMentorRoute: typeof BecomeAMentorRoute
   ContactRoute: typeof ContactRoute
+  GetStartedRoute: typeof GetStartedRoute
   JoinRoute: typeof JoinRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
+  ReadinessTestRoute: typeof ReadinessTestRoute
+  StudyPlanRoute: typeof StudyPlanRoute
   TermsRoute: typeof TermsRoute
+  PracticeSubjectRoute: typeof PracticeSubjectRoute
+  WeeklyQuizWeekRoute: typeof WeeklyQuizWeekRoute
+  PracticeIndexRoute: typeof PracticeIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -144,6 +222,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/get-started': {
+      id: '/get-started'
+      path: '/get-started'
+      fullPath: '/get-started'
+      preLoaderRoute: typeof GetStartedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/join': {
       id: '/join'
       path: '/join'
@@ -165,11 +250,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/readiness-test': {
+      id: '/readiness-test'
+      path: '/readiness-test'
+      fullPath: '/readiness-test'
+      preLoaderRoute: typeof ReadinessTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/study-plan': {
+      id: '/study-plan'
+      path: '/study-plan'
+      fullPath: '/study-plan'
+      preLoaderRoute: typeof StudyPlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/practice/': {
+      id: '/practice/'
+      path: '/practice'
+      fullPath: '/practice/'
+      preLoaderRoute: typeof PracticeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/practice/$subject': {
+      id: '/practice/$subject'
+      path: '/practice/$subject'
+      fullPath: '/practice/$subject'
+      preLoaderRoute: typeof PracticeSubjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/weekly-quiz/$week': {
+      id: '/weekly-quiz/$week'
+      path: '/weekly-quiz/$week'
+      fullPath: '/weekly-quiz/$week'
+      preLoaderRoute: typeof WeeklyQuizWeekRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -179,10 +299,16 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BecomeAMentorRoute: BecomeAMentorRoute,
   ContactRoute: ContactRoute,
+  GetStartedRoute: GetStartedRoute,
   JoinRoute: JoinRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
+  ReadinessTestRoute: ReadinessTestRoute,
+  StudyPlanRoute: StudyPlanRoute,
   TermsRoute: TermsRoute,
+  PracticeSubjectRoute: PracticeSubjectRoute,
+  WeeklyQuizWeekRoute: WeeklyQuizWeekRoute,
+  PracticeIndexRoute: PracticeIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

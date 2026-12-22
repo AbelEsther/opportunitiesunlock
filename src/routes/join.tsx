@@ -1,9 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
+import { buttonClass } from "@/components/site/buttons";
 import { PlaceholderPage } from "@/components/site/PlaceholderPage";
+import { site } from "@/lib/site";
 
 const title = "Join as a student | Opportunities Unlock JAMB Mentorship";
-const description = "Student sign-up is not open yet. It is the next part of the site to be built.";
+const description =
+  "Accounts are not open yet, but you can already take the readiness test, get your study plan and practise.";
 
 export const Route = createFileRoute("/join")({
   head: () => ({
@@ -20,5 +23,14 @@ export const Route = createFileRoute("/join")({
 });
 
 function JoinPage() {
-  return <PlaceholderPage title="Join as a student" message="Student sign-up is not open yet. It is the next part of the site to be built." />;
+  return (
+    <PlaceholderPage
+      title="Join as a student"
+      message="Accounts are not open yet, but you can already take the readiness test, get your study plan and practise."
+    >
+      <Link to="/get-started" className={buttonClass("cta", "mr-3 mt-8")}>
+        {site.readinessLabel}
+      </Link>
+    </PlaceholderPage>
+  );
 }

@@ -15,7 +15,10 @@ export function PreviewFrame({
 }) {
   return (
     <figure
-      className={cn("overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-lift", className)}
+      className={cn(
+        "overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-lift",
+        className,
+      )}
     >
       <figcaption className="flex items-center justify-between gap-3 border-b bg-muted px-4 py-3 sm:px-5">
         <span className="min-w-0 truncate font-display font-semibold">{title}</span>
@@ -94,8 +97,7 @@ export function PracticePreview() {
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-muted-foreground">
         <span>Question 12 of 60</span>
         <span className="inline-flex items-center gap-1.5">
-          <Clock className="size-4" aria-hidden="true" />
-          1 hr 24 min left
+          <Clock className="size-4" aria-hidden="true" />1 hr 24 min left
         </span>
       </div>
       <p className="mt-4 text-lg font-medium">
