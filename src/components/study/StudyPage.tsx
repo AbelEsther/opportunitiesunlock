@@ -45,7 +45,7 @@ export function StudyPage({
   useFreshOfflineCopy(online);
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b bg-background">
+      <header className="border-b bg-background print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 py-2 sm:px-6 md:h-20 md:flex-nowrap md:py-0">
           <Link to="/" className="shrink-0 rounded-md" aria-label={`${site.shortName} home`}>
             <Logo eager className="h-12 sm:h-14" />

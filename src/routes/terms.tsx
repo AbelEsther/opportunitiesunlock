@@ -22,7 +22,7 @@ export const Route = createFileRoute("/terms")({
 
 function TermsPage() {
   return (
-    <TextPage title="Terms" note="Draft, last updated 22 December 2026.">
+    <TextPage title="Terms" note="Draft for review. Last updated 22 December 2026.">
       <p>By using this website, you agree to these terms.</p>
 
       <h2>What we offer</h2>
@@ -59,7 +59,7 @@ function TermsPage() {
       </ul>
 
       <h2>Mentors and students</h2>
-      <p>These rules will apply when mentoring opens.</p>
+      <p>These rules apply to all mentoring here.</p>
       <ul>
         <li>We review every mentor’s application before linking them with a student.</li>
         <li>Mentors and students must treat each other with respect.</li>

@@ -12,7 +12,7 @@ export function Logo({ className, eager = false }: { className?: string; eager?:
       height={602}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
-      className={cn("h-14 w-auto md:h-16", className)}
+      className={cn("site-logo h-14 w-auto md:h-16", className)}
     />
   );
 }

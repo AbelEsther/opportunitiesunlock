@@ -70,6 +70,7 @@ export function ArchFrame({
         width={720}
         height={960}
         loading="lazy"
+        data-decorative=""
         decoding="async"
         className="arch aspect-[3/4] w-full object-cover"
       />

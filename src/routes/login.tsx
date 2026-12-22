@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { z } from "zod";
 
 import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
@@ -9,9 +10,10 @@ import { friendly } from "@/lib/account/details";
 import { site } from "@/lib/site";
 
 const title = "Log in | Opportunities Unlock JAMB Mentorship";
-const description = "Log in to your Opportunities Unlock student account.";
+const description = "Log in to your Opportunities Unlock account.";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: z.object({ as: z.literal("mentor").optional().catch(undefined) }),
   head: () => ({
     meta: [
       { title },
@@ -29,6 +31,7 @@ const linkClass = "font-semibold text-primary underline underline-offset-4";
 
 function LoginPage() {
   const navigate = useNavigate();
+  const search = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -41,7 +44,7 @@ function LoginPage() {
     const result = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
     if (result.error) return setError(friendly(result.error));
-    return navigate({ to: "/account" });
+    return navigate({ to: search.as === "mentor" ? "/become-a-mentor" : "/account" });
   };
 
   return (
@@ -74,8 +77,8 @@ function LoginPage() {
         </p>
         <p>
           New here?{" "}
-          <Link to="/join" className={linkClass}>
-            Create a student account
+          <Link to="/join" search={search} className={linkClass}>
+            {search.as === "mentor" ? "Create an account" : "Create a student account"}
           </Link>
         </p>
       </form>

@@ -247,3 +247,130 @@
     transform: rotateY(-82deg);
   }
 }
+
+/* Choices from the Accessibility panel, set on <html> by src/lib/app/display.ts. */
+html[data-size="large"] {
+  font-size: 112.5%;
+}
+html[data-size="extra-large"] {
+  font-size: 130%;
+}
+
+html[data-background="cream"] {
+  --background: oklch(0.975 0.025 90);
+  --card: oklch(0.985 0.018 90);
+  --tint: oklch(0.945 0.04 90);
+  --secondary: oklch(0.925 0.045 90);
+  --muted: oklch(0.94 0.035 90);
+  --accent: oklch(0.925 0.045 90);
+  --border: oklch(0.85 0.05 90);
+  --input: oklch(0.6 0.06 90);
+}
+html[data-background="blue"] {
+  --background: oklch(0.95 0.03 230);
+  --card: oklch(0.97 0.02 230);
+  --tint: oklch(0.915 0.045 230);
+  --secondary: oklch(0.895 0.05 230);
+  --muted: oklch(0.91 0.04 230);
+  --accent: oklch(0.895 0.05 230);
+  --border: oklch(0.82 0.06 230);
+  --input: oklch(0.6 0.08 240);
+}
+html[data-background="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.2 0.035 275);
+  --foreground: oklch(0.95 0.012 260);
+  --card: oklch(0.24 0.04 275);
+  --card-foreground: oklch(0.95 0.012 260);
+  --primary: oklch(0.78 0.1 240);
+  --primary-foreground: oklch(0.2 0.05 275);
+  --secondary: oklch(0.32 0.05 270);
+  --secondary-foreground: oklch(0.95 0.012 260);
+  --muted: oklch(0.28 0.04 270);
+  --muted-foreground: oklch(0.82 0.025 260);
+  --accent: oklch(0.32 0.05 270);
+  --accent-foreground: oklch(0.95 0.012 260);
+  --destructive: oklch(0.78 0.13 25);
+  --destructive-foreground: oklch(0.2 0.05 275);
+  --border: oklch(0.4 0.05 270);
+  --input: oklch(0.6 0.05 265);
+  --ring: oklch(0.82 0.12 75);
+  --tint: oklch(0.255 0.045 272);
+  --tint-strong: oklch(0.36 0.06 268);
+  --deep: oklch(0.42 0.11 275);
+
+  /* The logo is only ever used on white. */
+  .site-logo {
+    background: white;
+    border-radius: 0.5rem;
+  }
+}
+
+html:is([data-size="extra-large"], [data-easy="true"]) {
+  main {
+    overflow-wrap: anywhere;
+  }
+  header nav a {
+    padding-inline: 0.5rem;
+  }
+  main :is(.grid, .flex) > * {
+    min-width: 0;
+  }
+}
+
+/* With bigger or wider text, small phones have no room for these two. The menu also has Join. */
+@media (width < 40rem) {
+  html:is([data-size="extra-large"], [data-easy="true"]) :is(.header-join, [data-example]) {
+    display: none;
+  }
+  html:is([data-size="extra-large"], [data-easy="true"]) div:has(> [data-example]) {
+    padding-bottom: 3rem;
+  }
+}
+
+html[data-easy="true"] {
+  --font-sans: Verdana, Tahoma, "DejaVu Sans", sans-serif;
+  --font-display: Verdana, Tahoma, "DejaVu Sans", sans-serif;
+  letter-spacing: 0.04em;
+  word-spacing: 0.14em;
+
+  body {
+    font-family: Verdana, Tahoma, "DejaVu Sans", sans-serif;
+    line-height: 1.9;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: Verdana, Tahoma, "DejaVu Sans", sans-serif;
+    letter-spacing: 0.01em;
+    line-height: 1.35;
+    text-wrap: wrap;
+  }
+  /* This font is wide, so headings are a little smaller than usual. */
+  h1 {
+    font-size: 2rem;
+  }
+  h2 {
+    font-size: 1.6rem;
+  }
+  h3 {
+    font-size: 1.3rem;
+  }
+  main :is(p, li, dd) {
+    max-width: 60ch;
+    text-align: left;
+  }
+}
+
+html[data-low-data="true"] {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* Pictures that only decorate. Lazy pictures that are not shown are never downloaded. */
+  img[loading="lazy"][data-decorative] {
+    display: none;
+  }
+}

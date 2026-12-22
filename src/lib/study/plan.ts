@@ -22,6 +22,8 @@ export type Slot = {
   subject: string;
   topic: string;
   done: boolean;
+  /** The day it was ticked, used for weekly streaks. */
+  doneOn?: string;
 };
 
 export type Plan = { startDate: string; weeks: number; slots: Slot[] };

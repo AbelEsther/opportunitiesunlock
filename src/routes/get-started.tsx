@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { addDays } from "date-fns";
 import { useState, type FormEvent } from "react";
+import { z } from "zod";
 
 import { buttonClass } from "@/components/site/buttons";
 import { Choice } from "@/components/study/Choice";
@@ -14,6 +15,7 @@ const description =
   "Choose your JAMB subjects and study times, then take a 40-question readiness test.";
 
 export const Route = createFileRoute("/get-started")({
+  validateSearch: z.object({ subjects: z.string().max(300).optional().catch(undefined) }),
   head: () => ({
     meta: [
       { title },
@@ -60,7 +62,13 @@ function GetStarted() {
 function SetupForm({ study }: { study: StudyState }) {
   const navigate = useNavigate();
   const { setup } = study;
-  const [chosen, setChosen] = useState(setup?.subjects.filter((name) => name !== ENGLISH) ?? []);
+  const asked = Route.useSearch().subjects?.split(",");
+  const [chosen, setChosen] = useState(
+    (asked ?? setup?.subjects ?? []).filter(
+      (name) => name !== ENGLISH && subjects.some((subject) => subject.name === name),
+    ),
+  );
+  const missing = asked?.filter((name) => !subjects.some((subject) => subject.name === name)) ?? [];
   const [confidence, setConfidence] = useState<Record<string, Confidence>>(setup?.confidence ?? {});
   const [days, setDays] = useState(setup?.days ?? [1, 2, 3, 4, 5]);
   const [hours, setHours] = useState(setup?.hours ?? 2);
@@ -121,7 +129,9 @@ function SetupForm({ study }: { study: StudyState }) {
             ))}
         </div>
         <p className="mt-4 text-muted-foreground">
-          Is your subject missing? We are still writing questions for the others.
+          {missing.length
+            ? `We do not have questions for ${missing.join(" or ")} yet, so choose another for now.`
+            : "Is your subject missing? We are still writing questions for the others."}
         </p>
       </fieldset>
 
@@ -190,6 +200,7 @@ function SetupForm({ study }: { study: StudyState }) {
           </label>
           <label className="font-semibold">
             Exam date, if you know it
+            <span className="sr-only">. The 2027 exam runs from 15 to 25 March.</span>
             <input
               type="date"
               className={fieldClass}

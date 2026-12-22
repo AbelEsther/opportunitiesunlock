@@ -20,7 +20,7 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background">
+    <header className="sticky top-0 z-40 border-b bg-background print:hidden">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-deep focus:px-4 focus:py-2 focus:text-deep-foreground"
@@ -60,12 +60,12 @@ export function SiteHeader() {
           <Link to="/login" className={buttonClass("ghost", "hidden min-h-11 px-4 sm:inline-flex")}>
             {site.loginLabel}
           </Link>
-          <Link to="/join" className={buttonClass("cta", "min-h-11 px-4 sm:px-5")}>
+          <Link to="/join" className={buttonClass("cta", "header-join min-h-11 px-4 sm:px-5")}>
             {site.joinLabel}
           </Link>
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-full border-2 border-foreground lg:hidden"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-foreground lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -113,6 +113,13 @@ export function SiteHeader() {
               </Link>
             </li>
             <li className="mt-2 border-t pt-2 sm:hidden">
+              <Link
+                to="/join"
+                onClick={() => setOpen(false)}
+                className="block rounded-lg px-3 py-3 text-lg font-medium hover:bg-secondary"
+              >
+                {site.joinLabel}
+              </Link>
               <Link
                 to="/login"
                 onClick={() => setOpen(false)}

@@ -7,8 +7,10 @@ export const site = {
   /** Header and closing button. Change this if joining stops being free. */
   joinLabel: "Join free",
   studentLabel: "Join as a student",
-  mentorLabel: "Become a mentor",
+  mentorLabel: "Apply to be a mentor",
   loginLabel: "Log in",
+  /** Shown in the FAQs. Replace this once the price is decided. */
+  cost: "[TO CONFIRM]",
   syllabusUrl: "https://ibass.jamb.gov.ng/e-syllabus",
   practiceLabel: "Practice",
   planLabel: "Study plan",
@@ -17,7 +19,7 @@ export const site = {
   readinessLabel: "Take the readiness test",
   /** Shown on the Contact and Privacy pages. Leave empty until there is an address to publish. */
   contactEmail: "",
-  independence: "We are independent and not affiliated with JAMB.",
+  independence: "We are independent and are not part of JAMB.",
 } as const;
 
 export const navLinks = [

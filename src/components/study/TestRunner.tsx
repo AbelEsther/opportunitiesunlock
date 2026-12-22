@@ -111,49 +111,51 @@ export function TestRunner({
           {left <= 300 ? "Less than five minutes left." : ""}
         </p>
 
-        <h2 ref={heading} tabIndex={-1} className="mt-6 text-2xl font-bold outline-none">
-          Question {current + 1} of {total}
-        </h2>
-        {question?.passage ? (
-          <div className="mt-4 rounded-2xl bg-tint px-5 py-4">
-            <p className="font-semibold">Read the passage, then answer the question.</p>
-            <p className="mt-2">{question.passage}</p>
-          </div>
-        ) : null}
-        <fieldset className="mt-4">
-          <legend className="text-lg font-medium">{question?.prompt}</legend>
-          <div className="mt-5 grid gap-3">
-            {item.order.map((option, place) => {
-              const chosen = session.answers[current] === place;
-              return (
-                <label
-                  key={option}
-                  className={cn(
-                    "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
-                    chosen ? "border-primary bg-secondary" : "border-border hover:bg-muted",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name={`${testKey}-${current}`}
-                    className="sr-only"
-                    checked={chosen}
-                    onChange={() => answer(place)}
-                  />
-                  <span
+        <div data-read-aloud>
+          <h2 ref={heading} tabIndex={-1} className="mt-6 text-2xl font-bold outline-none">
+            Question {current + 1} of {total}
+          </h2>
+          {question?.passage ? (
+            <div className="mt-4 rounded-2xl bg-tint px-5 py-4">
+              <p className="font-semibold">Read the passage, then answer the question.</p>
+              <p className="mt-2">{question.passage}</p>
+            </div>
+          ) : null}
+          <fieldset className="mt-4">
+            <legend className="text-lg font-medium">{question?.prompt}</legend>
+            <div className="mt-5 grid gap-3">
+              {item.order.map((option, place) => {
+                const chosen = session.answers[current] === place;
+                return (
+                  <label
+                    key={option}
                     className={cn(
-                      "inline-flex size-9 shrink-0 items-center justify-center rounded-full font-bold",
-                      chosen ? "bg-primary text-primary-foreground" : "bg-muted",
+                      "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 px-4 py-3 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+                      chosen ? "border-primary bg-secondary" : "border-border hover:bg-muted",
                     )}
                   >
-                    {LETTERS[place]}
-                  </span>
-                  <span className="min-w-0">{question?.options[option]}</span>
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
+                    <input
+                      type="radio"
+                      name={`${testKey}-${current}`}
+                      className="sr-only"
+                      checked={chosen}
+                      onChange={() => answer(place)}
+                    />
+                    <span
+                      className={cn(
+                        "inline-flex size-9 shrink-0 items-center justify-center rounded-full font-bold",
+                        chosen ? "bg-primary text-primary-foreground" : "bg-muted",
+                      )}
+                    >
+                      {LETTERS[place]}
+                    </span>
+                    <span className="min-w-0">{question?.options[option]}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        </div>
 
         <div className="mt-8 flex justify-between gap-3">
           <button

@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 
+import { MentorHome } from "@/components/account/MentorHome";
 import { StudentDetails } from "@/components/account/StudentDetails";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
@@ -30,11 +31,18 @@ function AccountPage() {
   const title =
     account.status === "student"
       ? `Hello, ${account.student.preferred_name}`
-      : account.status === "new"
-        ? "Finish your account"
-        : "Your account";
+      : account.status === "mentor"
+        ? `Hello, ${account.mentor.full_name}`
+        : account.status === "new"
+          ? "Finish your account"
+          : "Your account";
   return (
     <StudyPage title={title}>
+      {"admin" in account && account.admin ? (
+        <Link to="/admin" className={buttonClass("cta", "mb-10")}>
+          Open the admin pages
+        </Link>
+      ) : null}
       <Body account={account} />
       {"email" in account ? <LogOut email={account.email} /> : null}
     </StudyPage>
@@ -67,9 +75,30 @@ function Body({ account }: { account: Account }) {
         </div>
       );
     case "new":
-      return study ? <StudentDetails chosen={study.setup?.subjects ?? []} /> : <Loading />;
-    case "other":
-      return <p className="text-lg">This page for mentors and administrators is not ready yet.</p>;
+      return study ? (
+        <>
+          <p className="mb-8 max-w-xl text-lg">
+            Are you applying to be a mentor?{" "}
+            <Link
+              to="/become-a-mentor"
+              className="font-semibold text-primary underline underline-offset-4"
+            >
+              Go to the mentor application
+            </Link>
+          </p>
+          <StudentDetails chosen={study.setup?.subjects ?? []} />
+        </>
+      ) : (
+        <Loading />
+      );
+    case "mentor":
+      return account.suspended ? (
+        <p className="text-lg">
+          Your account is paused. Contact us if you think this is a mistake.
+        </p>
+      ) : (
+        <MentorHome mentor={account.mentor} />
+      );
     case "student": {
       const { student } = account;
       const rows = [

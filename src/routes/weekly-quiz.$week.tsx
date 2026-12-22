@@ -5,6 +5,7 @@ import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { TestPage } from "@/components/study/TestPage";
 import { currentWeek, weekTopics } from "@/lib/study/plan";
 import { startQuiz } from "@/lib/study/session";
+import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { useStudy } from "@/lib/study/store";
 
 const title = "Weekly quiz | Opportunities Unlock JAMB Mentorship";
@@ -29,6 +30,7 @@ const MINUTES = 15;
 
 function WeeklyQuiz() {
   const study = useStudy();
+  const minutes = withExtraTime(MINUTES, useDisplay());
   const week = Number(Route.useParams().week);
   const plan = study?.plan;
   const topics = plan ? weekTopics(plan, week) : [];
@@ -54,11 +56,11 @@ function WeeklyQuiz() {
           subjects={[...new Set(topics.map((item) => item.subject))]}
           facts={[
             `There are up to ${QUESTIONS} questions, all from topics in week ${week} of your plan.`,
-            `You have ${MINUTES} minutes. The clock stops if you leave the page.`,
+            `You have ${minutes} minutes. The clock stops if you leave the page.`,
             "Topics below 60% come back in next week's plan.",
           ]}
           startLabel="Start the quiz"
-          create={(bank) => startQuiz(week, bank, topics, QUESTIONS, MINUTES, study.seen)}
+          create={(bank) => startQuiz(week, bank, topics, QUESTIONS, minutes, study.seen)}
           after={
             <Link to="/study-plan" className={buttonClass("cta")}>
               Back to my study plan

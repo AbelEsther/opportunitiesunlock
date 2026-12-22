@@ -4,6 +4,7 @@ import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { TestPage } from "@/components/study/TestPage";
 import { startTest } from "@/lib/study/session";
+import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { useStudy } from "@/lib/study/store";
 
 const title = "Readiness test | Opportunities Unlock JAMB Mentorship";
@@ -29,6 +30,7 @@ const MINUTES = 30;
 
 function ReadinessTest() {
   const study = useStudy();
+  const minutes = withExtraTime(MINUTES, useDisplay());
   const setup = study?.setup;
   return (
     <StudyPage
@@ -51,7 +53,7 @@ function ReadinessTest() {
           subjects={setup.subjects}
           facts={[
             `There are ${PER_SUBJECT * setup.subjects.length} questions: ${PER_SUBJECT} each in ${setup.subjects.join(", ")}.`,
-            `You have ${MINUTES} minutes. The clock stops if you leave the page, and your answers are saved, so you can finish later on this device.`,
+            `You have ${minutes} minutes. The clock stops if you leave the page, and your answers are saved, so you can finish later on this device.`,
             "If you do not know an answer, make your best guess. No marks are taken away.",
           ]}
           startLabel="Start the test"
@@ -60,7 +62,7 @@ function ReadinessTest() {
               "readiness",
               bank,
               setup.subjects.map((subject) => ({ subject, count: PER_SUBJECT })),
-              MINUTES,
+              minutes,
               study.seen,
             )
           }

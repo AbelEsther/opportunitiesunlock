@@ -9,9 +9,21 @@ export type Account =
   | { status: "signed-out" }
   /** Logged in, but we could not load their details, usually because there is no connection. */
   | { status: "unreachable"; retry: () => void }
-  | { status: "new"; email: string }
-  | { status: "student"; email: string; student: Tables<"students">; suspended: boolean }
-  | { status: "other"; email: string };
+  | { status: "new"; email: string; admin: boolean }
+  | {
+      status: "student";
+      email: string;
+      student: Tables<"students">;
+      suspended: boolean;
+      admin: boolean;
+    }
+  | {
+      status: "mentor";
+      email: string;
+      mentor: Tables<"mentors">;
+      suspended: boolean;
+      admin: boolean;
+    };
 
 const KEY = "account";
 
@@ -36,12 +48,20 @@ export function useAccount(): Account {
     networkMode: "always",
     retry: 1,
     queryFn: async () => {
-      const [profile, student] = await Promise.all([
+      const [profile, student, mentor, roles] = await Promise.all([
         supabase.from("profiles").select("suspended").eq("user_id", id!).maybeSingle(),
         supabase.from("students").select("*").eq("user_id", id!).maybeSingle(),
+        supabase.from("mentors").select("*").eq("user_id", id!).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", id!),
       ]);
-      if (profile.error ?? student.error) throw profile.error ?? student.error;
-      return { profile: profile.data, student: student.data };
+      const error = profile.error ?? student.error ?? mentor.error ?? roles.error;
+      if (error) throw error;
+      return {
+        suspended: profile.data?.suspended ?? false,
+        student: student.data,
+        mentor: mentor.data,
+        admin: roles.data?.some(({ role }) => role === "admin") ?? false,
+      };
     },
   });
 
@@ -49,10 +69,11 @@ export function useAccount(): Account {
   if (user === null) return { status: "signed-out" };
   if (query.isError) return { status: "unreachable", retry: () => void query.refetch() };
   if (!query.data) return { status: "loading" };
-  const { profile, student } = query.data;
-  if (!profile) return { status: "new", email: user.email };
-  if (!student) return { status: "other", email: user.email };
-  return { status: "student", email: user.email, student, suspended: profile.suspended };
+  const { student, mentor, suspended, admin } = query.data;
+  const { email } = user;
+  if (student) return { status: "student", email, student, suspended, admin };
+  if (mentor) return { status: "mentor", email, mentor, suspended, admin };
+  return { status: "new", email, admin };
 }
 
 export function useRefreshAccount() {

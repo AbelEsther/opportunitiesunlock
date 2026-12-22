@@ -1,0 +1,382 @@
+import { format, parseISO } from "date-fns";
+import { useState, type ReactNode } from "react";
+
+import { FormError } from "@/components/account/fields";
+import { buttonClass } from "@/components/site/buttons";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { supabase } from "@/integrations/supabase/client";
+import { useRefreshAdmin, type AdminData } from "@/lib/account/admin";
+import { friendly } from "@/lib/account/details";
+import { site } from "@/lib/site";
+
+const day = (date: string) => format(parseISO(date), "d MMM yyyy");
+const small = "min-h-11 px-5";
+const linkClass = "break-all font-semibold text-primary underline underline-offset-4";
+
+function useAction() {
+  const refresh = useRefreshAdmin();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const run = async (action: () => PromiseLike<{ error: { message: string } | null }>) => {
+    setBusy(true);
+    setError("");
+    const result = await action();
+    if (result.error) setError(friendly(result.error));
+    else await refresh();
+    setBusy(false);
+  };
+  return { busy, error, run };
+}
+
+function Confirm({
+  label,
+  title,
+  children,
+  busy,
+  onConfirm,
+  quiet = true,
+}: {
+  label: string;
+  title: string;
+  children: ReactNode;
+  busy: boolean;
+  onConfirm: () => void;
+  quiet?: boolean;
+}) {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger
+        disabled={busy}
+        className={buttonClass(quiet ? "outline" : "cta", `${small} disabled:opacity-60`)}
+      >
+        {label}
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription className="text-base">{children}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel className={buttonClass("outline", "mt-0")}>Cancel</AlertDialogCancel>
+          <AlertDialogAction className={buttonClass("cta")} onClick={onConfirm}>
+            {label}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+function Section({
+  title,
+  empty,
+  children,
+}: {
+  title: string;
+  empty: string;
+  children: ReactNode[];
+}) {
+  return (
+    <section>
+      <h2 className="text-2xl font-bold">
+        {title} ({children.length})
+      </h2>
+      {children.length ? (
+        <ul className="mt-4 divide-y border-y">{children}</ul>
+      ) : (
+        <p className="mt-2 text-muted-foreground">{empty}</p>
+      )}
+    </section>
+  );
+}
+
+type Student = AdminData["students"][number];
+type Mentor = AdminData["mentors"][number];
+
+export function People({ data }: { data: AdminData }) {
+  const [search, setSearch] = useState("");
+  const wanted = search.trim().toLowerCase();
+  const found = <T extends { full_name: string; email: string }>(row: T) =>
+    `${row.full_name} ${row.email}`.toLowerCase().includes(wanted);
+  const pending = data.mentors.filter((row) => row.status === "pending");
+  const waiting = data.students.filter((row) => row.consent_status === "pending");
+  const approved = data.mentors.filter((row) => row.status === "approved" && !row.suspended);
+
+  return (
+    <div className="grid gap-14">
+      <Section title="Mentor applications" empty="No applications are waiting.">
+        {pending.map((mentor) => (
+          <MentorReview key={mentor.user_id} mentor={mentor} />
+        ))}
+      </Section>
+      <Section title="Waiting for parental consent" empty="Nobody is waiting.">
+        {waiting.map((student) => (
+          <Consent
+            key={student.user_id}
+            student={student}
+            guardian={data.guardians.get(student.user_id)}
+          />
+        ))}
+      </Section>
+      <label className="block max-w-md font-semibold">
+        Search students and mentors
+        <input
+          type="search"
+          className="mt-2 min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
+          placeholder="Name or email"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+      </label>
+      <Section title="Students" empty="No students found.">
+        {data.students.filter(found).map((student) => (
+          <StudentRow key={student.user_id} student={student} mentors={approved} />
+        ))}
+      </Section>
+      <Section title="Mentors" empty="No mentors found.">
+        {data.mentors
+          .filter((row) => row.status !== "pending" && found(row))
+          .map((mentor) => (
+            <li
+              key={mentor.user_id}
+              className="flex flex-wrap items-center justify-between gap-4 py-4"
+            >
+              <div className="min-w-0">
+                <p className="text-lg font-semibold">{mentor.full_name}</p>
+                <p className="break-words text-muted-foreground">
+                  {mentor.email}. {mentor.subjects.join(", ")}.{" "}
+                  {mentor.suspended
+                    ? "Paused"
+                    : mentor.status === "approved"
+                      ? "Approved"
+                      : "Declined"}
+                  {mentor.reviewed_at ? ` on ${day(mentor.reviewed_at)}` : ""}.
+                </p>
+              </div>
+              <Suspend person={mentor} />
+            </li>
+          ))}
+      </Section>
+    </div>
+  );
+}
+
+function MentorReview({ mentor }: { mentor: Mentor }) {
+  const { busy, error, run } = useAction();
+  const [note, setNote] = useState("");
+  const decide = (decision: "approved" | "declined") =>
+    void run(() =>
+      supabase.rpc("admin_review_mentor", {
+        p_mentor_id: mentor.user_id,
+        p_decision: decision,
+        ...(note.trim() ? { p_note: note } : {}),
+      }),
+    );
+  return (
+    <li className="py-6">
+      <p className="text-xl font-bold">{mentor.full_name}</p>
+      <p className="break-words text-muted-foreground">
+        {mentor.email}, applied {day(mentor.created_at)}
+      </p>
+      <dl className="mt-4 grid max-w-3xl gap-3 [&_dd]:whitespace-pre-line [&_dd]:break-words [&_dt]:font-semibold">
+        <div>
+          <dt>Subjects</dt>
+          <dd>{mentor.subjects.join(", ")}</dd>
+        </div>
+        <div>
+          <dt>Introduction</dt>
+          <dd>{mentor.bio}</dd>
+        </div>
+        <div>
+          <dt>Experience</dt>
+          <dd>{mentor.experience}</dd>
+        </div>
+        <div>
+          <dt>Why they want to help</dt>
+          <dd>{mentor.motivation}</dd>
+        </div>
+      </dl>
+      <label className="mt-4 block max-w-xl font-semibold">
+        Note to the applicant, if you decline
+        <input
+          className="mt-2 min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
+          maxLength={1000}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+        />
+      </label>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Confirm
+          quiet={false}
+          busy={busy}
+          label="Approve"
+          title={`Approve ${mentor.full_name}?`}
+          onConfirm={() => decide("approved")}
+        >
+          They may work with students under 18. Approve only if you have checked who they are and
+          spoken to a referee.
+        </Confirm>
+        <Confirm
+          busy={busy}
+          label="Decline"
+          title={`Decline ${mentor.full_name}?`}
+          onConfirm={() => decide("declined")}
+        >
+          They will see that they were not accepted, with your note if you wrote one.
+        </Confirm>
+      </div>
+      <FormError>{error}</FormError>
+    </li>
+  );
+}
+
+function Consent({
+  student,
+  guardian,
+}: {
+  student: Student;
+  guardian: ReturnType<AdminData["guardians"]["get"]>;
+}) {
+  const { busy, error, run } = useAction();
+  const subject = `Your consent for ${student.preferred_name} to use ${site.shortName}`;
+  const body = `Dear ${guardian?.guardian_name ?? ""},
+
+${student.full_name} has joined ${site.name}, a website that helps students prepare for JAMB, and gave us your name as their parent or guardian.
+
+Because they are under 18, we need your consent before they can:
+- use the Study Tutor, which is an AI that explains school topics
+- be linked with a mentor, whom we have checked and approved
+
+You can read how we use information at ${window.location.origin}/privacy
+
+If you agree, please reply "I agree" with your full name and your relationship to ${student.preferred_name}. If you do not agree, or change your mind later, tell us and we will stop.
+
+Thank you.`;
+  return (
+    <li className="py-6">
+      <p className="text-xl font-bold">{student.full_name}</p>
+      <p className="break-words text-muted-foreground">
+        {student.email}, joined {day(student.created_at)}
+      </p>
+      {guardian ? (
+        <p className="mt-2 break-words">
+          Parent or guardian: {guardian.guardian_name},{" "}
+          <a
+            className={linkClass}
+            href={`mailto:${encodeURIComponent(guardian.guardian_email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
+          >
+            write to {guardian.guardian_email}
+          </a>
+        </p>
+      ) : (
+        <p className="mt-2">No parent or guardian details were found.</p>
+      )}
+      <div className="mt-4">
+        <Confirm
+          quiet={false}
+          busy={busy}
+          label="Record consent"
+          title="Have you received their consent?"
+          onConfirm={() =>
+            void run(() => supabase.rpc("admin_record_consent", { p_student_id: student.user_id }))
+          }
+        >
+          Do this only after the parent or guardian has replied to you. Today’s date and your
+          account will be recorded. Keep their reply.
+        </Confirm>
+      </div>
+      <FormError>{error}</FormError>
+    </li>
+  );
+}
+
+function StudentRow({ student, mentors }: { student: Student; mentors: Mentor[] }) {
+  const { busy, error, run } = useAction();
+  const consent = {
+    not_required: "18 or over",
+    pending: "Consent waiting",
+    received: `Consent recorded${student.consent_recorded_at ? ` ${day(student.consent_recorded_at)}` : ""}`,
+  }[student.consent_status];
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-4 py-4">
+      <div className="min-w-0 flex-1 basis-72">
+        <p className="text-lg font-semibold">
+          {student.full_name}
+          {student.suspended ? " (paused)" : ""}
+        </p>
+        <p className="break-words text-muted-foreground">
+          {student.email}. {student.subjects.join(", ")}. {consent}.
+        </p>
+        <FormError>{error}</FormError>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <select
+          aria-label={`Mentor for ${student.full_name}`}
+          className="min-h-11 max-w-56 rounded-full border-2 border-input bg-background px-3 font-medium disabled:opacity-60"
+          disabled={busy || student.consent_status === "pending" || student.suspended}
+          value={student.mentor_id ?? ""}
+          onChange={(event) => {
+            const mentor = event.target.value;
+            void run(() =>
+              supabase.rpc("admin_link_student", {
+                p_student_id: student.user_id,
+                ...(mentor ? { p_mentor_id: mentor } : {}),
+              }),
+            );
+          }}
+        >
+          <option value="">No mentor</option>
+          {mentors.map((mentor) => (
+            <option key={mentor.user_id} value={mentor.user_id}>
+              {mentor.full_name}
+            </option>
+          ))}
+        </select>
+        <Suspend person={student} />
+      </div>
+    </li>
+  );
+}
+
+function Suspend({ person }: { person: Student | Mentor }) {
+  const { busy, error, run } = useAction();
+  const set = (suspended: boolean) =>
+    void run(() =>
+      supabase.rpc("admin_set_suspended", { p_user_id: person.user_id, p_suspended: suspended }),
+    );
+  return (
+    <div>
+      {person.suspended ? (
+        <button
+          type="button"
+          disabled={busy}
+          className={buttonClass("outline", `${small} disabled:opacity-60`)}
+          onClick={() => set(false)}
+        >
+          Restore
+        </button>
+      ) : (
+        <Confirm
+          busy={busy}
+          label="Pause"
+          title={`Pause ${person.full_name}’s account?`}
+          onConfirm={() => set(true)}
+        >
+          They will not be able to use the tutor or mentoring until you restore it. Use this if a
+          parent withdraws consent, or if you are worried about someone’s behaviour.
+        </Confirm>
+      )}
+      <FormError>{error}</FormError>
+    </div>
+  );
+}

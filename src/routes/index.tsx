@@ -59,13 +59,13 @@ const steps: { title: string; text: string; icon: LucideIcon }[] = [
     icon: ClipboardCheck,
   },
   {
-    title: "Get your weekly plan",
-    text: "Your results shape a study plan and timetable made for you.",
+    title: "Get your study plan",
+    text: "Your results shape a weekly plan and timetable made for you.",
     icon: CalendarDays,
   },
   {
-    title: "Practise and take quizzes",
-    text: "Work through JAMB-style questions and a quiz each week.",
+    title: "Practise and join quizzes or classes",
+    text: "Work through JAMB-style questions and a quiz each week. Live classes will follow.",
     icon: PencilLine,
   },
   {
@@ -100,6 +100,7 @@ const faqs = [
     answer:
       "Students in Nigeria who are preparing for JAMB and want a clear plan, regular practice and someone to guide them.",
   },
+  { question: "What does it cost?", answer: site.cost },
   {
     question: "How does the readiness test work?",
     answer:
@@ -139,8 +140,8 @@ function Hero() {
             Your place at university starts here.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted-foreground md:text-xl">
-            Find out where you stand, follow a study plan made for you, and prepare for JAMB with a
-            mentor beside you.
+            A mentorship programme for students in Nigeria who are preparing for JAMB. Find out
+            where you stand, follow a study plan made for you, and prepare with a mentor beside you.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link to="/join" className={buttonClass("cta", "min-h-14 px-7 text-lg")}>
@@ -151,9 +152,10 @@ function Hero() {
               {site.mentorLabel}
             </Link>
           </div>
+          <p className="mt-6 text-muted-foreground">{site.independence}</p>
         </div>
 
-        <div className="mx-auto w-full max-w-[21rem] sm:max-w-sm lg:max-w-md">
+        <div data-example="" className="mx-auto w-full max-w-[21rem] sm:max-w-sm lg:max-w-md">
           <Door when="load" className="aspect-[5/7]">
             <div className="flex h-full flex-col px-[15%] pb-[6%] pt-[24%]">
               <p className="text-center text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
@@ -262,7 +264,7 @@ function Features() {
 
         {/* JAMB-style practice */}
         <Reveal className="mt-20 grid items-end gap-8 md:mt-28 lg:grid-cols-[7fr_5fr] lg:gap-14">
-          <div className="order-2 lg:order-1">
+          <div className="order-2 min-w-0 lg:order-1">
             <PracticePreview />
           </div>
           <div className="order-1 lg:order-2">
@@ -448,6 +450,7 @@ function FinalCta() {
             width={720}
             height={960}
             loading="lazy"
+            data-decorative=""
             decoding="async"
             className="arch aspect-[3/4] w-full object-cover"
           />

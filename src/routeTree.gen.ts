@@ -11,12 +11,17 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AfterJambRouteImport } from './routes/after-jamb'
 import { Route as BecomeAMentorRouteImport } from './routes/become-a-mentor'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CourseCheckerRouteImport } from './routes/course-checker'
+import { Route as ExamDayRouteImport } from './routes/exam-day'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GetStartedRouteImport } from './routes/get-started'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as JoinRouteImport } from './routes/join'
+import { Route as KeyDatesRouteImport } from './routes/key-dates'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MyNotesRouteImport } from './routes/my-notes'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -39,6 +44,16 @@ const AccountRoute = AccountRouteImport.update({
   path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AfterJambRoute = AfterJambRouteImport.update({
+  id: '/after-jamb',
+  path: '/after-jamb',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BecomeAMentorRoute = BecomeAMentorRouteImport.update({
   id: '/become-a-mentor',
   path: '/become-a-mentor',
@@ -47,6 +62,16 @@ const BecomeAMentorRoute = BecomeAMentorRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CourseCheckerRoute = CourseCheckerRouteImport.update({
+  id: '/course-checker',
+  path: '/course-checker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamDayRoute = ExamDayRouteImport.update({
+  id: '/exam-day',
+  path: '/exam-day',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -67,6 +92,11 @@ const InstallRoute = InstallRouteImport.update({
 const JoinRoute = JoinRouteImport.update({
   id: '/join',
   path: '/join',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KeyDatesRoute = KeyDatesRouteImport.update({
+  id: '/key-dates',
+  path: '/key-dates',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -128,12 +158,17 @@ const WeeklyQuizWeekRoute = WeeklyQuizWeekRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
+  '/after-jamb': typeof AfterJambRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
   '/contact': typeof ContactRoute
+  '/course-checker': typeof CourseCheckerRoute
+  '/exam-day': typeof ExamDayRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/get-started': typeof GetStartedRoute
   '/install': typeof InstallRoute
   '/join': typeof JoinRoute
+  '/key-dates': typeof KeyDatesRoute
   '/login': typeof LoginRoute
   '/my-notes': typeof MyNotesRoute
   '/privacy': typeof PrivacyRoute
@@ -149,12 +184,17 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
+  '/after-jamb': typeof AfterJambRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
   '/contact': typeof ContactRoute
+  '/course-checker': typeof CourseCheckerRoute
+  '/exam-day': typeof ExamDayRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/get-started': typeof GetStartedRoute
   '/install': typeof InstallRoute
   '/join': typeof JoinRoute
+  '/key-dates': typeof KeyDatesRoute
   '/login': typeof LoginRoute
   '/my-notes': typeof MyNotesRoute
   '/privacy': typeof PrivacyRoute
@@ -171,12 +211,17 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
+  '/after-jamb': typeof AfterJambRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
   '/contact': typeof ContactRoute
+  '/course-checker': typeof CourseCheckerRoute
+  '/exam-day': typeof ExamDayRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/get-started': typeof GetStartedRoute
   '/install': typeof InstallRoute
   '/join': typeof JoinRoute
+  '/key-dates': typeof KeyDatesRoute
   '/login': typeof LoginRoute
   '/my-notes': typeof MyNotesRoute
   '/privacy': typeof PrivacyRoute
@@ -194,12 +239,17 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/admin'
+    | '/after-jamb'
     | '/become-a-mentor'
     | '/contact'
+    | '/course-checker'
+    | '/exam-day'
     | '/forgot-password'
     | '/get-started'
     | '/install'
     | '/join'
+    | '/key-dates'
     | '/login'
     | '/my-notes'
     | '/privacy'
@@ -215,12 +265,17 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
+    | '/admin'
+    | '/after-jamb'
     | '/become-a-mentor'
     | '/contact'
+    | '/course-checker'
+    | '/exam-day'
     | '/forgot-password'
     | '/get-started'
     | '/install'
     | '/join'
+    | '/key-dates'
     | '/login'
     | '/my-notes'
     | '/privacy'
@@ -236,12 +291,17 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/account'
+    | '/admin'
+    | '/after-jamb'
     | '/become-a-mentor'
     | '/contact'
+    | '/course-checker'
+    | '/exam-day'
     | '/forgot-password'
     | '/get-started'
     | '/install'
     | '/join'
+    | '/key-dates'
     | '/login'
     | '/my-notes'
     | '/privacy'
@@ -258,12 +318,17 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
+  AdminRoute: typeof AdminRoute
+  AfterJambRoute: typeof AfterJambRoute
   BecomeAMentorRoute: typeof BecomeAMentorRoute
   ContactRoute: typeof ContactRoute
+  CourseCheckerRoute: typeof CourseCheckerRoute
+  ExamDayRoute: typeof ExamDayRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GetStartedRoute: typeof GetStartedRoute
   InstallRoute: typeof InstallRoute
   JoinRoute: typeof JoinRoute
+  KeyDatesRoute: typeof KeyDatesRoute
   LoginRoute: typeof LoginRoute
   MyNotesRoute: typeof MyNotesRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -293,6 +358,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/after-jamb': {
+      id: '/after-jamb'
+      path: '/after-jamb'
+      fullPath: '/after-jamb'
+      preLoaderRoute: typeof AfterJambRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/become-a-mentor': {
       id: '/become-a-mentor'
       path: '/become-a-mentor'
@@ -305,6 +384,20 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/course-checker': {
+      id: '/course-checker'
+      path: '/course-checker'
+      fullPath: '/course-checker'
+      preLoaderRoute: typeof CourseCheckerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exam-day': {
+      id: '/exam-day'
+      path: '/exam-day'
+      fullPath: '/exam-day'
+      preLoaderRoute: typeof ExamDayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -333,6 +426,13 @@ declare module '@tanstack/react-router' {
       path: '/join'
       fullPath: '/join'
       preLoaderRoute: typeof JoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/key-dates': {
+      id: '/key-dates'
+      path: '/key-dates'
+      fullPath: '/key-dates'
+      preLoaderRoute: typeof KeyDatesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -418,12 +518,17 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
+  AdminRoute: AdminRoute,
+  AfterJambRoute: AfterJambRoute,
   BecomeAMentorRoute: BecomeAMentorRoute,
   ContactRoute: ContactRoute,
+  CourseCheckerRoute: CourseCheckerRoute,
+  ExamDayRoute: ExamDayRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   GetStartedRoute: GetStartedRoute,
   InstallRoute: InstallRoute,
   JoinRoute: JoinRoute,
+  KeyDatesRoute: KeyDatesRoute,
   LoginRoute: LoginRoute,
   MyNotesRoute: MyNotesRoute,
   PrivacyRoute: PrivacyRoute,

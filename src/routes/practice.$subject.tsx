@@ -4,6 +4,7 @@ import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { TestPage } from "@/components/study/TestPage";
 import { startTest } from "@/lib/study/session";
+import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { useStudy } from "@/lib/study/store";
 import { findBySlug } from "@/lib/study/subjects";
 
@@ -33,8 +34,10 @@ export const Route = createFileRoute("/practice/$subject")({
 
 function PracticeSubject() {
   const study = useStudy();
+  const display = useDisplay();
   const subject = findBySlug(Route.useParams().subject);
   if (!subject) return null;
+  const minutes = withExtraTime(subject.minutes, display);
   return (
     <StudyPage title={`${subject.name} practice`}>
       {study ? (
@@ -45,7 +48,9 @@ function PracticeSubject() {
           subjects={[subject.name]}
           facts={[
             `There are ${subject.questions} questions, the same number as in JAMB, from all topics.`,
-            `You have ${subject.minutes} minutes, which is about 40 seconds a question, as in the real exam.`,
+            display.extraTime
+              ? `You have ${minutes} minutes, with your ${display.extraTime}% extra time.`
+              : `You have ${minutes} minutes, which is about 40 seconds a question, as in the real exam.`,
             "The clock stops if you leave the page, and your answers are saved on this device.",
             "The questions change each time, and new ones come first.",
           ]}
@@ -55,7 +60,7 @@ function PracticeSubject() {
               "practice",
               bank,
               [{ subject: subject.name, count: subject.questions }],
-              subject.minutes,
+              minutes,
               study.seen,
             )
           }

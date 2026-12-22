@@ -23,7 +23,7 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <TextPage title="Privacy" note="Draft, last updated 22 December 2026.">
+    <TextPage title="Privacy" note="Draft for review. Last updated 22 December 2026.">
       <p>
         This page explains what {site.shortName} saves about you, why, and what you can do about it.
       </p>
@@ -43,15 +43,16 @@ function PrivacyPage() {
       <ul>
         <li>
           <strong>Students:</strong> name, email address, state, JAMB subjects, exam year and
-          whether you are 18 or over. We also count how many times you use the tutor each day.
+          whether you are 18 or over. We also count how many times you use the tutor each day, and
+          keep any accessibility choices you make.
         </li>
         <li>
           <strong>Students under 18:</strong> a parent or guardian’s name and email address, so that
           we can ask for their consent.
         </li>
         <li>
-          <strong>Mentors, when applications open:</strong> name, email address, subjects, a short
-          bio, experience and reasons for applying.
+          <strong>Mentors:</strong> name, email address, subjects, a short bio, experience and
+          reasons for applying.
         </li>
       </ul>
       <p>
@@ -101,14 +102,21 @@ function PrivacyPage() {
       <h2>If you are under 18</h2>
       <p>
         We need consent from a parent or guardian before you can use the {site.tutorLabel} or be
-        linked with a mentor. They can withdraw it at any time.
+        linked with a mentor. We record the date we received it. They can withdraw it at any time by
+        contacting us, and we will then pause your account.
+      </p>
+
+      <h2>How long we keep it</h2>
+      <p>
+        We keep your account information while your account is open. After you close it, or if you
+        stop using it, we will delete it after <strong>[TO CONFIRM]</strong>. We keep a dated record
+        of a parent or guardian’s consent for as long as we need to show that we had it.
       </p>
 
       <h2>Your choices</h2>
       <p>
-        You can ask for a copy of your information, ask us to correct it, or ask us to delete it. We
-        will keep account information only while your account is open and for as long as the law
-        requires. To ask, use our <Link to="/contact">Contact page</Link>.
+        You can ask for a copy of your information, ask us to correct it, or ask us to delete it. To
+        ask, use our <Link to="/contact">Contact page</Link>.
       </p>
 
       <h2>Changes to this page</h2>

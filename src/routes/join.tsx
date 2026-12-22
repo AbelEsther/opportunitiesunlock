@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { z } from "zod";
 
 import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
@@ -12,6 +13,7 @@ const title = "Join as a student | Opportunities Unlock JAMB Mentorship";
 const description = "Create a free student account to use the Study Tutor.";
 
 export const Route = createFileRoute("/join")({
+  validateSearch: z.object({ as: z.literal("mentor").optional().catch(undefined) }),
   head: () => ({
     meta: [
       { title },
@@ -28,6 +30,8 @@ export const Route = createFileRoute("/join")({
 const linkClass = "font-semibold text-primary underline underline-offset-4";
 
 function JoinPage() {
+  const mentor = Route.useSearch().as === "mentor";
+  const next = mentor ? "/become-a-mentor" : "/account";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [sent, setSent] = useState(false);
@@ -42,11 +46,11 @@ function JoinPage() {
     const { data, error: problem } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { emailRedirectTo: `${window.location.origin}/account` },
+      options: { emailRedirectTo: `${window.location.origin}${next}` },
     });
     setBusy(false);
     if (problem) return setError(friendly(problem));
-    if (data.session) return window.location.assign("/account");
+    if (data.session) return window.location.assign(next);
     return setSent(true);
   };
 
@@ -56,12 +60,12 @@ function JoinPage() {
         <div className="grid max-w-xl gap-4 text-lg">
           <p>
             We sent a link to <strong className="break-words">{email.trim()}</strong>. Open it to
-            confirm your email and finish your account.
+            confirm your email and {mentor ? "finish your application" : "finish your account"}.
           </p>
           <p>
             If it has not come in a few minutes, look in your spam folder. If you already have an
             account with this email,{" "}
-            <Link to="/login" className={linkClass}>
+            <Link to="/login" search={mentor ? { as: "mentor" } : {}} className={linkClass}>
               log in
             </Link>{" "}
             instead.
@@ -73,8 +77,12 @@ function JoinPage() {
 
   return (
     <StudyPage
-      title={site.studentLabel}
-      intro="Create an account to use the Study Tutor. Practice and the study plan work without one."
+      title={mentor ? site.mentorLabel : site.studentLabel}
+      intro={
+        mentor
+          ? "First, create an account. Then you can fill in your application."
+          : "Create an account to use the Study Tutor. Practice and the study plan work without one."
+      }
     >
       <form method="post" className="grid max-w-md gap-6" onSubmit={(event) => void submit(event)}>
         <Field
@@ -112,16 +120,18 @@ function JoinPage() {
         </button>
         <p>
           Have an account?{" "}
-          <Link to="/login" className={linkClass}>
+          <Link to="/login" search={mentor ? { as: "mentor" } : {}} className={linkClass}>
             {site.loginLabel}
           </Link>
         </p>
-        <p>
-          Not ready?{" "}
-          <Link to="/get-started" className={linkClass}>
-            Take the readiness test without an account
-          </Link>
-        </p>
+        {mentor ? null : (
+          <p>
+            Not ready?{" "}
+            <Link to="/get-started" className={linkClass}>
+              Take the readiness test without an account
+            </Link>
+          </p>
+        )}
       </form>
     </StudyPage>
   );

@@ -10,6 +10,8 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { AccessibilityPanel } from "@/components/site/AccessibilityPanel";
+import { displayScript } from "@/lib/app/display";
 import { startApp } from "@/lib/app/use-app";
 
 import appCss from "../styles.css?url";
@@ -124,8 +126,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: displayScript }} />
         <HeadContent />
       </head>
       <body>
@@ -144,6 +147,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <AccessibilityPanel />
     </QueryClientProvider>
   );
 }

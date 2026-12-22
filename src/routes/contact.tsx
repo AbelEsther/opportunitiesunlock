@@ -22,20 +22,20 @@ export const Route = createFileRoute("/contact")({
 
 const reasons = [
   {
-    title: "A mistake in a question",
+    title: "Wrong question",
     text: "Tell us the subject and copy the question, so that we can find it.",
   },
   {
-    title: "A problem with the site",
+    title: "Technical problem",
     text: "Tell us which page you were on, what happened, and the phone or computer you use.",
   },
   {
-    title: "A concern about someone",
-    text: "Tell us who is involved and what happened. We treat these messages first.",
+    title: "Concern about a person",
+    text: "Tell us who is involved and what happened. We read these messages first.",
   },
   {
-    title: "Your personal information",
-    text: "Ask for a copy of your information, or ask us to correct or delete it.",
+    title: "Something else",
+    text: "This includes asking for a copy of your information, or asking us to correct or delete it.",
   },
 ] as const;
 
@@ -47,10 +47,12 @@ function ContactPage() {
           Email us at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
         </p>
       ) : (
-        <p>We are setting up our contact address and will publish it here soon.</p>
+        <p>
+          Our contact email is <strong>[TO CONFIRM]</strong>. We will publish it here soon.
+        </p>
       )}
 
-      <h2>What to include</h2>
+      <h2>Report a problem</h2>
       <dl className="grid gap-5">
         {reasons.map((reason) => (
           <div key={reason.title}>

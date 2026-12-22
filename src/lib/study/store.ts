@@ -20,6 +20,16 @@ export type StudyState = {
   lesson: Lesson | null;
   notes: Note[];
   studied: { subject: string; topic: string; date: string }[];
+  /** The last course the student checked and chose to keep. */
+  course: SavedCourse | null;
+};
+
+export type SavedCourse = {
+  course: string;
+  university: string;
+  subjects: string[];
+  result: string;
+  date: string;
 };
 
 const KEY = "opportunities-unlock-study";
@@ -33,6 +43,7 @@ const empty: StudyState = {
   lesson: null,
   notes: [],
   studied: [],
+  course: null,
 };
 
 let state: StudyState | null = null;
@@ -166,7 +177,7 @@ export function finishTest(key: string, bank: Bank, now: Date) {
   });
 }
 
-export function changeSlot(id: string, change: { done?: boolean; date?: string }) {
+export function changeSlot(id: string, change: { done?: boolean; doneOn?: string; date?: string }) {
   updateStudy((old) =>
     old.plan
       ? {
@@ -212,4 +223,8 @@ export function saveNote(note: Note) {
 
 export function deleteNote(id: string) {
   updateStudy((old) => ({ ...old, notes: old.notes.filter((note) => note.id !== id) }));
+}
+
+export function saveCourse(course: SavedCourse | null) {
+  updateStudy((old) => ({ ...old, course }));
 }

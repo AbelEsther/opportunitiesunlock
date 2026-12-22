@@ -124,10 +124,10 @@ function Tutor({ study }: { study: StudyState }) {
           </Link>
         </Gate>
       );
-    case "other":
+    case "mentor":
       return (
         <Gate title="The tutor is for students">
-          <p>You are logged in with an account that is not a student account.</p>
+          <p>You are logged in with a mentor account.</p>
         </Gate>
       );
     case "student":

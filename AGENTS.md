@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,11 +28,23 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Site conventions
+
 - Wording shared across pages (button labels, site name, syllabus link) lives in `src/lib/site.ts`; never hard-code it in a page. Why: the owner wants labels changeable in one place.
 - Home-page building blocks live in `src/components/site/`; the arched doorway (`Door`, `ArchFrame`) is the brand motif and is reused rather than redrawn.
 - Student practice lives in `src/lib/study/` (questions, marking, plans) and `src/components/study/`. All reading and saving goes through `store.ts`; change it there when moving work into accounts. In `bank/`, the first option is always the correct one.
 - The Study Tutor must stay behind `requireSupabaseAuth`, the consent check and the daily limit: every request spends the owner's credits, and many students are under 18. Do not switch it to a Gemini model, because Google's API terms bar apps likely to be used by under-18s.
 - `public/sw.js` must never store account pages, database replies or tutor replies.
+
+## Guides, accessibility and admin
+
+- JAMB dates live in `src/lib/jamb/dates.ts` and courses in `src/lib/jamb/courses.ts`. Only add facts
+  from JAMB or a university's own website, with the source and the date checked. Never estimate.
+- `[TO CONFIRM]` marks a fact the owner still has to supply. Do not fill it in for her.
+- Display choices are set as `data-*` on `<html>` by `src/lib/app/display.ts` and styled in
+  `src/styles.css`. Check new pages at 360px wide with extra large text, "Easier to read" and Dark.
+- `/admin` relies on row level security: hiding the page is not the protection. The impact report must
+  never include names or contact details, and must say "Not enough data" rather than show a false 0.

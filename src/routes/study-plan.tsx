@@ -16,6 +16,7 @@ import { useState } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
+import { datesOn } from "@/lib/jamb/dates";
 import { site } from "@/lib/site";
 import {
   currentWeek,
@@ -242,7 +243,14 @@ function DayRow({
                 type="checkbox"
                 className="size-6 shrink-0 accent-primary"
                 checked={slot.done}
-                onChange={(event) => changeSlot(slot.id, { done: event.target.checked })}
+                onChange={(event) =>
+                  changeSlot(
+                    slot.id,
+                    event.target.checked
+                      ? { done: true, doneOn: new Date().toISOString() }
+                      : { done: false },
+                  )
+                }
               />
               <span
                 className={cn("arch h-9 w-6 shrink-0", colourOf(setup, slot.subject))}
@@ -327,7 +335,10 @@ function MonthView({ plan, setup }: { plan: Plan; setup: Setup }) {
   const [month, setMonth] = useState(startOfMonth(new Date()));
   const [selected, setSelected] = useState(today);
   const first = startOfMonth(parseISO(plan.startDate));
-  const last = startOfMonth(parseISO(plan.slots.at(-1)?.date ?? plan.startDate));
+  // Goes on to March so that students can always reach the exam dates.
+  const last = startOfMonth(
+    parseISO([plan.slots.at(-1)?.date ?? plan.startDate, "2027-03-25"].sort().at(-1)!),
+  );
   const monday = { weekStartsOn: 1 } as const;
   const days = eachDayOfInterval({
     start: startOfWeek(month, monday),
@@ -358,12 +369,13 @@ function MonthView({ plan, setup }: { plan: Plan; setup: Setup }) {
         {days.map((day) => {
           const date = toDay(day);
           const slots = plan.slots.filter((slot) => slot.date === date);
+          const jamb = datesOn(date);
           return (
             <button
               key={date}
               type="button"
               aria-pressed={date === selected}
-              aria-label={`${format(day, "d MMMM")}, ${slots.length} ${slots.length === 1 ? "session" : "sessions"}`}
+              aria-label={`${format(day, "d MMMM")}, ${slots.length} ${slots.length === 1 ? "session" : "sessions"}${jamb.map(({ title }) => `, JAMB: ${title}`).join("")}`}
               onClick={() => setSelected(date)}
               className={cn(
                 "flex min-h-14 flex-col items-center gap-1.5 rounded-lg border-2 p-1 sm:min-h-20 sm:p-2",
@@ -379,6 +391,14 @@ function MonthView({ plan, setup }: { plan: Plan; setup: Setup }) {
               >
                 {format(day, "d")}
               </span>
+              {jamb.length ? (
+                <span
+                  className="rounded bg-foreground px-1 text-xs font-bold text-background"
+                  aria-hidden="true"
+                >
+                  JAMB
+                </span>
+              ) : null}
               <span className="flex gap-0.5" aria-hidden="true">
                 {slots.map((slot) => (
                   <span
@@ -391,6 +411,11 @@ function MonthView({ plan, setup }: { plan: Plan; setup: Setup }) {
           );
         })}
       </div>
+      {datesOn(selected).map((item) => (
+        <p key={item.id} className="mt-8 rounded-2xl border-2 border-foreground px-5 py-4 text-lg">
+          <strong>JAMB: {item.title}.</strong> {item.note}
+        </p>
+      ))}
       {chosen.length && chosenWeek !== undefined ? (
         <div className="mt-8 border-y">
           <DayRow

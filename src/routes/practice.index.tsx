@@ -4,6 +4,7 @@ import { ArrowRight, Search } from "lucide-react";
 import { useState } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
+import { Encouragement } from "@/components/study/Encouragement";
 import { Loading, ScoreBar, StudyPage } from "@/components/study/StudyPage";
 import {
   AlertDialog,
@@ -198,6 +199,7 @@ function Progress({ study }: { study: StudyState }) {
           Your scores will appear here after your first test.
         </p>
       )}
+      <Encouragement study={study} />
       {study.studied.length ? (
         <div className="mt-10">
           <h3 className="text-2xl font-bold">Topics studied with the tutor</h3>
