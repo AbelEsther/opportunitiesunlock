@@ -1,5 +1,6 @@
 import { past, written } from "./make";
 import pastPapers from "./past/economics.json";
+import workedPapers from "./past/worked/economics.json";
 
 export const questions = [
   ...written("eco", "Basic concepts", [
@@ -351,4 +352,5 @@ export const questions = [
     ],
   ]),
   ...past("eco", pastPapers),
+  ...past("eco", workedPapers, true),
 ];

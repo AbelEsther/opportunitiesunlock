@@ -53,4 +53,7 @@ use the editor.
 
 - `src/lib/study/bank/past/*.json` holds `[question, correct answer, three wrong answers]` by topic.
   About one printed answer in ten was wrong, so never import an answer key without checking it.
+- `past/worked/*.json` comes from papers without an answer key. We worked those answers out ourselves and
+  no teacher has checked them yet. Results pages say so (`worked: true`). When a teacher has confirmed a
+  question, move its row to `past/<subject>.json`; when they correct one, fix the row first.
 - Do not add the PDFs themselves, or link to them. Do not claim that JAMB approves this site.

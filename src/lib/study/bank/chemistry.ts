@@ -1,4 +1,5 @@
-import { generated, near, show, written, type Template } from "./make";
+import { generated, near, past, show, type Template, written } from "./make";
+import workedPapers from "./past/worked/chemistry.json";
 
 const compounds = [
   ["H₂O", 18],
@@ -380,4 +381,5 @@ export const questions = [
       "A neutron is electrically neutral.",
     ],
   ]),
+  ...past("che", workedPapers, true),
 ];

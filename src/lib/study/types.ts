@@ -10,4 +10,6 @@ export type Question = {
   why?: string;
   /** Set for questions taken from past JAMB papers. The rest are our own. */
   past?: true;
+  /** Set when the paper had no answer key, so we worked the answer out ourselves. */
+  worked?: true;
 };

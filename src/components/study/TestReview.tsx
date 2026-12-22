@@ -117,6 +117,12 @@ export function TestReview({
             </label>
           ) : null}
         </div>
+        {shown.some(({ item }) => bank[item.subject]?.find(({ id }) => id === item.id)?.worked) ? (
+          <p className="mt-4">
+            “Our answer” means the past paper had no answer key, so we worked the answer out
+            ourselves. If it looks wrong, check it with your teacher and tell us.
+          </p>
+        ) : null}
         {shown.length === 0 ? (
           <p className="mt-6 text-lg">You answered every question correctly. Well done.</p>
         ) : (
@@ -143,7 +149,11 @@ export function TestReview({
                     <p className="text-sm font-medium text-muted-foreground">
                       Question {index + 1}, {scores.length > 1 ? `${item.subject}: ` : ""}
                       {question.topic}
-                      {question.past ? ". From a past JAMB paper" : ""}
+                      {question.worked
+                        ? ". From a past JAMB paper, our answer"
+                        : question.past
+                          ? ". From a past JAMB paper"
+                          : ""}
                       {session.flagged?.includes(index) ? ". You flagged this one." : ""}
                     </p>
                     {question.passage ? (

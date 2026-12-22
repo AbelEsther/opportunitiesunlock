@@ -1,5 +1,6 @@
 import { past, written } from "./make";
 import pastPapers from "./past/government.json";
+import workedPapers from "./past/worked/government.json";
 
 export const questions = [
   ...written("gov", "Basic concepts", [
@@ -351,4 +352,5 @@ export const questions = [
     ],
   ]),
   ...past("gov", pastPapers),
+  ...past("gov", workedPapers, true),
 ];

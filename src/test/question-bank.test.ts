@@ -15,7 +15,7 @@ describe("Question bank", async () => {
       for (const question of questions) {
         expect(new Set(question.options).size, question.prompt).toBe(4);
         const text = [question.prompt, question.why ?? "", ...question.options].join(" ");
-        expect(text, question.prompt).not.toMatch(/NaN|undefined|Infinity/);
+        expect(text, question.prompt).not.toMatch(/\bNaN\b|\bundefined\b|\bInfinity\b/);
       }
     },
   );

@@ -38,13 +38,28 @@ type PastRow = string[];
 /**
  * Questions from past JAMB papers, by topic. Their answers were checked one by one, because many
  * printed answer keys are wrong. Check any new ones the same way before adding them.
+ * `worked` marks papers that came without a key: we worked those answers out ourselves.
  */
-export function past(prefix: string, topics: Record<string, PastRow[]>): Question[] {
+export function past(
+  prefix: string,
+  topics: Record<string, PastRow[]>,
+  worked = false,
+): Question[] {
   return Object.entries(topics).flatMap(([topic, rows]) =>
     rows.flatMap(([prompt, correct, a, b, c]) => {
       if (!prompt || !correct || !a || !b || !c) return [];
       const id = `${prefix}-past-${idFor(topic + prompt + correct)}`;
-      return [{ id, topic, kind: id, past: true as const, prompt, options: [correct, a, b, c] }];
+      return [
+        {
+          id,
+          topic,
+          kind: id,
+          past: true as const,
+          ...(worked ? { worked: true as const } : {}),
+          prompt,
+          options: [correct, a, b, c],
+        },
+      ];
     }),
   );
 }
