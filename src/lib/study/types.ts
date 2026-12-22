@@ -7,5 +7,7 @@ export type Question = {
   prompt: string;
   /** The correct answer is always first here. Tests shuffle the order before showing it. */
   options: readonly [string, string, string, string];
-  why: string;
+  why?: string;
+  /** Set for questions taken from past JAMB papers. The rest are our own. */
+  past?: true;
 };

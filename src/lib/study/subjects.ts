@@ -87,6 +87,8 @@ export const subjects: readonly Subject[] = [
       "Reproduction and growth",
       "Genetics and evolution",
       "Ecology",
+      "Coordination and excretion",
+      "Variety of organisms",
     ],
     load: () => import("./bank/biology"),
   },

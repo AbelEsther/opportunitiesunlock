@@ -1,4 +1,5 @@
-import { written } from "./make";
+import { past, written } from "./make";
+import pastPapers from "./past/economics.json";
 
 export const questions = [
   ...written("eco", "Basic concepts", [
@@ -349,4 +350,5 @@ export const questions = [
       "It is linked with the economist David Ricardo.",
     ],
   ]),
+  ...past("eco", pastPapers),
 ];

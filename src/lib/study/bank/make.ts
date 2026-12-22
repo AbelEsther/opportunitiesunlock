@@ -32,6 +32,23 @@ export function written(
   });
 }
 
+/** [question, correct answer, three wrong answers] */
+type PastRow = string[];
+
+/**
+ * Questions from past JAMB papers, by topic. Their answers were checked one by one, because many
+ * printed answer keys are wrong. Check any new ones the same way before adding them.
+ */
+export function past(prefix: string, topics: Record<string, PastRow[]>): Question[] {
+  return Object.entries(topics).flatMap(([topic, rows]) =>
+    rows.flatMap(([prompt, correct, a, b, c]) => {
+      if (!prompt || !correct || !a || !b || !c) return [];
+      const id = `${prefix}-past-${idFor(topic + prompt + correct)}`;
+      return [{ id, topic, kind: id, past: true as const, prompt, options: [correct, a, b, c] }];
+    }),
+  );
+}
+
 /** The same numbers every time, so generated questions keep their ids between visits. */
 function seeded(seed: number) {
   let state = seed;

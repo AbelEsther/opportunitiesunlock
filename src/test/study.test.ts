@@ -136,3 +136,27 @@ describe("Study plan", () => {
     expect([slotTime(setup, 0), slotTime(setup, 1)]).toEqual(["4:30 pm", "5:30 pm"]);
   });
 });
+
+describe("every test is random", () => {
+  const start = (seen: Record<string, number>) =>
+    startTest("practice", bank, [{ subject: "Government", count: 40 }], 27, seen);
+  const ids = (session: Session) => session.items.map(({ id }) => id);
+
+  it("gives different questions, in a different order, with the answers moved around", () => {
+    const [a, b] = [start({}), start({})];
+    expect(new Set([...ids(a), ...ids(b)]).size).toBeGreaterThan(65);
+    const places = new Set(a.items.map(({ order }) => order.indexOf(0)));
+    expect(places.size).toBe(4);
+  });
+
+  it("repeats nothing until the student has seen every question in a topic", () => {
+    const seen: Record<string, number> = {};
+    for (let round = 0; round < 25; round += 1) {
+      for (const id of ids(start(seen))) {
+        expect(seen[id]).toBeUndefined();
+        seen[id] = 1;
+      }
+    }
+    expect(Object.keys(seen)).toHaveLength(1000);
+  });
+});

@@ -1,4 +1,5 @@
-import { written } from "./make";
+import { past, written } from "./make";
+import pastPapers from "./past/government.json";
 
 export const questions = [
   ...written("gov", "Basic concepts", [
@@ -349,4 +350,5 @@ export const questions = [
       "Nigeria became a member of OPEC in 1971.",
     ],
   ]),
+  ...past("gov", pastPapers),
 ];

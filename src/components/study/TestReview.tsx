@@ -143,6 +143,7 @@ export function TestReview({
                     <p className="text-sm font-medium text-muted-foreground">
                       Question {index + 1}, {scores.length > 1 ? `${item.subject}: ` : ""}
                       {question.topic}
+                      {question.past ? ". From a past JAMB paper" : ""}
                       {session.flagged?.includes(index) ? ". You flagged this one." : ""}
                     </p>
                     {question.passage ? (
@@ -165,7 +166,9 @@ export function TestReview({
                     <p className="mt-1">
                       <strong>Correct answer:</strong> {LETTERS[correct]}. {question.options[0]}
                     </p>
-                    <p className="mt-2 text-muted-foreground">{question.why}</p>
+                    {question.why ? (
+                      <p className="mt-2 text-muted-foreground">{question.why}</p>
+                    ) : null}
                     {right ? null : (
                       <Link
                         to="/study-tutor"

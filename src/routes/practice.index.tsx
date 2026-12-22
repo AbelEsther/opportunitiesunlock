@@ -45,7 +45,7 @@ function Practice() {
   return (
     <StudyPage
       title="Practice"
-      intro="Full-length, timed practice in one subject at a time. We wrote these questions ourselves in the JAMB style. They are not official JAMB questions."
+      intro="Full-length, timed practice in one subject at a time. Some questions come from past JAMB papers, and we wrote the rest."
     >
       {study ? (
         <div className="grid gap-16">

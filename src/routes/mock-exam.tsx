@@ -33,7 +33,7 @@ function MockExam() {
   return (
     <StudyPage
       title="Full mock exam"
-      intro="Practise the whole exam in one sitting. We wrote these questions ourselves in the JAMB style. They are not official JAMB questions."
+      intro="Practise the whole exam in one sitting. Some questions come from past JAMB papers, and we wrote the rest."
     >
       {study ? <Mock study={study} /> : <Loading />}
     </StudyPage>

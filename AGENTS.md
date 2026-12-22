@@ -48,3 +48,9 @@ use the editor.
   `src/styles.css`. Check new pages at 360px wide with extra large text, "Easier to read" and Dark.
 - `/admin` relies on row level security: hiding the page is not the protection. The impact report must
   never include names or contact details, and must say "Not enough data" rather than show a false 0.
+
+## Past JAMB questions
+
+- `src/lib/study/bank/past/*.json` holds `[question, correct answer, three wrong answers]` by topic.
+  About one printed answer in ten was wrong, so never import an answer key without checking it.
+- Do not add the PDFs themselves, or link to them. Do not claim that JAMB approves this site.

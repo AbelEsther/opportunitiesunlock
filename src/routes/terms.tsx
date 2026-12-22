@@ -36,7 +36,8 @@ function TermsPage() {
         <li>We cannot promise a particular JAMB score or a place at a university.</li>
         <li>Our readiness test is an estimate. It is not a JAMB score.</li>
         <li>
-          We write our own questions, and some may contain mistakes. Check anything important with
+          Some questions come from past JAMB papers, and we wrote the rest. We are not connected
+          with JAMB. Questions or answers may contain mistakes, so check anything important with
           your textbook, your teacher or the{" "}
           <a href={site.syllabusUrl} target="_blank" rel="noreferrer">
             official JAMB syllabus
