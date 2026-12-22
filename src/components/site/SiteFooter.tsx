@@ -20,6 +20,11 @@ export function SiteFooter() {
         <nav aria-label="Footer" className="md:justify-self-end">
           <ul className="grid gap-3 font-medium">
             <li>
+              <Link to="/install" className={linkClass}>
+                {site.installLabel}
+              </Link>
+            </li>
+            <li>
               <Link to="/privacy" className={linkClass}>
                 Privacy
               </Link>

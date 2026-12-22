@@ -30,3 +30,6 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+- **The Study Tutor** is in `src/lib/tutor/`. It needs a student login and Lovable's AI gateway. The
+  model, the daily limit and the safety rules are in `tutor.server.ts`, `schema.ts` and `prompts.ts`.
+- **Offline use** comes from `public/sw.js` and `src/lib/app/`.

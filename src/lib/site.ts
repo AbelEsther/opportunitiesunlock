@@ -12,6 +12,8 @@ export const site = {
   syllabusUrl: "https://ibass.jamb.gov.ng/e-syllabus",
   practiceLabel: "Practice",
   planLabel: "Study plan",
+  tutorLabel: "Study Tutor",
+  installLabel: "Install the app",
   readinessLabel: "Take the readiness test",
   /** Shown on the Contact and Privacy pages. Leave empty until there is an address to publish. */
   contactEmail: "",

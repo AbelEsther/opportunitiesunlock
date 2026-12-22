@@ -43,6 +43,10 @@ function TermsPage() {
           </a>
           .
         </li>
+        <li>
+          The {site.tutorLabel} is an AI and can make mistakes. Do not rely on it alone for anything
+          important.
+        </li>
       </ul>
 
       <h2>Using the site fairly</h2>

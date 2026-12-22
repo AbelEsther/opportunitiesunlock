@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { carryForward, findNeeds, makePlan, type Plan, type Setup } from "./plan";
 import { markTest, weakTopics, type Result, type Seen, type Session } from "./session";
 import type { Bank } from "./subjects";
+import type { Lesson, Note } from "../tutor/lesson";
 
 /**
  * A student's work, kept in this browser until it can be saved to their account.
@@ -15,6 +16,10 @@ export type StudyState = {
   results: Result[];
   plan: Plan | null;
   seen: Seen;
+  /** The Study Tutor lesson the student is on, with any material they added. */
+  lesson: Lesson | null;
+  notes: Note[];
+  studied: { subject: string; topic: string; date: string }[];
 };
 
 const KEY = "opportunities-unlock-study";
@@ -25,6 +30,9 @@ const empty: StudyState = {
   results: [],
   plan: null,
   seen: {},
+  lesson: null,
+  notes: [],
+  studied: [],
 };
 
 let state: StudyState | null = null;
@@ -170,4 +178,38 @@ export function changeSlot(id: string, change: { done?: boolean; date?: string }
         }
       : old,
   );
+}
+
+export function setLesson(lesson: Lesson | null) {
+  updateStudy((old) => ({ ...old, lesson }));
+}
+
+/** Changes the open lesson only if it is still the same one, in case a reply comes late. */
+export function changeLesson(id: string, change: (lesson: Lesson) => Lesson) {
+  updateStudy((old) => (old.lesson?.id === id ? { ...old, lesson: change(old.lesson) } : old));
+}
+
+export function addStudied(subject: string, topic: string, now: Date) {
+  updateStudy((old) => ({
+    ...old,
+    studied: [
+      { subject, topic, date: now.toISOString() },
+      ...old.studied.filter((item) => item.subject !== subject || item.topic !== topic),
+    ].slice(0, 100),
+  }));
+}
+
+export function addResult(result: Result) {
+  updateStudy((old) => ({ ...old, results: [...old.results, result].slice(-200) }));
+}
+
+export function saveNote(note: Note) {
+  updateStudy((old) => ({
+    ...old,
+    notes: [note, ...old.notes.filter((item) => item.id !== note.id)].slice(0, 100),
+  }));
+}
+
+export function deleteNote(id: string) {
+  updateStudy((old) => ({ ...old, notes: old.notes.filter((note) => note.id !== id) }));
 }

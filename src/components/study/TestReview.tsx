@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Check, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -156,6 +157,16 @@ export function TestReview({
                       <strong>Correct answer:</strong> {LETTERS[correct]}. {question.options[0]}
                     </p>
                     <p className="mt-2 text-muted-foreground">{question.why}</p>
+                    {right ? null : (
+                      <Link
+                        to="/study-tutor"
+                        search={{ subject: item.subject, topic: question.topic }}
+                        className="mt-1 inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4"
+                      >
+                        Explain this topic
+                        <span className="sr-only">: {question.topic}</span>
+                      </Link>
+                    )}
                   </div>
                 </li>
               );

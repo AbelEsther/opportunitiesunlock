@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Opportunities Unlock JAMB Mentorship",
+  "short_name": "Opportunities",
+  "description": "JAMB practice, a study plan and a study tutor.",
+  "lang": "en-GB",
+  "start_url": "/practice",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

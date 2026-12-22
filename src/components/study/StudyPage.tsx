@@ -1,14 +1,35 @@
-import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { Link, useRouter } from "@tanstack/react-router";
+import { CircleUser } from "lucide-react";
+import { useEffect, type ReactNode } from "react";
 
 import { Logo } from "@/components/site/Logo";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { offlineIsOld, saveForOffline } from "@/lib/app/offline";
+import { useOnline } from "@/lib/app/use-app";
 import { site } from "@/lib/site";
-import { useIsSaved } from "@/lib/study/store";
+import { useIsSaved, useStudy } from "@/lib/study/store";
+import { cn } from "@/lib/utils";
 
 const linkClass =
   "inline-flex min-h-11 items-center rounded-full px-3 font-semibold hover:bg-secondary sm:px-5";
 const activeProps = { className: "bg-deep text-deep-foreground hover:bg-deep" };
+
+/** Keeps a saved offline copy up to date after the site, the subjects or the week changes. */
+function useFreshOfflineCopy(online: boolean) {
+  const router = useRouter();
+  const study = useStudy();
+  const old = online && study !== null && offlineIsOld(study);
+  useEffect(() => {
+    if (!old) return;
+    const timer = window.setTimeout(() => {
+      // If this fails, the old copy still works, and we try again on the next page.
+      saveForOffline(router, study).catch(() => undefined);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+    // Only when it becomes old, not on every answer the student gives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [old]);
+}
 
 export function StudyPage({
   title,
@@ -20,22 +41,47 @@ export function StudyPage({
   children: ReactNode;
 }) {
   const saved = useIsSaved();
+  const online = useOnline();
+  useFreshOfflineCopy(online);
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b bg-background">
-        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 py-2 sm:px-6 md:h-20 md:flex-nowrap md:py-0">
           <Link to="/" className="shrink-0 rounded-md" aria-label={`${site.shortName} home`}>
-            <Logo eager className="h-11 sm:h-14" />
+            <Logo eager className="h-12 sm:h-14" />
           </Link>
-          <nav aria-label="Study" className="flex sm:gap-1">
+          <Link
+            to="/account"
+            className={cn(linkClass, "gap-2 md:order-last")}
+            activeProps={activeProps}
+          >
+            <CircleUser className="size-5" aria-hidden="true" />
+            Account
+          </Link>
+          <nav
+            aria-label="Study"
+            className="-mx-1 flex w-full justify-between py-1 sm:justify-start md:ml-auto md:w-auto"
+          >
             <Link to="/practice" className={linkClass} activeProps={activeProps}>
               {site.practiceLabel}
             </Link>
             <Link to="/study-plan" className={linkClass} activeProps={activeProps}>
               {site.planLabel}
             </Link>
+            <Link to="/study-tutor" className={linkClass} activeProps={activeProps}>
+              {site.tutorLabel}
+            </Link>
           </nav>
         </div>
+        {online ? null : (
+          <p
+            role="status"
+            className="bg-deep px-4 py-2 text-center font-medium text-deep-foreground"
+          >
+            You are offline. Practice, your plan and My Notes still work. The tutor and your account
+            need internet.
+          </p>
+        )}
       </header>
       <main className="flex-1">
         <div className="bg-tint">

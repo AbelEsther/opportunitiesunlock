@@ -1,13 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { addDays } from "date-fns";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
+import { Choice } from "@/components/study/Choice";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { toDay, type Confidence, type Setup } from "@/lib/study/plan";
 import { saveSetup, useStudy, type StudyState } from "@/lib/study/store";
 import { ENGLISH, subjects } from "@/lib/study/subjects";
-import { cn } from "@/lib/utils";
 
 const title = "Get started | Opportunities Unlock JAMB Mentorship";
 const description =
@@ -54,43 +54,6 @@ function GetStarted() {
     >
       {study ? <SetupForm study={study} /> : <Loading />}
     </StudyPage>
-  );
-}
-
-function Choice({
-  type,
-  name,
-  checked,
-  disabled,
-  onChange,
-  children,
-}: {
-  type: "checkbox" | "radio";
-  name: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <label
-      className={cn(
-        "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 px-4 py-2 text-center font-medium has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
-        checked ? "border-primary bg-primary text-primary-foreground" : "border-input",
-        disabled ? (checked ? "" : "opacity-45") : "cursor-pointer",
-        !checked && !disabled && "hover:bg-secondary",
-      )}
-    >
-      <input
-        type={type}
-        name={name}
-        className="sr-only"
-        checked={checked}
-        disabled={disabled}
-        onChange={onChange}
-      />
-      {children}
-    </label>
   );
 }
 

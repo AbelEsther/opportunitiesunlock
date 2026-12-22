@@ -47,10 +47,7 @@ function ContactPage() {
           Email us at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
         </p>
       ) : (
-        <p>
-          We are setting up our contact address and will publish it here before student accounts
-          open.
-        </p>
+        <p>We are setting up our contact address and will publish it here soon.</p>
       )}
 
       <h2>What to include</h2>

@@ -10,14 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as BecomeAMentorRouteImport } from './routes/become-a-mentor'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GetStartedRouteImport } from './routes/get-started'
+import { Route as InstallRouteImport } from './routes/install'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MyNotesRouteImport } from './routes/my-notes'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReadinessTestRouteImport } from './routes/readiness-test'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as StudyPlanRouteImport } from './routes/study-plan'
+import { Route as StudyTutorRouteImport } from './routes/study-tutor'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as PracticeIndexRouteImport } from './routes/practice.index'
 import { Route as PracticeSubjectRouteImport } from './routes/practice.$subject'
@@ -26,6 +32,11 @@ import { Route as WeeklyQuizWeekRouteImport } from './routes/weekly-quiz.$week'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BecomeAMentorRoute = BecomeAMentorRouteImport.update({
@@ -38,9 +49,19 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GetStartedRoute = GetStartedRouteImport.update({
   id: '/get-started',
   path: '/get-started',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstallRoute = InstallRouteImport.update({
+  id: '/install',
+  path: '/install',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinRoute = JoinRouteImport.update({
@@ -53,6 +74,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MyNotesRoute = MyNotesRouteImport.update({
+  id: '/my-notes',
+  path: '/my-notes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -63,9 +89,19 @@ const ReadinessTestRoute = ReadinessTestRouteImport.update({
   path: '/readiness-test',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudyPlanRoute = StudyPlanRouteImport.update({
   id: '/study-plan',
   path: '/study-plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudyTutorRoute = StudyTutorRouteImport.update({
+  id: '/study-tutor',
+  path: '/study-tutor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -91,14 +127,20 @@ const WeeklyQuizWeekRoute = WeeklyQuizWeekRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
   '/contact': typeof ContactRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/get-started': typeof GetStartedRoute
+  '/install': typeof InstallRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/my-notes': typeof MyNotesRoute
   '/privacy': typeof PrivacyRoute
   '/readiness-test': typeof ReadinessTestRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/study-plan': typeof StudyPlanRoute
+  '/study-tutor': typeof StudyTutorRoute
   '/terms': typeof TermsRoute
   '/practice/$subject': typeof PracticeSubjectRoute
   '/weekly-quiz/$week': typeof WeeklyQuizWeekRoute
@@ -106,14 +148,20 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
   '/contact': typeof ContactRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/get-started': typeof GetStartedRoute
+  '/install': typeof InstallRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/my-notes': typeof MyNotesRoute
   '/privacy': typeof PrivacyRoute
   '/readiness-test': typeof ReadinessTestRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/study-plan': typeof StudyPlanRoute
+  '/study-tutor': typeof StudyTutorRoute
   '/terms': typeof TermsRoute
   '/practice/$subject': typeof PracticeSubjectRoute
   '/weekly-quiz/$week': typeof WeeklyQuizWeekRoute
@@ -122,14 +170,20 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
   '/contact': typeof ContactRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/get-started': typeof GetStartedRoute
+  '/install': typeof InstallRoute
   '/join': typeof JoinRoute
   '/login': typeof LoginRoute
+  '/my-notes': typeof MyNotesRoute
   '/privacy': typeof PrivacyRoute
   '/readiness-test': typeof ReadinessTestRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/study-plan': typeof StudyPlanRoute
+  '/study-tutor': typeof StudyTutorRoute
   '/terms': typeof TermsRoute
   '/practice/$subject': typeof PracticeSubjectRoute
   '/weekly-quiz/$week': typeof WeeklyQuizWeekRoute
@@ -139,14 +193,20 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
     | '/become-a-mentor'
     | '/contact'
+    | '/forgot-password'
     | '/get-started'
+    | '/install'
     | '/join'
     | '/login'
+    | '/my-notes'
     | '/privacy'
     | '/readiness-test'
+    | '/reset-password'
     | '/study-plan'
+    | '/study-tutor'
     | '/terms'
     | '/practice/$subject'
     | '/weekly-quiz/$week'
@@ -154,14 +214,20 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
     | '/become-a-mentor'
     | '/contact'
+    | '/forgot-password'
     | '/get-started'
+    | '/install'
     | '/join'
     | '/login'
+    | '/my-notes'
     | '/privacy'
     | '/readiness-test'
+    | '/reset-password'
     | '/study-plan'
+    | '/study-tutor'
     | '/terms'
     | '/practice/$subject'
     | '/weekly-quiz/$week'
@@ -169,14 +235,20 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/account'
     | '/become-a-mentor'
     | '/contact'
+    | '/forgot-password'
     | '/get-started'
+    | '/install'
     | '/join'
     | '/login'
+    | '/my-notes'
     | '/privacy'
     | '/readiness-test'
+    | '/reset-password'
     | '/study-plan'
+    | '/study-tutor'
     | '/terms'
     | '/practice/$subject'
     | '/weekly-quiz/$week'
@@ -185,14 +257,20 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
   BecomeAMentorRoute: typeof BecomeAMentorRoute
   ContactRoute: typeof ContactRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   GetStartedRoute: typeof GetStartedRoute
+  InstallRoute: typeof InstallRoute
   JoinRoute: typeof JoinRoute
   LoginRoute: typeof LoginRoute
+  MyNotesRoute: typeof MyNotesRoute
   PrivacyRoute: typeof PrivacyRoute
   ReadinessTestRoute: typeof ReadinessTestRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   StudyPlanRoute: typeof StudyPlanRoute
+  StudyTutorRoute: typeof StudyTutorRoute
   TermsRoute: typeof TermsRoute
   PracticeSubjectRoute: typeof PracticeSubjectRoute
   WeeklyQuizWeekRoute: typeof WeeklyQuizWeekRoute
@@ -206,6 +284,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/become-a-mentor': {
@@ -222,11 +307,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/get-started': {
       id: '/get-started'
       path: '/get-started'
       fullPath: '/get-started'
       preLoaderRoute: typeof GetStartedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/install': {
+      id: '/install'
+      path: '/install'
+      fullPath: '/install'
+      preLoaderRoute: typeof InstallRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/join': {
@@ -243,6 +342,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/my-notes': {
+      id: '/my-notes'
+      path: '/my-notes'
+      fullPath: '/my-notes'
+      preLoaderRoute: typeof MyNotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -257,11 +363,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReadinessTestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/study-plan': {
       id: '/study-plan'
       path: '/study-plan'
       fullPath: '/study-plan'
       preLoaderRoute: typeof StudyPlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/study-tutor': {
+      id: '/study-tutor'
+      path: '/study-tutor'
+      fullPath: '/study-tutor'
+      preLoaderRoute: typeof StudyTutorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -297,14 +417,20 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
   BecomeAMentorRoute: BecomeAMentorRoute,
   ContactRoute: ContactRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   GetStartedRoute: GetStartedRoute,
+  InstallRoute: InstallRoute,
   JoinRoute: JoinRoute,
   LoginRoute: LoginRoute,
+  MyNotesRoute: MyNotesRoute,
   PrivacyRoute: PrivacyRoute,
   ReadinessTestRoute: ReadinessTestRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   StudyPlanRoute: StudyPlanRoute,
+  StudyTutorRoute: StudyTutorRoute,
   TermsRoute: TermsRoute,
   PracticeSubjectRoute: PracticeSubjectRoute,
   WeeklyQuizWeekRoute: WeeklyQuizWeekRoute,

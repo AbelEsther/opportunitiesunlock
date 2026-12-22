@@ -276,6 +276,14 @@ function DayRow({
               >
                 Practise
               </Link>
+              <Link
+                to="/study-tutor"
+                search={{ subject: slot.subject, topic: slot.topic }}
+                aria-label={`Explain this topic: ${slot.topic}`}
+                className="inline-flex min-h-11 items-center px-2 font-semibold text-primary underline underline-offset-4"
+              >
+                Explain
+              </Link>
             </div>
           </li>
         ))}

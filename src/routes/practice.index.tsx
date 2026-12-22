@@ -169,10 +169,12 @@ const nameOf = (result: Result) =>
     ? "Readiness test"
     : result.kind === "quiz"
       ? `Week ${result.week} quiz`
-      : `${result.subjects[0]} practice`;
+      : result.kind === "tutor"
+        ? `Tutor quiz: ${result.topics[0]?.topic}`
+        : `${result.subjects[0]} practice`;
 
 function Progress({ study }: { study: StudyState }) {
-  if (study.results.length === 0 && !study.setup) return null;
+  if (study.results.length === 0 && study.studied.length === 0 && !study.setup) return null;
   const recent = [...study.results].reverse().slice(0, 10);
   return (
     <section aria-labelledby="progress">
@@ -196,6 +198,22 @@ function Progress({ study }: { study: StudyState }) {
           Your scores will appear here after your first test.
         </p>
       )}
+      {study.studied.length ? (
+        <div className="mt-10">
+          <h3 className="text-2xl font-bold">Topics studied with the tutor</h3>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {study.studied.slice(0, 20).map((item) => (
+              <li
+                key={`${item.subject}${item.topic}`}
+                className="break-words rounded-lg bg-secondary px-3 py-1.5"
+              >
+                <strong>{item.subject}: </strong>
+                {item.topic}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <p className="mt-10 max-w-2xl text-muted-foreground">
         Your work is saved only in this browser, on this device. Clearing your browser data removes
         it. On a shared phone or computer, delete it when you finish.
@@ -208,8 +226,8 @@ function Progress({ study }: { study: StudyState }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete your saved work?</AlertDialogTitle>
             <AlertDialogDescription className="text-base">
-              This removes your subjects, study plan, answers and scores from this device. You
-              cannot get them back.
+              This removes your subjects, study plan, answers, scores, notes and tutor lesson from
+              this device. You cannot get them back.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

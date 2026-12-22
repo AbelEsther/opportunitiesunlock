@@ -37,13 +37,22 @@ export function SiteHeader() {
             <a
               key={item.hash}
               href={`/#${item.hash}`}
-              className="rounded-full px-4 py-2 font-medium hover:bg-secondary"
+              className="rounded-full px-2.5 py-2 font-medium hover:bg-secondary xl:px-4"
             >
               {item.label}
             </a>
           ))}
-          <Link to="/practice" className="rounded-full px-4 py-2 font-medium hover:bg-secondary">
+          <Link
+            to="/practice"
+            className="rounded-full px-2.5 py-2 font-medium hover:bg-secondary xl:px-4"
+          >
             {site.practiceLabel}
+          </Link>
+          <Link
+            to="/study-tutor"
+            className="rounded-full px-2.5 py-2 font-medium hover:bg-secondary xl:px-4"
+          >
+            {site.tutorLabel}
           </Link>
         </nav>
 
@@ -92,6 +101,15 @@ export function SiteHeader() {
                 className="block rounded-lg px-3 py-3 text-lg font-medium hover:bg-secondary"
               >
                 {site.practiceLabel}
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/study-tutor"
+                onClick={() => setOpen(false)}
+                className="block rounded-lg px-3 py-3 text-lg font-medium hover:bg-secondary"
+              >
+                {site.tutorLabel}
               </Link>
             </li>
             <li className="mt-2 border-t pt-2 sm:hidden">

@@ -28,11 +28,10 @@ function PrivacyPage() {
         This page explains what {site.shortName} saves about you, why, and what you can do about it.
       </p>
 
-      <h2>What we save today</h2>
+      <h2>What stays on your device</h2>
       <p>
-        You can use the readiness test, practice and study plan without an account. Your subjects,
-        study times, answers, scores and plan are saved in your own browser, on your own device. We
-        do not receive them, and neither does a mentor.
+        Your study times, answers, scores, study plan, saved notes and open tutor lesson are kept in
+        your own browser, on your own device. We do not receive them, and neither does a mentor.
       </p>
       <p>
         You can delete this at any time with the “Delete my saved work” button on the{" "}
@@ -40,46 +39,69 @@ function PrivacyPage() {
         work, so delete it when you finish on a shared device.
       </p>
 
-      <h2>What other companies receive</h2>
-      <p>
-        Lovable hosts this website, and our lettering comes from Google Fonts. Like most websites,
-        opening a page sends them technical details such as your internet address and browser type.
-      </p>
-
-      <h2>What we will save when accounts open</h2>
+      <h2>What we save when you create an account</h2>
       <ul>
         <li>
           <strong>Students:</strong> name, email address, state, JAMB subjects, exam year and
-          whether you are 18 or over. We will also save study plans and scores.
+          whether you are 18 or over. We also count how many times you use the tutor each day.
         </li>
         <li>
           <strong>Students under 18:</strong> a parent or guardian’s name and email address, so that
           we can ask for their consent.
         </li>
         <li>
-          <strong>Mentors:</strong> name, email address, subjects, a short bio, experience and
-          reasons for applying.
+          <strong>Mentors, when applications open:</strong> name, email address, subjects, a short
+          bio, experience and reasons for applying.
         </li>
       </ul>
       <p>
-        We will use this to run your account, match students with mentors and keep students safe. We
-        will not sell it or use it for advertising.
+        We use this to run your account, match students with mentors and keep students safe. We will
+        not sell it or use it for advertising.
       </p>
 
-      <h2>Who will be able to see it</h2>
+      <h2>The {site.tutorLabel}</h2>
       <ul>
-        <li>You will see your own information.</li>
+        <li>
+          The tutor is an AI. Your topic, your questions and the text from any material you add are
+          sent through Lovable to OpenAI, which writes the answer. We do not send your name or
+          email.
+        </li>
+        <li>
+          We do not keep your files or your conversations with the tutor. PDF, Word and PowerPoint
+          files are read on your device, and only their text is sent. A photo is sent once so that
+          it can be read.
+        </li>
+        <li>
+          OpenAI and Lovable may keep what is sent for a short time under their own rules, for
+          example to prevent misuse. Do not include personal information.
+        </li>
+        <li>
+          You can delete your material with “Delete my material” in a lesson, or by starting another
+          topic.
+        </li>
+      </ul>
+
+      <h2>Other companies</h2>
+      <p>
+        Lovable hosts this website and our accounts, and our lettering comes from Google Fonts. Like
+        most websites, opening a page sends them technical details such as your internet address and
+        browser type.
+      </p>
+
+      <h2>Who can see your account</h2>
+      <ul>
+        <li>You can see your own information.</li>
         <li>
           A mentor will see only the students linked to them, and never a parent or guardian’s
-          contact details.
+          contact details, your files or your conversations with the tutor.
         </li>
-        <li>Our administrators will see what they need to run the programme and keep it safe.</li>
+        <li>Our administrators can see what they need to run the programme and keep it safe.</li>
       </ul>
 
       <h2>If you are under 18</h2>
       <p>
-        You will need consent from a parent or guardian before you can be linked with a mentor. They
-        can withdraw it at any time.
+        We need consent from a parent or guardian before you can use the {site.tutorLabel} or be
+        linked with a mentor. They can withdraw it at any time.
       </p>
 
       <h2>Your choices</h2>
@@ -90,9 +112,7 @@ function PrivacyPage() {
       </p>
 
       <h2>Changes to this page</h2>
-      <p>
-        We will update this page before student accounts open and whenever we change what we save.
-      </p>
+      <p>We will update this page whenever we change what we save or who receives it.</p>
     </TextPage>
   );
 }

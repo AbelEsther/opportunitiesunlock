@@ -25,7 +25,7 @@ export type Session = {
 export type TopicScore = { subject: string; topic: string; right: number; total: number };
 
 export type Result = {
-  kind: TestKind;
+  kind: TestKind | "tutor";
   week: number | null;
   subjects: string[];
   date: string;
