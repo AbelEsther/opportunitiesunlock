@@ -50,11 +50,13 @@ export function QuizForm({
   people,
   old,
   mode,
+  onSaved,
 }: {
   admin: boolean;
   people: People;
   old: HostQuiz | null;
   mode: "new" | "edit" | "copy" | "week";
+  onSaved?: ((id: string) => void) | undefined;
 }) {
   const navigate = useNavigate();
   const { run, busy, error, setError } = useAction();
@@ -91,7 +93,9 @@ export function QuizForm({
         },
       }),
     );
-    if (saved) void navigate({ to: "/live-quizzes/$id", params: { id: saved.value } });
+    if (!saved) return;
+    if (onSaved) onSaved(saved.value);
+    else void navigate({ to: "/live-quizzes/$id", params: { id: saved.value } });
   };
 
   return (

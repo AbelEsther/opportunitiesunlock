@@ -4,6 +4,7 @@ import { format, parseISO } from "date-fns";
 import { Bell } from "lucide-react";
 
 import { buttonClass } from "@/components/site/buttons";
+import { CreateQuizHere, ScheduleClassHere } from "@/components/live/HostTools";
 import { WithSideMenu, type SideGroup } from "@/components/site/SideMenu";
 import { endsWhen } from "@/components/study/WeekReminder";
 import { Loading } from "@/components/study/StudyPage";
@@ -49,9 +50,9 @@ export function MentorHome({
           {
             name: "Teach",
             items: [
-              { to: "/live-classes/host", label: "Schedule a class" },
+              { section: "schedule", label: "Schedule a class" },
               { to: "/live-classes", label: "My classes" },
-              { to: "/live-quizzes/host", label: "Create a live quiz" },
+              { section: "quiz", label: "Create a live quiz" },
               { to: "/live-quizzes", label: "My quizzes" },
             ],
           } satisfies SideGroup,
@@ -71,6 +72,10 @@ export function MentorHome({
         />
       ) : notice ? (
         notice
+      ) : section === "schedule" ? (
+        <ScheduleClassHere />
+      ) : section === "quiz" ? (
+        <CreateQuizHere />
       ) : section === "students" ? (
         <Students id={mentor.user_id} />
       ) : (
@@ -198,10 +203,10 @@ function Overview({ id, school }: { id: string; school: string | undefined }) {
         <p className="mt-4 text-lg">We could not load your students. Check your connection.</p>
       ) : null}
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link to="/live-classes/host" className={buttonClass("cta")}>
+        <Link to="/dashboard" search={{ section: "schedule" }} className={buttonClass("cta")}>
           Schedule a class
         </Link>
-        <Link to="/live-quizzes/host" className={buttonClass("outline")}>
+        <Link to="/dashboard" search={{ section: "quiz" }} className={buttonClass("outline")}>
           Create a live quiz
         </Link>
       </div>

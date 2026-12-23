@@ -17,6 +17,7 @@ export function ClassForm({
   quizzes,
   old,
   start,
+  onSaved,
 }: {
   admin: boolean;
   people: People;
@@ -27,6 +28,7 @@ export function ClassForm({
     subject?: string | undefined;
     topic?: string | undefined;
   };
+  onSaved?: ((id: string) => void) | undefined;
 }) {
   const navigate = useNavigate();
   const { run, busy, error } = useAction();
@@ -63,7 +65,9 @@ export function ClassForm({
         },
       }),
     );
-    if (saved) void navigate({ to: "/live-classes/$id", params: { id: saved.value } });
+    if (!saved) return;
+    if (onSaved) onSaved(saved.value);
+    else void navigate({ to: "/live-classes/$id", params: { id: saved.value } });
   };
 
   return (

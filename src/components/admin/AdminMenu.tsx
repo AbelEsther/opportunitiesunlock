@@ -22,10 +22,18 @@ export function AdminMenu({
     count: waiting[section],
   });
   const groups: SideGroup[] = [
+    { items: [part("overview", "Overview")] },
+    {
+      name: "Tools",
+      items: [
+        part("schedule", "Schedule a class"),
+        part("quiz", "Create a live quiz"),
+        part("study-tutor", site.tutorLabel),
+      ],
+    },
     {
       name: "People",
       items: [
-        part("overview", "Overview"),
         part("applications", "Mentor applications"),
         part("consent", "Parental consent"),
         part("students", "Students"),
@@ -39,14 +47,6 @@ export function AdminMenu({
         part("messages", "Contact messages"),
         part("reports", "Class and quiz reports"),
         part("impact", "Impact"),
-      ],
-    },
-    {
-      name: "Tools",
-      items: [
-        { to: "/live-classes/host", label: "Schedule a class" },
-        { to: "/live-quizzes/host", label: "Create a live quiz" },
-        { to: "/study-tutor", label: `Open the ${site.tutorLabel}` },
       ],
     },
   ];
