@@ -124,9 +124,9 @@ export function Cases({ tab }: { tab: CaseTab }) {
         Message report
       </h2>
       <p className="mt-2 max-w-2xl text-lg">
-        Everything sent from the contact page, and concerns from live classes, live quizzes and chats. They
-        appear only here: we do not email you about them, so check often. You can answer students,
-        mentors and schools here. Answer everyone else by email.
+        Everything sent from the contact page, and concerns from live classes, live quizzes and
+        chats. They appear only here: we do not email you about them, so check often. You can answer
+        students, mentors and schools here. Answer everyone else by email.
       </p>
       {query.isError ? (
         <p className="mt-6 text-lg">
