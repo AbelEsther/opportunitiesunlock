@@ -44,7 +44,7 @@ export function AccountDashboard({ section }: { section: DashboardSection }) {
         </Link>
       ) : null}
       <Body account={account} section={section} />
-      {/* Profile has its own. */}
+      {/* The owner asked for no log out on Profile. It is in the Account menu. */}
       {"email" in account && !(account.status === "student" && section === "profile") ? (
         <LogOut email={account.email} />
       ) : null}

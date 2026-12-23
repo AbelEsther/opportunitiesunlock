@@ -110,34 +110,37 @@ export function Settings({ account }: { account: Extract<Account, { email: strin
         </button>
       </section>
 
-      <section aria-labelledby="leave">
-        <h2 id="leave" className="text-2xl font-bold">
-          Leaving
-        </h2>
-        <p className="mt-2">
-          Log out if you share this phone or computer.
-          {account.status === "new" && account.admin ? null : (
-            <>
-              {" "}
-              To close your account, or get a copy of your information,{" "}
-              <a
-                href={mail("My account and information")}
-                className="font-semibold text-primary underline underline-offset-4"
-              >
-                email us
-              </a>
-              .
-            </>
-          )}
-        </p>
-        <button
-          type="button"
-          className={buttonClass("outline", "mt-4")}
-          onClick={() => void logOut()}
-        >
-          {site.logoutLabel}
-        </button>
-      </section>
+      {/* Students log out from the Account menu. Privacy says how to close an account or get a copy. */}
+      {account.status === "student" ? null : (
+        <section aria-labelledby="leave">
+          <h2 id="leave" className="text-2xl font-bold">
+            Leaving
+          </h2>
+          <p className="mt-2">
+            Log out if you share this phone or computer.
+            {account.status === "new" && account.admin ? null : (
+              <>
+                {" "}
+                To close your account, or get a copy of your information,{" "}
+                <a
+                  href={mail("My account and information")}
+                  className="font-semibold text-primary underline underline-offset-4"
+                >
+                  email us
+                </a>
+                .
+              </>
+            )}
+          </p>
+          <button
+            type="button"
+            className={buttonClass("outline", "mt-4")}
+            onClick={() => void logOut()}
+          >
+            {site.logoutLabel}
+          </button>
+        </section>
+      )}
     </div>
   );
 }
