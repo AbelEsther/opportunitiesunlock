@@ -1,3 +1,4 @@
+import { passwordProblem } from "@/lib/account/password";
 import { readMentorSubjects } from "@/lib/account/other-subject";
 import { describe, expect, it } from "vitest";
 import { kinds, mainKind, wrongKind } from "@/lib/account/kind";
@@ -96,12 +97,29 @@ describe("a mentor's other subject", () => {
   });
 });
 describe("credentials", () => {
-  it("requires email and at least eight password characters", () => {
-    expect(
-      credentialsSchema.safeParse({ email: "test@example.test", password: "a-long-password" })
-        .success,
-    ).toBe(true);
-    expect(credentialsSchema.safeParse({ email: "bad", password: "short" }).success).toBe(false);
+  it("requires an email", () => {
+    const password = "Mango-tree7";
+    expect(credentialsSchema.safeParse({ email: "test@example.test", password }).success).toBe(
+      true,
+    );
+    expect(credentialsSchema.safeParse({ email: "bad", password }).success).toBe(false);
+  });
+  it("takes only a strong password, typed the same twice", () => {
+    const check = (password: string, again = password) =>
+      passwordProblem(password, again, "chidi@example.com");
+    expect(check("Mango-tree7")).toBeUndefined();
+    for (const weak of [
+      "",
+      "Ab1!",
+      "mango-tree7",
+      "MANGO-TREE7",
+      "Mango-tree",
+      "Mangotree7",
+      "Password1!",
+      "Chidi-2027",
+    ])
+      expect(check(weak)).toMatch(/stronger/);
+    expect(check("Mango-tree7", "Mango-tree8")).toMatch(/not the same/);
   });
 });
 describe("one email, one type of account", () => {

@@ -1,11 +1,13 @@
 import { z } from "zod";
 import { jambSubjects, states } from "./details";
+import { PASSWORD_MAX } from "./password";
 import { isOther } from "./other-subject";
 const name = z.string().trim().min(2, "Enter your full name.").max(100);
 const subject = z.enum(["Use of English", ...jambSubjects]);
 export const credentialsSchema = z.object({
   email: z.string().trim().email("Enter a valid email address.").max(255),
-  password: z.string().min(8, "Use at least 8 characters for your password.").max(128),
+  // `passwordProblem` in password.ts checks that it is strong and typed the same twice.
+  password: z.string().min(1, "Choose a password.").max(PASSWORD_MAX),
 });
 export const studentSchema = z
   .object({

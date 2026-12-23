@@ -1,12 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
-import { Field, FormError } from "@/components/account/fields";
+import { FormError } from "@/components/account/fields";
+import { NewPassword } from "@/components/account/NewPassword";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
 import { AuthLayout } from "@/components/account/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "@/lib/account/details";
+import { passwordProblem } from "@/lib/account/password";
 import { useRecoverySession } from "@/lib/account/session";
 import { useAccount } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
@@ -32,7 +34,9 @@ function ResetPassword() {
   const account = useAccount();
   const recovery = useRecoverySession();
   const navigate = useNavigate();
+  const email = "email" in account ? account.email : "";
   const [password, setPassword] = useState("");
+  const [again, setAgain] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -40,7 +44,8 @@ function ResetPassword() {
     event.preventDefault();
     setError("");
     if (!recovery) return setError("Open a password reset link from your email first.");
-    if (password.length < 8) return setError("Use at least 8 characters for your password.");
+    const weak = passwordProblem(password, again, email);
+    if (weak) return setError(weak);
     setBusy(true);
     const result = await supabase.auth.updateUser({ password });
     setBusy(false);
@@ -65,15 +70,19 @@ function ResetPassword() {
           className="grid max-w-md gap-6"
           onSubmit={(event) => void submit(event)}
         >
-          <Field
+          <NewPassword
             label="New password"
-            hint="At least 8 characters."
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            email={email}
+            password={password}
+            again={again}
+            onPassword={(value) => {
+              setError("");
+              setPassword(value);
+            }}
+            onAgain={(value) => {
+              setError("");
+              setAgain(value);
+            }}
           />
           <FormError>{error}</FormError>
           <button

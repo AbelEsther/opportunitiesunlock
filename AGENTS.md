@@ -87,6 +87,8 @@ use the editor.
 
 ## Account architecture
 
+- New passwords follow `src/lib/account/password.ts` and are typed twice (`NewPassword.tsx`), on `/join` and `/reset-password`.
+  Never check them at login: older accounts may have shorter ones.
 - The side bar comes from `src/components/account/use-side-menu.ts`, and `StudyPage` shows it on the dashboards and on every
   page it opens. It never shows while a student is taking a test. The two headers use the same menu text size.
 

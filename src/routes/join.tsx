@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { GoogleButton } from "@/components/account/GoogleButton";
 import { JoinOrLogIn } from "@/components/account/JoinOrLogIn";
+import { NewPassword } from "@/components/account/NewPassword";
 import { WithSchool } from "@/components/account/WithSchool";
 import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
@@ -11,6 +12,7 @@ import { AuthLayout } from "@/components/account/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { credentialsSchema } from "@/lib/account/validation";
 import { friendly } from "@/lib/account/details";
+import { passwordProblem } from "@/lib/account/password";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -53,6 +55,7 @@ function JoinPage() {
   const school = kind === "mentor" ? search.with : undefined;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [again, setAgain] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -63,6 +66,8 @@ function JoinPage() {
     const parsed = credentialsSchema.safeParse({ email, password });
     if (!parsed.success)
       return setError(parsed.error.issues[0]?.message ?? "Check your email and password.");
+    const weak = passwordProblem(password, again, email);
+    if (weak) return setError(weak);
     setBusy(true);
     const { data, error: problem } = await supabase.auth.signUp({
       email: email.trim(),
@@ -167,16 +172,20 @@ function JoinPage() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        <Field
+        <NewPassword
           label="Password"
-          hint="At least 8 characters. Do not use your JAMB password."
-          type="password"
-          autoComplete="new-password"
-          maxLength={128}
-          minLength={8}
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          hint="Do not use your JAMB password."
+          email={email}
+          password={password}
+          again={again}
+          onPassword={(value) => {
+            setError("");
+            setPassword(value);
+          }}
+          onAgain={(value) => {
+            setError("");
+            setAgain(value);
+          }}
         />
         <FormError>{error}</FormError>
         <p className="text-muted-foreground">

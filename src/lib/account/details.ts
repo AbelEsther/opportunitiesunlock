@@ -81,7 +81,7 @@ const messages: [RegExp, string][] = [
   ],
   [
     /password.*(weak|short|characters|pwned|leaked)|weak_password/i,
-    "Choose a stronger password. Use at least 8 characters, and avoid common ones.",
+    "Choose a stronger password. Use at least 8 characters with a capital letter, a small letter, a number and a symbol, and avoid common ones.",
   ],
   [/different from the old/i, "Choose a password you have not used here before."],
   [/rate limit|too many|security purposes/i, "Too many tries. Wait a few minutes, then try again."],
