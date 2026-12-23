@@ -834,6 +834,39 @@ export type Database = {
         }
         Relationships: []
       }
+      school_teacher_invites: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string
+          school_id: string
+          subjects: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          full_name: string
+          school_id: string
+          subjects: string[]
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string
+          school_id?: string
+          subjects?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_teacher_invites_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_teachers: {
         Row: {
           created_at: string
@@ -1124,6 +1157,36 @@ export type Database = {
           },
         ]
       }
+      study_progress: {
+        Row: {
+          data: NonNullable<Json>
+          student_id: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          student_id: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          data?: NonNullable<Json>
+          student_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_progress_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       study_results: {
         Row: {
           id: string
@@ -1196,6 +1259,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_school_invite: {
+        Args: {
+          p_full_name: string
+          p_is_adult: boolean
+          p_school_id: string
+          p_subjects: string[]
+        }
+        Returns: undefined
+      }
       account_is_active: { Args: { _user_id: string }; Returns: boolean }
       admin_link_student: {
         Args: { p_mentor_id?: string; p_student_id: string }
@@ -1262,6 +1334,7 @@ export type Database = {
           total_students: number
         }[]
       }
+      delete_progress: { Args: Record<PropertyKey, never>; Returns: number }
       get_my_mentor: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1490,6 +1563,29 @@ export type Database = {
       }
       live_wat: { Args: { p_at: string }; Returns: string }
       live_web_link: { Args: { p: Json; p_key: string }; Returns: string }
+      load_progress: { Args: Record<PropertyKey, never>; Returns: Json }
+      mentor_plans: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          done: number
+          student_id: string
+          total: number
+          updated_at: string
+          week: number
+          week_done: number
+          week_total: number
+          weeks: number
+        }[]
+      }
+      my_school_invites: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          full_name: string
+          school_id: string
+          school_name: string
+          subjects: string[]
+        }[]
+      }
       new_school_code: { Args: { p_prefix: string }; Returns: string }
       register_school: {
         Args: {
@@ -1515,9 +1611,22 @@ export type Database = {
         }
         Returns: undefined
       }
+      save_progress: {
+        Args: { p_data: Json; p_version: number }
+        Returns: number
+      }
+      school_add_teachers: { Args: { p_teachers: Json }; Returns: number }
       school_assign_student: {
         Args: { p_mentor_id?: string; p_student_id: string }
         Returns: undefined
+      }
+      school_list_invites: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          full_name: string
+          subjects: string[]
+        }[]
       }
       school_list_students: {
         Args: Record<PropertyKey, never>
@@ -1543,6 +1652,7 @@ export type Database = {
         }[]
       }
       school_new_code: { Args: { p_kind: string }; Returns: string }
+      school_remove_invite: { Args: { p_email: string }; Returns: undefined }
       school_review_teacher: {
         Args: {
           p_decision: Database["public"]["Enums"]["school_teacher_status"]

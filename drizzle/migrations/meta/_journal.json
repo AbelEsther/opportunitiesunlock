@@ -85,6 +85,20 @@
       "when": 1798026817535,
       "tag": "0011_one_account_type_per_email",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798032008171,
+      "tag": "0012_school_teacher_list",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798032021760,
+      "tag": "0013_study_progress",
+      "breakpoints": true
     }
   ]
 }
