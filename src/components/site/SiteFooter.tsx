@@ -10,14 +10,14 @@ const titleClass = "mb-4 font-display text-lg font-bold";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t bg-background print:hidden">
+    <footer className="on-colour bg-deep text-deep-foreground [--border:oklch(1_0_0/0.3)] [--muted-foreground:oklch(0.9_0.025_255)] [--primary:oklch(0.84_0.09_235)] print:hidden">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-24 pt-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:items-start">
         <div>
           <h2 className={titleClass}>About {site.name}</h2>
           <Wordmark />
           <p className="mt-3 font-semibold">{site.tagline}</p>
           <p className="mt-4 max-w-md text-muted-foreground">{site.independence}</p>
-          <Logo className="mt-6 h-12 md:h-12" />
+          <Logo className="mt-6 h-16 rounded-lg bg-white p-2 md:h-16" />
         </div>
         <nav aria-label="Explore">
           <h2 className={titleClass}>Explore</h2>
