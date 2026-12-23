@@ -2,12 +2,12 @@ import { Link } from "@tanstack/react-router";
 
 import { buttonClass } from "@/components/site/buttons";
 import { WithSideMenu, type SideGroup } from "@/components/site/SideMenu";
-import type { Tables } from "@/integrations/supabase/types";
 import type { DashboardSection } from "@/lib/account/dashboard-sections";
+import type { Account } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 
-import { Details } from "./Details";
 import { MentorStatus } from "./MentorStatus";
+import { Settings } from "./Settings";
 import { StudentBoxes } from "./StudentBoxes";
 import { StudentSchool } from "./StudentSchool";
 
@@ -16,10 +16,9 @@ const groups: SideGroup[] = [
     name: "My account",
     items: [
       { section: "overview", label: "Overview" },
+      { section: "profile", label: "Profile" },
       { section: "mentor", label: "My mentor" },
       { section: "school", label: "My school" },
-      { section: "details", label: "My details" },
-      { to: "/settings", label: site.settingsLabel },
     ],
   },
   {
@@ -43,12 +42,13 @@ const groups: SideGroup[] = [
 ];
 
 export function StudentHome({
-  student,
+  account,
   section,
 }: {
-  student: Tables<"students">;
+  account: Extract<Account, { status: "student" }>;
   section: DashboardSection;
 }) {
+  const { student } = account;
   return (
     <WithSideMenu title="Student menu" base="/dashboard" current={section} groups={groups}>
       {student.consent_status === "pending" ? (
@@ -61,16 +61,11 @@ export function StudentHome({
         <MentorStatus student={student} />
       ) : section === "school" ? (
         <StudentSchool student={student} />
-      ) : section === "details" ? (
-        <Details
-          rows={[
-            ["Name", student.full_name],
-            ["Subjects", student.subjects.join(", ")],
-            ["Exam year", String(student.exam_year)],
-            ["State", student.state],
-            ["Mentor", student.mentor_id ? "You have a mentor" : "Not chosen yet"],
-          ]}
-        />
+      ) : section === "profile" ? (
+        <>
+          <h2 className="mb-8 text-3xl font-bold">Profile</h2>
+          <Settings account={account} />
+        </>
       ) : (
         <>
           <StudentBoxes />

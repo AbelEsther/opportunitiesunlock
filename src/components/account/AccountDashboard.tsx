@@ -44,7 +44,10 @@ export function AccountDashboard({ section }: { section: DashboardSection }) {
         </Link>
       ) : null}
       <Body account={account} section={section} />
-      {"email" in account ? <LogOut email={account.email} /> : null}
+      {/* Profile has its own. */}
+      {"email" in account && !(account.status === "student" && section === "profile") ? (
+        <LogOut email={account.email} />
+      ) : null}
     </StudyPage>
   );
 }
@@ -133,7 +136,7 @@ function Body({ account, section }: { account: Account; section: DashboardSectio
             Your account is paused. Contact us if you think this is a mistake.
           </p>
         );
-      return <StudentHome student={account.student} section={section} />;
+      return <StudentHome account={account} section={section} />;
     }
   }
 }
