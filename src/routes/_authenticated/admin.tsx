@@ -59,7 +59,9 @@ function AdminPage() {
   const account = useAccount();
   const admin = "admin" in account && account.admin;
   const query = useAdminData(admin);
-  const section = Route.useSearch().section ?? "overview";
+  // The router keeps a value that `validateSearch` leaves out, such as a section that has been removed.
+  const asked = Route.useSearch().section;
+  const section = adminSections.find((name) => name === asked) ?? "overview";
 
   return (
     <StudyPage title="Admin">
@@ -97,7 +99,8 @@ function AdminPage() {
 }
 
 function Sections({ data, section, who }: { data: AdminData; section: AdminSection; who: string }) {
-  const show = Route.useSearch().show ?? "new";
+  const wanted = Route.useSearch().show;
+  const show = caseTabs.find((name) => name === wanted) ?? "new";
   const messages = useMessagesWaiting();
   const reports = useLive<Report[]>("list_reports", {}, { who, often: true });
   const waiting = {
