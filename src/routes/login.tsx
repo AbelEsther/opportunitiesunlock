@@ -5,6 +5,7 @@ import { z } from "zod";
 import { GoogleButton } from "@/components/account/GoogleButton";
 import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
+import { JoinOrLogIn } from "@/components/account/JoinOrLogIn";
 import { AuthLayout } from "@/components/account/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { enterAs } from "@/lib/account/kind";
@@ -64,7 +65,10 @@ function LoginPage() {
   };
 
   return (
-    <AuthLayout title={kind === "admin" ? "Administrator log in" : site.loginLabel}>
+    <AuthLayout
+      above={kind === "admin" ? null : <JoinOrLogIn page="login" kind={kind} />}
+      title={kind === "admin" ? "Administrator log in" : site.loginLabel}
+    >
       <nav
         aria-label="Type of account"
         hidden={kind === "admin"}

@@ -6,7 +6,7 @@ import { useSessionUser } from "@/lib/account/session";
 import { planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-import { AccountItems, AccountMenu } from "./AccountMenu";
+import { AccountItems, AccountMenu, JoinButton } from "./AccountMenu";
 import { buttonClass } from "./buttons";
 import { DropMenu } from "./DropMenu";
 import { Wordmark } from "./Logo";
@@ -115,20 +115,13 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <AccountMenu
-            icon={false}
-            className={buttonClass(
-              user ? "cta" : "ghost",
-              cn("min-h-11 whitespace-nowrap px-3 xl:px-1", user ? "xl:px-4" : "max-sm:hidden"),
-            )}
-          />
-          {user ? null : (
-            <Link
-              to="/join"
-              className={buttonClass("cta", "header-join min-h-11 whitespace-nowrap px-4")}
-            >
-              {site.joinLabel}
-            </Link>
+          {user ? (
+            <AccountMenu
+              icon={false}
+              className={buttonClass("cta", "min-h-11 whitespace-nowrap px-3 xl:px-4")}
+            />
+          ) : (
+            <JoinButton className="header-join" />
           )}
           <button
             type="button"
@@ -191,12 +184,20 @@ export function SiteHeader() {
                 {site.contactLabel}
               </Link>
             </li>
-            <li className="mt-2 border-t pt-2 sm:hidden">
-              <p className="px-3 pt-2 font-display text-xl font-bold">{site.accountLabel}</p>
-              <ul>
-                <AccountItems onChoose={close} className={`${phoneLink} w-full text-left`} />
-              </ul>
-            </li>
+            {user ? (
+              <li className="mt-2 border-t pt-2 sm:hidden">
+                <p className="px-3 pt-2 font-display text-xl font-bold">{site.accountLabel}</p>
+                <ul>
+                  <AccountItems onChoose={close} className={`${phoneLink} w-full text-left`} />
+                </ul>
+              </li>
+            ) : (
+              <li>
+                <Link to="/join" onClick={close} className={phoneLink}>
+                  {site.joinLabel}
+                </Link>
+              </li>
+            )}
           </ul>
         </nav>
       ) : null}

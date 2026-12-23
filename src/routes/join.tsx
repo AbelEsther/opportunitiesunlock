@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { z } from "zod";
 
 import { GoogleButton } from "@/components/account/GoogleButton";
+import { JoinOrLogIn } from "@/components/account/JoinOrLogIn";
 import { WithSchool } from "@/components/account/WithSchool";
 import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
@@ -99,6 +100,7 @@ function JoinPage() {
 
   return (
     <AuthLayout
+      above={<JoinOrLogIn page="join" kind={kind} />}
       title={
         { student: site.studentLabel, mentor: site.mentorLabel, school: site.schoolLabel }[kind]
       }

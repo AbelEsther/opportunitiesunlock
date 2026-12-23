@@ -78,6 +78,8 @@ use the editor.
 - `/game-room` and the end-of-week quiz need no account. Keep them working without the database.
 
 ## Account architecture
+- As the owner asked, visitors see one Join button in the menu, which leads to both joining and logging in. The Account
+  menu shows only to people who are logged in.
 
 - A school's teacher list is `docs/database/school-teacher-list.sql`; until Lovable applies it, the upload is hidden on
   the school dashboard. Spreadsheets are read in the browser (`src/lib/account/spreadsheet.ts`) and never uploaded. The

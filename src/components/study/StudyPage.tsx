@@ -1,10 +1,11 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
-import { AccountMenu } from "@/components/site/AccountMenu";
+import { AccountMenu, JoinButton } from "@/components/site/AccountMenu";
 import { DropMenu } from "@/components/site/DropMenu";
 import { Wordmark } from "@/components/site/Logo";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { useSessionUser } from "@/lib/account/session";
 import { offlineIsOld, saveForOffline } from "@/lib/app/offline";
 import { useOnline } from "@/lib/app/use-app";
 import { planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
@@ -48,6 +49,7 @@ export function StudyPage({
 }) {
   const saved = useIsSaved();
   const online = useOnline();
+  const user = useSessionUser();
   const path = useRouterState({ select: ({ location }) => location.pathname });
   const under = (links: MenuLinks) => links.some(({ to }) => path.startsWith(to));
   const inPlan = under(planLinks) || path.startsWith("/weekly-quiz");
@@ -66,13 +68,17 @@ export function StudyPage({
             <Wordmark />
           </Link>
           <div className="xl:order-last">
-            <AccountMenu
-              className={cn(
-                linkClass,
-                ["/account", "/dashboard", "/settings", "/admin"].includes(path) &&
-                  activeProps.className,
-              )}
-            />
+            {user ? (
+              <AccountMenu
+                className={cn(
+                  linkClass,
+                  ["/account", "/dashboard", "/settings", "/admin"].includes(path) &&
+                    activeProps.className,
+                )}
+              />
+            ) : (
+              <JoinButton />
+            )}
           </div>
           <nav
             aria-label="Study"

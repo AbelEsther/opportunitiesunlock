@@ -5,6 +5,9 @@ import { useAccount, type Account } from "@/lib/account/use-account";
 import { useLogOut } from "@/lib/account/use-log-out";
 import { site } from "@/lib/site";
 
+import { cn } from "@/lib/utils";
+
+import { buttonClass } from "./buttons";
 import { DropMenu } from "./DropMenu";
 
 const itemClass = "block w-full rounded-lg px-3 py-2.5 text-left font-medium hover:bg-secondary";
@@ -53,7 +56,7 @@ function pagesFor(account: Account) {
   } as const;
 }
 
-/** The list itself, for the drop-down and for the phone menu. */
+/** The list itself, for the drop-down and for the phone menu. Only for people who are logged in. */
 export function AccountItems({
   onChoose,
   className = itemClass,
@@ -64,34 +67,7 @@ export function AccountItems({
   const account = useAccount();
   const logOut = useLogOut();
   if (account.status === "loading") return <li className="px-3 py-2.5">Loading</li>;
-  if (account.status === "signed-out") {
-    return (
-      <>
-        {(["student", "mentor", "school"] as const).map((kind) => (
-          <li key={kind}>
-            <Link
-              to="/login"
-              search={kind === "student" ? {} : { as: kind }}
-              onClick={onChoose}
-              className={className}
-            >
-              {`${kind.charAt(0).toUpperCase()}${kind.slice(1)} log in`}
-            </Link>
-          </li>
-        ))}
-        <li>
-          <Link to="/login" search={{ as: "admin" }} onClick={onChoose} className={className}>
-            Administrator log in
-          </Link>
-        </li>
-        <li className="mt-1 border-t pt-1">
-          <Link to="/account" onClick={onChoose} className={className}>
-            Create an account
-          </Link>
-        </li>
-      </>
-    );
-  }
+  if (account.status === "signed-out") return null;
   const { name, pages } = pagesFor(account);
   return (
     <>
@@ -126,6 +102,18 @@ export function AccountItems({
         </button>
       </li>
     </>
+  );
+}
+
+/** One button for visitors. The page it opens lets them create an account or log in. */
+export function JoinButton({ className }: { className?: string }) {
+  return (
+    <Link
+      to="/join"
+      className={buttonClass("cta", cn("min-h-11 whitespace-nowrap px-5", className))}
+    >
+      {site.joinLabel}
+    </Link>
   );
 }
 

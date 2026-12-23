@@ -7,10 +7,12 @@ import { site } from "@/lib/site";
 export function AuthLayout({
   title,
   intro,
+  above,
   children,
 }: {
   title: string;
   intro?: ReactNode;
+  above?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -32,6 +34,7 @@ export function AuthLayout({
             <p className="mt-6 text-muted-foreground">{site.independence}</p>
           </aside>
           <section className="min-w-0 rounded-3xl border bg-card p-5 sm:p-9">
+            {above}
             <h1 className="text-4xl font-bold">{title}</h1>
             {intro ? <div className="mt-4 text-lg text-muted-foreground">{intro}</div> : null}
             <div className="mt-8">{children}</div>
