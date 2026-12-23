@@ -1,13 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 
+import { ApplicationReceived, MentorApplication } from "@/components/account/MentorApplication";
 import { MentorStart } from "@/components/account/MentorStart";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
-import { useAccount } from "@/lib/account/use-account";
+import { useAccount, type Account } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 
-const title = `Apply to be a mentor | ${site.name}`;
+const heading = `Become an ${site.name} Mentor`;
+const title = `${heading} | ${site.name}`;
 const description = "Help a student in Nigeria prepare for JAMB. Apply to be a mentor.";
 
 export const Route = createFileRoute("/become-a-mentor")({
@@ -28,8 +30,8 @@ export const Route = createFileRoute("/become-a-mentor")({
 function MentorPage() {
   return (
     <StudyPage
-      title={site.mentorLabel}
-      intro="Look at a student’s progress each week, tell them what to work on next, and keep them going. We review every application before linking anyone with a student."
+      title={heading}
+      intro={`Help a student prepare for JAMB, build confidence and take their next step towards university. Applications are reviewed by ${site.owner} before mentors can connect with students.`}
     >
       <Body />
     </StudyPage>
@@ -55,51 +57,85 @@ function Body() {
       return (
         <div>
           <p className="max-w-2xl text-lg">
-            You need an account first, so that we can tell you the result. It takes a minute.
+            You need an account to apply, so that we can show you the result. If you already have an{" "}
+            {site.name} account, use that one.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/join" search={{ as: "mentor" }} className={buttonClass("cta")}>
-              Create an account
+            <Link to="/login" search={{ apply: true }} className={buttonClass("cta")}>
+              I already have an account
             </Link>
-            <Link to="/login" search={{ as: "mentor" }} className={buttonClass("outline")}>
-              {site.loginLabel}
+            <Link to="/join" search={{ as: "mentor" }} className={buttonClass("outline")}>
+              I am new here
             </Link>
           </div>
         </div>
       );
     case "student":
-      return (
-        <p className="max-w-2xl text-lg">
-          You are logged in as a student. To apply as a mentor, log out and create an account with a
-          different email.
-        </p>
-      );
+      return <FromStudent account={account} />;
     case "mentor":
       return (
         <div>
-          <p className="text-lg">We have your application.</p>
-          <Link to="/account" className={buttonClass("cta", "mt-6")}>
-            See your account
+          {account.mentor.status === "pending" ? (
+            <ApplicationReceived />
+          ) : (
+            <p className="text-lg">You already have a mentor account.</p>
+          )}
+          <Link to="/dashboard" className={buttonClass("cta", "mt-6")}>
+            Open my dashboard
           </Link>
         </div>
       );
     case "school":
       return (
         <p className="max-w-2xl text-lg">
-          You are logged in as a school. To apply as a mentor, log out and create an account with a
-          different email.
+          You are logged in with your school’s account, which stays with the school. If you want to
+          mentor too, contact us and we will help.
         </p>
       );
     case "new":
       return account.admin ? (
         <p className="max-w-2xl text-lg">
-          You are logged in as an administrator. To apply as a mentor, use a different email.
+          You are logged in as an administrator, so you do not need to apply.
         </p>
       ) : (
         <MentorStart
           id={account.email}
+          email={account.email}
           startWith={school === undefined ? null : school === "school"}
         />
       );
   }
+}
+
+/** Someone can apply with the student account they have. It changes only if we approve them. */
+function FromStudent({ account }: { account: Extract<Account, { status: "student" }> }) {
+  const { student, applied, email, suspended } = account;
+  if (suspended) return <p className="text-lg">Your account is paused, so you cannot apply.</p>;
+  if (applied?.status === "pending") return <ApplicationReceived student />;
+  if (applied)
+    return (
+      <div className="max-w-2xl text-lg">
+        <h2 className="text-2xl font-bold">We cannot accept your application this time</h2>
+        {applied.review_note ? <p className="mt-3">{applied.review_note}</p> : null}
+        <p className="mt-3">
+          Thank you for taking the time to apply. Your student account has not changed.
+        </p>
+      </div>
+    );
+  if (!student.is_adult)
+    return (
+      <p className="max-w-2xl text-lg">
+        Mentors must be at least 18. Your account says that you are under 18, so you cannot apply
+        yet.
+      </p>
+    );
+  return (
+    <>
+      <p className="mb-10 max-w-2xl rounded-2xl border-2 border-foreground px-5 py-4 text-lg">
+        You can apply with this account. It stays a student account while you wait. If we approve
+        you, it becomes a mentor account, and your study plan, scores and quiz results are deleted.
+      </p>
+      <MentorApplication id={email} email={email} name={student.full_name} student />
+    </>
+  );
 }

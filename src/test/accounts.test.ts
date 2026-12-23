@@ -1,13 +1,9 @@
+import { applicationSchema } from "@/lib/account/mentor-application";
 import { passwordProblem } from "@/lib/account/password";
 import { readMentorSubjects } from "@/lib/account/other-subject";
 import { describe, expect, it } from "vitest";
 import { kinds, mainKind, wrongKind } from "@/lib/account/kind";
-import {
-  canContactMentor,
-  credentialsSchema,
-  mentorSchema,
-  studentSchema,
-} from "@/lib/account/validation";
+import { canContactMentor, credentialsSchema, studentSchema } from "@/lib/account/validation";
 const student = {
   p_full_name: "Test Student",
   p_preferred_name: "Test",
@@ -63,25 +59,51 @@ describe("student account rules", () => {
   });
 });
 describe("mentor applications", () => {
+  const words = (count: number) => "word ".repeat(count);
   const mentor = {
-    p_full_name: "Test Mentor",
-    p_subjects: ["Physics"],
-    p_bio: "word ".repeat(150),
-    p_experience: "word ".repeat(150),
-    p_motivation: "word ".repeat(150),
+    full_name: "Test Mentor",
+    country: "Nigeria",
+    state: "Rivers",
+    time_zone: "Africa/Lagos",
+    photo: "data:image/jpeg;base64,/9j/AAAA",
+    bio: words(30),
+    subjects: ["Physics", "Other: Further Mathematics"],
+    qualification: "HND",
+    institution: "A polytechnic",
+    course: "Physics",
+    current_role: "Teacher",
+    experience: words(150),
+    motivation: words(150),
+    days: ["Monday"],
+    times: ["Evening"],
+    hours_per_week: "3",
+    max_students: "5",
+    approach: words(50),
+    linkedin: "",
+    cv: "",
   };
-  it("accepts an application with experience and motivation", () => {
-    expect(mentorSchema.safeParse(mentor).success).toBe(true);
+  const problem = (change: object) =>
+    applicationSchema.safeParse({ ...mentor, ...change }).error?.issues[0]?.message;
+  it("accepts a full application, with or without a LinkedIn address", () => {
+    expect(problem({})).toBeUndefined();
+    expect(problem({ linkedin: "https://www.linkedin.com/in/test-mentor" })).toBeUndefined();
+    expect(problem({ linkedin: "https://example.com/in/test" })).toMatch(/LinkedIn/);
   });
-  it("requires subjects and meaningful experience", () => {
-    expect(mentorSchema.safeParse({ ...mentor, p_subjects: [] }).success).toBe(false);
-    expect(mentorSchema.safeParse({ ...mentor, p_experience: "" }).success).toBe(false);
+  it("keeps the bio short, and free of contact details", () => {
+    expect(problem({ bio: words(19) })).toMatch(/20 to 100/);
+    expect(problem({ bio: words(101) })).toMatch(/20 to 100/);
+    expect(problem({ bio: `${words(30)} from 2015 - 2019` })).toBeUndefined();
+    for (const contact of ["0803 123 4567", "me@example.com", "www.example.com"])
+      expect(problem({ bio: words(30) + contact })).toMatch(/Take your email/);
   });
-  it("requires 150 words in each answer", () => {
-    for (const key of ["p_bio", "p_experience", "p_motivation"]) {
-      const result = mentorSchema.safeParse({ ...mentor, [key]: " word\n".repeat(149) });
-      expect(result.error?.issues[0]?.message).toContain("You have 149.");
-    }
+  it("needs the longer answers, availability and photo", () => {
+    expect(problem({ experience: words(149) })).toContain("You have 149.");
+    expect(problem({ motivation: words(149) })).toContain("You have 149.");
+    expect(problem({ approach: words(49) })).toContain("You have 49.");
+    expect(problem({ days: [] })).toMatch(/days/);
+    expect(problem({ hours_per_week: "" })).toMatch(/hours/);
+    expect(problem({ max_students: "51" })).toMatch(/students/);
+    expect(problem({ photo: "" })).toMatch(/photo/);
   });
 });
 describe("a mentor's other subject", () => {

@@ -1,123 +1,207 @@
-import { useId, useState, type FormEvent } from "react";
+import { Link } from "@tanstack/react-router";
+import { useEffect, useState, type FormEvent } from "react";
 
+import { Choice } from "@/components/study/Choice";
+import { Tick } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
-import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "@/lib/account/details";
-import type { MentorRow } from "@/lib/account/spreadsheet";
 import {
-  countWords,
-  mentorSchema,
-  MENTOR_CHARACTERS,
-  MENTOR_WORDS,
-} from "@/lib/account/validation";
+  applicationSchema,
+  APPROACH_WORDS,
+  BIO_WORDS,
+  confirmations,
+  days,
+  LONG_CHARACTERS,
+  LONG_WORDS,
+  MAX_HOURS,
+  MAX_STUDENTS,
+  qualifications,
+  sendApplication,
+  times,
+} from "@/lib/account/mentor-application";
 import { makeOther, OTHER_LENGTH, readMentorSubjects } from "@/lib/account/other-subject";
+import type { MentorRow } from "@/lib/account/spreadsheet";
 import { useRefreshAccount } from "@/lib/account/use-account";
-import { cn } from "@/lib/utils";
+import { isMissing } from "@/lib/live/api";
+import { site } from "@/lib/site";
 
 import { Field, FormError, SelectField } from "./fields";
+import { CvField, LongAnswer, Part, PhotoField } from "./MentorFields";
 import { SheetUpload } from "./SheetUpload";
 import { SubjectChoices } from "./SubjectChoices";
 
-function TextArea({
-  label,
-  hint,
-  value,
-  onChange,
-}: {
-  label: string;
-  hint: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const id = useId();
-  const words = countWords(value);
-  const enough = words >= MENTOR_WORDS;
-  return (
-    <div>
-      <label className="block font-semibold">
-        {label}
-        <span className="block font-normal text-muted-foreground">
-          {hint} Write at least {MENTOR_WORDS} words.
-        </span>
-        <textarea
-          rows={9}
-          required
-          maxLength={MENTOR_CHARACTERS}
-          aria-describedby={id}
-          className="mt-2 block w-full rounded-xl border-2 border-input bg-background px-4 py-3 font-normal"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      </label>
-      <p
-        id={id}
-        className={cn("mt-2 font-semibold", enough ? "text-primary" : "text-muted-foreground")}
-      >
-        {words} of {MENTOR_WORDS} words{enough ? ". That is enough." : ""}
-      </p>
-    </div>
-  );
-}
+const empty = {
+  full_name: "",
+  country: "Nigeria",
+  state: "",
+  time_zone: "",
+  bio: "",
+  subjects: [] as string[],
+  qualification: "",
+  institution: "",
+  course: "",
+  current_role: "",
+  experience: "",
+  motivation: "",
+  days: [] as string[],
+  times: [] as string[],
+  hours_per_week: "",
+  max_students: "",
+  approach: "",
+  linkedin: "",
+};
+type Answers = typeof empty;
 
-export function MentorApplication() {
+const zones = () => {
+  try {
+    return Intl.supportedValuesOf("timeZone");
+  } catch {
+    return ["Africa/Lagos", "Europe/London", "America/New_York"];
+  }
+};
+const myZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Lagos";
+
+/**
+ * Typed answers are kept until this browser tab closes, because the form is long and a phone may reload the page.
+ * The photo, CV and ticks are not kept.
+ */
+const draftKey = (id: string) => `unlockjamb:mentor-draft:${id}`;
+function readDraft(id: string): Answers {
+  const start = { ...empty, time_zone: myZone() };
+  try {
+    const saved: unknown = JSON.parse(window.sessionStorage.getItem(draftKey(id)) ?? "{}");
+    for (const key of Object.keys(empty) as (keyof Answers)[]) {
+      const value = (saved as Partial<Record<keyof Answers, unknown>> | null)?.[key];
+      const list = Array.isArray(empty[key]);
+      if (
+        list
+          ? Array.isArray(value) && value.every((x) => typeof x === "string")
+          : typeof value === "string"
+      )
+        Object.assign(start, { [key]: value });
+    }
+  } catch {
+    // Start again with an empty form.
+  }
+  return start;
+}
+const saveDraft = (id: string, answers: Answers | null) => {
+  try {
+    if (answers) window.sessionStorage.setItem(draftKey(id), JSON.stringify(answers));
+    else window.sessionStorage.removeItem(draftKey(id));
+  } catch {
+    // The form still works.
+  }
+};
+
+const linkClass = "font-semibold text-primary underline underline-offset-4";
+const pair = "grid gap-6 sm:grid-cols-2";
+
+/** `student` is true when someone applies with the student account they already have. */
+export function MentorApplication({
+  id,
+  email,
+  name = "",
+  student = false,
+}: {
+  id: string;
+  email: string;
+  name?: string;
+  student?: boolean;
+}) {
   const refresh = useRefreshAccount();
-  const [name, setName] = useState("");
-  const [subjects, setSubjects] = useState<string[]>([]);
-  const [bio, setBio] = useState("");
-  const [experience, setExperience] = useState("");
-  const [motivation, setMotivation] = useState("");
-  const [adult, setAdult] = useState(false);
+  const [answers, setAnswers] = useState(() => {
+    const draft = readDraft(id);
+    return draft.full_name ? draft : { ...draft, full_name: name };
+  });
+  const [photo, setPhoto] = useState("");
+  const [cv, setCv] = useState({ data: "", name: "" });
+  const [ticks, setTicks] = useState<Record<string, boolean>>({});
   const [people, setPeople] = useState<MentorRow[]>([]);
   const [filled, setFilled] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  useEffect(() => {
+    saveDraft(id, answers);
+  }, [id, answers]);
+
+  const set = (change: Partial<Answers>) => {
+    setError("");
+    setAnswers((old) => ({ ...old, ...change }));
+  };
+  const text = (key: Exclude<keyof Answers, "subjects" | "days" | "times">) => ({
+    value: answers[key],
+    onChange: (event: { target: { value: string } }) => set({ [key]: event.target.value }),
+  });
+  const toggle = (key: "days" | "times", value: string) =>
+    set({
+      [key]: answers[key].includes(value)
+        ? answers[key].filter((item) => item !== value)
+        : [...answers[key], value],
+    });
+
   const fill = (person: MentorRow | undefined) => {
     setFilled("");
     if (!person) return;
     // Anything the file leaves out keeps what was typed.
-    if (person.name) setName(person.name);
     const other = person.unknown.join(", ").slice(0, OTHER_LENGTH);
-    if (person.subjects.length || other)
-      setSubjects([...person.subjects, ...(other ? [makeOther(other)] : [])]);
-    if (person.bio) setBio(person.bio);
-    if (person.experience) setExperience(person.experience);
-    if (person.motivation) setMotivation(person.motivation);
+    set({
+      ...(person.name ? { full_name: person.name } : {}),
+      ...(person.subjects.length || other
+        ? { subjects: [...person.subjects, ...(other ? [makeOther(other)] : [])] }
+        : {}),
+      ...(person.bio ? { bio: person.bio } : {}),
+      ...(person.experience ? { experience: person.experience } : {}),
+      ...(person.motivation ? { motivation: person.motivation } : {}),
+    });
     setFilled(
       person.unknown.length
-        ? `We filled in the form. This is not a JAMB subject we know, so we put it under Other: ${person.unknown.join(", ")}. Check it below.`
-        : "We filled in the form. Check it, then send it.",
+        ? `We filled in some of the form. This is not a JAMB subject we know, so we put it under Other: ${person.unknown.join(", ")}. Check it below.`
+        : "We filled in some of the form. Check it, then answer the rest.",
     );
   };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError("");
-    const checked = readMentorSubjects(subjects);
+    const checked = readMentorSubjects(answers.subjects);
     if (checked.problem !== undefined) return setError(checked.problem);
-    if (!adult) return setError("Mentors must be 18 or over.");
-    const parsed = mentorSchema.safeParse({
-      p_full_name: name,
-      p_subjects: checked.subjects,
-      p_bio: bio,
-      p_experience: experience,
-      p_motivation: motivation,
+    const parsed = applicationSchema.safeParse({
+      ...answers,
+      subjects: checked.subjects,
+      photo,
+      cv: cv.data,
     });
-    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check your details.");
+    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check your answers.");
+    if (!confirmations.every(([key]) => ticks[key]) || (student && !ticks["change"]))
+      return setError("Tick every box under “Please confirm”.");
     setBusy(true);
-    const result = await supabase.rpc("apply_as_mentor", parsed.data);
-    setBusy(false);
-    if (result.error) return setError(friendly(result.error));
-    return refresh();
+    try {
+      await sendApplication(parsed.data, ticks);
+    } catch (problem) {
+      setBusy(false);
+      return setError(
+        isMissing(problem)
+          ? "We cannot take applications just now. Try again later. Your answers are kept while this page is open."
+          : friendly({ message: problem instanceof Error ? problem.message : "" }),
+      );
+    }
+    saveDraft(id, null);
+    await refresh();
+    window.scrollTo({ top: 0 });
+    return undefined;
   };
 
   return (
-    <form className="grid max-w-2xl gap-7" onSubmit={(event) => void submit(event)}>
-      <div className="rounded-2xl bg-tint p-5">
-        <h2 className="text-xl font-bold">Already have your answers in Excel?</h2>
-        <p className="mb-4 mt-1">
-          Upload the file and we will fill in the form for you. You can check and change everything
-          before you send it.
+    <form className="grid max-w-2xl gap-10" onSubmit={(event) => void submit(event)}>
+      <details className="rounded-2xl bg-tint p-5">
+        <summary className="cursor-pointer text-lg font-bold">
+          Already have your answers in Excel?
+        </summary>
+        <p className="mb-4 mt-2">
+          Upload the file and we will fill in your name, subjects, bio, experience and reasons. You
+          can check and change everything before you send it.
         </p>
         <SheetUpload
           label="Fill in from an Excel file"
@@ -148,51 +232,239 @@ export function MentorApplication() {
         <p role="status" className="mt-3 font-semibold empty:hidden">
           {filled}
         </p>
-      </div>
-      <Field
-        label="Full name"
-        autoComplete="name"
-        required
-        maxLength={100}
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-      />
-      <SubjectChoices chosen={subjects} onChange={setSubjects} />
-      <TextArea
-        label="Introduce yourself"
-        hint="An introduction for students. Leave out your phone number and email."
-        value={bio}
-        onChange={setBio}
-      />
-      <TextArea
-        label="Your experience"
-        hint="Teaching, tutoring, mentoring, or how you got through JAMB yourself."
-        value={experience}
-        onChange={setExperience}
-      />
-      <TextArea
-        label="Why do you want to help?"
-        hint="Only our administrators read this."
-        value={motivation}
-        onChange={setMotivation}
-      />
-      <label className="flex cursor-pointer items-start gap-3">
-        <input
-          type="checkbox"
-          className="mt-0.5 size-6 shrink-0 accent-primary"
-          checked={adult}
-          onChange={(event) => setAdult(event.target.checked)}
+      </details>
+
+      <Part title="Personal details" who="Students see only your name. The rest is private.">
+        <Field
+          label="Full name"
+          autoComplete="name"
+          required
+          maxLength={100}
+          {...text("full_name")}
         />
-        I am 18 or over, and I will follow the mentor rules in the Terms.
-      </label>
-      <FormError>{error}</FormError>
-      <button
-        type="submit"
-        disabled={busy}
-        className={buttonClass("cta", "justify-self-start disabled:opacity-60")}
+        <div>
+          <p className="font-semibold">Email</p>
+          <p className="mt-1 break-all">{email}</p>
+        </div>
+        <div className={pair}>
+          <Field
+            label="Country"
+            autoComplete="country-name"
+            required
+            maxLength={120}
+            {...text("country")}
+          />
+          <Field label="State or region" required maxLength={120} {...text("state")} />
+        </div>
+        <SelectField label="Time zone" required {...text("time_zone")}>
+          {[...new Set([answers.time_zone, "Africa/Lagos", ...zones()])].map((zone) => (
+            <option key={zone} value={zone}>
+              {zone.replaceAll("_", " ")}
+              {zone === "Africa/Lagos" ? " (Nigerian time)" : ""}
+            </option>
+          ))}
+        </SelectField>
+      </Part>
+
+      <Part
+        title="Public mentor profile"
+        who="If we approve you, students see this part: your name, photo, subjects and bio."
       >
-        {busy ? "Sending…" : "Send my application"}
-      </button>
+        <PhotoField
+          value={photo}
+          onChange={(data) => {
+            setError("");
+            setPhoto(data);
+          }}
+        />
+        <LongAnswer
+          label="Short bio"
+          hint="Introduce yourself to students. Leave out your phone number, email and links."
+          {...BIO_WORDS}
+          rows={5}
+          characters={1000}
+          value={answers.bio}
+          onChange={(bio) => set({ bio })}
+        />
+        <SubjectChoices chosen={answers.subjects} onChange={(subjects) => set({ subjects })} />
+      </Part>
+
+      <Part title="Education and experience" who="Only our administrators see this.">
+        <SelectField label="Highest qualification" required {...text("qualification")}>
+          <option value="">Choose</option>
+          {qualifications.map((item) => (
+            <option key={item}>{item}</option>
+          ))}
+        </SelectField>
+        <div className={pair}>
+          <Field label="Institution" required maxLength={120} {...text("institution")} />
+          <Field label="Course studied" required maxLength={120} {...text("course")} />
+        </div>
+        <Field
+          label="Current role"
+          hint="For example, Physics teacher or final-year student"
+          required
+          maxLength={120}
+          {...text("current_role")}
+        />
+        <LongAnswer
+          label="Teaching or mentoring experience"
+          hint="Teaching, tutoring, mentoring, or how you got through JAMB yourself."
+          min={LONG_WORDS}
+          characters={LONG_CHARACTERS}
+          value={answers.experience}
+          onChange={(experience) => set({ experience })}
+        />
+      </Part>
+
+      <Part title="Motivation" who="Only our administrators see this.">
+        <LongAnswer
+          label={`Why would you like to mentor an ${site.name} student?`}
+          min={LONG_WORDS}
+          characters={LONG_CHARACTERS}
+          value={answers.motivation}
+          onChange={(motivation) => set({ motivation })}
+        />
+      </Part>
+
+      <Part title="Availability" who="Only our administrators see this. Use your own time zone.">
+        {(
+          [
+            ["days", "Available days", days.map((day) => [day, day] as const)],
+            [
+              "times",
+              "Preferred times",
+              times.map(([value, when]) => [value, `${value} (${when.toLowerCase()})`] as const),
+            ],
+          ] as const
+        ).map(([key, label, options]) => (
+          <fieldset key={key}>
+            <legend className="font-semibold">{label}</legend>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {options.map(([value, shown]) => (
+                <Choice
+                  key={value}
+                  type="checkbox"
+                  name={key}
+                  checked={answers[key].includes(value)}
+                  onChange={() => toggle(key, value)}
+                >
+                  {shown}
+                </Choice>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <div className={pair}>
+          <Field
+            label="Hours per week"
+            type="number"
+            inputMode="numeric"
+            required
+            min={1}
+            max={MAX_HOURS}
+            {...text("hours_per_week")}
+          />
+          <Field
+            label="Most students you can support"
+            type="number"
+            inputMode="numeric"
+            required
+            min={1}
+            max={MAX_STUDENTS}
+            {...text("max_students")}
+          />
+        </div>
+      </Part>
+
+      <Part title="Mentoring approach" who="Only our administrators see this.">
+        <LongAnswer
+          label="How would you support a student whose scores are falling or who has stopped attending sessions?"
+          min={APPROACH_WORDS}
+          characters={LONG_CHARACTERS}
+          value={answers.approach}
+          onChange={(approach) => set({ approach })}
+        />
+      </Part>
+
+      <Part
+        title="Supporting information"
+        who="This is optional, and only our administrators see it. We may ask you for a referee later."
+      >
+        <CvField name={cv.name} onChange={(data, file) => setCv({ data, name: file })} />
+        <Field
+          label="LinkedIn profile (optional)"
+          hint="For example, https://www.linkedin.com/in/your-name"
+          type="url"
+          maxLength={200}
+          {...text("linkedin")}
+        />
+      </Part>
+
+      <Part title="Please confirm">
+        <p>
+          Read the{" "}
+          <Link to="/mentor-code" target="_blank" className={linkClass}>
+            mentor code of conduct and safeguarding guidelines
+          </Link>{" "}
+          and the{" "}
+          <Link to="/privacy" target="_blank" className={linkClass}>
+            privacy notice
+          </Link>
+          . They open in a new tab.
+        </p>
+        <div className="grid gap-4">
+          {[
+            ...confirmations,
+            ...(student
+              ? [
+                  [
+                    "change",
+                    "I understand that if I am approved, my student account becomes a mentor account, and my study plan, scores and quiz results are deleted.",
+                  ] as const,
+                ]
+              : []),
+          ].map(([key, label]) => (
+            <Tick
+              key={key}
+              required
+              label={label}
+              checked={ticks[key] ?? false}
+              onChange={(event) => {
+                setError("");
+                setTicks((old) => ({ ...old, [key]: event.target.checked }));
+              }}
+            />
+          ))}
+        </div>
+        <FormError>{error}</FormError>
+        <button
+          type="submit"
+          disabled={busy}
+          className={buttonClass("cta", "justify-self-start disabled:opacity-60")}
+        >
+          {busy ? "Sending…" : "Submit mentor application"}
+        </button>
+      </Part>
     </form>
+  );
+}
+
+/** After sending, and every time they come back until there is an answer. */
+export function ApplicationReceived({ student = false }: { student?: boolean }) {
+  return (
+    <div
+      role="status"
+      className="max-w-2xl rounded-2xl border-2 border-foreground px-6 py-6 text-lg"
+    >
+      <h2 className="text-2xl font-bold">Application received</h2>
+      <p className="mt-3">
+        Thank you for applying to mentor with {site.owner}. Your application is awaiting review.
+        Mentor access will become available only after approval.
+      </p>
+      {student ? (
+        <p className="mt-3">You can keep using your student account while you wait.</p>
+      ) : null}
+    </div>
   );
 }

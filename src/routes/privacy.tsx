@@ -23,7 +23,7 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <TextPage title="Privacy" note="Last updated 22 December 2026.">
+    <TextPage title="Privacy" note="Last updated 23 December 2026.">
       <p>
         {site.name} is run by {site.owner}. This page explains what it saves about you, why, and
         what you can do about it.
@@ -61,15 +61,19 @@ function PrivacyPage() {
           we can ask for their consent.
         </li>
         <li>
-          <strong>Mentors:</strong> name, email address, subjects, a short bio, experience and
-          reasons for applying.
+          <strong>Mentors:</strong> name, email address, country, state, time zone, photo, bio,
+          subjects, education, current role, experience, reasons for applying, availability, how you
+          would support a student, any CV or LinkedIn address you add, and when you agreed to our{" "}
+          <Link to="/mentor-code">mentor code of conduct</Link>. If we approve you, students can see
+          only your name, photo, subjects and bio. Only our administrators can see the rest. If you
+          mentor with your school, it can see your name, email address and subjects.
         </li>
         <li>
           <strong>Finding each other:</strong> logged-in students can search for an approved mentor
-          or a school by name. They see the mentor’s name, subjects and school. If a student asks
-          for a mentor, the mentor sees the name they like to be called, their subjects and exam
-          year. If they ask to join a school, the school sees their full name, subjects and exam
-          year.
+          or a school by name. They see the mentor’s name, photo, subjects and bio, and are told if
+          the mentor is only for one school’s students. If a student asks for a mentor, the mentor
+          sees the name they like to be called, their subjects and exam year. If they ask to join a
+          school, the school sees their full name, subjects and exam year.
         </li>
         <li>
           <strong>Your number:</strong> each student and approved mentor gets a number, such as 001.
@@ -162,6 +166,10 @@ function PrivacyPage() {
           If you join with your school’s code, your school can see your name, subjects, exam year,
           teacher and whether we have any consent you need. It cannot see your parent or guardian’s
           contact details. You can leave the school from your dashboard.
+        </li>
+        <li>
+          Authorised administrators may review conversations between mentors and students on this
+          website, to keep students safe.
         </li>
         <li>Our administrators can see what they need to run the programme and keep it safe.</li>
       </ul>

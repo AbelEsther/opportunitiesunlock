@@ -15,7 +15,15 @@ import { TeacherJoin } from "./TeacherJoin";
 import { WithSchool } from "./WithSchool";
 
 /** The second half of joining as a mentor: with a school, or with Opportunities Unlock. */
-export function MentorStart({ id, startWith }: { id: string; startWith: boolean | null }) {
+export function MentorStart({
+  id,
+  email,
+  startWith,
+}: {
+  id: string;
+  email: string;
+  startWith: boolean | null;
+}) {
   const [school, setSchool] = useState(startWith);
   const invites = useQuery({
     queryKey: ["account", "my-invites", id],
@@ -46,7 +54,11 @@ export function MentorStart({ id, startWith }: { id: string; startWith: boolean 
       <div className="mb-10 max-w-2xl">
         <WithSchool school={school} onChange={setSchool} />
       </div>
-      {school === null ? null : school ? <TeacherJoin /> : <MentorApplication />}
+      {school === null ? null : school ? (
+        <TeacherJoin />
+      ) : (
+        <MentorApplication id={id} email={email} />
+      )}
     </>
   );
 }

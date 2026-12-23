@@ -10,6 +10,7 @@ import { site } from "@/lib/site";
 export const Route = createFileRoute("/auth")({
   validateSearch: z.object({
     as: z.enum(kinds).optional().catch(undefined),
+    apply: z.literal(true).optional().catch(undefined),
     with: z.enum(["school", "us"]).optional().catch(undefined),
   }),
   head: () => ({
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/auth")({
 });
 function Callback() {
   const user = useSessionUser();
-  const { as, with: school } = Route.useSearch();
+  const { as, with: school, apply } = Route.useSearch();
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const checking = useRef(false);
@@ -35,13 +36,14 @@ function Callback() {
     checking.current = true;
     void enterAs(as).then((entry) => {
       if (entry.error !== undefined) return setError(entry.error);
+      const to = apply ? "/become-a-mentor" : entry.to;
       return navigate({
-        to: entry.to,
-        search: entry.to === "/become-a-mentor" && school ? { with: school } : {},
+        to,
+        search: to === "/become-a-mentor" && school ? { with: school } : {},
         replace: true,
       });
     });
-  }, [user, navigate, as, school]);
+  }, [user, navigate, as, school, apply]);
   return (
     <AuthLayout title="Continue to your account">
       {!error && (user === undefined || user || checking.current) ? (
@@ -54,7 +56,7 @@ function Callback() {
           </p>
           <Link
             to="/login"
-            search={as && as !== "student" ? { as } : {}}
+            search={apply ? { apply } : as && as !== "student" ? { as } : {}}
             className={buttonClass("cta")}
           >
             {site.loginLabel}

@@ -4,6 +4,8 @@ import { isApproved } from "@/lib/account/review";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
+import { useMentorCards } from "@/lib/account/mentor-application";
+import { MentorCardView } from "./MentorCardView";
 import { FindMentor } from "./FindPeople";
 
 export function MentorStatus({ student }: { student: Tables<"students"> }) {
@@ -16,6 +18,7 @@ export function MentorStatus({ student }: { student: Tables<"students"> }) {
       return data;
     },
   });
+  const cards = useMentorCards(query.data?.[0] && student.mentor_id ? [student.mentor_id] : []);
   return (
     <section className="mb-8 rounded-2xl bg-tint p-5">
       <h2 className="text-xl font-bold">Your mentor</h2>
@@ -32,6 +35,15 @@ export function MentorStatus({ student }: { student: Tables<"students"> }) {
                   ? "Loading your mentor…"
                   : "You have no mentor yet. Ask for one below, or an admin will link you with an approved mentor."}
       </p>
+      {query.data?.[0] ? (
+        <div className="mt-4">
+          <MentorCardView
+            name={query.data[0].full_name}
+            subjects={query.data[0].subjects}
+            card={cards.data?.[0]}
+          />
+        </div>
+      ) : null}
       {isApproved(student) &&
       student.consent_status !== "pending" &&
       (student.mentor_id === null || query.data?.length === 0) ? (

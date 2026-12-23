@@ -24,6 +24,7 @@ import { percent, weakTopics, type Result, type TopicScore } from "@/lib/study/s
 import type { Tables } from "@/integrations/supabase/types";
 
 import { Details } from "./Details";
+import { ApplicationReceived } from "./MentorApplication";
 import { Incoming } from "./Incoming";
 import { Settings } from "./Settings";
 
@@ -100,15 +101,7 @@ function teacherNotice(mentor: Tables<"mentors">, school: School) {
 
 function applicationNotice(mentor: Tables<"mentors">) {
   if (mentor.status === "pending") {
-    return (
-      <div className="max-w-2xl text-lg">
-        <h2 className="text-2xl font-bold">We are reviewing your application</h2>
-        <p className="mt-3">
-          Thank you for offering to help. An administrator will read it, and the result will appear
-          on this page. You cannot see any students until then.
-        </p>
-      </div>
-    );
+    return <ApplicationReceived />;
   }
   if (mentor.status === "declined") {
     return (

@@ -91,6 +91,10 @@ use the editor.
   (`Applications.tsx`, `src/lib/account/sign-ups.ts`, `docs/database/review-sign-ups.sql`). A student who is waiting or rejected can
   practise and plan, but has no tutor, live classes, live quizzes, games with others, mentor or school. This is separate from
   parental consent: an under-18 needs both.
+- The mentor application is `MentorApplication.tsx`, with its limits in `mentor-application.ts` and
+  `docs/database/mentor-applications.sql`. Students may see only an approved mentor's name, photo, subjects and bio (`mentor_cards`);
+  everything else is for administrators. Adults can apply with a student account, which becomes a mentor account when approved.
+  If the rules on `/mentor-code` change, change `CODE_VERSION` too.
 - Only people who run a school may register one (`schoolRoles` in `school.ts`, `docs/database/school-checks.sql`). A new school
   cannot be switched on until an administrator records that they called it (`school_checks`).
 - Every student and approved mentor has a permanent number, shown as 001 (`number.ts`, `docs/database/member-numbers.sql`).

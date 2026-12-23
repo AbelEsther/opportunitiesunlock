@@ -7,6 +7,7 @@ import { studentReview } from "@/lib/account/review";
 import type { Account } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 
+import { ApplicationReceived } from "./MentorApplication";
 import { MentorStatus } from "./MentorStatus";
 import { ReviewNotice } from "./ReviewNotice";
 import { Settings } from "./Settings";
@@ -30,6 +31,11 @@ export function StudentHome({
           We still need your parent or guardian’s consent. Until then, you can use practice and your
           study plan, but not the AI study tutor or a mentor.
         </p>
+      ) : null}
+      {account.applied?.status === "pending" && section === "overview" ? (
+        <div className="mb-8">
+          <ApplicationReceived student />
+        </div>
       ) : null}
       {section === "mentor" ? (
         <MentorStatus student={student} />

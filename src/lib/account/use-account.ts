@@ -14,6 +14,8 @@ export type Account =
       status: "student";
       email: string;
       student: Tables<"students">;
+      /** Their application, if they have asked to become a mentor with this account. */
+      applied: Tables<"mentors"> | null;
       suspended: boolean;
       admin: boolean;
     }
@@ -73,7 +75,7 @@ export function useAccount(): Account {
   const { email } = user;
   // An administrator is only ever an administrator, even if an old record says more.
   if (admin) return { status: "new", email, admin, suspended };
-  if (student) return { status: "student", email, student, suspended, admin };
+  if (student) return { status: "student", email, student, applied: mentor, suspended, admin };
   if (mentor) return { status: "mentor", email, mentor, suspended, admin };
   if (school) return { status: "school", email, school, suspended, admin };
   return { status: "new", email, admin, suspended };

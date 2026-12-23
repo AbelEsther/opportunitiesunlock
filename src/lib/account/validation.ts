@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { jambSubjects, states } from "./details";
 import { PASSWORD_MAX } from "./password";
-import { isOther } from "./other-subject";
 const name = z.string().trim().min(2, "Enter your full name.").max(100);
 const subject = z.enum(["Use of English", ...jambSubjects]);
 export const credentialsSchema = z.object({
@@ -48,31 +47,6 @@ export const studentSchema = z
         });
     }
   });
-/** The database checks the same two limits in `apply_as_mentor`. */
-export const MENTOR_WORDS = 150;
-export const MENTOR_CHARACTERS = 4000;
-export const countWords = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
-const answer = (label: string) =>
-  z
-    .string()
-    .trim()
-    .max(MENTOR_CHARACTERS, `Keep “${label}” under 4,000 characters.`)
-    .refine((text) => countWords(text) >= MENTOR_WORDS, {
-      error: ({ input }) =>
-        `Write at least ${MENTOR_WORDS} words for “${label}”. You have ${countWords(String(input))}.`,
-    });
-export const mentorSchema = z.object({
-  p_full_name: name,
-  p_subjects: z
-    // Anything but a JAMB subject has been checked by `readMentorSubjects`.
-    .array(z.union([subject, z.string().refine(isOther)]))
-    .min(1)
-    .max(10)
-    .refine((s) => new Set(s).size === s.length, "Choose different subjects."),
-  p_bio: answer("Introduce yourself"),
-  p_experience: answer("Your experience"),
-  p_motivation: answer("Why do you want to help?"),
-});
 export function canContactMentor(consent: string, suspended: boolean) {
   return consent !== "pending" && !suspended;
 }

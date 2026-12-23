@@ -3,6 +3,7 @@ import { format, parseISO } from "date-fns";
 import { useState, type ReactNode } from "react";
 
 import { useCaseCounts } from "@/components/admin/Cases";
+import { MentorDetails } from "@/components/admin/MentorDetails";
 import { matches, SearchBox } from "@/components/admin/SearchBox";
 import { DeleteAccount } from "@/components/admin/DeleteAccount";
 import { FormError } from "@/components/account/fields";
@@ -220,6 +221,7 @@ export function People({
                     : ""}
                   {mentor.reviewed_at ? ` on ${day(mentor.reviewed_at)}` : ""}.
                 </p>
+                <Application mentor={mentor} />
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <Suspend person={mentor} />
@@ -294,7 +296,26 @@ function Overview({ data, consent }: { data: AdminData; consent: number | undefi
   );
 }
 
-export function MentorReview({ mentor }: { mentor: Mentor }) {
+/** Loads only when it is opened, because each one has a photo. */
+function Application({ mentor }: { mentor: Mentor }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        className="min-h-11 font-semibold text-primary underline underline-offset-4"
+        onClick={() => setOpen(!open)}
+      >
+        {open ? "Hide the application" : "See the application"}
+        <span className="sr-only"> from {mentor.full_name}</span>
+      </button>
+      {open ? <MentorDetails mentor={mentor} /> : null}
+    </>
+  );
+}
+
+export function MentorReview({ mentor, student }: { mentor: Mentor; student: boolean }) {
   const { busy, error, run } = useAction();
   const [note, setNote] = useState("");
   const decide = (decision: "approved" | "declined") =>
@@ -311,26 +332,15 @@ export function MentorReview({ mentor }: { mentor: Mentor }) {
       <p className="break-words text-muted-foreground">
         {mentor.email}, applied {day(mentor.created_at)}
       </p>
-      <dl className="mt-4 grid max-w-3xl gap-3 [&_dd]:whitespace-pre-line [&_dd]:break-words [&_dt]:font-semibold">
-        <div>
-          <dt>Subjects</dt>
-          <dd>{mentor.subjects.join(", ")}</dd>
-        </div>
-        <div>
-          <dt>Introduction</dt>
-          <dd>{mentor.bio}</dd>
-        </div>
-        <div>
-          <dt>Experience</dt>
-          <dd>{mentor.experience}</dd>
-        </div>
-        <div>
-          <dt>Why they want to help</dt>
-          <dd>{mentor.motivation}</dd>
-        </div>
-      </dl>
+      {student ? (
+        <p className="mt-3 max-w-3xl font-semibold">
+          They applied with a student account. If you approve them, it becomes a mentor account and
+          their study plan, scores and quiz results are deleted. They agreed to this.
+        </p>
+      ) : null}
+      <MentorDetails mentor={mentor} />
       <label className="mt-4 block max-w-xl font-semibold">
-        Note to the applicant
+        Note to the applicant, if you reject them (optional)
         <input
           className="mt-2 min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
           maxLength={1000}

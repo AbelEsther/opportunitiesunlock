@@ -18,6 +18,8 @@ const description = `Log in to your ${site.name} account.`;
 export const Route = createFileRoute("/login")({
   validateSearch: z.object({
     as: z.enum(["mentor", "school", "admin"]).optional().catch(undefined),
+    /** Goes on to the mentor application, with any type of account. */
+    apply: z.literal(true).optional().catch(undefined),
   }),
   head: () => ({
     meta: [
@@ -58,20 +60,23 @@ function LoginPage() {
       setBusy(false);
       return setError(friendly(result.error));
     }
-    const entry = await enterAs(kind);
+    const entry = await enterAs(search.apply ? undefined : kind);
     setBusy(false);
     if (entry.error !== undefined) return setError(entry.error);
-    return navigate({ to: entry.to });
+    return navigate({ to: search.apply ? "/become-a-mentor" : entry.to });
   };
 
   return (
     <AuthLayout
-      above={kind === "admin" ? null : <JoinOrLogIn page="login" kind={kind} />}
+      above={kind === "admin" || search.apply ? null : <JoinOrLogIn page="login" kind={kind} />}
       title={kind === "admin" ? "Administrator log in" : site.loginLabel}
+      {...(search.apply
+        ? { intro: "Log in with the account you already have, then fill in the application." }
+        : {})}
     >
       <nav
         aria-label="Type of account"
-        hidden={kind === "admin"}
+        hidden={kind === "admin" || search.apply === true}
         className="mb-8 flex flex-wrap gap-2 [&[hidden]]:hidden"
       >
         {tabs.map((tab) => {
@@ -93,7 +98,7 @@ function LoginPage() {
         })}
       </nav>
       <form method="post" className="grid max-w-md gap-6" onSubmit={(event) => void submit(event)}>
-        <GoogleButton kind={kind} />
+        <GoogleButton kind={kind} apply={search.apply === true} />
         <Field
           label="Email"
           type="email"
@@ -131,10 +136,10 @@ function LoginPage() {
               New here?{" "}
               <Link
                 to="/join"
-                search={kind === "student" ? {} : { as: kind }}
+                search={search.apply ? { as: "mentor" } : kind === "student" ? {} : { as: kind }}
                 className={linkClass}
               >
-                Create a {kind} account
+                {search.apply ? "Create an account" : `Create a ${kind} account`}
               </Link>
             </p>
             <p className="text-muted-foreground">

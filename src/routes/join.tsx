@@ -112,7 +112,7 @@ function JoinPage() {
       intro={
         {
           student: "Joining is free. Confirm your email, then tell us your subjects and goals.",
-          mentor: "Joining is free. First, create an account. Then tell us about yourself.",
+          mentor: "First, create an account. Then fill in the application, and we will review it.",
           school:
             "First, create an account with your school’s email. Then tell us about your school.",
         }[kind]
@@ -151,6 +151,15 @@ function JoinPage() {
             principal or administrator. We call the school to check. Teachers, choose Mentor.
             Students, choose Student.
           </span>
+        </p>
+      ) : null}
+      {kind === "mentor" ? (
+        <p className="mb-8 max-w-md rounded-2xl bg-tint px-5 py-4 text-lg">
+          Already have an {site.name} account?{" "}
+          <Link to="/login" search={{ apply: true }} className={linkClass}>
+            Log in and apply with it
+          </Link>
+          . You do not need a second one.
         </p>
       ) : null}
       <form method="post" className="grid max-w-md gap-6" onSubmit={(event) => void submit(event)}>

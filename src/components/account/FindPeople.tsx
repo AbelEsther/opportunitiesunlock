@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 
+import { useMentorCards } from "@/lib/account/mentor-application";
 import { buttonClass } from "@/components/site/buttons";
-import { links, useMyRequests, type MyRequest } from "@/lib/account/links";
+import { links, useMyRequests, type MyRequest, type FoundMentor } from "@/lib/account/links";
 import { useAccountAction } from "@/lib/account/school";
 
+import { MentorCardView } from "./MentorCardView";
 import { Field, FormError } from "./fields";
 
 const linkClass = "min-h-11 font-semibold text-primary underline underline-offset-4";
@@ -175,24 +177,34 @@ function SchoolMentors({
   );
 }
 
-/** Finds a mentor by name, by code or by school. The mentor says yes before they are linked. */
-export function FindMentor({ id, schoolId }: { id: string; schoolId: string | null }) {
-  const { requests, off } = useMyRequests(id);
-  const { busy, error, run } = useAccountAction();
-  const [by, setBy] = useState<"name" | "school">("name");
-  const [school, setSchool] = useState<{ id: string; name: string }>();
-  if (off) return null;
-  const request = requests.find(({ kind }) => kind === "mentor");
-  const list = (found: Awaited<ReturnType<typeof links.mentors>>) => (
+/** The mentors a search found. */
+function MentorList({
+  found,
+  schoolId,
+  busy,
+  asked,
+  onAsk,
+}: {
+  found: FoundMentor[];
+  schoolId: string | null;
+  busy: boolean;
+  /** The name of the mentor they are waiting for. */
+  asked: string | undefined;
+  onAsk: (id: string) => void;
+}) {
+  const cards = useMentorCards(found.map(({ id }) => id));
+  return (
     <ul className={listClass}>
       {found.map((mentor) => {
         const other = mentor.school_id !== null && mentor.school_id !== schoolId;
         return (
           <li key={mentor.id} className={rowClass}>
             <span className="min-w-0 flex-1 basis-56 break-words">
-              <strong className="block text-lg">{mentor.name}</strong>
-              {mentor.subjects.join(", ")}
-              {mentor.school ? `. ${mentor.school}` : ""}
+              <MentorCardView
+                name={mentor.name}
+                subjects={mentor.subjects}
+                card={cards.data?.find((card) => card.id === mentor.id)}
+              />
               {other ? (
                 <span className="mt-1 block">
                   Only for students of {mentor.school}. Join the school first, under My school.
@@ -203,8 +215,8 @@ export function FindMentor({ id, schoolId }: { id: string; schoolId: string | nu
               <button
                 type="button"
                 className={buttonClass("outline", "min-h-11 bg-background")}
-                disabled={busy || (request?.status === "pending" && request.name === mentor.name)}
-                onClick={() => void run(() => links.askMentor(mentor.id))}
+                disabled={busy || asked === mentor.name}
+                onClick={() => onAsk(mentor.id)}
               >
                 Ask for this mentor
                 <span className="sr-only">: {mentor.name}</span>
@@ -214,6 +226,25 @@ export function FindMentor({ id, schoolId }: { id: string; schoolId: string | nu
         );
       })}
     </ul>
+  );
+}
+
+/** Finds a mentor by name, by code or by school. The mentor says yes before they are linked. */
+export function FindMentor({ id, schoolId }: { id: string; schoolId: string | null }) {
+  const { requests, off } = useMyRequests(id);
+  const { busy, error, run } = useAccountAction();
+  const [by, setBy] = useState<"name" | "school">("name");
+  const [school, setSchool] = useState<{ id: string; name: string }>();
+  if (off) return null;
+  const request = requests.find(({ kind }) => kind === "mentor");
+  const list = (found: FoundMentor[]) => (
+    <MentorList
+      found={found}
+      schoolId={schoolId}
+      busy={busy}
+      asked={request?.status === "pending" ? request.name : undefined}
+      onAsk={(mentor) => void run(() => links.askMentor(mentor))}
+    />
   );
   return (
     <div className="mt-6">

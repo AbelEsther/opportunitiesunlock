@@ -25,6 +25,7 @@ import { Route as InstallRouteImport } from './routes/install'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as KeyDatesRouteImport } from './routes/key-dates'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MentorCodeRouteImport } from './routes/mentor-code'
 import { Route as MockExamRouteImport } from './routes/mock-exam'
 import { Route as MyNotesRouteImport } from './routes/my-notes'
 import { Route as MyProgressRouteImport } from './routes/my-progress'
@@ -131,6 +132,11 @@ const KeyDatesRoute = KeyDatesRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MentorCodeRoute = MentorCodeRouteImport.update({
+  id: '/mentor-code',
+  path: '/mentor-code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MockExamRoute = MockExamRouteImport.update({
@@ -290,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/join': typeof JoinRoute
   '/key-dates': typeof KeyDatesRoute
   '/login': typeof LoginRoute
+  '/mentor-code': typeof MentorCodeRoute
   '/mock-exam': typeof MockExamRoute
   '/my-notes': typeof MyNotesRoute
   '/my-progress': typeof MyProgressRoute
@@ -335,6 +342,7 @@ export interface FileRoutesByTo {
   '/join': typeof JoinRoute
   '/key-dates': typeof KeyDatesRoute
   '/login': typeof LoginRoute
+  '/mentor-code': typeof MentorCodeRoute
   '/mock-exam': typeof MockExamRoute
   '/my-notes': typeof MyNotesRoute
   '/my-progress': typeof MyProgressRoute
@@ -382,6 +390,7 @@ export interface FileRoutesById {
   '/join': typeof JoinRoute
   '/key-dates': typeof KeyDatesRoute
   '/login': typeof LoginRoute
+  '/mentor-code': typeof MentorCodeRoute
   '/mock-exam': typeof MockExamRoute
   '/my-notes': typeof MyNotesRoute
   '/my-progress': typeof MyProgressRoute
@@ -429,6 +438,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/key-dates'
     | '/login'
+    | '/mentor-code'
     | '/mock-exam'
     | '/my-notes'
     | '/my-progress'
@@ -474,6 +484,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/key-dates'
     | '/login'
+    | '/mentor-code'
     | '/mock-exam'
     | '/my-notes'
     | '/my-progress'
@@ -520,6 +531,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/key-dates'
     | '/login'
+    | '/mentor-code'
     | '/mock-exam'
     | '/my-notes'
     | '/my-progress'
@@ -567,6 +579,7 @@ export interface RootRouteChildren {
   JoinRoute: typeof JoinRoute
   KeyDatesRoute: typeof KeyDatesRoute
   LoginRoute: typeof LoginRoute
+  MentorCodeRoute: typeof MentorCodeRoute
   MockExamRoute: typeof MockExamRoute
   MyNotesRoute: typeof MyNotesRoute
   MyProgressRoute: typeof MyProgressRoute
@@ -706,6 +719,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mentor-code': {
+      id: '/mentor-code'
+      path: '/mentor-code'
+      fullPath: '/mentor-code'
+      preLoaderRoute: typeof MentorCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mock-exam': {
@@ -939,6 +959,7 @@ const rootRouteChildren: RootRouteChildren = {
   JoinRoute: JoinRoute,
   KeyDatesRoute: KeyDatesRoute,
   LoginRoute: LoginRoute,
+  MentorCodeRoute: MentorCodeRoute,
   MockExamRoute: MockExamRoute,
   MyNotesRoute: MyNotesRoute,
   MyProgressRoute: MyProgressRoute,

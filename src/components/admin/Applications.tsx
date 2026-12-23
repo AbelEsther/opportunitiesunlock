@@ -23,6 +23,8 @@ export function Applications({ data, tab }: { data: AdminData; tab: SignUpTab })
   const [search, setSearch] = useState("");
   const all = signUps(data);
   const { rejected } = all;
+  const isStudent = ({ user_id }: Mentor) =>
+    data.students.some((student) => student.user_id === user_id);
   const person = (row: Student | Mentor) => {
     const guardian = data.guardians.get(row.user_id);
     return matches(search, [
@@ -110,9 +112,9 @@ export function Applications({ data, tab }: { data: AdminData; tab: SignUpTab })
           <ul className={list}>
             {mentors.map((mentor) =>
               tab === "rejected" ? (
-                <RejectedMentor key={mentor.user_id} mentor={mentor} />
+                <RejectedMentor key={mentor.user_id} mentor={mentor} student={isStudent(mentor)} />
               ) : (
-                <MentorReview key={mentor.user_id} mentor={mentor} />
+                <MentorReview key={mentor.user_id} mentor={mentor} student={isStudent(mentor)} />
               ),
             )}
           </ul>
@@ -210,7 +212,7 @@ function StudentReview({
   );
 }
 
-function RejectedMentor({ mentor }: { mentor: Mentor }) {
+function RejectedMentor({ mentor, student }: { mentor: Mentor; student: boolean }) {
   const { busy, error, run } = useAction();
   return (
     <li className="py-6">
@@ -239,10 +241,16 @@ function RejectedMentor({ mentor }: { mentor: Mentor }) {
         >
           They may work with students under 18. Approve only if you have checked who they are and
           spoken to a referee.
+          {student
+            ? " Their student account becomes a mentor account, and their study work is deleted."
+            : ""}
         </Confirm>
-        <DeleteAccount id={mentor.user_id} name={mentor.full_name}>
-          This removes their account and details. They would have to apply again.
-        </DeleteAccount>
+        {/* Deleting would also take away the student account they still use. */}
+        {student ? null : (
+          <DeleteAccount id={mentor.user_id} name={mentor.full_name}>
+            This removes their account and details. They would have to apply again.
+          </DeleteAccount>
+        )}
       </div>
       <FormError>{error}</FormError>
     </li>
