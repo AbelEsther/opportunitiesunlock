@@ -1,3 +1,4 @@
+import { readMentorSubjects } from "@/lib/account/other-subject";
 import { describe, expect, it } from "vitest";
 import { kinds, mainKind, wrongKind } from "@/lib/account/kind";
 import {
@@ -80,6 +81,18 @@ describe("mentor applications", () => {
       const result = mentorSchema.safeParse({ ...mentor, [key]: " word\n".repeat(149) });
       expect(result.error?.issues[0]?.message).toContain("You have 149.");
     }
+  });
+});
+describe("a mentor's other subject", () => {
+  it("is kept beside the JAMB subjects, and tidied", () => {
+    expect(readMentorSubjects(["Physics", "Other:  Further Mathematics "])).toEqual({
+      subjects: ["Physics", "Other: Further Mathematics"],
+    });
+  });
+  it("needs a name, and cannot hold a phone number or an email", () => {
+    for (const text of ["", " ", "a", "call 0803", "me@example.com"])
+      expect(readMentorSubjects([`Other: ${text}`]).problem).toBeDefined();
+    expect(readMentorSubjects([]).problem).toBeDefined();
   });
 });
 describe("credentials", () => {

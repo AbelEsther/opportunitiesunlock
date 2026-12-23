@@ -78,6 +78,7 @@ use the editor.
 - `/game-room` and the end-of-week quiz need no account. Keep them working without the database.
 
 ## Account architecture
+
 - As the owner asked, visitors see one Join button in the menu, which leads to both joining and logging in. The Account
   menu shows only to people who are logged in.
 
@@ -93,6 +94,8 @@ use the editor.
   `case_events` (`docs/database/report-tracking.sql`), and `src/components/admin/Cases.tsx` shows it.
 - Contact pictures are in `report_pictures` (`docs/database/report-pictures.sql`), made small in the browser by
   `src/lib/pictures.ts`. Only administrators can read them. Never make them public.
+- A mentor can give one subject outside the JAMB list, saved as `Other: …` (`src/lib/account/other-subject.ts` and
+  `docs/database/mentor-other-subject.sql`). Students cannot.
 - Administrators delete accounts with `deleteAccount` in `src/lib/account/admin.functions.ts`, which checks the role on the
   server and never deletes an administrator. New tables that hold a person's data must cascade from their account.
 - Tutor counts are in each account's `app_metadata.tutor` (`src/lib/tutor/use.ts`). Administrators see counts only: tutor

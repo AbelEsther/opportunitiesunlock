@@ -10,6 +10,7 @@ import {
   MENTOR_CHARACTERS,
   MENTOR_WORDS,
 } from "@/lib/account/validation";
+import { makeOther, OTHER_LENGTH, readMentorSubjects } from "@/lib/account/other-subject";
 import { useRefreshAccount } from "@/lib/account/use-account";
 import { cn } from "@/lib/utils";
 
@@ -76,13 +77,15 @@ export function MentorApplication() {
     if (!person) return;
     // Anything the file leaves out keeps what was typed.
     if (person.name) setName(person.name);
-    if (person.subjects.length) setSubjects(person.subjects);
+    const other = person.unknown.join(", ").slice(0, OTHER_LENGTH);
+    if (person.subjects.length || other)
+      setSubjects([...person.subjects, ...(other ? [makeOther(other)] : [])]);
     if (person.bio) setBio(person.bio);
     if (person.experience) setExperience(person.experience);
     if (person.motivation) setMotivation(person.motivation);
     setFilled(
       person.unknown.length
-        ? `We filled in the form, but do not know this subject: ${person.unknown.join(", ")}. Choose it below.`
+        ? `We filled in the form. This is not a JAMB subject we know, so we put it under Other: ${person.unknown.join(", ")}. Check it below.`
         : "We filled in the form. Check it, then send it.",
     );
   };
@@ -90,12 +93,12 @@ export function MentorApplication() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError("");
-    if (subjects.length === 0 || subjects.length > 10)
-      return setError("Choose between 1 and 10 subjects.");
+    const checked = readMentorSubjects(subjects);
+    if (checked.problem !== undefined) return setError(checked.problem);
     if (!adult) return setError("Mentors must be 18 or over.");
     const parsed = mentorSchema.safeParse({
       p_full_name: name,
-      p_subjects: subjects,
+      p_subjects: checked.subjects,
       p_bio: bio,
       p_experience: experience,
       p_motivation: motivation,

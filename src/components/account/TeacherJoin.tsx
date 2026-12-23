@@ -6,6 +6,8 @@ import { buttonClass } from "@/components/site/buttons";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccountAction } from "@/lib/account/school";
 
+import { readMentorSubjects } from "@/lib/account/other-subject";
+
 import { Field, FormError } from "./fields";
 import { SubjectChoices } from "./SubjectChoices";
 
@@ -16,16 +18,15 @@ export function TeacherJoin() {
   const [problem, setProblem] = useState("");
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (subjects.length === 0 || subjects.length > 10) {
-      return setProblem("Choose between 1 and 10 subjects.");
-    }
+    const checked = readMentorSubjects(subjects);
+    if (checked.problem !== undefined) return setProblem(checked.problem);
     setProblem("");
     const form = new FormData(event.currentTarget);
     return void run(() =>
       supabase.rpc("join_school_as_teacher", {
         p_code: String(form.get("code")),
         p_full_name: String(form.get("name")),
-        p_subjects: subjects,
+        p_subjects: checked.subjects,
         p_is_adult: form.has("adult"),
       }),
     );

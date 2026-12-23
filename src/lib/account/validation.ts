@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { jambSubjects, states } from "./details";
+import { isOther } from "./other-subject";
 const name = z.string().trim().min(2, "Enter your full name.").max(100);
 const subject = z.enum(["Use of English", ...jambSubjects]);
 export const credentialsSchema = z.object({
@@ -61,7 +62,8 @@ const answer = (label: string) =>
 export const mentorSchema = z.object({
   p_full_name: name,
   p_subjects: z
-    .array(subject)
+    // Anything but a JAMB subject has been checked by `readMentorSubjects`.
+    .array(z.union([subject, z.string().refine(isOther)]))
     .min(1)
     .max(10)
     .refine((s) => new Set(s).size === s.length, "Choose different subjects."),
