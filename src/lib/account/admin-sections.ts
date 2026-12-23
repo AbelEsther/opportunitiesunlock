@@ -14,10 +14,7 @@ export const adminSections = [
   "impact",
 ] as const;
 export type AdminSection = (typeof adminSections)[number];
-export type PeopleSection = Extract<
-  AdminSection,
-  "overview" | "applications" | "consent" | "students" | "mentors"
->;
+export type PeopleSection = Extract<AdminSection, "overview" | "consent" | "students" | "mentors">;
 
 /** Which messages to show. */
 export const caseTabs = ["new", "in_progress", "resolved", "all"] as const;
@@ -28,7 +25,11 @@ export type ClassTab = (typeof classTabs)[number];
 export const finishedTabs = ["quizzes", "classes"] as const;
 export type FinishedTab = (typeof finishedTabs)[number];
 
+export const signUpTabs = ["students", "mentors", "schools", "rejected"] as const;
+export type SignUpTab = (typeof signUpTabs)[number];
+
 const tabsOf: Partial<Record<AdminSection, readonly string[]>> = {
+  applications: signUpTabs,
   messages: caseTabs,
   schedule: classTabs,
   reports: finishedTabs,

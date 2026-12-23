@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "@/lib/account/details";
+import { isApproved } from "@/lib/account/review";
 import { useAccount, type Account } from "@/lib/account/use-account";
 
 import type { LiveClass, LiveQuiz } from "./types";
@@ -28,7 +29,7 @@ export const isMissing = (error: unknown) => codeOf(error) === "PGRST202";
 /** Visitors who are not logged in may not call anything. */
 const isRefused = (error: unknown) => codeOf(error) === "42501" || codeOf(error) === "PGRST301";
 
-export type Role = "visitor" | "student" | "waiting" | "mentor" | "admin" | "none";
+export type Role = "visitor" | "student" | "waiting" | "review" | "mentor" | "admin" | "none";
 
 /** What this person may do here. The database checks it again on every call. */
 export function roleOf(account: Account): Role | "loading" | "unreachable" {
@@ -37,6 +38,7 @@ export function roleOf(account: Account): Role | "loading" | "unreachable" {
   if (account.status !== "new" && account.suspended) return "none";
   if (account.admin) return "admin";
   if (account.status === "student") {
+    if (!isApproved(account.student)) return "review";
     return account.student.consent_status === "pending" ? "waiting" : "student";
   }
   return account.status === "mentor" && account.mentor.status === "approved" ? "mentor" : "none";

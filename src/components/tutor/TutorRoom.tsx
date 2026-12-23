@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
+import { isApproved } from "@/lib/account/review";
 import { useAccount } from "@/lib/account/use-account";
 import { useOnline } from "@/lib/app/use-app";
 import { site } from "@/lib/site";
@@ -143,6 +144,7 @@ function Tutor({ study, subject, topic, onStarted }: Asked & { study: StudyState
       );
     case "student":
       if (account.suspended) return <TroubleNote trouble="suspended" />;
+      if (!isApproved(account.student)) return <TroubleNote trouble="review" />;
       if (account.student.consent_status === "pending") return <TroubleNote trouble="consent" />;
       return tutor;
   }

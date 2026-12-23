@@ -5,7 +5,6 @@ import { useState, type ReactNode } from "react";
 import { useCaseCounts } from "@/components/admin/Cases";
 import { matches, SearchBox } from "@/components/admin/SearchBox";
 import { DeleteAccount } from "@/components/admin/DeleteAccount";
-import type { Waiting } from "@/lib/account/admin-waiting";
 import { FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import {
@@ -24,6 +23,8 @@ import type { AdminSearch, PeopleSection } from "@/lib/account/admin-sections";
 import { useRefreshAdmin, type AdminData } from "@/lib/account/admin";
 import { friendly } from "@/lib/account/details";
 import { numberOf } from "@/lib/account/number";
+import { studentReview } from "@/lib/account/review";
+import { signUps } from "@/lib/account/sign-ups";
 import { site } from "@/lib/site";
 
 const day = (date: string) => format(parseISO(date), "d MMM yyyy");
@@ -120,11 +121,11 @@ type Mentor = AdminData["mentors"][number];
 export function People({
   data,
   section,
-  waiting: counts,
+  consent,
 }: {
   data: AdminData;
   section: PeopleSection;
-  waiting: Waiting;
+  consent: number | undefined;
 }) {
   const [search, setSearch] = useState("");
   const found = (row: Student | Mentor) => {
@@ -141,27 +142,12 @@ export function People({
   const box = (label: string, placeholder = "Name, number, email or subject") => (
     <SearchBox label={label} placeholder={placeholder} value={search} onChange={setSearch} />
   );
-  const pending = data.mentors.filter(
-    (row) => row.status === "pending" && !data.teachers.has(row.user_id),
+  const waiting = data.students.filter(
+    (row) => row.consent_status === "pending" && studentReview(row) !== "rejected",
   );
-  const waiting = data.students.filter((row) => row.consent_status === "pending");
   const approved = data.mentors.filter((row) => row.status === "approved" && !row.suspended);
 
-  if (section === "overview") return <Overview data={data} waiting={counts} />;
-  if (section === "applications")
-    return (
-      <div className="grid gap-8">
-        {pending.length ? box("Search applications") : null}
-        <Section
-          title="Mentor applications"
-          empty={pending.length ? "No applications found." : "No applications are waiting."}
-        >
-          {pending.filter(found).map((mentor) => (
-            <MentorReview key={mentor.user_id} mentor={mentor} />
-          ))}
-        </Section>
-      </div>
-    );
+  if (section === "overview") return <Overview data={data} consent={consent} />;
   if (section === "consent")
     return (
       <div className="grid gap-8">
@@ -207,7 +193,8 @@ export function People({
       <Section title="Mentors" empty="No mentors found.">
         {data.mentors
           .filter(
-            (row) => (row.status !== "pending" || data.teachers.has(row.user_id)) && found(row),
+            // The others are under Applications.
+            (row) => (row.status === "approved" || data.teachers.has(row.user_id)) && found(row),
           )
           .map((mentor) => (
             <li
@@ -227,7 +214,7 @@ export function People({
                       ? "Approved"
                       : mentor.status === "pending"
                         ? "Waiting for their school"
-                        : "Declined"}
+                        : "Rejected"}
                   {data.teachers.has(mentor.user_id)
                     ? `, teacher at ${data.schools.find(({ id }) => id === data.teachers.get(mentor.user_id)?.school_id)?.name}`
                     : ""}
@@ -249,14 +236,28 @@ export function People({
 }
 
 /** The numbers first. Each one opens its own section. */
-function Overview({ data, waiting }: { data: AdminData; waiting: Waiting }) {
+function Overview({ data, consent }: { data: AdminData; consent: number | undefined }) {
   const messages = useCaseCounts();
+  const waiting = signUps(data);
   const cards: { to: AdminSearch; label: string; value: number | undefined }[] = [
     { to: { section: "students" }, label: "Total students", value: data.counts?.total_students },
     { to: { section: "mentors" }, label: "Total mentors", value: data.counts?.total_mentors },
-    { to: { section: "applications" }, label: "Pending mentors", value: waiting.applications },
-    { to: { section: "consent" }, label: "Consent waiting", value: waiting.consent },
-    { to: { section: "schools" }, label: "Schools waiting", value: waiting.schools },
+    {
+      to: { section: "applications" },
+      label: "Students to review",
+      value: waiting.students.length,
+    },
+    {
+      to: { section: "applications", show: "mentors" },
+      label: "Mentors to review",
+      value: waiting.mentors.length,
+    },
+    {
+      to: { section: "applications", show: "schools" },
+      label: "Schools to review",
+      value: waiting.schools.length,
+    },
+    { to: { section: "consent" }, label: "Consent waiting", value: consent },
     { to: { section: "messages", show: "new" }, label: "New messages", value: messages?.new },
     {
       to: { section: "messages", show: "in_progress" },
@@ -293,7 +294,7 @@ function Overview({ data, waiting }: { data: AdminData; waiting: Waiting }) {
   );
 }
 
-function MentorReview({ mentor }: { mentor: Mentor }) {
+export function MentorReview({ mentor }: { mentor: Mentor }) {
   const { busy, error, run } = useAction();
   const [note, setNote] = useState("");
   const decide = (decision: "approved" | "declined") =>
@@ -350,8 +351,8 @@ function MentorReview({ mentor }: { mentor: Mentor }) {
         </Confirm>
         <Confirm
           busy={busy}
-          label="Decline"
-          title={`Decline ${mentor.full_name}?`}
+          label="Reject"
+          title={`Reject ${mentor.full_name}?`}
           onConfirm={() => decide("declined")}
         >
           They will see that they were not accepted, with your note if you wrote one.
@@ -424,6 +425,7 @@ Thank you.`;
 
 function StudentRow({ student, mentors }: { student: Student; mentors: Mentor[] }) {
   const { busy, error, run } = useAction();
+  const review = studentReview(student);
   const consent = {
     not_required: "18 or over",
     pending: "Consent waiting",
@@ -436,6 +438,8 @@ function StudentRow({ student, mentors }: { student: Student; mentors: Mentor[] 
           <Number person={student} />
           {student.full_name}
           {student.suspended ? " (paused)" : ""}
+          {review === "pending" ? " (waiting for review)" : ""}
+          {review === "rejected" ? " (rejected)" : ""}
         </p>
         <p className="break-words text-muted-foreground">
           {student.email}. {student.subjects.join(", ")}. {consent}.
@@ -446,7 +450,12 @@ function StudentRow({ student, mentors }: { student: Student; mentors: Mentor[] 
         <select
           aria-label={`Mentor for ${student.full_name}`}
           className="min-h-11 max-w-56 rounded-full border-2 border-input bg-background px-3 font-medium disabled:opacity-60"
-          disabled={busy || student.consent_status === "pending" || student.suspended}
+          disabled={
+            busy ||
+            student.consent_status === "pending" ||
+            student.suspended ||
+            review !== "approved"
+          }
           value={student.mentor_id ?? ""}
           onChange={(event) => {
             const mentor = event.target.value;

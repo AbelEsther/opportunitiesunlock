@@ -3,10 +3,12 @@ import { Link } from "@tanstack/react-router";
 import { buttonClass } from "@/components/site/buttons";
 import type { DashboardSection } from "@/lib/account/dashboard-sections";
 import { numberOf } from "@/lib/account/number";
+import { studentReview } from "@/lib/account/review";
 import type { Account } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 
 import { MentorStatus } from "./MentorStatus";
+import { ReviewNotice } from "./ReviewNotice";
 import { Settings } from "./Settings";
 import { StudentBoxes } from "./StudentBoxes";
 import { StudentSchool } from "./StudentSchool";
@@ -22,7 +24,8 @@ export function StudentHome({
   const number = numberOf(student);
   return (
     <>
-      {student.consent_status === "pending" ? (
+      <ReviewNotice student={student} />
+      {student.consent_status === "pending" && studentReview(student) !== "rejected" ? (
         <p className="mb-8 rounded-2xl border-2 border-foreground px-5 py-4 text-lg">
           We still need your parent or guardian’s consent. Until then, you can use practice and your
           study plan, but not the AI study tutor or a mentor.

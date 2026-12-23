@@ -86,7 +86,7 @@ function adminGroups(waiting: Waiting): SideGroup[] {
     {
       name: "People",
       items: [
-        part("applications", "Mentor applications"),
+        part("applications", "Applications"),
         part("consent", "Parental consent"),
         part("students", "Students"),
         part("mentors", "Mentors"),

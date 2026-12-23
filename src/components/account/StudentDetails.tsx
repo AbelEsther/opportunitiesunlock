@@ -158,6 +158,10 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
           />
         </fieldset>
       ) : null}
+      <p>
+        An administrator checks each new account. You can practise and make a study plan while you
+        wait.
+      </p>
       <FormError>{error}</FormError>
       <button type="submit" disabled={busy} className={buttonClass("cta", "disabled:opacity-60")}>
         {busy ? "Saving…" : "Finish my account"}

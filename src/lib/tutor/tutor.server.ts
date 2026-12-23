@@ -4,6 +4,7 @@ import type { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
 
+import { isApproved } from "@/lib/account/review";
 import { DAILY_LIMIT, type Problem, type Reply } from "./schema";
 import { nextUse, nigerianDay, readUse } from "./use";
 
@@ -23,7 +24,8 @@ type Account = { userId: string; supabase: SupabaseClient<Database> };
  */
 async function checkAccess({ userId, supabase }: Account): Promise<Problem | null> {
   const [student, profile] = await Promise.all([
-    supabase.from("students").select("consent_status").eq("user_id", userId).maybeSingle(),
+    // Everything, because asking for review_status by name fails until review-sign-ups.sql is applied.
+    supabase.from("students").select("*").eq("user_id", userId).maybeSingle(),
     supabase.from("profiles").select("suspended").eq("user_id", userId).maybeSingle(),
   ]);
   if (student.error || profile.error) throw student.error ?? profile.error;
@@ -33,6 +35,7 @@ async function checkAccess({ userId, supabase }: Account): Promise<Problem | nul
   if (admin.error) throw admin.error;
   if (admin.data) return null;
   if (!student.data) return "no_account";
+  if (!isApproved(student.data)) return "review";
   return student.data.consent_status === "pending" ? "consent" : null;
 }
 

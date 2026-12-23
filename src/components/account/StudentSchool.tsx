@@ -5,6 +5,7 @@ import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { isApproved } from "@/lib/account/review";
 import { useAccountAction, useMySchool } from "@/lib/account/school";
 
 import { site } from "@/lib/site";
@@ -41,6 +42,10 @@ export function StudentSchool({ student }: { student: Tables<"students"> }) {
             onYes={() => void run(() => supabase.rpc("leave_school"))}
           />
         </>
+      ) : !isApproved(student) ? (
+        <p className="mt-2">
+          You can join your school once an administrator has approved your account.
+        </p>
       ) : (
         <>
           <p className="mb-6 mt-2 max-w-2xl">

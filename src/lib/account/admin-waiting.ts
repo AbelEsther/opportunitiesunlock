@@ -5,6 +5,8 @@ import { useLive } from "@/lib/live/api";
 import type { Report } from "@/lib/live/types";
 
 import { useAdminData } from "./admin";
+import { studentReview } from "./review";
+import { signUps } from "./sign-ups";
 import type { AdminSection } from "./admin-sections";
 
 /** How many people or messages are waiting in each section, where we know it. */
@@ -27,12 +29,12 @@ export function useWaiting(enabled: boolean, who: string): Waiting {
   });
   const reports = useLive<Report[]>("list_reports", {}, { who, enabled, often: true });
   if (!data) return {};
+  const waiting = signUps(data);
   return {
-    applications: data.mentors.filter(
-      (row) => row.status === "pending" && !data.teachers.has(row.user_id),
+    applications: waiting.students.length + waiting.mentors.length + waiting.schools.length,
+    consent: data.students.filter(
+      (row) => row.consent_status === "pending" && studentReview(row) !== "rejected",
     ).length,
-    consent: data.students.filter((row) => row.consent_status === "pending").length,
-    schools: data.schools.filter(({ status }) => status === "pending").length,
     // Concerns from live classes and quizzes are in the same list as the contact form.
     messages: (messages.data ?? 0) + (reports.data?.length ?? 0),
   };

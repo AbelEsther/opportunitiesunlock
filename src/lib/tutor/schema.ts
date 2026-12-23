@@ -98,6 +98,7 @@ export type Problem =
   | "no_account"
   | "not_ready"
   | "off_topic"
+  | "review"
   | "support"
   | "suspended"
   | "busy";

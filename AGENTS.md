@@ -87,6 +87,10 @@ use the editor.
 
 ## Account architecture
 
+- Administrators approve or reject every new student, mentor and school in one place: Admin > Applications
+  (`Applications.tsx`, `src/lib/account/sign-ups.ts`, `docs/database/review-sign-ups.sql`). A student who is waiting or rejected can
+  practise and plan, but has no tutor, live classes, live quizzes, games with others, mentor or school. This is separate from
+  parental consent: an under-18 needs both.
 - Only people who run a school may register one (`schoolRoles` in `school.ts`, `docs/database/school-checks.sql`). A new school
   cannot be switched on until an administrator records that they called it (`school_checks`).
 - Every student and approved mentor has a permanent number, shown as 001 (`number.ts`, `docs/database/member-numbers.sql`).

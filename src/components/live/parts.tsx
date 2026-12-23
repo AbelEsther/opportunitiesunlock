@@ -135,6 +135,14 @@ export function RoleNote({ role, what }: { role: LiveLists["role"]; what: string
       </div>
     );
   }
+  if (role === "review") {
+    return (
+      <p className="max-w-2xl rounded-2xl border-2 border-foreground px-5 py-4 text-lg">
+        You can join {what} once an administrator has approved your account. Your dashboard shows
+        the answer.
+      </p>
+    );
+  }
   if (role === "waiting") {
     return (
       <p className="max-w-2xl rounded-2xl border-2 border-foreground px-5 py-4 text-lg">

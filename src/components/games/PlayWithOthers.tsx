@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Field, FormError, SelectField } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import { friendly } from "@/lib/account/details";
+import { isApproved } from "@/lib/account/review";
 import { useAccount } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 import {
@@ -44,7 +45,8 @@ export function PlayWithOthers({ slug }: { slug: string }) {
   const account = useAccount();
   const student = account.status === "student" ? account.student : null;
   const paused = account.status === "student" && account.suspended;
-  const allowed = student !== null && student.consent_status !== "pending" && !paused;
+  const reviewed = student === null || isApproved(student);
+  const allowed = student !== null && reviewed && student.consent_status !== "pending" && !paused;
   const rooms = useRooms(allowed, student?.user_id ?? "");
   if (isMissing(rooms.error)) return null;
   return (
@@ -68,6 +70,11 @@ export function PlayWithOthers({ slug }: { slug: string }) {
             {site.loginLabel}
           </Link>
         </div>
+      ) : !reviewed ? (
+        <p className="mt-6 max-w-2xl rounded-2xl border-2 border-foreground px-5 py-4 text-lg">
+          You can play with others once an administrator has approved your account. Until then, you
+          can play all the games above.
+        </p>
       ) : student && student.consent_status === "pending" ? (
         <p className="mt-6 max-w-2xl rounded-2xl border-2 border-foreground px-5 py-4 text-lg">
           You can play with others once we have your parent or guardian’s consent. Until then, you

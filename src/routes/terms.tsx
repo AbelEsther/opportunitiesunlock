@@ -70,6 +70,10 @@ function TermsPage() {
       <h2>Mentors and students</h2>
       <p>These rules apply to all mentoring here.</p>
       <ul>
+        <li>
+          We review every new student, mentor and school. We can refuse an account, and we may tell
+          you why.
+        </li>
         <li>We review every mentor’s application before linking them with a student.</li>
         <li>Mentors and students must treat each other with respect.</li>
         <li>Mentors must not ask students for money, gifts or private contact details.</li>

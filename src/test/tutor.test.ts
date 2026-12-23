@@ -45,7 +45,9 @@ const account = (consent: string | null, suspended = false, admin = false) => ({
                 ? { suspended }
                 : consent === null
                   ? null
-                  : { consent_status: consent },
+                  : consent === "review"
+                    ? { consent_status: "not_required", review_status: "pending" }
+                    : { consent_status: consent, review_status: "approved" },
           }),
         }),
       }),
@@ -69,6 +71,7 @@ beforeEach(() => {
 describe("Tutor access and limits", () => {
   it.each([
     ["pending", false, "consent"],
+    ["review", false, "review"],
     ["not_required", true, "suspended"],
     [null, false, "no_account"],
   ] as const)("turns away consent %s, suspended %s", async (consent, suspended, problem) => {

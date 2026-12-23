@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Field, FormError } from "@/components/account/fields";
@@ -9,6 +10,8 @@ import { buttonClass } from "@/components/site/buttons";
 import { supabase } from "@/integrations/supabase/client";
 import type { AdminData } from "@/lib/account/admin";
 import { schoolChecks, schoolExtra, type SchoolCheck } from "@/lib/account/school";
+import { reviewOf } from "@/lib/account/review";
+import { rejectSchool, signUps } from "@/lib/account/sign-ups";
 import { wat } from "@/lib/live/time";
 
 import { Confirm, useAction } from "./People";
@@ -16,16 +19,14 @@ import { Confirm, useAction } from "./People";
 const order = { pending: 0, active: 1, paused: 2 };
 const label = { pending: "Waiting for you", active: "Active", paused: "Paused" };
 
-/** Prices are agreed and paid outside the site. This only opens the account and sets its limits. */
+type SchoolRow = AdminData["schools"][number];
+
+/** Schools that have been switched on. New ones wait under Applications. */
 export function Schools({ data }: { data: AdminData }) {
   const [search, setSearch] = useState("");
-  // Under "admin", so it loads again after every change.
-  const checks = useQuery({
-    queryKey: ["admin", "school-checks"],
-    retry: false,
-    queryFn: schoolChecks.list,
-  });
-  const schools = data.schools
+  const waiting = signUps(data).schools.length;
+  const open = data.schools.filter(({ status }) => status !== "pending");
+  const schools = open
     .filter((row) =>
       matches(search, [row.name, row.town, row.state, row.contact_name, row.phone, row.email]),
     )
@@ -34,10 +35,17 @@ export function Schools({ data }: { data: AdminData }) {
     <section>
       <h2 className="text-3xl font-bold">Schools ({schools.length})</h2>
       <p className="mt-2 max-w-2xl text-lg">
-        Call a new school to confirm the person, agree a price, then switch it on with the number of
-        students and teachers you agreed. The site does not take payments.
+        Schools you have approved.{" "}
+        <Link
+          to="/admin"
+          search={{ section: "applications", show: "schools" }}
+          className="font-semibold text-primary underline underline-offset-4"
+        >
+          {waiting === 1 ? "1 new school is waiting" : `${waiting} new schools are waiting`}
+        </Link>{" "}
+        under Applications. The site does not take payments.
       </p>
-      {data.schools.length ? (
+      {open.length ? (
         <div className="mt-6">
           <SearchBox
             label="Search schools"
@@ -48,27 +56,40 @@ export function Schools({ data }: { data: AdminData }) {
         </div>
       ) : null}
       {schools.length ? (
-        <ul className="mt-6 max-w-4xl divide-y border-y">
-          {schools.map((school) => (
-            <School
-              key={`${school.id}-${school.status}`}
-              school={school}
-              check={checks.data?.find(({ id }) => id === school.id)}
-              students={data.students.filter(({ school_id }) => school_id === school.id).length}
-              teachers={
-                [...data.teachers.values()].filter(
-                  ({ school_id, status }) => school_id === school.id && status !== "removed",
-                ).length
-              }
-            />
-          ))}
-        </ul>
+        <SchoolList data={data} schools={schools} />
       ) : (
         <p className="mt-6 text-lg">
-          {data.schools.length ? "No schools found." : "No school has asked for an account yet."}
+          {open.length ? "No schools found." : "You have not approved a school yet."}
         </p>
       )}
     </section>
+  );
+}
+
+/** Used here and under Applications. */
+export function SchoolList({ data, schools }: { data: AdminData; schools: SchoolRow[] }) {
+  // Under "admin", so it loads again after every change.
+  const checks = useQuery({
+    queryKey: ["admin", "school-checks"],
+    retry: false,
+    queryFn: schoolChecks.list,
+  });
+  return (
+    <ul className="mt-6 max-w-4xl divide-y border-y">
+      {schools.map((school) => (
+        <School
+          key={`${school.id}-${school.status}`}
+          school={school}
+          check={checks.data?.find(({ id }) => id === school.id)}
+          students={data.students.filter(({ school_id }) => school_id === school.id).length}
+          teachers={
+            [...data.teachers.values()].filter(
+              ({ school_id, status }) => school_id === school.id && status !== "removed",
+            ).length
+          }
+        />
+      ))}
+    </ul>
   );
 }
 
@@ -85,6 +106,9 @@ function School({
 }) {
   const { busy, error, run } = useAction();
   const [ticked, setTicked] = useState(false);
+  const [note, setNote] = useState("");
+  const { rejected_at, review_note } = reviewOf(school);
+  const fresh = school.status === "pending";
   const more = schoolExtra(school);
   // Schools from before the check was brought in do not need one.
   const needed = school.status === "pending" || (more.check_needed === true && !check);
@@ -111,7 +135,7 @@ function School({
       <p className="text-xl font-bold">
         {school.name}{" "}
         <span className="ml-1 inline-block rounded-full bg-secondary px-3 py-0.5 font-sans text-sm font-semibold tracking-normal">
-          {label[school.status]}
+          {rejected_at ? "Rejected" : label[school.status]}
         </span>
       </p>
       <p className="mt-1 break-words text-muted-foreground">
@@ -173,6 +197,11 @@ function School({
           onChange={(event) => setTeacherLimit(event.target.value)}
         />
       </div>
+      {rejected_at ? (
+        <p className="mt-2 break-words">
+          Rejected {wat(rejected_at)}.{review_note ? ` Your note: ${review_note}` : ""}
+        </p>
+      ) : null}
       {needed && !check ? (
         <div className="mt-4 max-w-2xl">
           <Tick
@@ -182,6 +211,17 @@ function School({
             onChange={(event) => setTicked(event.target.checked)}
           />
         </div>
+      ) : null}
+      {fresh && !rejected_at ? (
+        <label className="mt-4 block max-w-xl font-semibold">
+          Reason, if you reject them (optional)
+          <input
+            className="mt-2 min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
+            maxLength={1000}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+          />
+        </label>
       ) : null}
       <div className="mt-4 flex flex-wrap gap-3">
         {school.status === "active" ? (
@@ -207,8 +247,8 @@ function School({
         ) : (
           <Confirm
             quiet={false}
-            label="Switch on"
-            title={`Switch on ${school.name}?`}
+            label={fresh ? "Approve" : "Switch on"}
+            title={`${fresh ? "Approve" : "Switch on"} ${school.name}?`}
             busy={busy || !ready}
             onConfirm={() => save("active")}
           >
@@ -216,6 +256,17 @@ function School({
             codes for teachers and students.
           </Confirm>
         )}
+        {fresh && !rejected_at ? (
+          <Confirm
+            label="Reject"
+            title={`Reject ${school.name}?`}
+            busy={busy}
+            onConfirm={() => void run(() => rejectSchool(school.id, note))}
+          >
+            They will see that the school was not approved, with your reason if you wrote one. You
+            can approve it later under Rejected.
+          </Confirm>
+        ) : null}
         <DeleteAccount id={school.owner_id} name={school.name}>
           This removes the school’s account and codes. Its teachers can no longer see students. The
           teachers’ and students’ own accounts stay.
@@ -224,8 +275,8 @@ function School({
       {ready ? null : (
         <p className="mt-2 text-muted-foreground">
           {limits
-            ? "Tick that you have confirmed this person before you switch it on."
-            : "Enter both limits before you switch it on."}
+            ? "Tick that you have confirmed this person before you approve the school."
+            : "Enter how many students and teachers are allowed before you approve the school."}
         </p>
       )}
       <FormError>{error}</FormError>

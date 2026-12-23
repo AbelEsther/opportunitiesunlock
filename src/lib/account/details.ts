@@ -117,6 +117,11 @@ const messages: [RegExp, string][] = [
   [/INVALID_TOWN/, "Enter your town."],
   [/INVALID_CONTACT_NAME/, "Enter your name."],
   [
+    /REVIEWS_OFF/,
+    "This is not switched on yet. Ask Lovable to apply docs/database/review-sign-ups.sql.",
+  ],
+  [/STUDENT_NOT_REVIEWED/, "An administrator must approve this student’s account first."],
+  [
     /SCHOOL_LEADERS_ONLY/,
     "Only an owner, principal, vice principal or administrator can register a school.",
   ],

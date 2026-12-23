@@ -16,6 +16,8 @@ const words: Record<Trouble, string> = {
   not_ready: "The tutor is not switched on yet. Practice and your study plan are ready to use.",
   off_topic: "I can only help with school and exam subjects. Try asking about one of your topics.",
   offline: "You are offline. The tutor needs internet, but your notes and practice still work.",
+  review:
+    "You can use the tutor once an administrator has approved your account. You can still use practice and your study plan.",
   signed_out: "You have been logged out. Log in again to use the tutor.",
   support: "",
   suspended: "Your account is paused. Contact us if you think this is a mistake.",

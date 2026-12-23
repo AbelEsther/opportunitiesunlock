@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { canContactMentor } from "@/lib/account/validation";
+import { isApproved } from "@/lib/account/review";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -19,17 +20,20 @@ export function MentorStatus({ student }: { student: Tables<"students"> }) {
     <section className="mb-8 rounded-2xl bg-tint p-5">
       <h2 className="text-xl font-bold">Your mentor</h2>
       <p className="mt-2">
-        {student.consent_status === "pending"
-          ? "Mentor contact is locked until an admin records your parent or guardian’s consent."
-          : query.isError
-            ? "We could not load your mentor. Try again later."
-            : query.data?.[0]
-              ? `${query.data[0].full_name} is your mentor.`
-              : student.mentor_id && query.isPending
-                ? "Loading your mentor…"
-                : "You have no mentor yet. Ask for one below, or an admin will link you with an approved mentor."}
+        {!isApproved(student)
+          ? "You can have a mentor once an administrator has approved your account."
+          : student.consent_status === "pending"
+            ? "Mentor contact is locked until an admin records your parent or guardian’s consent."
+            : query.isError
+              ? "We could not load your mentor. Try again later."
+              : query.data?.[0]
+                ? `${query.data[0].full_name} is your mentor.`
+                : student.mentor_id && query.isPending
+                  ? "Loading your mentor…"
+                  : "You have no mentor yet. Ask for one below, or an admin will link you with an approved mentor."}
       </p>
-      {student.consent_status !== "pending" &&
+      {isApproved(student) &&
+      student.consent_status !== "pending" &&
       (student.mentor_id === null || query.data?.length === 0) ? (
         <FindMentor id={student.user_id} schoolId={student.school_id} />
       ) : (

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 
 import { Impact } from "@/components/admin/Impact";
+import { Applications } from "@/components/admin/Applications";
 import { People } from "@/components/admin/People";
 import { TutorUse } from "@/components/admin/TutorUse";
 import { CreateQuizHere } from "@/components/live/HostTools";
@@ -17,6 +18,7 @@ import {
   caseTabs,
   classTabs,
   finishedTabs,
+  signUpTabs,
   tabIn,
   type AdminSearch,
   type AdminSection,
@@ -113,6 +115,12 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
         <CreateQuizHere />
       ) : section === "game" ? (
         <SetUpGame />
+      ) : section === "applications" ? (
+        <Applications
+          key={signUpTabs.find((name) => name === wanted) ?? "students"}
+          data={data}
+          tab={signUpTabs.find((name) => name === wanted) ?? "students"}
+        />
       ) : section === "schools" ? (
         <Schools data={data} />
       ) : section === "tutor" ? (
@@ -124,7 +132,7 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
       ) : section === "impact" ? (
         <Impact data={data} />
       ) : (
-        <People key={section} data={data} section={section} waiting={waiting} />
+        <People key={section} data={data} section={section} consent={waiting.consent} />
       )}
     </>
   );
