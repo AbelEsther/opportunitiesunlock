@@ -65,6 +65,13 @@ function PrivacyPage() {
           reasons for applying.
         </li>
         <li>
+          <strong>Finding each other:</strong> logged-in students can search for an approved mentor
+          or a school by name. They see the mentor’s name, subjects and school. If a student asks
+          for a mentor, the mentor sees the name they like to be called, their subjects and exam
+          year. If they ask to join a school, the school sees their full name, subjects and exam
+          year.
+        </li>
+        <li>
           <strong>Schools:</strong> the school’s name, town and state, and the name, role, phone
           number and email address of the person who set up the account. A school can also give us a
           list of its teachers’ names, email addresses and subjects, so that they can join it.

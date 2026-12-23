@@ -7,7 +7,10 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useAccountAction, useMySchool } from "@/lib/account/school";
 
+import { site } from "@/lib/site";
+
 import { Field, FormError } from "./fields";
+import { FindSchool } from "./FindPeople";
 
 /** A student joins their school with a code, or leaves it. */
 export function StudentSchool({ student }: { student: Tables<"students"> }) {
@@ -39,28 +42,33 @@ export function StudentSchool({ student }: { student: Tables<"students"> }) {
           />
         </>
       ) : (
-        <form className="mt-2 grid max-w-sm gap-4" onSubmit={submit}>
-          <p>
-            Has your school given you a student code? If you use it, your school can see your name,
-            subjects, exam year and teacher. If not, you can skip this.
+        <>
+          <p className="mb-6 mt-2 max-w-2xl">
+            Join your school if it uses {site.name}. It will see your name, subjects, exam year and
+            teacher. If it does not, you can skip this.
           </p>
-          <Field
-            label="Student code"
-            required
-            maxLength={30}
-            autoComplete="off"
-            autoCapitalize="characters"
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-          />
-          <button
-            type="submit"
-            disabled={busy}
-            className={buttonClass("outline", "justify-self-start bg-background")}
-          >
-            Join my school
-          </button>
-        </form>
+          <FindSchool id={student.user_id} />
+          <h3 className="mt-8 text-lg font-bold">Have a student code from your school?</h3>
+          <p className="mt-1">It links you straight away.</p>
+          <form className="mt-3 grid max-w-sm gap-4" onSubmit={submit}>
+            <Field
+              label="Student code"
+              required
+              maxLength={30}
+              autoComplete="off"
+              autoCapitalize="characters"
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+            />
+            <button
+              type="submit"
+              disabled={busy}
+              className={buttonClass("outline", "justify-self-start bg-background")}
+            >
+              Join my school
+            </button>
+          </form>
+        </>
       )}
       <FormError>{error}</FormError>
     </section>

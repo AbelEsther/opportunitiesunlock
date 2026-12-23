@@ -4,6 +4,7 @@ import type { SideGroup, SideMenuProps } from "@/components/site/SideMenu";
 import { adminSections, type AdminSection } from "@/lib/account/admin-sections";
 import { useWaiting, type Waiting } from "@/lib/account/admin-waiting";
 import { dashboardSections } from "@/lib/account/dashboard-sections";
+import { useIncoming } from "@/lib/account/links";
 import { canTeach, isBehind, usePlans } from "@/lib/account/mentor-plans";
 import { useMySchool } from "@/lib/account/school";
 import { useAccount } from "@/lib/account/use-account";
@@ -39,12 +40,12 @@ const studentGroups: SideGroup[] = [
   },
 ];
 
-const mentorGroups = (teaches: boolean, behind: number | undefined): SideGroup[] => [
+const mentorGroups = (teaches: boolean, waiting: number): SideGroup[] => [
   {
     name: "My account",
     items: [
       { section: "overview", label: "Overview" },
-      ...(teaches ? [{ section: "students", label: "My students", count: behind }] : []),
+      ...(teaches ? [{ section: "students", label: "My students", count: waiting }] : []),
       { section: "details", label: "My details" },
       { section: "profile", label: site.settingsLabel },
     ],
@@ -121,6 +122,7 @@ export function useSideMenu(): SideMenuProps | null {
   const school = useMySchool(mentorId, mentor !== null);
   const teaches = mentor !== null && !school.isPending && canTeach(mentor, school.data);
   const plans = usePlans(mentorId, teaches);
+  const asking = useIncoming(mentorId, teaches);
   const waiting = useWaiting(admin, "email" in account ? account.email : "visitor");
 
   const has = (groups: SideGroup[]) =>
@@ -141,7 +143,10 @@ export function useSideMenu(): SideMenuProps | null {
   if (!student && !mentor) return null;
   const groups = student
     ? studentGroups
-    : mentorGroups(teaches, plans.data?.filter(isBehind).length);
+    : mentorGroups(
+        teaches,
+        (plans.data?.filter(isBehind).length ?? 0) + (asking.data?.length ?? 0),
+      );
   if (path !== "/dashboard" && path !== "/settings" && !onLive && !has(groups)) return null;
   const asked = dashboardSections.find((name) => name === section);
   // An address for a part this person does not have opens the overview.

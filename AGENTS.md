@@ -78,6 +78,7 @@ use the editor.
 - `/game-room` and the end-of-week quiz need no account. Keep them working without the database.
 
 ## Account architecture
+
 - The side bar comes from `src/components/account/use-side-menu.ts`, and `StudyPage` shows it on the dashboards and on every
   page it opens. It never shows while a student is taking a test. The two headers use the same menu text size.
 
@@ -98,6 +99,8 @@ use the editor.
   `src/lib/pictures.ts`. Only administrators can read them. Never make them public.
 - A mentor can give one subject outside the JAMB list, saved as `Other: …` (`src/lib/account/other-subject.ts` and
   `docs/database/mentor-other-subject.sql`). Students cannot.
+- Students find a school or mentor with `src/lib/account/links.ts` (`docs/database/find-school-and-mentor.sql`). The school or
+  mentor must accept, except with a school's own student code. Searches never return an email or phone number.
 - Administrators delete accounts with `deleteAccount` in `src/lib/account/admin.functions.ts`, which checks the role on the
   server and never deletes an administrator. New tables that hold a person's data must cascade from their account.
 - Tutor counts are in each account's `app_metadata.tutor` (`src/lib/tutor/use.ts`). Administrators see counts only: tutor

@@ -22,6 +22,7 @@ import { percent, weakTopics, type Result, type TopicScore } from "@/lib/study/s
 import type { Tables } from "@/integrations/supabase/types";
 
 import { Details } from "./Details";
+import { Incoming } from "./Incoming";
 import { Settings } from "./Settings";
 
 export function MentorHome({
@@ -66,9 +67,12 @@ export function MentorHome({
       ) : section === "quiz" ? (
         <CreateQuizHere />
       ) : section === "students" ? (
-        <Students id={mentor.user_id} />
+        <>
+          <Incoming id={mentor.user_id} kind="mentor" />
+          <Students id={mentor.user_id} />
+        </>
       ) : (
-        <Overview id={mentor.user_id} school={teaches?.name} />
+        <Overview mentor={mentor} school={teaches?.name} />
       )}
     </>
   );
@@ -125,7 +129,10 @@ function Card({ label, value }: { label: string; value: number }) {
 }
 
 /** The numbers first. Each one opens its own page. */
-function Overview({ id, school }: { id: string; school: string | undefined }) {
+function Overview({ mentor, school }: { mentor: Tables<"mentors">; school: string | undefined }) {
+  const id = mentor.user_id;
+  // Missing until docs/database/find-school-and-mentor.sql is applied.
+  const code = (mentor as { mentor_code?: string }).mentor_code;
   const students = useMyStudents(id);
   const { classes, quizzes, status } = useLiveLists();
   const behind = (usePlans(id).data ?? []).filter(isBehind).flatMap((plan) => {
@@ -141,6 +148,9 @@ function Overview({ id, school }: { id: string; school: string | undefined }) {
     <section>
       <h2 className="text-3xl font-bold">Overview</h2>
       {school ? <p className="mt-2 text-lg font-semibold">You are a teacher at {school}.</p> : null}
+      <div className="mt-6">
+        <Incoming id={id} kind="mentor" />
+      </div>
       {behind.length ? (
         <section
           aria-label="Student reminders"
@@ -199,6 +209,16 @@ function Overview({ id, school }: { id: string; school: string | undefined }) {
           Create a live quiz
         </Link>
       </div>
+      {code ? (
+        <div className="mt-10 max-w-2xl rounded-2xl bg-tint p-5">
+          <h3 className="text-xl font-bold">Your mentor code</h3>
+          <p className="mt-2 break-all font-mono text-2xl font-bold tracking-wide">{code}</p>
+          <p className="mt-2">
+            Give this to students you want to help. They enter it under My mentor, and you accept
+            them here.{school ? " They must join your school first." : ""}
+          </p>
+        </div>
+      ) : null}
     </section>
   );
 }

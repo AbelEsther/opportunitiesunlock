@@ -2,6 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { canContactMentor } from "@/lib/account/validation";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+
+import { FindMentor } from "./FindPeople";
+
 export function MentorStatus({ student }: { student: Tables<"students"> }) {
   const query = useQuery({
     queryKey: ["account", "my-mentor", student.user_id],
@@ -24,9 +27,14 @@ export function MentorStatus({ student }: { student: Tables<"students"> }) {
               ? `${query.data[0].full_name} is your mentor.`
               : student.mentor_id && query.isPending
                 ? "Loading your mentor…"
-                : "No active mentor is linked yet. An admin will link you with an approved mentor."}
+                : "You have no mentor yet. Ask for one below, or an admin will link you with an approved mentor."}
       </p>
-      <p className="mt-2 text-muted-foreground">Messages: Coming soon.</p>
+      {student.consent_status !== "pending" &&
+      (student.mentor_id === null || query.data?.length === 0) ? (
+        <FindMentor id={student.user_id} schoolId={student.school_id} />
+      ) : (
+        <p className="mt-2 text-muted-foreground">Messages: Coming soon.</p>
+      )}
     </section>
   );
 }

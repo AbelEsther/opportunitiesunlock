@@ -10,6 +10,7 @@ import { useAccountAction, useSchoolPeople } from "@/lib/account/school";
 import { site } from "@/lib/site";
 
 import { FormError } from "./fields";
+import { Incoming } from "./Incoming";
 import { TeacherList } from "./TeacherList";
 
 export function SchoolHome({ school }: { school: Tables<"schools"> }) {
@@ -68,6 +69,7 @@ function Active({ school }: { school: Tables<"schools"> }) {
 
   return (
     <div className="grid gap-14">
+      <Incoming id={school.owner_id} kind="school" />
       <section aria-labelledby="codes">
         <h2 id="codes" className="text-3xl font-bold">
           Your codes
@@ -86,7 +88,7 @@ function Active({ school }: { school: Tables<"schools"> }) {
           <Code
             title="Student code"
             code={school.student_code}
-            help="Students log in, open Student dashboard from the Account menu, and enter it under “Your school”."
+            help="Students log in, open My school on their dashboard, and enter it. It links them straight away. They can also search for your school’s name, and then you approve each one here."
             kind="student"
           />
         </div>
