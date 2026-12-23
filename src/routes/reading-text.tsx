@@ -1,9 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { format, parseISO } from "date-fns";
 import { Printer } from "lucide-react";
 
 import { buttonClass } from "@/components/site/buttons";
-import { OfficialLink } from "@/components/site/OfficialLink";
 import { TextPage } from "@/components/site/TextPage";
 import { readingText } from "@/lib/jamb/reading-text";
 import { site } from "@/lib/site";
@@ -105,11 +103,6 @@ function ReadingText() {
           <Printer className="size-5" aria-hidden="true" />
           Print the reading record
         </button>
-        <p className="text-base text-muted-foreground">
-          Source:{" "}
-          <OfficialLink href={readingText.source.url}>{readingText.source.name}</OfficialLink>. We
-          last checked it on {format(parseISO(readingText.checked), "d MMMM yyyy")}.
-        </p>
       </div>
 
       <section className="hidden print:block" aria-hidden="true">
