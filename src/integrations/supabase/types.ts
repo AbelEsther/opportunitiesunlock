@@ -14,6 +14,89 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decided_email: string | null
+          email: string
+          expires_at: string | null
+          id: string
+          invited_by: string | null
+          invited_email: string
+          reason: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_email?: string | null
+          email: string
+          expires_at?: string | null
+          id?: string
+          invited_by?: string | null
+          invited_email: string
+          reason: string
+          status?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_email?: string | null
+          email?: string
+          expires_at?: string | null
+          id?: string
+          invited_by?: string | null
+          invited_email?: string
+          reason?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      admin_log: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          at: string
+          details: NonNullable<Json>
+          id: number
+          target: string | null
+          target_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          at?: string
+          details?: NonNullable<Json>
+          id?: never
+          target?: string | null
+          target_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          at?: string
+          details?: NonNullable<Json>
+          id?: never
+          target?: string | null
+          target_id?: string | null
+        }
+        Relationships: []
+      }
       case_events: {
         Row: {
           by_email: string | null
@@ -153,6 +236,101 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
         ]
+      }
+      chat_messages: {
+        Row: {
+          body: string
+          chat_id: string
+          created_at: string
+          from_team: boolean
+          id: number
+          sender: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          chat_id: string
+          created_at?: string
+          from_team?: boolean
+          id?: never
+          sender?: string | null
+        }
+        Update: {
+          body?: string
+          chat_id?: string
+          created_at?: string
+          from_team?: boolean
+          id?: never
+          sender?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_reads: {
+        Row: {
+          chat_id: string
+          last_id: number
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id: string
+          last_id: number
+          user_id?: string | null
+        }
+        Update: {
+          chat_id?: string
+          last_id?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_reads_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chats: {
+        Row: {
+          a: string
+          b: string | null
+          created_at: string
+          id: string
+          last_at: string
+          number: number
+          stopped_by: string | null
+          in_chat: boolean | null
+        }
+        ComputedFields: "in_chat"
+        Insert: {
+          a: string
+          b?: string | null
+          created_at?: string
+          id?: string
+          last_at?: string
+          number?: never
+          stopped_by?: string | null
+        }
+        Update: {
+          a?: string
+          b?: string | null
+          created_at?: string
+          id?: string
+          last_at?: string
+          number?: never
+          stopped_by?: string | null
+        }
+        Relationships: []
       }
       class_events: {
         Row: {
@@ -1106,6 +1284,31 @@ export type Database = {
           },
         ]
       }
+      platform_owner: {
+        Row: {
+          offered_at: string | null
+          offered_to: string | null
+          only_one: boolean
+          since: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          offered_at?: string | null
+          offered_to?: string | null
+          only_one?: boolean
+          since?: string
+          user_id: string
+        }
+        Update: {
+          offered_at?: string | null
+          offered_to?: string | null
+          only_one?: boolean
+          since?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -1269,6 +1472,63 @@ export type Database = {
         }
         Relationships: []
       }
+      school_admin_invites: {
+        Row: {
+          created_at: string
+          email: string
+          school_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          school_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_admin_invites_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: true
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_admins: {
+        Row: {
+          created_at: string
+          full_name: string
+          school_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          full_name: string
+          school_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          school_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_admins_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: true
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_checks: {
         Row: {
           by_email: string | null
@@ -1379,6 +1639,7 @@ export type Database = {
           created_at: string
           declared_at: string | null
           id: string
+          kind: string
           name: string
           owner_id: string
           phone: string
@@ -1404,6 +1665,7 @@ export type Database = {
           created_at?: string
           declared_at?: string | null
           id?: string
+          kind?: string
           name: string
           owner_id: string
           phone: string
@@ -1428,6 +1690,7 @@ export type Database = {
           created_at?: string
           declared_at?: string | null
           id?: string
+          kind?: string
           name?: string
           owner_id?: string
           phone?: string
@@ -1763,6 +2026,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_admin_invite: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      accept_ownership: { Args: Record<PropertyKey, never>; Returns: undefined }
+      accept_school_admin_invite: {
+        Args: { p_full_name: string }
+        Returns: undefined
+      }
       accept_school_invite: {
         Args: {
           p_full_name: string
@@ -1773,8 +2045,18 @@ export type Database = {
         Returns: undefined
       }
       account_is_active: { Args: { _user_id: string }; Returns: boolean }
+      acts_as_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      admin_access: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_activity: { Args: { p_before?: number }; Returns: Json }
+      admin_before_delete: { Args: { p_user: string }; Returns: undefined }
+      admin_chats: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_check_school: { Args: { p_school_id: string }; Returns: undefined }
       admin_class_board: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_delete_failed: { Args: { p_user: string }; Returns: undefined }
+      admin_full_cases: {
+        Args: { p_id: string; p_source: string }
+        Returns: Json
+      }
       admin_link_student: {
         Args: { p_mentor_id?: string; p_student_id: string }
         Returns: undefined
@@ -1782,7 +2064,12 @@ export type Database = {
       admin_list_cases: { Args: { p_source: string }; Returns: Json }
       admin_mentor_application: { Args: { p_id: string }; Returns: Json }
       admin_mentor_cv: { Args: { p_id: string }; Returns: string }
+      admin_open_case: {
+        Args: { p_id: string; p_source: string }
+        Returns: Json
+      }
       admin_quiz_board: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_read_chat: { Args: { p_chat: string }; Returns: Json }
       admin_record_consent: {
         Args: { p_student_id: string }
         Returns: undefined
@@ -1834,6 +2121,7 @@ export type Database = {
           total_students: number
         }[]
       }
+      admin_team: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_track_case: {
         Args: {
           p_id: string
@@ -1862,11 +2150,59 @@ export type Database = {
         Returns: undefined
       }
       can_be_answered: { Args: { p_user: string }; Returns: boolean }
+      cancel_admin_invite: { Args: { p_id: string }; Returns: undefined }
       cancel_link_request: { Args: { p_id: string }; Returns: undefined }
+      cancel_ownership_offer: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       case_owner: { Args: { p_id: string; p_source: string }; Returns: string }
       case_reply_list: {
         Args: { p_concern: string; p_message: string }
         Returns: Json
+      }
+      chat_contacts: {
+        Args: { p_group?: string; p_kind: string }
+        Returns: Json
+      }
+      chat_groups: { Args: Record<PropertyKey, never>; Returns: Json }
+      chat_list: { Args: Record<PropertyKey, never>; Returns: Json }
+      chat_me: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          kind: string
+          name: string
+          school_id: string
+        }[]
+      }
+      chat_name: { Args: { p_id: string }; Returns: string }
+      chat_open: { Args: { p_chat: string }; Returns: Json }
+      chat_people: {
+        Args: { p_id?: string }
+        Returns: {
+          full_name: string
+          id: string
+          kind: string
+          name: string
+          school_id: string
+        }[]
+      }
+      chat_report: {
+        Args: { p_chat: string; p_text: string }
+        Returns: undefined
+      }
+      chat_send: {
+        Args: { p_body: string; p_chat: string; p_to: string }
+        Returns: string
+      }
+      chat_stop: {
+        Args: { p_chat: string; p_stop: boolean }
+        Returns: undefined
+      }
+      claim_super_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       class_askers: { Args: { p_request: string }; Returns: Json }
       dashboard_counts: {
@@ -1878,7 +2214,12 @@ export type Database = {
           total_students: number
         }[]
       }
+      decide_admin_invite: {
+        Args: { p_approve: boolean; p_id: string }
+        Returns: undefined
+      }
       delete_progress: { Args: Record<PropertyKey, never>; Returns: number }
+      email_of: { Args: { p_id: string }; Returns: string }
       find_mentors: {
         Args: { p_school?: string; p_search?: string }
         Returns: {
@@ -1968,6 +2309,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      in_chat: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["chats"]["Row"],
+            Database["public"]["Tables"]["chats"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       incoming_link_requests: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1978,7 +2328,12 @@ export type Database = {
           subjects: string[]
         }[]
       }
+      invite_admin: {
+        Args: { p_email: string; p_reason: string }
+        Returns: undefined
+      }
       is_active_mentor: { Args: { _user_id: string }; Returns: boolean }
+      is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       join_school_as_student: { Args: { p_code: string }; Returns: undefined }
       join_school_as_teacher: {
         Args: {
@@ -2190,6 +2545,9 @@ export type Database = {
       live_wat: { Args: { p_at: string }; Returns: string }
       live_web_link: { Args: { p: Json; p_key: string }; Returns: string }
       load_progress: { Args: Record<PropertyKey, never>; Returns: Json }
+      log_label: { Args: { p_id: string }; Returns: string }
+      may_chat: { Args: { p_a: string; p_b: string }; Returns: boolean }
+      may_claim: { Args: Record<PropertyKey, never>; Returns: boolean }
       mentor_cards: { Args: { p_ids: string[] }; Returns: Json }
       mentor_plans: {
         Args: Record<PropertyKey, never>
@@ -2205,6 +2563,7 @@ export type Database = {
           weeks: number
         }[]
       }
+      mentor_school: { Args: { p_mentor: string }; Returns: string }
       my_link_requests: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2216,6 +2575,10 @@ export type Database = {
         }[]
       }
       my_messages: { Args: Record<PropertyKey, never>; Returns: Json }
+      my_school_admin_invite: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       my_school_invites: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2225,6 +2588,8 @@ export type Database = {
           subjects: string[]
         }[]
       }
+      my_school_owner: { Args: Record<PropertyKey, never>; Returns: string }
+      need_admin: { Args: { p_super: boolean }; Returns: undefined }
       new_mentor_code: { Args: Record<PropertyKey, never>; Returns: string }
       new_school_code: { Args: { p_prefix: string }; Returns: string }
       read_my_messages: { Args: Record<PropertyKey, never>; Returns: undefined }
@@ -2268,10 +2633,12 @@ export type Database = {
         Returns: number
       }
       school_add_teachers: { Args: { p_teachers: Json }; Returns: number }
+      school_admin_team: { Args: Record<PropertyKey, never>; Returns: Json }
       school_assign_student: {
         Args: { p_mentor_id?: string; p_student_id: string }
         Returns: undefined
       }
+      school_invite_admin: { Args: { p_email: string }; Returns: undefined }
       school_list_invites: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2305,6 +2672,10 @@ export type Database = {
       }
       school_new_code: { Args: { p_kind: string }; Returns: string }
       school_numbers: { Args: Record<PropertyKey, never>; Returns: Json }
+      school_remove_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       school_remove_invite: { Args: { p_email: string }; Returns: undefined }
       school_review_teacher: {
         Args: {
@@ -2334,8 +2705,25 @@ export type Database = {
         }
         Returns: string
       }
+      super_export_students: { Args: Record<PropertyKey, never>; Returns: Json }
+      super_offer_ownership: {
+        Args: { p_email: string; p_user: string }
+        Returns: undefined
+      }
+      super_remove_admin: { Args: { p_user: string }; Returns: undefined }
+      two_factor_ok: { Args: Record<PropertyKey, never>; Returns: boolean }
+      verified_email: { Args: Record<PropertyKey, never>; Returns: string }
       withdraw_my_story: { Args: { p_story_id: string }; Returns: undefined }
       word_count: { Args: { p: string }; Returns: number }
+      write_log: {
+        Args: {
+          p_action: string
+          p_details?: Json
+          p_label?: string
+          p_target?: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "student" | "mentor" | "school"
