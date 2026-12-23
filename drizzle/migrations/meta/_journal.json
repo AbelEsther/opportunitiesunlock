@@ -64,6 +64,13 @@
       "when": 1798025512102,
       "tag": "0008_school_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798026684604,
+      "tag": "0009_live_quizzes_and_classes",
+      "breakpoints": true
     }
   ]
 }

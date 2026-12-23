@@ -154,6 +154,460 @@ export type Database = {
         }
         Relationships: []
       }
+      live_attendance: {
+        Row: {
+          attended: boolean
+          class_id: string
+          joined_at: string | null
+          stars: number | null
+          student_id: string
+          understood: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attended?: boolean
+          class_id: string
+          joined_at?: string | null
+          stars?: number | null
+          student_id: string
+          understood?: string | null
+        }
+        Update: {
+          attended?: boolean
+          class_id?: string
+          joined_at?: string | null
+          stars?: number | null
+          student_id?: string
+          understood?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_attendance_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "live_classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_attendance_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      live_class_questions: {
+        Row: {
+          body: string
+          class_id: string
+          created_at: string
+          id: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          class_id: string
+          created_at?: string
+          id?: string
+          student_id: string
+        }
+        Update: {
+          body?: string
+          class_id?: string
+          created_at?: string
+          id?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_class_questions_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "live_classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_class_questions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      live_classes: {
+        Row: {
+          audience: string
+          by_ou: boolean
+          cancelled: boolean
+          created_at: string
+          description: string
+          host_id: string | null
+          host_name: string
+          id: string
+          meeting_url: string
+          minutes: number
+          notes_url: string | null
+          practice_after: boolean
+          quiz_id: string | null
+          recorded: boolean
+          replay_url: string | null
+          starts_at: string
+          subject: string
+          summary: string | null
+          teacher_id: string | null
+          teacher_name: string
+          title: string
+          topic: string
+          live_can_run_class: boolean | null
+        }
+        ComputedFields: "live_can_run_class"
+        Insert: {
+          audience: string
+          by_ou: boolean
+          cancelled?: boolean
+          created_at?: string
+          description: string
+          host_id?: string | null
+          host_name: string
+          id?: string
+          meeting_url: string
+          minutes: number
+          notes_url?: string | null
+          practice_after?: boolean
+          quiz_id?: string | null
+          recorded?: boolean
+          replay_url?: string | null
+          starts_at: string
+          subject: string
+          summary?: string | null
+          teacher_id?: string | null
+          teacher_name: string
+          title: string
+          topic: string
+        }
+        Update: {
+          audience?: string
+          by_ou?: boolean
+          cancelled?: boolean
+          created_at?: string
+          description?: string
+          host_id?: string | null
+          host_name?: string
+          id?: string
+          meeting_url?: string
+          minutes?: number
+          notes_url?: string | null
+          practice_after?: boolean
+          quiz_id?: string | null
+          recorded?: boolean
+          replay_url?: string | null
+          starts_at?: string
+          subject?: string
+          summary?: string | null
+          teacher_id?: string | null
+          teacher_name?: string
+          title?: string
+          topic?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_classes_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "live_quizzes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_classes_teacher_id_fkey"
+            columns: ["teacher_id"]
+            isOneToOne: false
+            referencedRelation: "mentors"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      live_concerns: {
+        Row: {
+          body: string
+          class_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          question: number | null
+          quiz_id: string | null
+          reporter_id: string | null
+          resolved_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          class_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          question?: number | null
+          quiz_id?: string | null
+          reporter_id?: string | null
+          resolved_at?: string | null
+        }
+        Update: {
+          body?: string
+          class_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          question?: number | null
+          quiz_id?: string | null
+          reporter_id?: string | null
+          resolved_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_concerns_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "live_classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_concerns_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "live_quizzes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_invites: {
+        Row: {
+          item_id: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          item_id: string
+          student_id: string
+        }
+        Update: {
+          item_id?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_invites_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      live_notices: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          link: string | null
+          read_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      live_quiz_attempts: {
+        Row: {
+          answers: NonNullable<Json>
+          ends_at: string
+          feedback: string | null
+          nickname: string | null
+          paper: NonNullable<Json>
+          quiz_id: string
+          started_at: string
+          student_id: string
+          submitted_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answers: NonNullable<Json>
+          ends_at: string
+          feedback?: string | null
+          nickname?: string | null
+          paper: NonNullable<Json>
+          quiz_id: string
+          started_at?: string
+          student_id: string
+          submitted_at?: string | null
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          ends_at?: string
+          feedback?: string | null
+          nickname?: string | null
+          paper?: NonNullable<Json>
+          quiz_id?: string
+          started_at?: string
+          student_id?: string
+          submitted_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_quiz_attempts_quiz_id_fkey"
+            columns: ["quiz_id"]
+            isOneToOne: false
+            referencedRelation: "live_quizzes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_quiz_attempts_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      live_quizzes: {
+        Row: {
+          audience: string
+          by_ou: boolean
+          closes_at: string
+          created_at: string
+          feedback: string | null
+          host_id: string | null
+          host_name: string
+          id: string
+          leaderboard: boolean
+          minutes: number
+          opens_at: string
+          questions: NonNullable<Json>
+          status: string
+          subject: string
+          title: string
+          live_can_run_quiz: boolean | null
+        }
+        ComputedFields: "live_can_run_quiz"
+        Insert: {
+          audience: string
+          by_ou: boolean
+          closes_at: string
+          created_at?: string
+          feedback?: string | null
+          host_id?: string | null
+          host_name: string
+          id?: string
+          leaderboard?: boolean
+          minutes: number
+          opens_at: string
+          questions: NonNullable<Json>
+          status?: string
+          subject: string
+          title: string
+        }
+        Update: {
+          audience?: string
+          by_ou?: boolean
+          closes_at?: string
+          created_at?: string
+          feedback?: string | null
+          host_id?: string | null
+          host_name?: string
+          id?: string
+          leaderboard?: boolean
+          minutes?: number
+          opens_at?: string
+          questions?: NonNullable<Json>
+          status?: string
+          subject?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      live_request_votes: {
+        Row: {
+          request_id: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          request_id: string
+          student_id: string
+        }
+        Update: {
+          request_id?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_request_votes_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "live_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_request_votes_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      live_requests: {
+        Row: {
+          class_id: string | null
+          closed: boolean
+          created_at: string
+          id: string
+          subject: string
+          topic: string
+        }
+        ComputedFields: never
+        Insert: {
+          class_id?: string | null
+          closed?: boolean
+          created_at?: string
+          id?: string
+          subject: string
+          topic: string
+        }
+        Update: {
+          class_id?: string | null
+          closed?: boolean
+          created_at?: string
+          id?: string
+          subject?: string
+          topic?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_requests_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "live_classes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mentors: {
         Row: {
           bio: string
@@ -844,6 +1298,198 @@ export type Database = {
         Returns: undefined
       }
       leave_school: { Args: Record<PropertyKey, never>; Returns: undefined }
+      live_answer_quiz: {
+        Args: { p_choice: number; p_id: string; p_place: number }
+        Returns: undefined
+      }
+      live_ask_class: {
+        Args: { p_id: string; p_text: string }
+        Returns: undefined
+      }
+      live_can_run_class: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["live_classes"]["Row"],
+            Database["public"]["Tables"]["live_classes"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
+      live_can_run_quiz: {
+        Args: {
+          q: Omit<
+            Database["public"]["Tables"]["live_quizzes"]["Row"],
+            Database["public"]["Tables"]["live_quizzes"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
+      live_cancel_class: { Args: { p_id: string }; Returns: undefined }
+      live_check_questions: { Args: { p: Json }; Returns: Json }
+      live_class_for_host: { Args: { p_id: string }; Returns: Json }
+      live_close_request: { Args: { p_id: string }; Returns: undefined }
+      live_find_class: {
+        Args: { p_id: string }
+        Returns: {
+          audience: string
+          by_ou: boolean
+          cancelled: boolean
+          created_at: string
+          description: string
+          host_id: string | null
+          host_name: string
+          id: string
+          meeting_url: string
+          minutes: number
+          notes_url: string | null
+          practice_after: boolean
+          quiz_id: string | null
+          recorded: boolean
+          replay_url: string | null
+          starts_at: string
+          subject: string
+          summary: string | null
+          teacher_id: string | null
+          teacher_name: string
+          title: string
+          topic: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "live_classes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      live_find_quiz: {
+        Args: { p_id: string }
+        Returns: {
+          audience: string
+          by_ou: boolean
+          closes_at: string
+          created_at: string
+          feedback: string | null
+          host_id: string | null
+          host_name: string
+          id: string
+          leaderboard: boolean
+          minutes: number
+          opens_at: string
+          questions: NonNullable<Json>
+          status: string
+          subject: string
+          title: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "live_quizzes"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      live_finish_class: { Args: { p: Json; p_id: string }; Returns: undefined }
+      live_fix_answer: {
+        Args: { p_correct: number; p_id: string; p_question: number }
+        Returns: number
+      }
+      live_invited: {
+        Args: {
+          p_audience: string
+          p_by_ou: boolean
+          p_ends: string
+          p_host: string
+          p_item: string
+          p_subject: string
+        }
+        Returns: {
+          preferred_name: string
+          student_id: string
+        }[]
+      }
+      live_is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      live_is_student: { Args: Record<PropertyKey, never>; Returns: boolean }
+      live_join_class: { Args: { p_id: string }; Returns: string }
+      live_list_classes: { Args: Record<PropertyKey, never>; Returns: Json }
+      live_list_notices: { Args: Record<PropertyKey, never>; Returns: Json }
+      live_list_quizzes: { Args: Record<PropertyKey, never>; Returns: Json }
+      live_list_reports: { Args: { p_quiz?: string }; Returns: Json }
+      live_list_requests: { Args: Record<PropertyKey, never>; Returns: Json }
+      live_mark_attendance: {
+        Args: { p_attended: boolean; p_id: string; p_student: string }
+        Returns: undefined
+      }
+      live_mentee_progress: { Args: Record<PropertyKey, never>; Returns: Json }
+      live_need_host: { Args: Record<PropertyKey, never>; Returns: undefined }
+      live_need_student: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      live_notify: {
+        Args: { p_body: string; p_link: string; p_users: string[] }
+        Returns: undefined
+      }
+      live_paper: {
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["live_quiz_attempts"]["Row"],
+            Database["public"]["Tables"]["live_quiz_attempts"]["ComputedFields"]
+          >
+          q: Omit<
+            Database["public"]["Tables"]["live_quizzes"]["Row"],
+            Database["public"]["Tables"]["live_quizzes"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      live_people: { Args: Record<PropertyKey, never>; Returns: Json }
+      live_quiz_feedback: {
+        Args: { p_id: string; p_student: string; p_text: string }
+        Returns: undefined
+      }
+      live_quiz_for_host: { Args: { p_id: string }; Returns: Json }
+      live_quiz_result: { Args: { p_id: string }; Returns: Json }
+      live_quiz_score: {
+        Args: { p_answers: Json; p_paper: Json; p_questions: Json }
+        Returns: number
+      }
+      live_rate_class: {
+        Args: { p_id: string; p_stars: number; p_understood: string }
+        Returns: undefined
+      }
+      live_read_notices: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      live_report: { Args: { p: Json }; Returns: undefined }
+      live_request_class: {
+        Args: { p_subject: string; p_topic: string }
+        Returns: undefined
+      }
+      live_resolve_report: { Args: { p_id: string }; Returns: undefined }
+      live_save_class: {
+        Args: { p: Json; p_id: string; p_weeks?: number }
+        Returns: string
+      }
+      live_save_quiz: { Args: { p: Json; p_id: string }; Returns: string }
+      live_set_invites: {
+        Args: { p: Json; p_by_ou: boolean; p_host: string; p_item: string }
+        Returns: undefined
+      }
+      live_set_quiz_status: {
+        Args: { p_id: string; p_status: string }
+        Returns: undefined
+      }
+      live_start_quiz: {
+        Args: { p_extra?: number; p_id: string; p_nickname?: string }
+        Returns: Json
+      }
+      live_submit_quiz: { Args: { p_id: string }; Returns: undefined }
+      live_text: {
+        Args: { p: Json; p_high: number; p_key: string; p_low: number }
+        Returns: string
+      }
+      live_wat: { Args: { p_at: string }; Returns: string }
+      live_web_link: { Args: { p: Json; p_key: string }; Returns: string }
       new_school_code: { Args: { p_prefix: string }; Returns: string }
       register_school: {
         Args: {
