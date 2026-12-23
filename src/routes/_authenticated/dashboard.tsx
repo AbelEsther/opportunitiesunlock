@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AccountDashboard } from "@/components/account/AccountDashboard";
+import { dashboardSections, type DashboardSection } from "@/lib/account/dashboard-sections";
 import { site } from "@/lib/site";
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  validateSearch: (search: Record<string, unknown>): { section?: DashboardSection } => {
+    const section = dashboardSections.find((name) => name === search["section"]);
+    return section && section !== "overview" ? { section } : {};
+  },
   head: () => ({
     meta: [
       { title: `My dashboard | ${site.name}` },
@@ -13,5 +18,9 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: AccountDashboard,
+  component: Dashboard,
 });
+
+function Dashboard() {
+  return <AccountDashboard section={Route.useSearch().section ?? "overview"} />;
+}

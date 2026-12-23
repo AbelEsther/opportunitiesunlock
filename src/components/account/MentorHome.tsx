@@ -3,9 +3,13 @@ import { Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
 
 import { buttonClass } from "@/components/site/buttons";
+import { WithSideMenu, type SideGroup } from "@/components/site/SideMenu";
 import { Loading } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
-import { useLive } from "@/lib/live/api";
+import type { DashboardSection } from "@/lib/account/dashboard-sections";
+import { useLive, useLiveLists } from "@/lib/live/api";
+import { classPhase } from "@/lib/live/time";
+import { site } from "@/lib/site";
 import { useMySchool } from "@/lib/account/school";
 import type { MenteeProgress } from "@/lib/live/types";
 import { nameOf } from "@/lib/study/progress";
@@ -13,27 +17,82 @@ import { percent, weakTopics, type Result, type TopicScore } from "@/lib/study/s
 import { call } from "@/lib/study/sync";
 import type { Tables } from "@/integrations/supabase/types";
 
-export function MentorHome({ mentor }: { mentor: Tables<"mentors"> }) {
+import { Details } from "./Details";
+
+export function MentorHome({
+  mentor,
+  section,
+}: {
+  mentor: Tables<"mentors">;
+  section: DashboardSection;
+}) {
   const query = useMySchool(mentor.user_id);
   if (query.isPending) return <Loading />;
-  const school = query.data;
-  if (school?.teacher_status) {
-    const text =
-      mentor.status === "declined" || school.teacher_status === "removed"
-        ? `You are no longer a teacher for ${school.name} here. Ask the school if you think this is a mistake.`
-        : school.school_status !== "active"
-          ? `${school.name}’s account is paused, so you cannot see your students right now.`
-          : school.teacher_status === "pending"
-            ? `${school.name} has not approved you yet. Ask them to log in and approve you. You cannot see any students until then.`
-            : null;
-    if (text) return <p className="max-w-2xl text-lg">{text}</p>;
-    return (
-      <>
-        <p className="mb-6 text-lg font-semibold">You are a teacher at {school.name}.</p>
+  const teaches = query.data?.teacher_status ? query.data : null;
+  const notice = teaches ? teacherNotice(mentor, teaches) : applicationNotice(mentor);
+  const groups: SideGroup[] = [
+    {
+      name: "My account",
+      items: [
+        { section: "overview", label: "Overview" },
+        ...(notice ? [] : [{ section: "students", label: "My students" }]),
+        { section: "details", label: "My details" },
+        { to: "/settings", label: site.settingsLabel },
+      ],
+    },
+    ...(notice
+      ? []
+      : [
+          {
+            name: "Teach",
+            items: [
+              { to: "/live-classes/host", label: "Schedule a class" },
+              { to: "/live-classes", label: "My classes" },
+              { to: "/live-quizzes/host", label: "Create a live quiz" },
+              { to: "/live-quizzes", label: "My quizzes" },
+            ],
+          } satisfies SideGroup,
+        ]),
+    { name: "Help", items: [{ to: "/contact", label: site.contactLabel }] },
+  ];
+  return (
+    <WithSideMenu title="Mentor menu" base="/dashboard" current={section} groups={groups}>
+      {section === "details" ? (
+        <Details
+          rows={[
+            ["Name", mentor.full_name],
+            ["Subjects", mentor.subjects.join(", ")],
+            ...(teaches ? [["School", teaches.name] as const] : []),
+            ...(mentor.bio ? [["Introduction", mentor.bio] as const] : []),
+          ]}
+        />
+      ) : notice ? (
+        notice
+      ) : section === "students" ? (
         <Students id={mentor.user_id} />
-      </>
-    );
-  }
+      ) : (
+        <Overview id={mentor.user_id} school={teaches?.name} />
+      )}
+    </WithSideMenu>
+  );
+}
+
+type School = NonNullable<ReturnType<typeof useMySchool>["data"]>;
+
+/** Why a school's teacher cannot work with students yet, or null if they can. */
+function teacherNotice(mentor: Tables<"mentors">, school: School) {
+  const text =
+    mentor.status === "declined" || school.teacher_status === "removed"
+      ? `You are no longer a teacher for ${school.name} here. Ask the school if you think this is a mistake.`
+      : school.school_status !== "active"
+        ? `${school.name}’s account is paused, so you cannot see your students right now.`
+        : school.teacher_status === "pending"
+          ? `${school.name} has not approved you yet. Ask them to log in and approve you. You cannot see any students until then.`
+          : null;
+  return text ? <p className="max-w-2xl text-lg">{text}</p> : null;
+}
+
+function applicationNotice(mentor: Tables<"mentors">) {
   if (mentor.status === "pending") {
     return (
       <div className="max-w-2xl text-lg">
@@ -54,11 +113,78 @@ export function MentorHome({ mentor }: { mentor: Tables<"mentors"> }) {
       </div>
     );
   }
-  return <Students id={mentor.user_id} />;
+  return null;
 }
 
-function Students({ id }: { id: string }) {
-  const query = useQuery({
+const cardClass = "block h-full rounded-2xl border bg-tint p-5 hover:border-foreground";
+
+function Card({ label, value }: { label: string; value: number }) {
+  return (
+    <>
+      <span className="block font-semibold">{label}</span>
+      <span className="mt-2 block font-display text-3xl font-bold">{value}</span>
+    </>
+  );
+}
+
+/** The numbers first. Each one opens its own page. */
+function Overview({ id, school }: { id: string; school: string | undefined }) {
+  const students = useMyStudents(id);
+  const { classes, quizzes, status } = useLiveLists();
+  const now = Date.now();
+  const coming = classes.filter((item) => !item.cancelled && classPhase(item, now) !== "over");
+  const open = quizzes.filter(
+    (quiz) => quiz.status === "published" && new Date(quiz.closes_at).getTime() > now,
+  );
+  return (
+    <section>
+      <h2 className="text-3xl font-bold">Overview</h2>
+      {school ? <p className="mt-2 text-lg font-semibold">You are a teacher at {school}.</p> : null}
+      <ul className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-3">
+        {students.data ? (
+          <li>
+            <Link
+              to="/dashboard"
+              search={{ section: "students" }}
+              resetScroll={false}
+              className={cardClass}
+            >
+              <Card label="My students" value={students.data.length} />
+            </Link>
+          </li>
+        ) : null}
+        {status === "ready" ? (
+          <>
+            <li>
+              <Link to="/live-classes" className={cardClass}>
+                <Card label="Upcoming classes" value={coming.length} />
+              </Link>
+            </li>
+            <li>
+              <Link to="/live-quizzes" className={cardClass}>
+                <Card label="Current quizzes" value={open.length} />
+              </Link>
+            </li>
+          </>
+        ) : null}
+      </ul>
+      {students.isError ? (
+        <p className="mt-4 text-lg">We could not load your students. Check your connection.</p>
+      ) : null}
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Link to="/live-classes/host" className={buttonClass("cta")}>
+          Schedule a class
+        </Link>
+        <Link to="/live-quizzes/host" className={buttonClass("outline")}>
+          Create a live quiz
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+const useMyStudents = (id: string) =>
+  useQuery({
     queryKey: ["account", "mentor-students", id],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -70,6 +196,9 @@ function Students({ id }: { id: string }) {
       return data;
     },
   });
+
+function Students({ id }: { id: string }) {
+  const query = useMyStudents(id);
   // Missing until the live quizzes and classes are switched on, so no error is shown for it.
   const live = useLive<MenteeProgress[]>("mentee_progress", {}, { who: id });
   const results = useQuery({
@@ -96,21 +225,7 @@ function Students({ id }: { id: string }) {
   if (!query.data) return <Loading />;
   return (
     <section>
-      <div className="mb-10 flex flex-wrap gap-3">
-        <Link to="/live-classes/host" className={buttonClass("cta")}>
-          Schedule a class
-        </Link>
-        <Link to="/live-quizzes/host" className={buttonClass("cta")}>
-          Create a live quiz
-        </Link>
-        <Link to="/live-classes" className={buttonClass("outline")}>
-          Your classes
-        </Link>
-        <Link to="/live-quizzes" className={buttonClass("outline")}>
-          Your quizzes
-        </Link>
-      </div>
-      <h2 className="text-2xl font-bold">Your students</h2>
+      <h2 className="text-3xl font-bold">My students</h2>
       {query.data.length === 0 ? (
         <p className="mt-3 text-lg">
           You are approved. You will see your students here once they are linked with you.

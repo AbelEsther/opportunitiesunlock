@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 
 import { Confirm } from "@/components/live/Confirm";
 import { buttonClass } from "@/components/site/buttons";
+import { Loading } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useAccountAction, useMySchool } from "@/lib/account/school";
@@ -17,7 +18,9 @@ export function StudentSchool({ student }: { student: Tables<"students"> }) {
     event.preventDefault();
     void run(() => supabase.rpc("join_school_as_student", { p_code: code }));
   };
-  if (query.isPending || query.isError) return null;
+  if (query.isPending) return <Loading />;
+  if (query.isError)
+    return <p className="text-lg">We could not load your school. Check your connection.</p>;
   return (
     <section className="mb-8 rounded-2xl bg-tint p-5">
       <h2 className="text-xl font-bold">Your school</h2>

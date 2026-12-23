@@ -99,21 +99,18 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
     reports: reports.data?.length ?? 0,
   };
   return (
-    <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
-      <AdminMenu current={section} waiting={waiting} />
-      <div className="min-w-0">
-        {section === "schools" ? (
-          <Schools data={data} />
-        ) : section === "messages" ? (
-          <ContactMessages />
-        ) : section === "reports" ? (
-          <LiveReports who={who} />
-        ) : section === "impact" ? (
-          <Impact data={data} />
-        ) : (
-          <People key={section} data={data} section={section} waiting={waiting} />
-        )}
-      </div>
-    </div>
+    <AdminMenu current={section} waiting={waiting}>
+      {section === "schools" ? (
+        <Schools data={data} />
+      ) : section === "messages" ? (
+        <ContactMessages />
+      ) : section === "reports" ? (
+        <LiveReports who={who} />
+      ) : section === "impact" ? (
+        <Impact data={data} />
+      ) : (
+        <People key={section} data={data} section={section} waiting={waiting} />
+      )}
+    </AdminMenu>
   );
 }

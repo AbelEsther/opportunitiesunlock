@@ -5,17 +5,16 @@ import { MentorHome } from "@/components/account/MentorHome";
 import { SchoolHome } from "@/components/account/SchoolHome";
 import { StudentDetails } from "@/components/account/StudentDetails";
 import { LiveNotices } from "@/components/live/parts";
-import { StudentBoxes } from "@/components/account/StudentBoxes";
-import { StudentSchool } from "@/components/account/StudentSchool";
+import { StudentHome } from "@/components/account/StudentHome";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
+import type { DashboardSection } from "@/lib/account/dashboard-sections";
 import { useAccount, type Account } from "@/lib/account/use-account";
 import { useLogOut } from "@/lib/account/use-log-out";
 import { site } from "@/lib/site";
-import { MentorStatus } from "./MentorStatus";
 import { useStudy } from "@/lib/study/store";
 
-export function AccountDashboard() {
+export function AccountDashboard({ section }: { section: DashboardSection }) {
   const account = useAccount();
   const title =
     account.status === "student"
@@ -44,13 +43,13 @@ export function AccountDashboard() {
           Open the admin pages
         </Link>
       ) : null}
-      <Body account={account} />
+      <Body account={account} section={section} />
       {"email" in account ? <LogOut email={account.email} /> : null}
     </StudyPage>
   );
 }
 
-function Body({ account }: { account: Account }) {
+function Body({ account, section }: { account: Account; section: DashboardSection }) {
   const study = useStudy();
   switch (account.status) {
     case "loading":
@@ -125,7 +124,7 @@ function Body({ account }: { account: Account }) {
           Your account is paused. Contact us if you think this is a mistake.
         </p>
       ) : (
-        <MentorHome mentor={account.mentor} />
+        <MentorHome mentor={account.mentor} section={section} />
       );
     case "student": {
       if (account.suspended)
@@ -134,43 +133,7 @@ function Body({ account }: { account: Account }) {
             Your account is paused. Contact us if you think this is a mistake.
           </p>
         );
-      const { student } = account;
-      const rows = [
-        ["Name", student.full_name],
-        ["Subjects", student.subjects.join(", ")],
-        ["Exam year", String(student.exam_year)],
-        ["State", student.state],
-        ["Mentor", student.mentor_id ? "You have a mentor" : "Not chosen yet"],
-      ] as const;
-      return (
-        <div className="max-w-2xl">
-          {student.consent_status === "pending" ? (
-            <p className="mb-8 rounded-2xl border-2 border-foreground px-5 py-4 text-lg">
-              We still need your parent or guardian’s consent. Until then, you can use practice and
-              your study plan, but not the AI study tutor or a mentor.
-            </p>
-          ) : null}
-          <StudentBoxes />
-          <MentorStatus student={student} />
-          <StudentSchool student={student} />
-          <dl className="divide-y border-y text-lg">
-            {rows.map(([label, value]) => (
-              <div key={label} className="grid gap-1 py-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
-                <dt className="font-semibold">{label}</dt>
-                <dd className="break-words">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/study-tutor" className={buttonClass("cta")}>
-              Open the {site.tutorLabel}
-            </Link>
-            <Link to="/live-classes" className={buttonClass("outline")}>
-              See {site.classesLabel.toLowerCase()}
-            </Link>
-          </div>
-        </div>
-      );
+      return <StudentHome student={account.student} section={section} />;
     }
   }
 }
