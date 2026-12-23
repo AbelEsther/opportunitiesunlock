@@ -18,3 +18,11 @@ Email verification remains on at the owner's request. No real test accounts were
 
 ## Practice results
 The `study_results` table keeps each student's practice results. The result's ID is made on the student's device, so the same result is never saved twice. Students can add and read only their own; an approved mentor can read only the results of students an admin linked to them, and not while consent is pending; admins can read all. Results cannot be edited or deleted by anyone signed in. The practice pages do not save into this table yet.
+
+## Other records (database only, no pages yet)
+- `reports`: contact messages. Concerns about a person are marked urgent automatically. Only admins read them. Sending is switched off until the spam limit is chosen.
+- `admin_withdraw_consent`: an admin withdraws recorded parental consent. It keeps the date, unlinks the mentor and returns the student to consent pending, which locks the tutor and mentoring.
+- `courses`, `scholarships`, `key_dates`: admins add, edit and approve; each needs a source name, an https source link and the date checked. Visitors see approved items only; scholarships are hidden the day after their deadline (Nigerian time).
+- `student_stories` with `student_story_permissions`: a story cannot be approved without the student's permission, and a parent's if under 18. An admin or the student (`withdraw_my_story`) can withdraw it. Visitors never see who the student is.
+- `certificates`: issued only by an admin; the code is created automatically. A student reads their own.
+- `parent_updates`: the student agrees or stops with `set_my_parent_updates`; an admin records the parent's choice with `admin_set_parent_updates_consent`. Updates count as on only when both have agreed. Nothing sends email.

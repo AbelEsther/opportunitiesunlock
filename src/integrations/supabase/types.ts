@@ -14,6 +14,146 @@ export type Database = {
   }
   public: {
     Tables: {
+      certificates: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          issued_by: string
+          issued_on: string
+          programme: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code?: string
+          created_at?: string
+          id?: string
+          issued_by?: string
+          issued_on?: string
+          programme: string
+          student_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          issued_by?: string
+          issued_on?: string
+          programme?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certificates_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      courses: {
+        Row: {
+          approved: boolean
+          approved_at: string | null
+          checked_on: string
+          choose_count: number | null
+          choose_from: string[]
+          course: string
+          created_at: string
+          id: string
+          o_level: string
+          required_subjects: string[]
+          source_name: string
+          source_url: string
+          special: string | null
+          university: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved?: boolean
+          approved_at?: string | null
+          checked_on: string
+          choose_count?: number | null
+          choose_from?: string[]
+          course: string
+          created_at?: string
+          id?: string
+          o_level?: string
+          required_subjects?: string[]
+          source_name: string
+          source_url: string
+          special?: string | null
+          university: string
+          updated_at?: string
+        }
+        Update: {
+          approved?: boolean
+          approved_at?: string | null
+          checked_on?: string
+          choose_count?: number | null
+          choose_from?: string[]
+          course?: string
+          created_at?: string
+          id?: string
+          o_level?: string
+          required_subjects?: string[]
+          source_name?: string
+          source_url?: string
+          special?: string | null
+          university?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      key_dates: {
+        Row: {
+          approved: boolean
+          approved_at: string | null
+          checked_on: string
+          created_at: string
+          ends_on: string | null
+          id: string
+          note: string
+          source_name: string
+          source_url: string
+          starts_on: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved?: boolean
+          approved_at?: string | null
+          checked_on: string
+          created_at?: string
+          ends_on?: string | null
+          id?: string
+          note?: string
+          source_name: string
+          source_url: string
+          starts_on?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          approved?: boolean
+          approved_at?: string | null
+          checked_on?: string
+          created_at?: string
+          ends_on?: string | null
+          id?: string
+          note?: string
+          source_name?: string
+          source_url?: string
+          starts_on?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       mentors: {
         Row: {
           bio: string
@@ -65,6 +205,51 @@ export type Database = {
           },
         ]
       }
+      parent_updates: {
+        Row: {
+          active: boolean | null
+          created_at: string
+          parent_consented_at: string | null
+          parent_recorded_by: string | null
+          parent_stopped_at: string | null
+          student_consented_at: string | null
+          student_id: string
+          student_stopped_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: never
+          created_at?: string
+          parent_consented_at?: string | null
+          parent_recorded_by?: string | null
+          parent_stopped_at?: string | null
+          student_consented_at?: string | null
+          student_id: string
+          student_stopped_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: never
+          created_at?: string
+          parent_consented_at?: string | null
+          parent_recorded_by?: string | null
+          parent_stopped_at?: string | null
+          student_consented_at?: string | null
+          student_id?: string
+          student_stopped_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parent_updates_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -87,6 +272,89 @@ export type Database = {
           suspended?: boolean
           suspended_at?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      reports: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          message: string
+          status: Database["public"]["Enums"]["report_status"]
+          type: Database["public"]["Enums"]["report_type"]
+          updated_at: string
+          urgent: boolean | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          message: string
+          status?: Database["public"]["Enums"]["report_status"]
+          type: Database["public"]["Enums"]["report_type"]
+          updated_at?: string
+          urgent?: never
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          message?: string
+          status?: Database["public"]["Enums"]["report_status"]
+          type?: Database["public"]["Enums"]["report_type"]
+          updated_at?: string
+          urgent?: never
+        }
+        Relationships: []
+      }
+      scholarships: {
+        Row: {
+          approved: boolean
+          approved_at: string | null
+          checked_on: string
+          created_at: string
+          deadline: string | null
+          description: string
+          eligibility: string
+          id: string
+          name: string
+          provider: string
+          source_name: string
+          source_url: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved?: boolean
+          approved_at?: string | null
+          checked_on: string
+          created_at?: string
+          deadline?: string | null
+          description?: string
+          eligibility?: string
+          id?: string
+          name: string
+          provider: string
+          source_name: string
+          source_url: string
+          updated_at?: string
+        }
+        Update: {
+          approved?: boolean
+          approved_at?: string | null
+          checked_on?: string
+          created_at?: string
+          deadline?: string | null
+          description?: string
+          eligibility?: string
+          id?: string
+          name?: string
+          provider?: string
+          source_name?: string
+          source_url?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -120,11 +388,96 @@ export type Database = {
           },
         ]
       }
+      student_stories: {
+        Row: {
+          approved: boolean
+          approved_at: string | null
+          created_at: string
+          display_name: string
+          exam_year: number | null
+          id: string
+          story: string
+          updated_at: string
+          withdrawn_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approved?: boolean
+          approved_at?: string | null
+          created_at?: string
+          display_name: string
+          exam_year?: number | null
+          id?: string
+          story: string
+          updated_at?: string
+          withdrawn_at?: string | null
+        }
+        Update: {
+          approved?: boolean
+          approved_at?: string | null
+          created_at?: string
+          display_name?: string
+          exam_year?: number | null
+          id?: string
+          story?: string
+          updated_at?: string
+          withdrawn_at?: string | null
+        }
+        Relationships: []
+      }
+      student_story_permissions: {
+        Row: {
+          created_at: string
+          is_under_18: boolean
+          parent_permitted_on: string | null
+          story_id: string
+          student_id: string | null
+          student_permitted_on: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          is_under_18: boolean
+          parent_permitted_on?: string | null
+          story_id: string
+          student_id?: string | null
+          student_permitted_on?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          is_under_18?: boolean
+          parent_permitted_on?: string | null
+          story_id?: string
+          student_id?: string | null
+          student_permitted_on?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_story_permissions_story_id_fkey"
+            columns: ["story_id"]
+            isOneToOne: true
+            referencedRelation: "student_stories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_story_permissions_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       students: {
         Row: {
           consent_recorded_at: string | null
           consent_recorded_by: string | null
           consent_status: Database["public"]["Enums"]["consent_status"]
+          consent_withdrawn_at: string | null
+          consent_withdrawn_by: string | null
           created_at: string
           exam_year: number
           full_name: string
@@ -141,6 +494,8 @@ export type Database = {
           consent_recorded_at?: string | null
           consent_recorded_by?: string | null
           consent_status: Database["public"]["Enums"]["consent_status"]
+          consent_withdrawn_at?: string | null
+          consent_withdrawn_by?: string | null
           created_at?: string
           exam_year: number
           full_name: string
@@ -156,6 +511,8 @@ export type Database = {
           consent_recorded_at?: string | null
           consent_recorded_by?: string | null
           consent_status?: Database["public"]["Enums"]["consent_status"]
+          consent_withdrawn_at?: string | null
+          consent_withdrawn_by?: string | null
           created_at?: string
           exam_year?: number
           full_name?: string
@@ -273,6 +630,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_set_parent_updates_consent: {
+        Args: { p_agree: boolean; p_student_id: string }
+        Returns: undefined
+      }
       admin_set_suspended: {
         Args: { p_suspended: boolean; p_user_id: string }
         Returns: undefined
@@ -285,6 +646,10 @@ export type Database = {
           pending_mentors: number
           total_students: number
         }[]
+      }
+      admin_withdraw_consent: {
+        Args: { p_student_id: string }
+        Returns: undefined
       }
       apply_as_mentor: {
         Args: {
@@ -333,11 +698,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_my_parent_updates: { Args: { p_agree: boolean }; Returns: undefined }
+      story_permission_ok: { Args: { _story_id: string }; Returns: boolean }
+      withdraw_my_story: { Args: { p_story_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "student" | "mentor"
       consent_status: "not_required" | "pending" | "received"
       mentor_status: "pending" | "approved" | "declined"
+      report_status: "new" | "in_progress" | "resolved"
+      report_type:
+        | "technical_problem"
+        | "wrong_question"
+        | "concern_about_person"
+        | "something_else"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -468,6 +842,13 @@ export const Constants = {
       app_role: ["admin", "student", "mentor"],
       consent_status: ["not_required", "pending", "received"],
       mentor_status: ["pending", "approved", "declined"],
+      report_status: ["new", "in_progress", "resolved"],
+      report_type: [
+        "technical_problem",
+        "wrong_question",
+        "concern_about_person",
+        "something_else",
+      ],
     },
   },
 } as const
