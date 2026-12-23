@@ -880,6 +880,78 @@ export type Database = {
           },
         ]
       }
+      mentor_applications: {
+        Row: {
+          approach: string
+          code_version: string
+          confirmed_at: string
+          country: string
+          course: string
+          current_role_text: string
+          cv: string | null
+          days: string[]
+          hours_per_week: number
+          institution: string
+          linkedin: string | null
+          max_students: number
+          photo: string
+          qualification: string
+          state: string
+          time_zone: string
+          times: string[]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approach: string
+          code_version: string
+          confirmed_at?: string
+          country: string
+          course: string
+          current_role_text: string
+          cv?: string | null
+          days: string[]
+          hours_per_week: number
+          institution: string
+          linkedin?: string | null
+          max_students: number
+          photo: string
+          qualification: string
+          state: string
+          time_zone: string
+          times: string[]
+          user_id: string
+        }
+        Update: {
+          approach?: string
+          code_version?: string
+          confirmed_at?: string
+          country?: string
+          course?: string
+          current_role_text?: string
+          cv?: string | null
+          days?: string[]
+          hours_per_week?: number
+          institution?: string
+          linkedin?: string | null
+          max_students?: number
+          photo?: string
+          qualification?: string
+          state?: string
+          time_zone?: string
+          times?: string[]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mentor_applications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "mentors"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       mentors: {
         Row: {
           bio: string
@@ -1255,6 +1327,8 @@ export type Database = {
           name: string
           owner_id: string
           phone: string
+          rejected_at: string | null
+          review_note: string | null
           school_phone: string | null
           state: string
           status: Database["public"]["Enums"]["school_status"]
@@ -1278,6 +1352,8 @@ export type Database = {
           name: string
           owner_id: string
           phone: string
+          rejected_at?: string | null
+          review_note?: string | null
           school_phone?: string | null
           state: string
           status?: Database["public"]["Enums"]["school_status"]
@@ -1300,6 +1376,8 @@ export type Database = {
           name?: string
           owner_id?: string
           phone?: string
+          rejected_at?: string | null
+          review_note?: string | null
           school_phone?: string | null
           state?: string
           status?: Database["public"]["Enums"]["school_status"]
@@ -1448,6 +1526,10 @@ export type Database = {
           member_number: number | null
           mentor_id: string | null
           preferred_name: string
+          review_note: string | null
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
           school_id: string | null
           state: string
           subjects: string[]
@@ -1468,6 +1550,10 @@ export type Database = {
           member_number?: number | null
           mentor_id?: string | null
           preferred_name: string
+          review_note?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           school_id?: string | null
           state: string
           subjects: string[]
@@ -1487,6 +1573,10 @@ export type Database = {
           member_number?: number | null
           mentor_id?: string | null
           preferred_name?: string
+          review_note?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           school_id?: string | null
           state?: string
           subjects?: string[]
@@ -1635,9 +1725,15 @@ export type Database = {
         Returns: undefined
       }
       admin_list_cases: { Args: { p_source: string }; Returns: Json }
+      admin_mentor_application: { Args: { p_id: string }; Returns: Json }
+      admin_mentor_cv: { Args: { p_id: string }; Returns: string }
       admin_quiz_board: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_record_consent: {
         Args: { p_student_id: string }
+        Returns: undefined
+      }
+      admin_reject_school: {
+        Args: { p_note?: string; p_school_id: string }
         Returns: undefined
       }
       admin_review_mentor: {
@@ -1646,6 +1742,10 @@ export type Database = {
           p_mentor_id: string
           p_note?: string
         }
+        Returns: undefined
+      }
+      admin_review_student: {
+        Args: { p_approve: boolean; p_note?: string; p_student_id: string }
         Returns: undefined
       }
       admin_school_checks: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -2025,6 +2125,7 @@ export type Database = {
       live_wat: { Args: { p_at: string }; Returns: string }
       live_web_link: { Args: { p: Json; p_key: string }; Returns: string }
       load_progress: { Args: Record<PropertyKey, never>; Returns: Json }
+      mentor_cards: { Args: { p_ids: string[] }; Returns: Json }
       mentor_plans: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2143,6 +2244,8 @@ export type Database = {
       }
       set_my_parent_updates: { Args: { p_agree: boolean }; Returns: undefined }
       story_permission_ok: { Args: { _story_id: string }; Returns: boolean }
+      student_is_approved: { Args: { p_id: string }; Returns: boolean }
+      submit_mentor_application: { Args: { p: Json }; Returns: undefined }
       submit_report: {
         Args: {
           p_email?: string
@@ -2161,6 +2264,7 @@ export type Database = {
         Returns: string
       }
       withdraw_my_story: { Args: { p_story_id: string }; Returns: undefined }
+      word_count: { Args: { p: string }; Returns: number }
     }
     Enums: {
       app_role: "admin" | "student" | "mentor" | "school"

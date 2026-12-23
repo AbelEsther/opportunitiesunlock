@@ -169,6 +169,20 @@
       "when": 1798046741343,
       "tag": "0023_member_numbers",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798064068176,
+      "tag": "0024_review_sign_ups",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798064080671,
+      "tag": "0025_mentor_applications",
+      "breakpoints": true
     }
   ]
 }
