@@ -127,6 +127,48 @@
       "when": 1798035187973,
       "tag": "0017_mentor_other_subject",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798046673186,
+      "tag": "0018_find_school_and_mentor",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798046690316,
+      "tag": "0019_games_with_others",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798046703834,
+      "tag": "0020_class_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798046715607,
+      "tag": "0021_quiz_standing",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798046728205,
+      "tag": "0022_school_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798046741343,
+      "tag": "0023_member_numbers",
+      "breakpoints": true
     }
   ]
 }
