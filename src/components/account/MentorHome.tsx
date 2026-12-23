@@ -5,7 +5,7 @@ import { Bell } from "lucide-react";
 
 import { buttonClass } from "@/components/site/buttons";
 import { CreateQuizHere, ScheduleClassHere } from "@/components/live/HostTools";
-import { WithSideMenu, type SideGroup } from "@/components/site/SideMenu";
+import { ContactForm } from "@/components/site/ContactForm";
 import { endsWhen } from "@/components/study/WeekReminder";
 import { Loading } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,54 +13,31 @@ import type { DashboardSection } from "@/lib/account/dashboard-sections";
 import { useLive, useLiveLists } from "@/lib/live/api";
 import { classPhase } from "@/lib/live/time";
 import { site } from "@/lib/site";
+import { isBehind, usePlans, type StudentPlan } from "@/lib/account/mentor-plans";
+import type { Account } from "@/lib/account/use-account";
 import { useMySchool } from "@/lib/account/school";
 import type { MenteeProgress } from "@/lib/live/types";
 import { nameOf } from "@/lib/study/progress";
 import { percent, weakTopics, type Result, type TopicScore } from "@/lib/study/session";
-import { call } from "@/lib/study/sync";
 import type { Tables } from "@/integrations/supabase/types";
 
 import { Details } from "./Details";
+import { Settings } from "./Settings";
 
 export function MentorHome({
-  mentor,
+  account,
   section,
 }: {
-  mentor: Tables<"mentors">;
+  account: Extract<Account, { status: "mentor" }>;
   section: DashboardSection;
 }) {
+  const { mentor } = account;
   const query = useMySchool(mentor.user_id);
-  const behind = usePlans(mentor.user_id).data?.filter(isBehind).length;
   if (query.isPending) return <Loading />;
   const teaches = query.data?.teacher_status ? query.data : null;
   const notice = teaches ? teacherNotice(mentor, teaches) : applicationNotice(mentor);
-  const groups: SideGroup[] = [
-    {
-      name: "My account",
-      items: [
-        { section: "overview", label: "Overview" },
-        ...(notice ? [] : [{ section: "students", label: "My students", count: behind }]),
-        { section: "details", label: "My details" },
-        { to: "/settings", label: site.settingsLabel },
-      ],
-    },
-    ...(notice
-      ? []
-      : [
-          {
-            name: "Teach",
-            items: [
-              { section: "schedule", label: "Schedule a class" },
-              { to: "/live-classes", label: "My classes" },
-              { section: "quiz", label: "Create a live quiz" },
-              { to: "/live-quizzes", label: "My quizzes" },
-            ],
-          } satisfies SideGroup,
-        ]),
-    { name: "Help", items: [{ to: "/contact", label: site.contactLabel }] },
-  ];
   return (
-    <WithSideMenu title="Mentor menu" base="/dashboard" current={section} groups={groups}>
+    <>
       {section === "details" ? (
         <Details
           rows={[
@@ -70,6 +47,18 @@ export function MentorHome({
             ...(mentor.bio ? [["Introduction", mentor.bio] as const] : []),
           ]}
         />
+      ) : section === "profile" ? (
+        <>
+          <h2 className="mb-8 text-3xl font-bold">{site.settingsLabel}</h2>
+          <Settings account={account} />
+        </>
+      ) : section === "contact" ? (
+        <>
+          <h2 className="mb-6 text-3xl font-bold">{site.contactLabel}</h2>
+          <div className="max-w-2xl text-lg">
+            <ContactForm />
+          </div>
+        </>
       ) : notice ? (
         notice
       ) : section === "schedule" ? (
@@ -81,7 +70,7 @@ export function MentorHome({
       ) : (
         <Overview id={mentor.user_id} school={teaches?.name} />
       )}
-    </WithSideMenu>
+    </>
   );
 }
 
@@ -214,18 +203,6 @@ function Overview({ id, school }: { id: string; school: string | undefined }) {
   );
 }
 
-/** Missing until docs/database/study-progress.sql is applied, so no error is shown for it. */
-const usePlans = (id: string) =>
-  useQuery({
-    queryKey: ["account", "mentor-plans", id],
-    retry: false,
-    queryFn: () => call<StudentPlan[]>("mentor_plans"),
-  });
-
-/** The week is about to end and some of it is unfinished. */
-const isBehind = ({ days_left, week_done, week_total }: StudentPlan) =>
-  days_left !== undefined && days_left >= 0 && days_left <= 2 && week_done < week_total;
-
 const useMyStudents = (id: string) =>
   useQuery({
     queryKey: ["account", "mentor-students", id],
@@ -299,18 +276,6 @@ function Students({ id }: { id: string }) {
   );
 }
 
-type StudentPlan = {
-  student_id: string;
-  week: number;
-  weeks: number;
-  week_done: number;
-  week_total: number;
-  done: number;
-  total: number;
-  updated_at: string;
-  /** Not sent until docs/database/week-reminders.sql is applied. */
-  days_left?: number;
-};
 type SavedResult = Pick<
   Tables<"study_results">,
   "id" | "student_id" | "kind" | "week" | "subjects" | "topics" | "right" | "total" | "taken_at"

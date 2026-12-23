@@ -1,0 +1,39 @@
+import { useQuery } from "@tanstack/react-query";
+
+import { supabase } from "@/integrations/supabase/client";
+import { useLive } from "@/lib/live/api";
+import type { Report } from "@/lib/live/types";
+
+import { useAdminData } from "./admin";
+import type { AdminSection } from "./admin-sections";
+
+/** How many people or messages are waiting in each section, where we know it. */
+export type Waiting = Partial<Record<AdminSection, number>>;
+
+export function useWaiting(enabled: boolean, who: string): Waiting {
+  const { data } = useAdminData(enabled);
+  const messages = useQuery({
+    queryKey: ["admin", "cases", "count"],
+    enabled,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("reports")
+        .select("id", { count: "exact", head: true })
+        .neq("status", "resolved");
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+  const reports = useLive<Report[]>("list_reports", {}, { who, enabled, often: true });
+  if (!data) return {};
+  return {
+    applications: data.mentors.filter(
+      (row) => row.status === "pending" && !data.teachers.has(row.user_id),
+    ).length,
+    consent: data.students.filter((row) => row.consent_status === "pending").length,
+    schools: data.schools.filter(({ status }) => status === "pending").length,
+    messages: messages.data ?? 0,
+    reports: reports.data?.length ?? 0,
+  };
+}

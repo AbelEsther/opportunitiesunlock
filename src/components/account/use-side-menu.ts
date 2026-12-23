@@ -1,0 +1,164 @@
+import { useRouterState } from "@tanstack/react-router";
+
+import type { SideGroup, SideMenuProps } from "@/components/site/SideMenu";
+import { adminSections, type AdminSection } from "@/lib/account/admin-sections";
+import { useWaiting, type Waiting } from "@/lib/account/admin-waiting";
+import { dashboardSections } from "@/lib/account/dashboard-sections";
+import { canTeach, isBehind, usePlans } from "@/lib/account/mentor-plans";
+import { useMySchool } from "@/lib/account/school";
+import { useAccount } from "@/lib/account/use-account";
+import { site } from "@/lib/site";
+
+const studentGroups: SideGroup[] = [
+  {
+    name: "My account",
+    items: [
+      { section: "overview", label: "Overview" },
+      { section: "profile", label: "Profile" },
+      { section: "mentor", label: "My mentor" },
+      { section: "school", label: "My school" },
+    ],
+  },
+  {
+    name: "Study",
+    items: [
+      { to: "/study-plan", label: site.planLabel },
+      { to: "/practice", label: site.practiceLabel },
+      { to: "/my-progress", label: site.progressLabel },
+      { to: "/game-room", label: site.gamesLabel },
+      { to: "/study-tutor", label: site.tutorLabel },
+      { to: "/my-notes", label: "My Notes" },
+    ],
+  },
+  {
+    name: "Live",
+    items: [
+      { to: "/live-classes", label: site.classesLabel },
+      { to: "/live-quizzes", label: site.liveQuizzesLabel },
+    ],
+  },
+];
+
+const mentorGroups = (teaches: boolean, behind: number | undefined): SideGroup[] => [
+  {
+    name: "My account",
+    items: [
+      { section: "overview", label: "Overview" },
+      ...(teaches ? [{ section: "students", label: "My students", count: behind }] : []),
+      { section: "details", label: "My details" },
+      { section: "profile", label: site.settingsLabel },
+    ],
+  },
+  ...(teaches
+    ? [
+        {
+          name: "Teach",
+          items: [
+            { section: "schedule", label: "Schedule a class" },
+            { to: "/live-classes", label: "My classes" },
+            { section: "quiz", label: "Create a live quiz" },
+            { to: "/live-quizzes", label: "My quizzes" },
+          ],
+        } satisfies SideGroup,
+      ]
+    : []),
+  { name: "Help", items: [{ section: "contact", label: site.contactLabel }] },
+];
+
+function adminGroups(waiting: Waiting): SideGroup[] {
+  const part = (section: AdminSection, label: string) => ({
+    section,
+    label,
+    count: waiting[section],
+  });
+  return [
+    { items: [part("overview", "Overview")] },
+    {
+      name: "Tools",
+      items: [part("schedule", "Schedule a class"), part("quiz", "Create a live quiz")],
+    },
+    {
+      name: "People",
+      items: [
+        part("applications", "Mentor applications"),
+        part("consent", "Parental consent"),
+        part("students", "Students"),
+        part("mentors", "Mentors"),
+        part("schools", "Schools"),
+        part("tutor", "AI tutor use"),
+      ],
+    },
+    {
+      name: "Reports",
+      items: [
+        part("reports", "Class and quiz reports"),
+        part("impact", "Impact"),
+        part("messages", "Message report"),
+      ],
+    },
+  ];
+}
+
+/** One class or quiz. A student may be in the middle of the quiz, so they get no side bar there. */
+const isLiveItem = (path: string, student: boolean) =>
+  path.startsWith("/live-classes/") || (!student && path.startsWith("/live-quizzes/"));
+
+/**
+ * The side bar for the person who is logged in, on their dashboard and on every page it opens.
+ * Null on other pages, and during tests, so that nothing pulls a student away.
+ */
+export function useSideMenu(): SideMenuProps | null {
+  const account = useAccount();
+  const path = useRouterState({
+    select: ({ location }) => location.pathname.replace(/(.)\/$/, "$1"),
+  });
+  const section = useRouterState({
+    select: ({ location }) => (location.search as { section?: string }).section,
+  });
+  const admin = account.status === "new" && account.admin && !account.suspended;
+  const mentor = account.status === "mentor" && !account.suspended ? account.mentor : null;
+  const mentorId = mentor?.user_id ?? "";
+  const school = useMySchool(mentorId, mentor !== null);
+  const teaches = mentor !== null && !school.isPending && canTeach(mentor, school.data);
+  const plans = usePlans(mentorId, teaches);
+  const waiting = useWaiting(admin, "email" in account ? account.email : "visitor");
+
+  const has = (groups: SideGroup[]) =>
+    groups.some(({ items }) => items.some((item) => "to" in item && item.to === path));
+  const onLive = isLiveItem(path, account.status === "student");
+
+  if (admin) {
+    if (path !== "/admin" && path !== "/settings" && !onLive) return null;
+    const current = adminSections.find((name) => name === section) ?? "overview";
+    return {
+      title: "Admin menu",
+      base: "/admin",
+      current: path === "/admin" ? current : null,
+      groups: adminGroups(waiting),
+    };
+  }
+  const student = account.status === "student" && !account.suspended;
+  if (!student && !mentor) return null;
+  const groups = student
+    ? studentGroups
+    : mentorGroups(teaches, plans.data?.filter(isBehind).length);
+  if (path !== "/dashboard" && path !== "/settings" && !onLive && !has(groups)) return null;
+  const asked = dashboardSections.find((name) => name === section);
+  // An address for a part this person does not have opens the overview.
+  const known = groups.some(({ items }) =>
+    items.some((item) => "section" in item && item.section === asked),
+  );
+  return {
+    title: student ? "Student menu" : "Mentor menu",
+    base: "/dashboard",
+    current:
+      path === "/settings"
+        ? "profile"
+        : path !== "/dashboard"
+          ? null
+          : known && asked
+            ? asked
+            : "overview",
+    groups,
+  };
+}

@@ -1,9 +1,11 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { useSideMenu } from "@/components/account/use-side-menu";
 import { AccountMenu, JoinButton } from "@/components/site/AccountMenu";
 import { DropMenu } from "@/components/site/DropMenu";
 import { Wordmark } from "@/components/site/Logo";
+import { WithSideMenu } from "@/components/site/SideMenu";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { useSessionUser } from "@/lib/account/session";
 import { offlineIsOld, saveForOffline } from "@/lib/app/offline";
@@ -17,7 +19,7 @@ const linkClass =
 /** Two rows of three on phones, or two in a row with large text. One line on wider screens. */
 const navClass = cn(
   linkClass,
-  "justify-center whitespace-nowrap px-0.5 text-[0.9375rem] lg:px-3 lg:text-base",
+  "justify-center whitespace-nowrap px-0.5 text-[0.9375rem] lg:px-2 lg:text-base min-[1400px]:px-3",
 );
 const activeProps = { className: "bg-deep text-deep-foreground hover:bg-deep" };
 
@@ -55,6 +57,8 @@ export function StudyPage({
   const inPlan = under(planLinks) || path.startsWith("/weekly-quiz");
   // Only on the pages themselves, so nothing pulls a student out of a quiz they are taking.
   const beside = planLinks.some(({ to }) => to === path.replace(/\/$/, "")) ? planLinks : null;
+  const menu = useSideMenu();
+  const width = menu ? "max-w-[84rem]" : "max-w-6xl";
   useFreshOfflineCopy(online);
   return (
     <div className="flex min-h-screen flex-col">
@@ -126,12 +130,12 @@ export function StudyPage({
       </header>
       <main className="flex-1">
         <div className="bg-tint">
-          <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
+          <div className={cn("mx-auto px-4 py-10 sm:px-6 md:py-14", width)}>
             <h1 className="text-4xl font-bold md:text-5xl">{title}</h1>
             {intro ? (
               <div className="mt-4 max-w-2xl text-lg text-muted-foreground">{intro}</div>
             ) : null}
-            {beside ? (
+            {beside && !menu ? (
               <nav aria-label="In this section" className="mt-6 flex flex-wrap gap-2 print:hidden">
                 {beside.map(({ label, to }) => (
                   <Link
@@ -147,14 +151,14 @@ export function StudyPage({
             ) : null}
           </div>
         </div>
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-14">
+        <div className={cn("mx-auto px-4 py-10 sm:px-6 md:py-14", width)}>
           {saved ? null : (
             <p role="alert" className="mb-8 rounded-xl border-2 border-destructive px-4 py-3">
               This browser is not letting us save your work. You can carry on, but it will be lost
               when you close the page. Try leaving private browsing or freeing some space.
             </p>
           )}
-          {children}
+          <WithSideMenu menu={menu}>{children}</WithSideMenu>
         </div>
       </main>
       <SiteFooter />

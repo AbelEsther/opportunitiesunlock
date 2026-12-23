@@ -6,9 +6,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "./details";
 
 /** For a student or teacher: their school, or null. */
-export function useMySchool(id: string) {
+export function useMySchool(id: string, enabled = true) {
   return useQuery({
     queryKey: ["account", "my-school", id],
+    enabled,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_my_school");
       if (error) throw error;

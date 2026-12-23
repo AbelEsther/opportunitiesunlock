@@ -44,10 +44,8 @@ export function AccountDashboard({ section }: { section: DashboardSection }) {
         </Link>
       ) : null}
       <Body account={account} section={section} />
-      {/* The owner asked for no log out on Profile. It is in the Account menu. */}
-      {"email" in account && !(account.status === "student" && section === "profile") ? (
-        <LogOut email={account.email} />
-      ) : null}
+      {/* The owner asked for no log out on a student’s Profile, and mentors’ Settings has its own. */}
+      {"email" in account && section !== "profile" ? <LogOut email={account.email} /> : null}
     </StudyPage>
   );
 }
@@ -127,7 +125,7 @@ function Body({ account, section }: { account: Account; section: DashboardSectio
           Your account is paused. Contact us if you think this is a mistake.
         </p>
       ) : (
-        <MentorHome mentor={account.mentor} section={section} />
+        <MentorHome account={account} section={section} />
       );
     case "student": {
       if (account.suspended)

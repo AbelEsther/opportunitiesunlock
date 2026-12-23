@@ -15,17 +15,13 @@ import { cn } from "@/lib/utils";
 
 type Page =
   | "/live-classes"
-  | "/live-classes/host"
   | "/live-quizzes"
-  | "/live-quizzes/host"
   | "/study-plan"
   | "/practice"
   | "/game-room"
   | "/my-progress"
   | "/my-notes"
-  | "/study-tutor"
-  | "/settings"
-  | "/contact";
+  | "/study-tutor";
 
 export type SideItem = { label: string; count?: number | undefined } & (
   | { to: Page }
@@ -35,15 +31,18 @@ export type SideItem = { label: string; count?: number | undefined } & (
 /** A group without a name is set apart by a space only. */
 export type SideGroup = { name?: string; items: SideItem[] };
 
-type MenuProps = {
+export type SideMenuProps = {
   title: string;
   base: "/admin" | "/dashboard";
-  current: string;
+  /** The part of the dashboard that is open, or null on another page. */
+  current: string | null;
   groups: SideGroup[];
 };
 
 const itemClass =
   "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 font-medium hover:bg-secondary";
+
+const currentClass = "bg-foreground text-background hover:bg-foreground";
 
 function Count({ children }: { children: number | undefined }) {
   return children ? (
@@ -54,7 +53,13 @@ function Count({ children }: { children: number | undefined }) {
   ) : null;
 }
 
-function Items({ title, base, current, groups, onChoose }: MenuProps & { onChoose?: () => void }) {
+function Items({
+  title,
+  base,
+  current,
+  groups,
+  onChoose,
+}: SideMenuProps & { onChoose?: () => void }) {
   return (
     <nav aria-label={title} className="grid gap-5">
       {groups.map(({ name, items }) => (
@@ -64,20 +69,25 @@ function Items({ title, base, current, groups, onChoose }: MenuProps & { onChoos
             {items.map((item) => (
               <li key={item.label}>
                 {"to" in item ? (
-                  <Link to={item.to} className={itemClass}>
+                  <Link
+                    to={item.to}
+                    className={itemClass}
+                    activeProps={{ className: currentClass }}
+                    {...(onChoose ? { onClick: onChoose } : {})}
+                  >
                     {item.label}
                   </Link>
                 ) : (
                   <Link
                     to={base}
                     search={(item.section === "overview" ? {} : { section: item.section }) as never}
-                    resetScroll={false}
+                    // On the dashboard itself, the side bar stays where it is.
+                    resetScroll={current === null}
+                    activeProps={{}}
+                    // Without this, Overview counts as open in every part of the dashboard.
+                    activeOptions={{ exact: true, includeSearch: true }}
                     aria-current={item.section === current ? "page" : undefined}
-                    className={cn(
-                      itemClass,
-                      item.section === current &&
-                        "bg-foreground text-background hover:bg-foreground",
-                    )}
+                    className={cn(itemClass, item.section === current && currentClass)}
                     {...(onChoose ? { onClick: onChoose } : {})}
                   >
                     <span>{item.label}</span>
@@ -94,13 +104,13 @@ function Items({ title, base, current, groups, onChoose }: MenuProps & { onChoos
 }
 
 /** A side panel on wide screens, and a button that slides the same list in on smaller ones. */
-export function WithSideMenu({ children, ...menu }: MenuProps & { children: ReactNode }) {
+function SideMenu(menu: SideMenuProps) {
   const [open, setOpen] = useState(false);
   const total = menu.groups
     .flatMap(({ items }) => items)
     .reduce((sum, { count }) => sum + (count ?? 0), 0);
   return (
-    <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
+    <>
       <div className="mb-8 lg:hidden print:hidden">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger className={buttonClass("outline")}>
@@ -122,7 +132,24 @@ export function WithSideMenu({ children, ...menu }: MenuProps & { children: Reac
           <Items {...menu} />
         </div>
       </aside>
-      <div className="min-w-0">{children}</div>
+    </>
+  );
+}
+
+/** The page keeps its place here with or without a menu, so nothing typed is lost when one appears. */
+export function WithSideMenu({
+  menu,
+  children,
+}: {
+  menu: SideMenuProps | null;
+  children: ReactNode;
+}) {
+  return (
+    <div className={menu ? "lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10" : undefined}>
+      {menu ? <SideMenu {...menu} /> : null}
+      <div key="page" className="min-w-0">
+        {children}
+      </div>
     </div>
   );
 }

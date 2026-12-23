@@ -11,8 +11,9 @@ import { buttonClass } from "./buttons";
 import { DropMenu } from "./DropMenu";
 import { Wordmark } from "./Logo";
 
+/** The same size as the menu on the study pages, in StudyPage. */
 const wideLink =
-  "whitespace-nowrap rounded-full px-1 py-2 text-sm min-[1400px]:text-[0.9375rem] font-medium hover:bg-secondary";
+  "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-2 font-semibold hover:bg-secondary min-[1400px]:px-3";
 const phoneLink = "block rounded-lg px-3 py-3 text-lg font-medium hover:bg-secondary";
 
 /** The same kind of list inside the phone menu. */

@@ -8,5 +8,6 @@ export const dashboardSections = [
   "school",
   "details",
   "profile",
+  "contact",
 ] as const;
 export type DashboardSection = (typeof dashboardSections)[number];

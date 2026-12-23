@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { useCaseCounts } from "@/components/admin/Cases";
 import { matches, SearchBox } from "@/components/admin/SearchBox";
 import { DeleteAccount } from "@/components/admin/DeleteAccount";
-import type { Waiting } from "@/components/admin/AdminMenu";
+import type { Waiting } from "@/lib/account/admin-waiting";
 import { FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import {

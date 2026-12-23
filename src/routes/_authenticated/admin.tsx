@@ -5,8 +5,7 @@ import { People } from "@/components/admin/People";
 import { TutorUse } from "@/components/admin/TutorUse";
 import { CreateQuizHere, ScheduleClassHere } from "@/components/live/HostTools";
 import { Schools } from "@/components/admin/Schools";
-import { AdminMenu } from "@/components/admin/AdminMenu";
-import { Cases, useMessagesWaiting } from "@/components/admin/Cases";
+import { Cases } from "@/components/admin/Cases";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAdminData, type AdminData } from "@/lib/account/admin";
@@ -16,8 +15,7 @@ import {
   type AdminSearch,
   type AdminSection,
 } from "@/lib/account/admin-sections";
-import { useLive } from "@/lib/live/api";
-import type { Report } from "@/lib/live/types";
+import { useWaiting } from "@/lib/account/admin-waiting";
 import { useAccount } from "@/lib/account/use-account";
 import { supabase } from "@/integrations/supabase/client";
 import { site } from "@/lib/site";
@@ -101,19 +99,9 @@ function AdminPage() {
 function Sections({ data, section, who }: { data: AdminData; section: AdminSection; who: string }) {
   const wanted = Route.useSearch().show;
   const show = caseTabs.find((name) => name === wanted) ?? "new";
-  const messages = useMessagesWaiting();
-  const reports = useLive<Report[]>("list_reports", {}, { who, often: true });
-  const waiting = {
-    applications: data.mentors.filter(
-      (row) => row.status === "pending" && !data.teachers.has(row.user_id),
-    ).length,
-    consent: data.students.filter((row) => row.consent_status === "pending").length,
-    schools: data.schools.filter(({ status }) => status === "pending").length,
-    messages,
-    reports: reports.data?.length ?? 0,
-  };
+  const waiting = useWaiting(true, who);
   return (
-    <AdminMenu current={section} waiting={waiting}>
+    <>
       {section === "schedule" ? (
         <ScheduleClassHere />
       ) : section === "quiz" ? (
@@ -131,6 +119,6 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
       ) : (
         <People key={section} data={data} section={section} waiting={waiting} />
       )}
-    </AdminMenu>
+    </>
   );
 }
