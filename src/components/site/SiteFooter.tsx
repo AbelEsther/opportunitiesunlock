@@ -22,23 +22,67 @@ export function SiteFooter() {
         <nav aria-label="Explore">
           <h2 className={titleClass}>Explore</h2>
           <ul className="grid gap-3 font-medium">
-            <li><Link to="/" className={linkClass}>{site.homeLabel}</Link></li>
-            <li><Link to="/practice" className={linkClass}>{site.practiceLabel}</Link></li>
             <li>
-              <Link to="/study-plan" className={linkClass}>{site.planLabel}</Link>
-              <ul className="mt-3 border-l pl-3">
-                {planLinks.filter((item) => item.to !== "/study-plan").map((item) => (
-                  <li key={item.to}><Link to={item.to} className={linkClass}>{item.label}</Link></li>
-                ))}
+              <Link to="/" className={linkClass}>
+                {site.homeLabel}
+              </Link>
+            </li>
+            <li>
+              <Link to="/practice" className={linkClass}>
+                {site.practiceLabel}
+              </Link>
+            </li>
+            <li>
+              <Link to="/study-plan" className={linkClass}>
+                {site.planLabel}
+              </Link>
+              <ul className="mt-3 grid gap-3 border-l pl-3">
+                {planLinks
+                  .filter((item) => item.to !== "/study-plan")
+                  .map((item) => (
+                    <li key={item.to}>
+                      <Link to={item.to} className={linkClass}>
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
               </ul>
             </li>
-            <li><Link to="/live-classes" className={linkClass}>{site.classesLabel}</Link></li>
-            <li><Link to="/live-quizzes" className={linkClass}>{site.liveQuizzesLabel}</Link></li>
-            <li><Link to="/study-tutor" className={linkClass}>{site.tutorLabel}</Link></li>
-            <li><a href="#footer-resources" className={linkClass}>{site.resourcesLabel}</a></li>
-            <li><Link to="/" hash="for-mentors" className={linkClass}>{site.mentorsLabel}</Link></li>
-            <li><Link to="/for-schools" className={linkClass}>{site.schoolsLabel}</Link></li>
-            <li><Link to="/contact" className={linkClass}>{site.contactLabel}</Link></li>
+            <li>
+              <Link to="/live-classes" className={linkClass}>
+                {site.classesLabel}
+              </Link>
+            </li>
+            <li>
+              <Link to="/live-quizzes" className={linkClass}>
+                {site.liveQuizzesLabel}
+              </Link>
+            </li>
+            <li>
+              <Link to="/study-tutor" className={linkClass}>
+                {site.tutorLabel}
+              </Link>
+            </li>
+            <li>
+              <a href="#footer-resources" className={linkClass}>
+                {site.resourcesLabel}
+              </a>
+            </li>
+            <li>
+              <Link to="/" hash="for-mentors" className={linkClass}>
+                {site.mentorsLabel}
+              </Link>
+            </li>
+            <li>
+              <Link to="/for-schools" className={linkClass}>
+                {site.schoolsLabel}
+              </Link>
+            </li>
+            <li>
+              <Link to="/contact" className={linkClass}>
+                {site.contactLabel}
+              </Link>
+            </li>
           </ul>
         </nav>
         <nav aria-label={site.resourcesLabel} id="footer-resources">
