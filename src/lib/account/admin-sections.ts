@@ -2,6 +2,7 @@ export const adminSections = [
   "overview",
   "schedule",
   "quiz",
+  "game",
   "applications",
   "consent",
   "students",

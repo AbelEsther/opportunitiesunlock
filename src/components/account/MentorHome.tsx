@@ -4,6 +4,7 @@ import { format, parseISO } from "date-fns";
 import { Bell } from "lucide-react";
 
 import { buttonClass } from "@/components/site/buttons";
+import { SetUpGame } from "@/components/games/SetUpGame";
 import { CreateQuizHere, ScheduleClassHere } from "@/components/live/HostTools";
 import { ContactForm } from "@/components/site/ContactForm";
 import { endsWhen } from "@/components/study/WeekReminder";
@@ -66,6 +67,8 @@ export function MentorHome({
         <ScheduleClassHere />
       ) : section === "quiz" ? (
         <CreateQuizHere />
+      ) : section === "game" ? (
+        <SetUpGame />
       ) : section === "students" ? (
         <>
           <Incoming id={mentor.user_id} kind="mentor" />

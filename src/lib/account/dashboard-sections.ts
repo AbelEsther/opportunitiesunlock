@@ -5,6 +5,7 @@ export const dashboardSections = [
   "students",
   "schedule",
   "quiz",
+  "game",
   "school",
   "details",
   "profile",

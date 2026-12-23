@@ -3,6 +3,7 @@ import { Swords, Target, Zap } from "lucide-react";
 import { useState } from "react";
 
 import { SelectField } from "@/components/account/fields";
+import { PlayWithOthers } from "@/components/games/PlayWithOthers";
 import { LiveNotices } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
 import { Stars } from "@/components/study/Stars";
@@ -160,6 +161,7 @@ function Games({ study }: { study: StudyState }) {
           );
         })}
       </ul>
+      <PlayWithOthers slug={slug} />
       <p className="mt-10 max-w-2xl text-muted-foreground">
         Win one star at 50%, two at 70% and three at 90%. Your scores go into{" "}
         <Link to="/my-progress" className="font-semibold text-primary underline underline-offset-4">

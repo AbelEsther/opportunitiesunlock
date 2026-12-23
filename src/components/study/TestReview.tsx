@@ -28,7 +28,8 @@ export function TestReview({
 }: {
   session: Session;
   bank: Bank;
-  onAgain: () => void;
+  /** Left out for a game with others, which is played once. */
+  onAgain?: () => void;
   after: ReactNode;
 }) {
   const [wrongOnly, setWrongOnly] = useState(true);
@@ -195,9 +196,11 @@ export function TestReview({
             })}
           </ol>
         )}
-        <button type="button" className={buttonClass("outline", "mt-6")} onClick={onAgain}>
-          Start again with a new set
-        </button>
+        {onAgain ? (
+          <button type="button" className={buttonClass("outline", "mt-6")} onClick={onAgain}>
+            Start again with a new set
+          </button>
+        ) : null}
       </section>
     </div>
   );

@@ -30,8 +30,16 @@ const clock = (seconds: number) => {
     : `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${rest}`;
 };
 
-/** Counts down only while the page is open and in view, so a power cut does not cost time. */
-function useCountdown(testKey: string, session: Session, onEnd: () => void) {
+/**
+ * Counts down only while the page is open and in view, so a power cut does not cost time.
+ * A game against other students is the exception: `endsAt` is the same clock for everyone.
+ */
+function useCountdown(
+  testKey: string,
+  session: Session,
+  onEnd: () => void,
+  endsAt: number | undefined,
+) {
   const [left, setLeft] = useState(session.secondsLeft);
   const latest = useRef(session.secondsLeft);
   const end = useRef(onEnd);
@@ -40,8 +48,11 @@ function useCountdown(testKey: string, session: Session, onEnd: () => void) {
   useEffect(() => {
     const save = () => changeSession(testKey, { secondsLeft: latest.current });
     const timer = window.setInterval(() => {
-      if (document.hidden || latest.current <= 0) return;
-      latest.current -= 1;
+      if (latest.current <= 0 || (document.hidden && endsAt === undefined)) return;
+      latest.current =
+        endsAt === undefined
+          ? latest.current - 1
+          : Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
       setLeft(latest.current);
       if (latest.current === 0) end.current();
       else if (latest.current % SAVE_EVERY === 0) save();
@@ -52,7 +63,7 @@ function useCountdown(testKey: string, session: Session, onEnd: () => void) {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onHide);
     };
-  }, [testKey]);
+  }, [testKey, endsAt]);
   return left;
 }
 
@@ -60,16 +71,19 @@ export function TestRunner({
   testKey,
   session,
   bank,
+  endsAt,
 }: {
   testKey: string;
   session: Session;
   bank: Bank;
+  /** For a game with others: when it ends, by this device's clock. */
+  endsAt?: number | undefined;
 }) {
   const finish = () => {
     finishTest(testKey, bank, new Date());
     window.scrollTo(0, 0);
   };
-  const left = useCountdown(testKey, session, finish);
+  const left = useCountdown(testKey, session, finish, endsAt);
   const heading = useRef<HTMLHeadingElement>(null);
 
   const total = session.items.length;

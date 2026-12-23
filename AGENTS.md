@@ -69,6 +69,8 @@ use the editor.
 - The `live_*` tables have no grants or policies on purpose. All access goes through the `live_*` functions, which
   check who is asking. Never return `meeting_url` or correct answers to students from anywhere else.
 - Notices and reminders show inside the site only. Never say that an email, text or phone alert was sent.
+- Games with others (`src/lib/study/group-games.ts`, `docs/database/games-with-others.sql`) send question IDs from the bank and
+  a letters-only name, never words a student typed. Keep it so: many players are under 18.
 - As the owner asked, there is no page where students make their own quiz. The Game room (`src/lib/study/games.ts`) has
   three set games and sits under Study plan in the menus. The end-of-week quiz is reached only from the study plan. Live classes and Live quizzes each have their own
   place, and Resources and Contact are in the menu on every page. Live quizzes need a login.

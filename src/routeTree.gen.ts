@@ -52,6 +52,7 @@ import { Route as PracticeSubjectRouteImport } from './routes/practice.$subject'
 import { Route as QuizzesIndexRouteImport } from './routes/quizzes.index'
 import { Route as QuizzesQuickRouteImport } from './routes/quizzes.quick'
 import { Route as WeeklyQuizWeekRouteImport } from './routes/weekly-quiz.$week'
+import { Route as GameRoomWithCodeRouteImport } from './routes/game-room.with.$code'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -267,6 +268,11 @@ const WeeklyQuizWeekRoute = WeeklyQuizWeekRouteImport.update({
   path: '/weekly-quiz/$week',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GameRoomWithCodeRoute = GameRoomWithCodeRouteImport.update({
+  id: '/game-room/with/$code',
+  path: '/game-room/with/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -311,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/live-quizzes/': typeof LiveQuizzesIndexRoute
   '/practice/': typeof PracticeIndexRoute
   '/quizzes/': typeof QuizzesIndexRoute
+  '/game-room/with/$code': typeof GameRoomWithCodeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -355,6 +362,7 @@ export interface FileRoutesByTo {
   '/live-quizzes': typeof LiveQuizzesIndexRoute
   '/practice': typeof PracticeIndexRoute
   '/quizzes': typeof QuizzesIndexRoute
+  '/game-room/with/$code': typeof GameRoomWithCodeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -401,6 +409,7 @@ export interface FileRoutesById {
   '/live-quizzes/': typeof LiveQuizzesIndexRoute
   '/practice/': typeof PracticeIndexRoute
   '/quizzes/': typeof QuizzesIndexRoute
+  '/game-room/with/$code': typeof GameRoomWithCodeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -447,6 +456,7 @@ export interface FileRouteTypes {
     | '/live-quizzes/'
     | '/practice/'
     | '/quizzes/'
+    | '/game-room/with/$code'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -491,6 +501,7 @@ export interface FileRouteTypes {
     | '/live-quizzes'
     | '/practice'
     | '/quizzes'
+    | '/game-room/with/$code'
   id:
     | '__root__'
     | '/'
@@ -536,6 +547,7 @@ export interface FileRouteTypes {
     | '/live-quizzes/'
     | '/practice/'
     | '/quizzes/'
+    | '/game-room/with/$code'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -579,6 +591,7 @@ export interface RootRouteChildren {
   LiveQuizzesIndexRoute: typeof LiveQuizzesIndexRoute
   PracticeIndexRoute: typeof PracticeIndexRoute
   QuizzesIndexRoute: typeof QuizzesIndexRoute
+  GameRoomWithCodeRoute: typeof GameRoomWithCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -884,6 +897,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WeeklyQuizWeekRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/game-room/with/$code': {
+      id: '/game-room/with/$code'
+      path: '/game-room/with/$code'
+      fullPath: '/game-room/with/$code'
+      preLoaderRoute: typeof GameRoomWithCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -943,6 +963,7 @@ const rootRouteChildren: RootRouteChildren = {
   LiveQuizzesIndexRoute: LiveQuizzesIndexRoute,
   PracticeIndexRoute: PracticeIndexRoute,
   QuizzesIndexRoute: QuizzesIndexRoute,
+  GameRoomWithCodeRoute: GameRoomWithCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -67,7 +67,8 @@ export function nextSession(plan: Plan, today: Date): Slot | undefined {
 /** A timed test the student began and has not finished. */
 export function openTest({ sessions }: StudyState): { key: string; session: Session } | null {
   const found = Object.entries(sessions).find(
-    ([, session]) =>
+    ([key, session]) =>
+      !key.startsWith("game:") &&
       !session.finished &&
       session.kind !== "readiness" &&
       session.answers.some((answer) => answer !== null),

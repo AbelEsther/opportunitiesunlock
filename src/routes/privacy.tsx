@@ -116,7 +116,9 @@ function PrivacyPage() {
           your attendance and quiz scores. Only administrators can see a concern you report.
         </li>
         <li>
-          Other students can see only a leaderboard nickname, and only if you choose to appear.
+          Other students can see only a leaderboard nickname, and only if you choose to appear. In a
+          game with others, players see the name you type for the game, your score and your time. A
+          mentor or administrator who set up the game also sees the name you like to be called.
         </li>
         <li>
           Classes run on Google Meet or Zoom. They receive the name you join with, and your voice or
