@@ -84,8 +84,9 @@ function TermsPage() {
         <li>Mentoring must stay on this website, where we can keep it safe.</li>
         <li>
           You can message people in your own group. Do not send phone numbers, emails, links, or
-          anything unkind or sexual. Administrators can read chats to keep students safe, and you
-          can stop or report a chat at any time.
+          anything unkind or sexual. Administrators, and the admins of your school or organisation
+          if you are in one, can read chats to keep students safe. You can stop or report a chat at
+          any time.
         </li>
       </ul>
 

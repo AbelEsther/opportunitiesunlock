@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { AdminOffers } from "@/components/admin/AdminOffers";
 import { AccountTypes } from "@/components/account/AccountTypes";
 import { MentorHome } from "@/components/account/MentorHome";
+import { Oversight } from "@/components/admin/Inbox";
+import { groupWord } from "@/lib/account/school";
 import { SchoolInvite, useSchoolInvite } from "@/components/account/SchoolAdmins";
 import { MyMessages } from "@/components/account/MyMessages";
 import { SchoolHome } from "@/components/account/SchoolHome";
@@ -167,19 +169,31 @@ function SchoolPages({
   const unread =
     unreadIn(useMyMessages(school.owner_id).data) + unreadChats(useChats(school.owner_id).data);
   const open = section === "messages";
+  const chats = section === "chats";
   return (
     <>
-      <p className="mb-8">
+      <p className="mb-8 flex flex-wrap gap-3">
         <Link
           to="/dashboard"
           search={open ? {} : { section: "messages" }}
           className={buttonClass("outline")}
         >
-          {open ? "Back to my school" : `Messages${unread ? ` (${unread} new)` : ""}`}
+          {open ? `Back to my ${groupWord(school)}` : `Messages${unread ? ` (${unread} new)` : ""}`}
         </Link>
+        {school.status === "active" ? (
+          <Link
+            to="/dashboard"
+            search={chats ? {} : { section: "chats" }}
+            className={buttonClass("outline")}
+          >
+            {chats ? `Back to my ${groupWord(school)}` : "Your group’s chats"}
+          </Link>
+        ) : null}
       </p>
       {open ? (
         <MyMessages who={school.owner_id} side="school" grouped />
+      ) : chats && school.status === "active" ? (
+        <Oversight by="school" />
       ) : (
         <SchoolHome school={school} />
       )}

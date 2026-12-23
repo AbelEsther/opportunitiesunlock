@@ -120,6 +120,8 @@ use the editor.
 - Everyone is in one group: a school, an organisation (`schools.kind`) or Opportunities Unlock. Names never cross groups. Chats, groups and
   the second school admin are in `docs/database/groups-and-chats.sql`; `chat_people` and `may_chat` decide everything. Use
   `my_school_owner()`, never `owner_id = auth.uid()`, for what either admin of a school may do. At most two admins each, by design.
+- A school’s admins read only their own group’s chats (`docs/database/school-chats.sql`). Each message is stamped with the writer’s group
+  when it is sent, so a school never sees words from before someone joined or after they left. Reports still go only to our administrators.
 - Every chat can be read by administrators, the page must always say so, and `admin_read_chat` records it. Keep the block on phone
   numbers, emails and links for students and mentors.
 - There is one Super Admin (`platform_owner`, tied to the account's ID) and any number of administrators. Everything is enforced in

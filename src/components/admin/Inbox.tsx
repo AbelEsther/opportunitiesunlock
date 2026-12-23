@@ -5,7 +5,8 @@ import { Chats } from "@/components/account/Chats";
 import { SelectField } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import { Lines } from "@/components/site/Conversation";
-import { readChat, useAllChats, type SeenChat } from "@/lib/account/chats";
+import { readChat, useAllChats, type Overseer, type SeenChat } from "@/lib/account/chats";
+import { isMissing } from "@/lib/live/api";
 import { wat } from "@/lib/live/time";
 import { site } from "@/lib/site";
 
@@ -32,8 +33,9 @@ export function Inbox({ who }: { who: string }) {
 const kinds: Record<string, string> = { student: "student", mentor: "mentor", school: "admin" };
 
 /** Every chat between two people. The words load only when one is opened, and that is recorded. */
-export function Oversight() {
-  const query = useAllChats();
+export function Oversight({ by = "team" }: { by?: Overseer }) {
+  const team = by === "team";
+  const query = useAllChats(by);
   const [search, setSearch] = useState("");
   const [group, setGroup] = useState("");
   const all = query.data ?? [];
@@ -46,38 +48,45 @@ export function Oversight() {
   return (
     <section aria-labelledby="chats">
       <h2 id="chats" className="text-3xl font-bold">
-        Everyone’s chats
+        {team ? "Everyone’s chats" : "Your group’s chats"}
       </h2>
       <p className="mb-6 mt-2 max-w-2xl text-lg">
-        Chats between students, mentors and the people who run a group. Read one only to keep
-        someone safe: each time you open a chat, it is recorded.
+        {team
+          ? "Chats between students, mentors and the people who run a group."
+          : "Chats between your students, teachers and admins, written while they were in your group. Your own chats are under Messages."}{" "}
+        Read one only to keep someone safe: each time you open a chat, it is recorded
+        {team ? "" : `, and ${site.owner} can see the record`}.
       </p>
-      {!query.data ? (
+      {!query.data && isMissing(query.error) ? (
+        <p className="text-lg">This will open soon.</p>
+      ) : !query.data ? (
         <BoardState query={query} />
       ) : (
         <>
           <div className="grid max-w-3xl gap-5 sm:grid-cols-2">
             <SearchBox
               label="Search chats"
-              placeholder="Name, number or group"
+              placeholder={team ? "Name, number or group" : "Name or number"}
               value={search}
               onChange={setSearch}
             />
-            <SelectField
-              label="Group"
-              value={group}
-              onChange={(event) => setGroup(event.target.value)}
-            >
-              <option value="">All groups</option>
-              {groups.map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-            </SelectField>
+            {team ? (
+              <SelectField
+                label="Group"
+                value={group}
+                onChange={(event) => setGroup(event.target.value)}
+              >
+                <option value="">All groups</option>
+                {groups.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </SelectField>
+            ) : null}
           </div>
           {shown.length ? (
             <ul className="mt-6 max-w-3xl divide-y border-y">
               {shown.map((chat) => (
-                <Seen key={chat.id} chat={chat} />
+                <Seen key={chat.id} chat={chat} by={by} />
               ))}
             </ul>
           ) : (
@@ -89,13 +98,13 @@ export function Oversight() {
   );
 }
 
-function Seen({ chat }: { chat: SeenChat }) {
+function Seen({ chat, by }: { chat: SeenChat; by: Overseer }) {
   const [open, setOpen] = useState(false);
   const query = useQuery({
-    queryKey: ["admin", "chats", "read", chat.id],
+    queryKey: ["admin", "chats", by, "read", chat.id],
     enabled: open,
     retry: false,
-    queryFn: () => readChat(chat.id),
+    queryFn: () => readChat(by, chat.id),
   });
   const kind = (value: string | null) => (value ? ` (${kinds[value] ?? value})` : "");
   return (

@@ -178,8 +178,10 @@ function PrivacyPage() {
         <li>
           <strong>Chats:</strong> we save the messages you send. The person you write to can read
           them, and so can authorised administrators of {site.owner}, to keep students safe. Each
-          time an administrator opens a chat between other people, it is recorded. People who run a
-          school or organisation cannot read other people’s chats.
+          time an administrator opens a chat between other people, it is recorded. If you are in a
+          school or organisation, its admins can also read chats written while you are in that
+          group. This is recorded too. They cannot read your chats with {site.owner}, or reports you
+          send us.
         </li>
         <li>
           Every administrator must use a second step to log in. We record what administrators do,

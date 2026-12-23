@@ -64,7 +64,10 @@ export function Chats({
       </p>
     );
   const row = rows.find(({ id }) => id === open);
-  if (row) return <Chat key={row.id} row={row} side={side} onBack={() => setOpen(null)} />;
+  if (row)
+    return (
+      <Chat key={row.id} row={row} side={side} grouped={grouped} onBack={() => setOpen(null)} />
+    );
   if (open === "new")
     return (
       <NewChat
@@ -137,11 +140,13 @@ function Back({ onBack }: { onBack: () => void }) {
 }
 
 /** Shown wherever someone writes, so that nobody thinks a chat is private. */
-function Rules({ side }: { side: ChatSide }) {
+function Rules({ side, grouped }: { side: ChatSide; grouped: boolean }) {
   if (side === "admin") return null;
   return (
     <p className="rounded-2xl bg-tint px-4 py-3">
-      {site.owner} administrators can read chats, to keep students safe.
+      {grouped
+        ? `The admins of your school or organisation, and ${site.owner} administrators, can read chats, to keep students safe.`
+        : `${site.owner} administrators can read chats, to keep students safe.`}
       {side === "school" ? "" : " You cannot send phone numbers, emails or links."}
     </p>
   );
@@ -167,7 +172,17 @@ function useSend(onSent: (id: string) => Promise<unknown>) {
   return { body, setBody, busy, error, setError, send };
 }
 
-function Chat({ row, side, onBack }: { row: ChatRow; side: ChatSide; onBack: () => void }) {
+function Chat({
+  row,
+  side,
+  grouped,
+  onBack,
+}: {
+  row: ChatRow;
+  side: ChatSide;
+  grouped: boolean;
+  onBack: () => void;
+}) {
   const queries = useQueryClient();
   const query = useChat(row.id);
   const refresh = () => queries.invalidateQueries({ queryKey: chatsKey });
@@ -200,7 +215,7 @@ function Chat({ row, side, onBack }: { row: ChatRow; side: ChatSide; onBack: () 
           {[row.kind ? kindText[row.kind] : "", row.group].filter(Boolean).join(", ")}
         </p>
       </div>
-      <Rules side={side} />
+      <Rules side={side} grouped={grouped} />
       {query.isError ? (
         <p>We could not load this chat. Check your connection.</p>
       ) : !query.data ? (
@@ -293,7 +308,8 @@ function Report({ id }: { id: string }) {
   if (state === "sent")
     return (
       <p role="status" className="basis-full font-semibold">
-        Thank you. Administrators will see your report when they log in, and can read this chat.
+        Thank you. {site.owner} administrators will see your report when they log in, and can read
+        this chat.
       </p>
     );
   if (state === "closed")
@@ -366,7 +382,7 @@ function NewChat({
       <h3 id="new-chat" className="text-2xl font-bold">
         New message
       </h3>
-      <Rules side={side} />
+      <Rules side={side} grouped={grouped} />
       <form className="grid gap-5" onSubmit={submit}>
         {admin ? (
           <SelectField

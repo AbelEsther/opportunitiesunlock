@@ -84,14 +84,17 @@ export type SeenChat = {
   messages: number;
   stopped: boolean;
 };
-export const useAllChats = () =>
+/** `team` sees every group. `school` sees only its own (docs/database/school-chats.sql). */
+export type Overseer = "team" | "school";
+export const useAllChats = (by: Overseer) =>
   useQuery({
-    queryKey: ["admin", "chats"],
+    queryKey: ["admin", "chats", by],
     retry: false,
     refetchInterval: 60_000,
-    queryFn: () => call<SeenChat[]>("admin_chats"),
+    queryFn: () => call<SeenChat[]>(by === "team" ? "admin_chats" : "school_chats"),
   });
-export const readChat = (p_chat: string) =>
-  call<{ id: number; body: string; at: string; who: string; first: boolean }[]>("admin_read_chat", {
-    p_chat,
-  });
+export const readChat = (by: Overseer, p_chat: string) =>
+  call<{ id: number; body: string; at: string; who: string; first: boolean }[]>(
+    by === "team" ? "admin_read_chat" : "school_read_chat",
+    { p_chat },
+  );
