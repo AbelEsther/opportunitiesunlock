@@ -62,7 +62,7 @@ const kindName: Record<string, string> = {
 };
 const words = {
   message: {
-    title: "Contact messages",
+    title: "Message report",
     intro:
       "These come from the form on the contact page. They appear only here: we do not email you about them, so check often.",
   },

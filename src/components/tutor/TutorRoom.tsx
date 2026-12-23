@@ -20,7 +20,7 @@ type Asked = {
   onStarted?: (() => void) | undefined;
 };
 
-/** The whole tutor, on its own page and inside the admin dashboard. */
+/** The whole tutor, shown on its own page. */
 export function TutorRoom(asked: Asked) {
   const study = useStudy();
   return (

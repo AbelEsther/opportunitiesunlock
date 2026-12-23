@@ -4,7 +4,6 @@ import { Impact } from "@/components/admin/Impact";
 import { People } from "@/components/admin/People";
 import { TutorUse } from "@/components/admin/TutorUse";
 import { CreateQuizHere, ScheduleClassHere } from "@/components/live/HostTools";
-import { TutorRoom } from "@/components/tutor/TutorRoom";
 import { Schools } from "@/components/admin/Schools";
 import { AdminMenu } from "@/components/admin/AdminMenu";
 import { Cases, useMessagesWaiting } from "@/components/admin/Cases";
@@ -116,11 +115,6 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
         <ScheduleClassHere />
       ) : section === "quiz" ? (
         <CreateQuizHere />
-      ) : section === "study-tutor" ? (
-        <section>
-          <h2 className="mb-6 text-3xl font-bold">{site.tutorLabel}</h2>
-          <TutorRoom />
-        </section>
       ) : section === "schools" ? (
         <Schools data={data} />
       ) : section === "tutor" ? (
