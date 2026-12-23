@@ -1,7 +1,7 @@
 # Accounts and first-admin setup
 
 ## Make your own account the first admin
-1. On the website, choose Join free, use your own email and a unique password, and open the confirmation link in your email.
+1. On the website, choose Join, use your own email and a unique password, and open the confirmation link in your email.
 2. In Lovable, open More → Users. Find your email and confirm that it is verified. Copy its user ID, not an email or password.
 3. Open More → Database, select the user_roles table, and add a row with that user ID and role admin. Leave the generated ID and date at their defaults. Never give an unverified or unfamiliar account this role. The email must be new: one that already has a student, mentor or school account cannot be an administrator too.
 4. Log out, then use Administrator log in at the foot of the log in page. This account cannot log in as a student, mentor or school.

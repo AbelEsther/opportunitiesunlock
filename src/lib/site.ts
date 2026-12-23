@@ -8,7 +8,7 @@ export const site = {
   owner: "Opportunities Unlock",
   byline: "By Opportunities Unlock",
   /** Header and closing button. Change this if joining stops being free. */
-  joinLabel: "Join free",
+  joinLabel: "Join",
   studentLabel: "Join as a student",
   mentorLabel: "Apply to be a mentor",
   loginLabel: "Log in",
