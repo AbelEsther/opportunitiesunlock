@@ -243,14 +243,14 @@ function HowItWorks() {
 function Features() {
   return (
     <section id="features" className="bg-tint">
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 md:py-28">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
         <Reveal className="max-w-2xl">
           <Eyebrow>Features</Eyebrow>
           <h2 className="text-4xl font-bold md:text-5xl">Everything you need, behind one door.</h2>
         </Reveal>
 
         {/* Study plan and timetable */}
-        <Reveal className="mt-14 grid items-center gap-8 lg:grid-cols-[5fr_7fr] lg:gap-14">
+        <Reveal className="mt-8 grid items-start gap-8 lg:grid-cols-[5fr_7fr] lg:gap-10">
           <div>
             <h3 className="text-3xl font-bold md:text-4xl">
               <Link to="/study-plan" className="underline-offset-4 hover:underline">
@@ -276,7 +276,7 @@ function Features() {
         </Reveal>
 
         {/* JAMB-style practice */}
-        <Reveal className="mt-20 grid items-end gap-8 md:mt-28 lg:grid-cols-[7fr_5fr] lg:gap-14">
+        <Reveal className="mt-14 grid items-end gap-8 md:mt-20 lg:grid-cols-[7fr_5fr] lg:gap-10">
           <div className="order-2 min-w-0 lg:order-1">
             <Link
               to="/practice"
@@ -318,7 +318,7 @@ function Features() {
         </Reveal>
 
         {/* My Progress and Mentor support */}
-        <div className="mt-20 grid gap-14 md:mt-28 lg:grid-cols-2 lg:gap-10">
+        <div className="mt-14 grid gap-12 md:mt-20 lg:grid-cols-2 lg:gap-10">
           <Reveal>
             <h3 className="text-3xl font-bold md:text-4xl">My Progress</h3>
             <p className="mb-6 mt-4 text-lg text-muted-foreground">
@@ -326,7 +326,7 @@ function Features() {
             </p>
             <ProgressPreview />
           </Reveal>
-          <Reveal className="lg:mt-20">
+          <Reveal className="lg:mt-12">
             <h3 className="text-3xl font-bold md:text-4xl">Mentor support</h3>
             <p className="mb-6 mt-4 text-lg text-muted-foreground">
               A real person follows your progress, answers your questions and keeps you going.
