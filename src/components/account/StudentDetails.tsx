@@ -4,6 +4,7 @@ import { buttonClass } from "@/components/site/buttons";
 import { Choice } from "@/components/study/Choice";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly, jambSubjects, states } from "@/lib/account/details";
+import { studentSchema } from "@/lib/account/validation";
 import { useRefreshAccount } from "@/lib/account/use-account";
 import { ENGLISH } from "@/lib/study/subjects";
 
@@ -32,8 +33,7 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
     if (adult === null) return setError("Tell us whether you are 18 or over.");
     if (new Set(subjects).size !== 3 || subjects.includes(""))
       return setError("Choose three different subjects besides Use of English.");
-    setBusy(true);
-    const result = await supabase.rpc("register_student", {
+    const parsed = studentSchema.safeParse({
       p_full_name: fullName,
       p_preferred_name: preferredName,
       p_state: state,
@@ -42,6 +42,10 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
       p_is_adult: adult,
       ...(adult ? {} : { p_guardian_name: guardianName, p_guardian_email: guardianEmail }),
     });
+    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check your details.");
+    setBusy(true);
+    const { p_guardian_name, p_guardian_email, ...details } = parsed.data;
+    const result = await supabase.rpc("register_student", { ...details, ...(p_guardian_name !== undefined ? { p_guardian_name } : {}), ...(p_guardian_email !== undefined ? { p_guardian_email } : {}) });
     setBusy(false);
     if (result.error) return setError(friendly(result.error));
     return refresh();

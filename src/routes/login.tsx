@@ -2,9 +2,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 
+import { GoogleButton } from "@/components/account/GoogleButton";
 import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
-import { StudyPage } from "@/components/study/StudyPage";
+import { AuthLayout } from "@/components/account/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "@/lib/account/details";
 import { site } from "@/lib/site";
@@ -50,11 +51,11 @@ function LoginPage() {
     const result = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
     if (result.error) return setError(friendly(result.error));
-    return navigate({ to: search.as === "mentor" ? "/become-a-mentor" : "/account" });
+    return navigate({ to: "/dashboard" });
   };
 
   return (
-    <StudyPage title={site.loginLabel}>
+    <AuthLayout title={site.loginLabel}>
       <nav aria-label="Type of account" className="mb-8 flex flex-wrap gap-2">
         {kinds.map((kind) => {
           const current = ("as" in kind.search ? kind.search.as : undefined) === search.as;
@@ -80,6 +81,7 @@ function LoginPage() {
         className={search.as === "school" ? undefined : "grid max-w-md gap-6"}
         onSubmit={(event) => void submit(event)}
       >
+        <GoogleButton mentor={search.as === "mentor"} />
         <Field
           label="Email"
           type="email"
@@ -116,7 +118,7 @@ function LoginPage() {
           </Link>
         </p>
       </form>
-    </StudyPage>
+    </AuthLayout>
   );
 }
 

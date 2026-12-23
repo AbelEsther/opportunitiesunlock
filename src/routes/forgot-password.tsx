@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 
 import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
-import { StudyPage } from "@/components/study/StudyPage";
+import { AuthLayout } from "@/components/account/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "@/lib/account/details";
 import { site } from "@/lib/site";
@@ -44,7 +44,7 @@ function ForgotPassword() {
   };
 
   return (
-    <StudyPage title="Reset your password">
+    <AuthLayout title="Reset your password">
       {sent ? (
         <p role="status" className="max-w-xl text-lg">
           If there is an account for <strong className="break-words">{email.trim()}</strong>, we
@@ -74,6 +74,6 @@ function ForgotPassword() {
           </button>
         </form>
       )}
-    </StudyPage>
+    </AuthLayout>
   );
 }

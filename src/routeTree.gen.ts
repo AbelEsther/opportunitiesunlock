@@ -10,9 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AccountRouteImport } from './routes/account'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AfterJambRouteImport } from './routes/after-jamb'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BecomeAMentorRouteImport } from './routes/become-a-mentor'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CourseCheckerRouteImport } from './routes/course-checker'
@@ -33,6 +34,8 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as StudyPlanRouteImport } from './routes/study-plan'
 import { Route as StudyTutorRouteImport } from './routes/study-tutor'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as LiveClassesIndexRouteImport } from './routes/live-classes.index'
 import { Route as LiveClassesIdRouteImport } from './routes/live-classes.$id'
 import { Route as LiveClassesHostRouteImport } from './routes/live-classes.host'
@@ -50,19 +53,23 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AfterJambRoute = AfterJambRouteImport.update({
   id: '/after-jamb',
   path: '/after-jamb',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BecomeAMentorRoute = BecomeAMentorRouteImport.update({
@@ -165,6 +172,16 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const LiveClassesIndexRoute = LiveClassesIndexRouteImport.update({
   id: '/live-classes/',
   path: '/live-classes/',
@@ -224,8 +241,8 @@ const WeeklyQuizWeekRoute = WeeklyQuizWeekRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRoute
   '/after-jamb': typeof AfterJambRoute
+  '/auth': typeof AuthRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
   '/contact': typeof ContactRoute
   '/course-checker': typeof CourseCheckerRoute
@@ -246,6 +263,8 @@ export interface FileRoutesByFullPath {
   '/study-plan': typeof StudyPlanRoute
   '/study-tutor': typeof StudyTutorRoute
   '/terms': typeof TermsRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
   '/live-classes/$id': typeof LiveClassesIdRoute
   '/live-classes/host': typeof LiveClassesHostRoute
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
@@ -261,8 +280,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRoute
   '/after-jamb': typeof AfterJambRoute
+  '/auth': typeof AuthRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
   '/contact': typeof ContactRoute
   '/course-checker': typeof CourseCheckerRoute
@@ -283,6 +302,8 @@ export interface FileRoutesByTo {
   '/study-plan': typeof StudyPlanRoute
   '/study-tutor': typeof StudyTutorRoute
   '/terms': typeof TermsRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
   '/live-classes/$id': typeof LiveClassesIdRoute
   '/live-classes/host': typeof LiveClassesHostRoute
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
@@ -298,9 +319,10 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/account': typeof AccountRoute
-  '/admin': typeof AdminRoute
   '/after-jamb': typeof AfterJambRoute
+  '/auth': typeof AuthRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
   '/contact': typeof ContactRoute
   '/course-checker': typeof CourseCheckerRoute
@@ -321,6 +343,8 @@ export interface FileRoutesById {
   '/study-plan': typeof StudyPlanRoute
   '/study-tutor': typeof StudyTutorRoute
   '/terms': typeof TermsRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/live-classes/$id': typeof LiveClassesIdRoute
   '/live-classes/host': typeof LiveClassesHostRoute
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
@@ -338,8 +362,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
-    | '/admin'
     | '/after-jamb'
+    | '/auth'
     | '/become-a-mentor'
     | '/contact'
     | '/course-checker'
@@ -360,6 +384,8 @@ export interface FileRouteTypes {
     | '/study-plan'
     | '/study-tutor'
     | '/terms'
+    | '/admin'
+    | '/dashboard'
     | '/live-classes/$id'
     | '/live-classes/host'
     | '/live-quizzes/$id'
@@ -375,8 +401,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
-    | '/admin'
     | '/after-jamb'
+    | '/auth'
     | '/become-a-mentor'
     | '/contact'
     | '/course-checker'
@@ -397,6 +423,8 @@ export interface FileRouteTypes {
     | '/study-plan'
     | '/study-tutor'
     | '/terms'
+    | '/admin'
+    | '/dashboard'
     | '/live-classes/$id'
     | '/live-classes/host'
     | '/live-quizzes/$id'
@@ -411,9 +439,10 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/account'
-    | '/admin'
     | '/after-jamb'
+    | '/auth'
     | '/become-a-mentor'
     | '/contact'
     | '/course-checker'
@@ -434,6 +463,8 @@ export interface FileRouteTypes {
     | '/study-plan'
     | '/study-tutor'
     | '/terms'
+    | '/_authenticated/admin'
+    | '/_authenticated/dashboard'
     | '/live-classes/$id'
     | '/live-classes/host'
     | '/live-quizzes/$id'
@@ -449,9 +480,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AccountRoute: typeof AccountRoute
-  AdminRoute: typeof AdminRoute
   AfterJambRoute: typeof AfterJambRoute
+  AuthRoute: typeof AuthRoute
   BecomeAMentorRoute: typeof BecomeAMentorRoute
   ContactRoute: typeof ContactRoute
   CourseCheckerRoute: typeof CourseCheckerRoute
@@ -494,6 +526,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/account': {
       id: '/account'
       path: '/account'
@@ -501,18 +540,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/after-jamb': {
       id: '/after-jamb'
       path: '/after-jamb'
       fullPath: '/after-jamb'
       preLoaderRoute: typeof AfterJambRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/become-a-mentor': {
@@ -655,6 +694,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/live-classes/': {
       id: '/live-classes/'
       path: '/live-classes'
@@ -735,11 +788,25 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AccountRoute: AccountRoute,
-  AdminRoute: AdminRoute,
   AfterJambRoute: AfterJambRoute,
+  AuthRoute: AuthRoute,
   BecomeAMentorRoute: BecomeAMentorRoute,
   ContactRoute: ContactRoute,
   CourseCheckerRoute: CourseCheckerRoute,

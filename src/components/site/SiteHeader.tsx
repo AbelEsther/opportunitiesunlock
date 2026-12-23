@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
+import { useSessionUser } from "@/lib/account/session";
 import { resourceLinks, site, tutorLinks } from "@/lib/site";
 
 import { buttonClass } from "./buttons";
@@ -55,6 +56,7 @@ function PhoneMenu({
 }
 
 export function SiteHeader() {
+  const user = useSessionUser();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -109,19 +111,19 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <Link
-            to="/login"
+            to={user ? "/dashboard" : "/login"}
             className={buttonClass(
               "ghost",
               "hidden min-h-11 whitespace-nowrap px-3 sm:inline-flex xl:px-2",
             )}
           >
-            {site.loginLabel}
+            {user ? site.dashboardLabel : site.loginLabel}
           </Link>
           <Link
-            to="/join"
+            to={user ? "/dashboard" : "/join"}
             className={buttonClass("cta", "header-join min-h-11 whitespace-nowrap px-4")}
           >
-            {site.joinLabel}
+            {user ? "Account" : site.joinLabel}
           </Link>
           <button
             type="button"
@@ -180,11 +182,11 @@ export function SiteHeader() {
               </Link>
             </li>
             <li className="mt-2 border-t pt-2 sm:hidden">
-              <Link to="/join" onClick={close} className={phoneLink}>
-                {site.joinLabel}
+              <Link to={user ? "/dashboard" : "/join"} onClick={close} className={phoneLink}>
+                {user ? "Account" : site.joinLabel}
               </Link>
-              <Link to="/login" onClick={close} className={phoneLink}>
-                {site.loginLabel}
+              <Link to={user ? "/dashboard" : "/login"} onClick={close} className={phoneLink}>
+                {user ? site.dashboardLabel : site.loginLabel}
               </Link>
             </li>
           </ul>

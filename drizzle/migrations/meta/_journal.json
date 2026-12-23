@@ -8,6 +8,20 @@
       "when": 1797942307446,
       "tag": "0000_accounts_roles_students_mentors",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798022582084,
+      "tag": "0001_secure_profile_onboarding_and_suspension",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798022647947,
+      "tag": "0002_limit_account_table_privileges",
+      "breakpoints": true
     }
   ]
 }

@@ -3,9 +3,11 @@ import { useState, type FormEvent } from "react";
 
 import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
-import { Loading, StudyPage } from "@/components/study/StudyPage";
+import { Loading } from "@/components/study/StudyPage";
+import { AuthLayout } from "@/components/account/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "@/lib/account/details";
+import { useRecoverySession } from "@/lib/account/session";
 import { useAccount } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 
@@ -28,6 +30,7 @@ export const Route = createFileRoute("/reset-password")({
 
 function ResetPassword() {
   const account = useAccount();
+  const recovery = useRecoverySession();
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -36,19 +39,20 @@ function ResetPassword() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError("");
+    if (!recovery) return setError("Open a password reset link from your email first.");
     if (password.length < 8) return setError("Use at least 8 characters for your password.");
     setBusy(true);
     const result = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (result.error) return setError(friendly(result.error));
-    return navigate({ to: "/account" });
+    return navigate({ to: "/dashboard", replace: true });
   };
 
   return (
-    <StudyPage title="Choose a new password">
-      {account.status === "loading" ? (
+    <AuthLayout title="Choose a new password">
+      {account.status === "loading" || recovery === undefined ? (
         <Loading />
-      ) : account.status === "signed-out" ? (
+      ) : account.status === "signed-out" || !recovery ? (
         <div>
           <p className="text-lg">This link has expired or has already been used.</p>
           <Link to="/forgot-password" className={buttonClass("cta", "mt-6")}>
@@ -81,6 +85,6 @@ function ResetPassword() {
           </button>
         </form>
       )}
-    </StudyPage>
+    </AuthLayout>
   );
 }

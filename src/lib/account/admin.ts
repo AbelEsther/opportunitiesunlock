@@ -10,11 +10,12 @@ async function every<T>(
   page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: Error | null }>,
 ) {
   const rows: T[] = [];
-  for (let from = 0; ; from += PAGE) {
+  for (let from = 0; ;) {
     const { data, error } = await page(from, from + PAGE - 1);
     if (error) throw error;
     rows.push(...(data ?? []));
-    if ((data?.length ?? 0) < PAGE) return rows;
+    if (!data?.length) return rows;
+    from += data.length;
   }
 }
 
@@ -22,6 +23,7 @@ export type AdminData = {
   students: (Tables<"students"> & { email: string; suspended: boolean })[];
   mentors: (Tables<"mentors"> & { email: string; suspended: boolean })[];
   guardians: Map<string, Tables<"student_guardians">>;
+  counts?: { total_students: number; total_mentors: number; pending_mentors: number; consent_waiting: number };
 };
 
 /** Everything here is protected by the database: anyone else gets only their own row. */
@@ -30,7 +32,7 @@ export function useAdminData(enabled: boolean) {
     queryKey: ["admin"],
     enabled,
     queryFn: async (): Promise<AdminData> => {
-      const [students, mentors, profiles, guardians] = await Promise.all([
+      const [students, mentors, profiles, guardians, stats] = await Promise.all([
         every((a, b) =>
           supabase.from("students").select("*").order("created_at").order("user_id").range(a, b),
         ),
@@ -41,13 +43,18 @@ export function useAdminData(enabled: boolean) {
         every((a, b) =>
           supabase.from("student_guardians").select("*").order("student_id").range(a, b),
         ),
+        supabase.rpc("dashboard_counts"),
       ]);
+      if (stats.error) throw stats.error;
+      const counts = stats.data?.[0];
+      if (!counts) throw new Error("Administrator access required.");
       const people = new Map(profiles.map((row) => [row.user_id, row]));
       const extra = (id: string) => ({
         email: people.get(id)?.email ?? "",
         suspended: people.get(id)?.suspended ?? false,
       });
       return {
+        counts,
         students: students.map((row) => ({ ...row, ...extra(row.user_id) })),
         mentors: mentors.map((row) => ({ ...row, ...extra(row.user_id) })),
         guardians: new Map(guardians.map((row) => [row.student_id, row])),

@@ -12,6 +12,9 @@ export const site = {
   studentLabel: "Join as a student",
   mentorLabel: "Apply to be a mentor",
   loginLabel: "Log in",
+  logoutLabel: "Log out",
+  dashboardLabel: "My dashboard",
+  googleLabel: "Continue with Google",
   mockLabel: "Take a mock exam",
   schoolLabel: "Set up a school account",
   /** Shown in the FAQs. */

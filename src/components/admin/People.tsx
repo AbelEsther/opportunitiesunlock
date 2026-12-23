@@ -114,6 +114,7 @@ export function People({ data }: { data: AdminData }) {
 
   return (
     <div className="grid gap-14">
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">{data.counts ? [["Total students", data.counts.total_students], ["Total mentors", data.counts.total_mentors], ["Pending mentors", data.counts.pending_mentors], ["Consent waiting", data.counts.consent_waiting]].map(([label, value]) => <div key={label} className="rounded-2xl bg-tint p-5"><dt className="font-semibold">{label}</dt><dd className="mt-2 font-display text-3xl font-bold">{value}</dd></div>) : null}</dl>
       <Section title="Mentor applications" empty="No applications are waiting.">
         {pending.map((mentor) => (
           <MentorReview key={mentor.user_id} mentor={mentor} />
@@ -207,7 +208,7 @@ function MentorReview({ mentor }: { mentor: Mentor }) {
         </div>
       </dl>
       <label className="mt-4 block max-w-xl font-semibold">
-        Note to the applicant, if you decline
+        Note to the applicant
         <input
           className="mt-2 min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
           maxLength={1000}

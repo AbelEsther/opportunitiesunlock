@@ -211,6 +211,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      account_is_active: { Args: { _user_id: string }; Returns: boolean }
       admin_link_student: {
         Args: { p_mentor_id?: string; p_student_id: string }
         Returns: undefined
@@ -249,6 +250,15 @@ export type Database = {
           p_subjects: string[]
         }
         Returns: undefined
+      }
+      dashboard_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          consent_waiting: number
+          pending_mentors: number
+          total_mentors: number
+          total_students: number
+        }[]
       }
       get_my_mentor: {
         Args: Record<PropertyKey, never>

@@ -68,6 +68,8 @@ export const states = [
 ] as const;
 
 const messages: [RegExp, string][] = [
+  [/EMAIL_NOT_VERIFIED/, "Confirm your email first, then return to finish your account."],
+  [/ACCOUNT_SUSPENDED/, "Your account is paused. Contact us if you think this is a mistake."],
   [
     /invalid login credentials/i,
     "That email and password do not match. Try again, or reset your password.",

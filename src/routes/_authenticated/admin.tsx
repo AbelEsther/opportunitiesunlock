@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Impact } from "@/components/admin/Impact";
@@ -9,12 +9,17 @@ import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAdminData } from "@/lib/account/admin";
 import { useAccount } from "@/lib/account/use-account";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 import { site } from "@/lib/site";
 
 const title = `Admin | ${site.name}`;
 const description = `For ${site.name} administrators.`;
 
-export const Route = createFileRoute("/admin")({
+export const Route = createFileRoute("/_authenticated/admin")({
+  beforeLoad: async ({ context }) => {
+    const { data, error } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
+    if (error || !data) throw redirect({ to: "/dashboard" });
+  },
   head: () => ({
     meta: [
       { title },

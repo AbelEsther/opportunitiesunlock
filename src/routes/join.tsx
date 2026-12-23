@@ -1,11 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
 
+import { GoogleButton } from "@/components/account/GoogleButton";
 import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
-import { StudyPage } from "@/components/study/StudyPage";
+import { AuthLayout } from "@/components/account/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { credentialsSchema } from "@/lib/account/validation";
 import { friendly } from "@/lib/account/details";
 import { site } from "@/lib/site";
 
@@ -30,8 +32,9 @@ export const Route = createFileRoute("/join")({
 const linkClass = "font-semibold text-primary underline underline-offset-4";
 
 function JoinPage() {
+  const navigate = useNavigate();
   const mentor = Route.useSearch().as === "mentor";
-  const next = mentor ? "/become-a-mentor" : "/account";
+  const next = mentor ? "/auth?as=mentor" : "/auth";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [sent, setSent] = useState(false);
@@ -41,7 +44,8 @@ function JoinPage() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError("");
-    if (password.length < 8) return setError("Use at least 8 characters for your password.");
+    const parsed = credentialsSchema.safeParse({ email, password });
+    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check your email and password.");
     setBusy(true);
     const { data, error: problem } = await supabase.auth.signUp({
       email: email.trim(),
@@ -50,13 +54,13 @@ function JoinPage() {
     });
     setBusy(false);
     if (problem) return setError(friendly(problem));
-    if (data.session) return window.location.assign(next);
+    if (data.session) return navigate({ to: mentor ? "/become-a-mentor" : "/dashboard" });
     return setSent(true);
   };
 
   if (sent) {
     return (
-      <StudyPage title="Check your email">
+      <AuthLayout title="Check your email">
         <div className="grid max-w-xl gap-4 text-lg">
           <p>
             We sent a link to <strong className="break-words">{email.trim()}</strong>. Open it to
@@ -71,25 +75,27 @@ function JoinPage() {
             instead.
           </p>
         </div>
-      </StudyPage>
+      </AuthLayout>
     );
   }
 
   return (
-    <StudyPage
+    <AuthLayout
       title={mentor ? site.mentorLabel : site.studentLabel}
       intro={
         mentor
           ? "First, create an account. Then you can fill in your application."
-          : "Create an account to use the Study Tutor. Practice and the study plan work without one."
+          : "Joining is free. Confirm your email, then tell us your subjects and goals."
       }
     >
       <form method="post" className="grid max-w-md gap-6" onSubmit={(event) => void submit(event)}>
+        <GoogleButton mentor={mentor} />
         <Field
           label="Email"
           type="email"
           autoComplete="email"
           required
+          maxLength={255}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
@@ -98,6 +104,7 @@ function JoinPage() {
           hint="At least 8 characters. Do not use your JAMB password."
           type="password"
           autoComplete="new-password"
+          maxLength={128}
           minLength={8}
           required
           value={password}
@@ -139,6 +146,6 @@ function JoinPage() {
           </p>
         )}
       </form>
-    </StudyPage>
+    </AuthLayout>
   );
 }

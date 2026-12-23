@@ -18,6 +18,7 @@ import { installScript, startApp } from "@/lib/app/use-app";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { site } from "@/lib/site";
+import { SessionProvider } from "@/lib/account/session";
 
 function NotFoundComponent() {
   return (
@@ -147,10 +148,12 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <SessionProvider>
       <InstallBar />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <AccessibilityPanel />
+      </SessionProvider>
     </QueryClientProvider>
   );
 }

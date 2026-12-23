@@ -71,3 +71,7 @@ use the editor.
 - Notices and reminders show inside the site only. Never say that an email, text or phone alert was sent.
 - Live quizzes sit under Study Tutor in the menus (`/live-quizzes`) and need a login, as the owner asked.
 - `/quizzes/quick` and the end-of-week quiz need no account. Keep them working without the database.
+
+## Account architecture
+- App sessions are owned by `src/lib/account/session.tsx`; it owns account lifecycle changes and clears private queries on sign-out. Why: session and cache state must agree across pages.
+- Private dashboards and admin routes live under `_authenticated`; Cloud RLS and checked database functions enforce permissions independently. Why: URL guards alone cannot protect private records.

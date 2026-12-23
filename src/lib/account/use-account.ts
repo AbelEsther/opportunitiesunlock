@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useSessionUser } from "./session";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -9,7 +9,7 @@ export type Account =
   | { status: "signed-out" }
   /** Logged in, but we could not load their details, usually because there is no connection. */
   | { status: "unreachable"; retry: () => void }
-  | { status: "new"; email: string; admin: boolean }
+  | { status: "new"; email: string; admin: boolean; suspended: boolean }
   | {
       status: "student";
       email: string;
@@ -28,18 +28,7 @@ export type Account =
 const KEY = "account";
 
 export function useAccount(): Account {
-  const queries = useQueryClient();
-  /** Undefined until the browser has checked for a saved login. */
-  const [user, setUser] = useState<{ id: string; email: string } | null>();
-
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_, session) => {
-      const next = session ? { id: session.user.id, email: session.user.email ?? "" } : null;
-      setUser((old) => (old !== undefined && old?.id === next?.id ? old : next));
-      if (!next) queries.removeQueries({ queryKey: [KEY] });
-    });
-    return () => data.subscription.unsubscribe();
-  }, [queries]);
+  const user = useSessionUser();
 
   const id = user?.id;
   const query = useQuery({
@@ -73,7 +62,7 @@ export function useAccount(): Account {
   const { email } = user;
   if (student) return { status: "student", email, student, suspended, admin };
   if (mentor) return { status: "mentor", email, mentor, suspended, admin };
-  return { status: "new", email, admin };
+  return { status: "new", email, admin, suspended };
 }
 
 export function useRefreshAccount() {

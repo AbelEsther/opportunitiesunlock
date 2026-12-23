@@ -4,6 +4,7 @@ import { buttonClass } from "@/components/site/buttons";
 import { Choice } from "@/components/study/Choice";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly, jambSubjects } from "@/lib/account/details";
+import { mentorSchema } from "@/lib/account/validation";
 import { useRefreshAccount } from "@/lib/account/use-account";
 import { ENGLISH } from "@/lib/study/subjects";
 
@@ -56,14 +57,16 @@ export function MentorApplication() {
     if (subjects.length === 0 || subjects.length > 10)
       return setError("Choose between 1 and 10 subjects.");
     if (!adult) return setError("Mentors must be 18 or over.");
-    setBusy(true);
-    const result = await supabase.rpc("apply_as_mentor", {
+    const parsed = mentorSchema.safeParse({
       p_full_name: name,
       p_subjects: subjects,
       p_bio: bio,
       p_experience: experience,
       p_motivation: motivation,
     });
+    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check your details.");
+    setBusy(true);
+    const result = await supabase.rpc("apply_as_mentor", parsed.data);
     setBusy(false);
     if (result.error) return setError(friendly(result.error));
     return refresh();
