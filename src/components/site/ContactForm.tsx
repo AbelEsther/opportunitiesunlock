@@ -27,11 +27,6 @@ const reasons: { type: Enums<"report_type">; title: string; hint: string }[] = [
     title: "Technical problem",
     hint: "Tell us which page you were on, what happened, and the phone or computer you use.",
   },
-  {
-    type: "concern_about_person",
-    title: "Concern about a person",
-    hint: "Tell us who is involved and what happened. If someone is in danger now, call 112 and tell an adult you trust.",
-  },
 ];
 
 /** Saves the message for administrators. It does not send an email, so it never says that it did. */

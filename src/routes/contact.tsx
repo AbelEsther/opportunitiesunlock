@@ -6,7 +6,7 @@ import { TextPage } from "@/components/site/TextPage";
 import { site } from "@/lib/site";
 
 const title = `Contact | ${site.name}`;
-const description = "Send us a message to report a mistake, raise a concern or ask a question.";
+const description = "Send us a message to ask a question or report a mistake.";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
