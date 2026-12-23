@@ -275,6 +275,28 @@ export type Database = {
         }
         Relationships: []
       }
+      report_rate_limits: {
+        Row: {
+          message_count: number
+          sender_key: string
+          updated_at: string
+          window_started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          message_count: number
+          sender_key: string
+          updated_at?: string
+          window_started_at: string
+        }
+        Update: {
+          message_count?: number
+          sender_key?: string
+          updated_at?: string
+          window_started_at?: string
+        }
+        Relationships: []
+      }
       reports: {
         Row: {
           created_at: string
@@ -700,6 +722,14 @@ export type Database = {
       }
       set_my_parent_updates: { Args: { p_agree: boolean }; Returns: undefined }
       story_permission_ok: { Args: { _story_id: string }; Returns: boolean }
+      submit_report: {
+        Args: {
+          p_email?: string
+          p_message: string
+          p_type: Database["public"]["Enums"]["report_type"]
+        }
+        Returns: string
+      }
       withdraw_my_story: { Args: { p_story_id: string }; Returns: undefined }
     }
     Enums: {
