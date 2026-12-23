@@ -29,7 +29,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     });
     return () => data.subscription.unsubscribe();
   }, [queries, router]);
-  return <RecoveryContext.Provider value={recovery}><SessionContext.Provider value={user}>{children}</SessionContext.Provider></RecoveryContext.Provider>;
+  return (
+    <RecoveryContext.Provider value={recovery}>
+      <SessionContext.Provider value={user}>{children}</SessionContext.Provider>
+    </RecoveryContext.Provider>
+  );
 }
 export const useSessionUser = () => useContext(SessionContext);
 

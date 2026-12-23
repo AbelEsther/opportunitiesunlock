@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { Impact } from "@/components/admin/Impact";
 import { People } from "@/components/admin/People";
+import { Schools } from "@/components/admin/Schools";
 import { Reports } from "@/components/admin/Reports";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
@@ -17,7 +18,10 @@ const description = `For ${site.name} administrators.`;
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async ({ context }) => {
-    const { data, error } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
+    const { data, error } = await supabase.rpc("has_role", {
+      _user_id: context.user.id,
+      _role: "admin",
+    });
     if (error || !data) throw redirect({ to: "/dashboard" });
   },
   head: () => ({
@@ -38,7 +42,7 @@ function AdminPage() {
   const account = useAccount();
   const admin = "admin" in account && account.admin;
   const query = useAdminData(admin);
-  const [tab, setTab] = useState<"People" | "Reports" | "Impact">("People");
+  const [tab, setTab] = useState<"People" | "Schools" | "Reports" | "Impact">("People");
 
   return (
     <StudyPage title="Admin">
@@ -75,11 +79,11 @@ function AdminPage() {
             </Link>
           </div>
           <div
-            className="mb-10 inline-flex rounded-full border-2 border-foreground p-1 print:hidden"
+            className="mb-10 inline-flex max-w-full flex-wrap rounded-3xl border-2 border-foreground p-1 print:hidden"
             role="group"
             aria-label="Admin pages"
           >
-            {(["People", "Reports", "Impact"] as const).map((name) => (
+            {(["People", "Schools", "Reports", "Impact"] as const).map((name) => (
               <button
                 key={name}
                 type="button"
@@ -96,6 +100,8 @@ function AdminPage() {
           </div>
           {tab === "People" ? (
             <People data={query.data} />
+          ) : tab === "Schools" ? (
+            <Schools data={query.data} />
           ) : tab === "Reports" ? (
             <Reports who={"email" in account ? account.email : ""} />
           ) : (

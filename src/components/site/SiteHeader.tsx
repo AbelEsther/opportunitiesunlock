@@ -4,13 +4,15 @@ import { useEffect, useId, useState } from "react";
 
 import { useSessionUser } from "@/lib/account/session";
 import { classLinks, planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
+import { AccountItems, AccountMenu } from "./AccountMenu";
 import { buttonClass } from "./buttons";
 import { DropMenu } from "./DropMenu";
 import { Wordmark } from "./Logo";
 
 const wideLink =
-  "whitespace-nowrap rounded-full px-1.5 py-2 text-[0.9375rem] font-medium hover:bg-secondary";
+  "whitespace-nowrap rounded-full px-1 py-2 text-[0.9375rem] font-medium hover:bg-secondary";
 const phoneLink = "block rounded-lg px-3 py-3 text-lg font-medium hover:bg-secondary";
 
 /** The same kind of list inside the phone menu. */
@@ -108,30 +110,21 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <AccountMenu
+            icon={false}
+            className={buttonClass(
+              user ? "cta" : "ghost",
+              cn("min-h-11 whitespace-nowrap px-3 xl:px-1", user ? "xl:px-4" : "max-sm:hidden"),
+            )}
+          />
           {user ? null : (
             <Link
-              to="/login"
-              className={buttonClass(
-                "ghost",
-                "hidden min-h-11 whitespace-nowrap px-3 sm:inline-flex xl:px-1",
-              )}
+              to="/join"
+              className={buttonClass("cta", "header-join min-h-11 whitespace-nowrap px-4")}
             >
-              {site.loginLabel}
+              {site.joinLabel}
             </Link>
           )}
-          <Link
-            to={user ? "/dashboard" : "/join"}
-            className={buttonClass("cta", "header-join min-h-11 whitespace-nowrap px-4")}
-          >
-            {user ? (
-              <>
-                <span className="sm:hidden">Account</span>
-                <span className="max-sm:hidden">{site.dashboardLabel}</span>
-              </>
-            ) : (
-              site.joinLabel
-            )}
-          </Link>
           <button
             type="button"
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-foreground xl:hidden"
@@ -185,14 +178,10 @@ export function SiteHeader() {
               </Link>
             </li>
             <li className="mt-2 border-t pt-2 sm:hidden">
-              {user ? null : (
-                <Link to="/join" onClick={close} className={phoneLink}>
-                  {site.joinLabel}
-                </Link>
-              )}
-              <Link to={user ? "/dashboard" : "/login"} onClick={close} className={phoneLink}>
-                {user ? site.dashboardLabel : site.loginLabel}
-              </Link>
+              <p className="px-3 pt-2 font-display text-xl font-bold">{site.accountLabel}</p>
+              <ul>
+                <AccountItems onChoose={close} className={`${phoneLink} w-full text-left`} />
+              </ul>
             </li>
           </ul>
         </nav>

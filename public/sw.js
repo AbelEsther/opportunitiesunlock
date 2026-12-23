@@ -5,7 +5,7 @@
  */
 const CACHE = "opportunities-unlock-v1";
 const FONTS = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"];
-const PRIVATE = /^\/(auth|dashboard|admin|account|live-classes|live-quizzes|login|join|forgot-password|reset-password)(\/|$)/;
+const PRIVATE = /^\/(auth|dashboard|admin|account|settings|live-classes|live-quizzes|login|join|forgot-password|reset-password)(\/|$)/;
 const LASTING = /^\/(assets|__l5e)\/|\.(png|webmanifest)$/;
 
 const OFFLINE_PAGE = `<!doctype html><html lang="en-GB"><meta charset="utf-8">

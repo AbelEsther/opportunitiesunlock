@@ -149,10 +149,10 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
-      <InstallBar />
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
-      <AccessibilityPanel />
+        <InstallBar />
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+        <AccessibilityPanel />
       </SessionProvider>
     </QueryClientProvider>
   );

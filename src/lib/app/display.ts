@@ -103,3 +103,11 @@ export function useDisplayFromAccount() {
 
 export const withExtraTime = (minutes: number, { extraTime }: Display) =>
   Math.ceil(minutes * (1 + extraTime / 100));
+
+const OPEN = "open-display-panel";
+/** Opens the display panel from somewhere else on the page, such as Settings. */
+export const openDisplayPanel = () => window.dispatchEvent(new Event(OPEN));
+export const onOpenDisplayPanel = (open: () => void) => {
+  window.addEventListener(OPEN, open);
+  return () => window.removeEventListener(OPEN, open);
+};

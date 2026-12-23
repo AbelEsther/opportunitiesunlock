@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { MentorApplication } from "@/components/account/MentorApplication";
+import { TeacherJoin } from "@/components/account/TeacherJoin";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAccount } from "@/lib/account/use-account";
@@ -31,6 +33,30 @@ function MentorPage() {
     >
       <Body />
     </StudyPage>
+  );
+}
+
+function Choose() {
+  const [teacher, setTeacher] = useState(false);
+  return (
+    <>
+      <div className="mb-10 max-w-2xl rounded-2xl bg-tint p-5">
+        <h2 className="text-xl font-bold">Has your school given you a teacher code?</h2>
+        <p className="mt-1">
+          {teacher
+            ? "Enter it below, and your school will approve you."
+            : "You do not need this application. Join your school instead."}
+        </p>
+        <button
+          type="button"
+          className={buttonClass("outline", "mt-4 bg-background")}
+          onClick={() => setTeacher(!teacher)}
+        >
+          {teacher ? "I have no code" : "I have a code"}
+        </button>
+      </div>
+      {teacher ? <TeacherJoin /> : <MentorApplication />}
+    </>
   );
 }
 
@@ -80,7 +106,20 @@ function Body() {
           </Link>
         </div>
       );
+    case "school":
+      return (
+        <p className="max-w-2xl text-lg">
+          You are logged in as a school. To apply as a mentor, log out and create an account with a
+          different email.
+        </p>
+      );
     case "new":
-      return <MentorApplication />;
+      return account.admin ? (
+        <p className="max-w-2xl text-lg">
+          You are logged in as an administrator. To apply as a mentor, use a different email.
+        </p>
+      ) : (
+        <Choose />
+      );
   }
 }

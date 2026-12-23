@@ -23,6 +23,13 @@ export type Account =
       mentor: Tables<"mentors">;
       suspended: boolean;
       admin: boolean;
+    }
+  | {
+      status: "school";
+      email: string;
+      school: Tables<"schools">;
+      suspended: boolean;
+      admin: boolean;
     };
 
 const KEY = "account";
@@ -36,19 +43,23 @@ export function useAccount(): Account {
     enabled: id !== undefined,
     networkMode: "always",
     retry: 1,
+    // The menu on every page needs this, so it is not asked for again each time.
+    staleTime: 60_000,
     queryFn: async () => {
-      const [profile, student, mentor, roles] = await Promise.all([
+      const [profile, student, mentor, school, roles] = await Promise.all([
         supabase.from("profiles").select("suspended").eq("user_id", id!).maybeSingle(),
         supabase.from("students").select("*").eq("user_id", id!).maybeSingle(),
         supabase.from("mentors").select("*").eq("user_id", id!).maybeSingle(),
+        supabase.from("schools").select("*").eq("owner_id", id!).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", id!),
       ]);
-      const error = profile.error ?? student.error ?? mentor.error ?? roles.error;
+      const error = profile.error ?? student.error ?? mentor.error ?? school.error ?? roles.error;
       if (error) throw error;
       return {
         suspended: profile.data?.suspended ?? false,
         student: student.data,
         mentor: mentor.data,
+        school: school.data,
         admin: roles.data?.some(({ role }) => role === "admin") ?? false,
       };
     },
@@ -58,10 +69,13 @@ export function useAccount(): Account {
   if (user === null) return { status: "signed-out" };
   if (query.isError) return { status: "unreachable", retry: () => void query.refetch() };
   if (!query.data) return { status: "loading" };
-  const { student, mentor, suspended, admin } = query.data;
+  const { student, mentor, school, suspended, admin } = query.data;
   const { email } = user;
+  // An administrator is only ever an administrator, even if an old record says more.
+  if (admin) return { status: "new", email, admin, suspended };
   if (student) return { status: "student", email, student, suspended, admin };
   if (mentor) return { status: "mentor", email, mentor, suspended, admin };
+  if (school) return { status: "school", email, school, suspended, admin };
   return { status: "new", email, admin, suspended };
 }
 

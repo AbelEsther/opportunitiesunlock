@@ -15,7 +15,7 @@ const title = `Join as a student | ${site.name}`;
 const description = "Create a free student account to use the Study Tutor.";
 
 export const Route = createFileRoute("/join")({
-  validateSearch: z.object({ as: z.literal("mentor").optional().catch(undefined) }),
+  validateSearch: z.object({ as: z.enum(["mentor", "school"]).optional().catch(undefined) }),
   head: () => ({
     meta: [
       { title },
@@ -33,8 +33,9 @@ const linkClass = "font-semibold text-primary underline underline-offset-4";
 
 function JoinPage() {
   const navigate = useNavigate();
-  const mentor = Route.useSearch().as === "mentor";
-  const next = mentor ? "/auth?as=mentor" : "/auth";
+  const kind = Route.useSearch().as ?? "student";
+  const mentor = kind === "mentor";
+  const loginSearch = kind === "student" ? {} : { as: kind };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [sent, setSent] = useState(false);
@@ -45,16 +46,17 @@ function JoinPage() {
     event.preventDefault();
     setError("");
     const parsed = credentialsSchema.safeParse({ email, password });
-    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check your email and password.");
+    if (!parsed.success)
+      return setError(parsed.error.issues[0]?.message ?? "Check your email and password.");
     setBusy(true);
     const { data, error: problem } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { emailRedirectTo: `${window.location.origin}${next}` },
+      options: { emailRedirectTo: `${window.location.origin}/auth?as=${kind}` },
     });
     setBusy(false);
     if (problem) return setError(friendly(problem));
-    if (data.session) return navigate({ to: mentor ? "/become-a-mentor" : "/dashboard" });
+    if (data.session) return navigate({ to: "/auth", search: { as: kind } });
     return setSent(true);
   };
 
@@ -69,7 +71,7 @@ function JoinPage() {
           <p>
             If it has not come in a few minutes, look in your spam folder. If you already have an
             account with this email,{" "}
-            <Link to="/login" search={mentor ? { as: "mentor" } : {}} className={linkClass}>
+            <Link to="/login" search={loginSearch} className={linkClass}>
               log in
             </Link>{" "}
             instead.
@@ -81,15 +83,20 @@ function JoinPage() {
 
   return (
     <AuthLayout
-      title={mentor ? site.mentorLabel : site.studentLabel}
+      title={
+        { student: site.studentLabel, mentor: site.mentorLabel, school: site.schoolLabel }[kind]
+      }
       intro={
-        mentor
-          ? "First, create an account. Then you can fill in your application."
-          : "Joining is free. Confirm your email, then tell us your subjects and goals."
+        {
+          student: "Joining is free. Confirm your email, then tell us your subjects and goals.",
+          mentor: "First, create an account. Then you can fill in your application.",
+          school:
+            "First, create an account with your school’s email. Then tell us about your school. You pay nothing until we have agreed a price with you.",
+        }[kind]
       }
     >
       <form method="post" className="grid max-w-md gap-6" onSubmit={(event) => void submit(event)}>
-        <GoogleButton mentor={mentor} />
+        <GoogleButton kind={kind} />
         <Field
           label="Email"
           type="email"
@@ -126,18 +133,18 @@ function JoinPage() {
           {busy ? "Creating your account…" : "Create my account"}
         </button>
         <p>
-          Have an account?{" "}
-          <Link to="/login" search={mentor ? { as: "mentor" } : {}} className={linkClass}>
+          Each email works for one type of account only. Have an account?{" "}
+          <Link to="/login" search={loginSearch} className={linkClass}>
             {site.loginLabel}
           </Link>
         </p>
         <p>
-          {mentor ? "Not a mentor? " : "Not a student? "}
+          Not a {kind}?{" "}
           <Link to="/account" className={linkClass}>
             See every type of account
           </Link>
         </p>
-        {mentor ? null : (
+        {kind !== "student" ? null : (
           <p>
             Not ready?{" "}
             <Link to="/get-started" className={linkClass}>

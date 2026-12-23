@@ -54,7 +54,7 @@ const types: {
       "Your students assigned to your own teachers",
     ],
     needs:
-      "Tell us about your school and how many students and teachers you have. We agree a price with you and set the account up.",
+      "Tell us about your school and who we should contact. We agree a price with you, then switch the account on.",
     create: "Create a school account",
   },
 ];
@@ -62,7 +62,7 @@ const types: {
 const createTo = {
   student: { to: "/join" },
   mentor: { to: "/join", search: { as: "mentor" } },
-  school: { to: "/for-schools" },
+  school: { to: "/join", search: { as: "school" } },
 } as const;
 
 /** What visitors see on the account page before they log in. */
@@ -117,7 +117,10 @@ export function AccountTypes() {
             Your answers and scores are saved on the phone or computer you use. They do not move to
             another device when you log in.
           </li>
-          <li>Each email address can have one type of account.</li>
+          <li>
+            Each email address can have one type of account. To have another type, use a different
+            email.
+          </li>
           <li>Never use your JAMB password here. We will not ask for it, or for your PIN.</li>
           <li>
             Read how we use your information in <Link to="/privacy">Privacy</Link>, and the rules in{" "}

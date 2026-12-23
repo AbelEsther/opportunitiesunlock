@@ -1,0 +1,65 @@
+import { useState, type FormEvent } from "react";
+
+import { Confirm } from "@/components/live/Confirm";
+import { buttonClass } from "@/components/site/buttons";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+import { useAccountAction, useMySchool } from "@/lib/account/school";
+
+import { Field, FormError } from "./fields";
+
+/** A student joins their school with a code, or leaves it. */
+export function StudentSchool({ student }: { student: Tables<"students"> }) {
+  const query = useMySchool(student.user_id);
+  const { busy, error, run } = useAccountAction();
+  const [code, setCode] = useState("");
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void run(() => supabase.rpc("join_school_as_student", { p_code: code }));
+  };
+  if (query.isPending || query.isError) return null;
+  return (
+    <section className="mb-8 rounded-2xl bg-tint p-5">
+      <h2 className="text-xl font-bold">Your school</h2>
+      {query.data ? (
+        <>
+          <p className="mb-4 mt-2">
+            You are linked with {query.data.name}. It can see your name, subjects, exam year and
+            teacher.
+          </p>
+          <Confirm
+            label="Leave this school"
+            title={`Leave ${query.data.name}?`}
+            text="Your school will no longer see you, and you will lose any teacher from the school. Your account stays open."
+            yes="Leave the school"
+            onYes={() => void run(() => supabase.rpc("leave_school"))}
+          />
+        </>
+      ) : (
+        <form className="mt-2 grid max-w-sm gap-4" onSubmit={submit}>
+          <p>
+            Has your school given you a student code? If you use it, your school can see your name,
+            subjects, exam year and teacher. If not, you can skip this.
+          </p>
+          <Field
+            label="Student code"
+            required
+            maxLength={30}
+            autoComplete="off"
+            autoCapitalize="characters"
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+          />
+          <button
+            type="submit"
+            disabled={busy}
+            className={buttonClass("outline", "justify-self-start bg-background")}
+          >
+            Join my school
+          </button>
+        </form>
+      )}
+      <FormError>{error}</FormError>
+    </section>
+  );
+}

@@ -21,6 +21,8 @@ const data: AdminData = {
   ],
   mentors: [],
   guardians: new Map(),
+  schools: [],
+  teachers: new Map(),
 };
 
 describe("impact report", () => {

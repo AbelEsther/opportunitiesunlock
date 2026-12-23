@@ -6,7 +6,27 @@ export function MentorStatus({ student }: { student: Tables<"students"> }) {
   const query = useQuery({
     queryKey: ["account", "my-mentor", student.user_id],
     enabled: canContactMentor(student.consent_status, false) && student.mentor_id !== null,
-    queryFn: async () => { const { data, error } = await supabase.rpc("get_my_mentor"); if (error) throw error; return data; },
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_my_mentor");
+      if (error) throw error;
+      return data;
+    },
   });
-  return <section className="mb-8 rounded-2xl bg-tint p-5"><h2 className="text-xl font-bold">Your mentor</h2><p className="mt-2">{student.consent_status === "pending" ? "Mentor contact is locked until an admin records your parent or guardian’s consent." : query.isError ? "We could not load your mentor. Try again later." : query.data?.[0] ? `${query.data[0].full_name} is your mentor.` : student.mentor_id && query.isPending ? "Loading your mentor…" : "No active mentor is linked yet. An admin will link you with an approved mentor."}</p><p className="mt-2 text-muted-foreground">Messages: Coming soon.</p></section>;
+  return (
+    <section className="mb-8 rounded-2xl bg-tint p-5">
+      <h2 className="text-xl font-bold">Your mentor</h2>
+      <p className="mt-2">
+        {student.consent_status === "pending"
+          ? "Mentor contact is locked until an admin records your parent or guardian’s consent."
+          : query.isError
+            ? "We could not load your mentor. Try again later."
+            : query.data?.[0]
+              ? `${query.data[0].full_name} is your mentor.`
+              : student.mentor_id && query.isPending
+                ? "Loading your mentor…"
+                : "No active mentor is linked yet. An admin will link you with an approved mentor."}
+      </p>
+      <p className="mt-2 text-muted-foreground">Messages: Coming soon.</p>
+    </section>
+  );
 }

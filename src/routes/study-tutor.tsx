@@ -115,7 +115,20 @@ function Tutor({ study }: { study: StudyState }) {
           </button>
         </Gate>
       );
+    case "school":
+      return (
+        <Gate title="The tutor is for students">
+          <p>You are logged in with a school account.</p>
+        </Gate>
+      );
     case "new":
+      if (account.admin) {
+        return (
+          <Gate title="The tutor is for students">
+            <p>You are logged in with an administrator account.</p>
+          </Gate>
+        );
+      }
       return (
         <Gate title="Finish your account">
           <p>Tell us your subjects and exam year, and then you can start.</p>

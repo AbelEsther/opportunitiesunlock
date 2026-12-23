@@ -7,6 +7,7 @@ import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import { AuthLayout } from "@/components/account/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { enterAs } from "@/lib/account/kind";
 import { friendly } from "@/lib/account/details";
 import { site } from "@/lib/site";
 
@@ -14,7 +15,9 @@ const title = `Log in | ${site.name}`;
 const description = `Log in to your ${site.name} account.`;
 
 export const Route = createFileRoute("/login")({
-  validateSearch: z.object({ as: z.enum(["mentor", "school"]).optional().catch(undefined) }),
+  validateSearch: z.object({
+    as: z.enum(["mentor", "school", "admin"]).optional().catch(undefined),
+  }),
   head: () => ({
     meta: [
       { title },
@@ -28,7 +31,7 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 
-const kinds = [
+const tabs = [
   { label: "Student", search: {} },
   { label: "Mentor", search: { as: "mentor" } },
   { label: "School", search: { as: "school" } },
@@ -39,6 +42,7 @@ const linkClass = "font-semibold text-primary underline underline-offset-4";
 function LoginPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
+  const kind = search.as ?? "student";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -49,39 +53,43 @@ function LoginPage() {
     setError("");
     setBusy(true);
     const result = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (result.error) {
+      setBusy(false);
+      return setError(friendly(result.error));
+    }
+    const entry = await enterAs(kind);
     setBusy(false);
-    if (result.error) return setError(friendly(result.error));
-    return navigate({ to: "/dashboard" });
+    if (entry.error !== undefined) return setError(entry.error);
+    return navigate({ to: entry.to });
   };
 
   return (
-    <AuthLayout title={site.loginLabel}>
-      <nav aria-label="Type of account" className="mb-8 flex flex-wrap gap-2">
-        {kinds.map((kind) => {
-          const current = ("as" in kind.search ? kind.search.as : undefined) === search.as;
+    <AuthLayout title={kind === "admin" ? "Administrator log in" : site.loginLabel}>
+      <nav
+        aria-label="Type of account"
+        hidden={kind === "admin"}
+        className="mb-8 flex flex-wrap gap-2 [&[hidden]]:hidden"
+      >
+        {tabs.map((tab) => {
+          const current = ("as" in tab.search ? tab.search.as : undefined) === search.as;
           return (
             <Link
-              key={kind.label}
+              key={tab.label}
               to="/login"
-              search={kind.search}
+              search={tab.search}
               aria-current={current ? "page" : undefined}
+              onClick={() => setError("")}
               className={`inline-flex min-h-11 items-center rounded-full border-2 px-5 font-semibold ${
                 current ? "border-deep bg-deep text-deep-foreground" : "hover:bg-secondary"
               }`}
             >
-              {kind.label}
+              {tab.label}
             </Link>
           );
         })}
       </nav>
-      {search.as === "school" ? <SchoolLogin /> : null}
-      <form
-        hidden={search.as === "school"}
-        method="post"
-        className={search.as === "school" ? undefined : "grid max-w-md gap-6"}
-        onSubmit={(event) => void submit(event)}
-      >
-        <GoogleButton mentor={search.as === "mentor"} />
+      <form method="post" className="grid max-w-md gap-6" onSubmit={(event) => void submit(event)}>
+        <GoogleButton kind={kind} />
         <Field
           label="Email"
           type="email"
@@ -107,33 +115,33 @@ function LoginPage() {
             I forgot my password
           </Link>
         </p>
-        <p>
-          New here?{" "}
-          <Link
-            to="/join"
-            search={search.as === "mentor" ? { as: "mentor" } : {}}
-            className={linkClass}
-          >
-            {search.as === "mentor" ? "Create a mentor account" : "Create a student account"}
-          </Link>
-        </p>
+        {kind === "admin" ? (
+          <p>
+            <Link to="/login" className={linkClass}>
+              Student, mentor or school log in
+            </Link>
+          </p>
+        ) : (
+          <>
+            <p>
+              New here?{" "}
+              <Link
+                to="/join"
+                search={kind === "student" ? {} : { as: kind }}
+                className={linkClass}
+              >
+                Create a {kind} account
+              </Link>
+            </p>
+            <p className="text-muted-foreground">
+              Each email works for one type of account only.{" "}
+              <Link to="/login" search={{ as: "admin" }} className={linkClass}>
+                Administrator log in
+              </Link>
+            </p>
+          </>
+        )}
       </form>
     </AuthLayout>
-  );
-}
-
-/** Remove this, and show the form instead, once the database has school accounts. */
-function SchoolLogin() {
-  return (
-    <div className="max-w-xl text-lg">
-      <p>
-        School log in is not open yet. We are setting up school accounts now, and we will tell your
-        school when it can log in.
-      </p>
-      <p className="mt-3">Are you a teacher who mentors students? Choose Mentor above.</p>
-      <Link to="/for-schools" className={buttonClass("cta", "mt-6")}>
-        {site.schoolLabel}
-      </Link>
-    </div>
   );
 }

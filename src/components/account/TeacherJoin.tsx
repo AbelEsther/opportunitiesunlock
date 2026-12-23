@@ -1,0 +1,59 @@
+import { useState, type FormEvent } from "react";
+
+import { Tick } from "@/components/live/parts";
+import { buttonClass } from "@/components/site/buttons";
+import { supabase } from "@/integrations/supabase/client";
+import { useAccountAction } from "@/lib/account/school";
+
+import { Field, FormError } from "./fields";
+import { SubjectChoices } from "./SubjectChoices";
+
+/** For a teacher whose school has an account. The school approves them, not us. */
+export function TeacherJoin() {
+  const { busy, error, run } = useAccountAction();
+  const [subjects, setSubjects] = useState<string[]>([]);
+  const [problem, setProblem] = useState("");
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (subjects.length === 0 || subjects.length > 10) {
+      return setProblem("Choose between 1 and 10 subjects.");
+    }
+    setProblem("");
+    const form = new FormData(event.currentTarget);
+    return void run(() =>
+      supabase.rpc("join_school_as_teacher", {
+        p_code: String(form.get("code")),
+        p_full_name: String(form.get("name")),
+        p_subjects: subjects,
+        p_is_adult: form.has("adult"),
+      }),
+    );
+  };
+  return (
+    <form className="grid max-w-2xl gap-7" onSubmit={submit}>
+      <Field name="code" label="Teacher code" required maxLength={30} autoComplete="off" />
+      <Field
+        name="name"
+        label="Full name"
+        required
+        minLength={2}
+        maxLength={100}
+        autoComplete="name"
+      />
+      <SubjectChoices chosen={subjects} onChange={setSubjects} />
+      <Tick
+        name="adult"
+        required
+        label="I am 18 or over, and I will follow the mentor rules in the Terms."
+      />
+      <FormError>{problem || error}</FormError>
+      <button
+        type="submit"
+        disabled={busy}
+        className={buttonClass("cta", "justify-self-start disabled:opacity-60")}
+      >
+        {busy ? "Joining…" : "Join my school"}
+      </button>
+    </form>
+  );
+}

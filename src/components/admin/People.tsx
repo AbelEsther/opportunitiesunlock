@@ -23,7 +23,7 @@ const day = (date: string) => format(parseISO(date), "d MMM yyyy");
 const small = "min-h-11 px-5";
 const linkClass = "break-all font-semibold text-primary underline underline-offset-4";
 
-function useAction() {
+export function useAction() {
   const refresh = useRefreshAdmin();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,7 +38,7 @@ function useAction() {
   return { busy, error, run };
 }
 
-function Confirm({
+export function Confirm({
   label,
   title,
   children,
@@ -108,13 +108,29 @@ export function People({ data }: { data: AdminData }) {
   const wanted = search.trim().toLowerCase();
   const found = <T extends { full_name: string; email: string }>(row: T) =>
     `${row.full_name} ${row.email}`.toLowerCase().includes(wanted);
-  const pending = data.mentors.filter((row) => row.status === "pending");
+  const pending = data.mentors.filter(
+    (row) => row.status === "pending" && !data.teachers.has(row.user_id),
+  );
   const waiting = data.students.filter((row) => row.consent_status === "pending");
   const approved = data.mentors.filter((row) => row.status === "approved" && !row.suspended);
 
   return (
     <div className="grid gap-14">
-      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">{data.counts ? [["Total students", data.counts.total_students], ["Total mentors", data.counts.total_mentors], ["Pending mentors", data.counts.pending_mentors], ["Consent waiting", data.counts.consent_waiting]].map(([label, value]) => <div key={label} className="rounded-2xl bg-tint p-5"><dt className="font-semibold">{label}</dt><dd className="mt-2 font-display text-3xl font-bold">{value}</dd></div>) : null}</dl>
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {data.counts
+          ? [
+              ["Total students", data.counts.total_students],
+              ["Total mentors", data.counts.total_mentors],
+              ["Pending mentors", pending.length],
+              ["Consent waiting", data.counts.consent_waiting],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-2xl bg-tint p-5">
+                <dt className="font-semibold">{label}</dt>
+                <dd className="mt-2 font-display text-3xl font-bold">{value}</dd>
+              </div>
+            ))
+          : null}
+      </dl>
       <Section title="Mentor applications" empty="No applications are waiting.">
         {pending.map((mentor) => (
           <MentorReview key={mentor.user_id} mentor={mentor} />
@@ -141,12 +157,26 @@ export function People({ data }: { data: AdminData }) {
       </label>
       <Section title="Students" empty="No students found.">
         {data.students.filter(found).map((student) => (
-          <StudentRow key={student.user_id} student={student} mentors={approved} />
+          <StudentRow
+            key={student.user_id}
+            student={student}
+            mentors={approved.filter((mentor) => {
+              const teacher = data.teachers.get(mentor.user_id);
+              // Someone already linked stays in the list, so the menu shows them.
+              return (
+                mentor.user_id === student.mentor_id ||
+                !teacher ||
+                (teacher.status === "approved" && teacher.school_id === student.school_id)
+              );
+            })}
+          />
         ))}
       </Section>
       <Section title="Mentors" empty="No mentors found.">
         {data.mentors
-          .filter((row) => row.status !== "pending" && found(row))
+          .filter(
+            (row) => (row.status !== "pending" || data.teachers.has(row.user_id)) && found(row),
+          )
           .map((mentor) => (
             <li
               key={mentor.user_id}
@@ -160,7 +190,12 @@ export function People({ data }: { data: AdminData }) {
                     ? "Paused"
                     : mentor.status === "approved"
                       ? "Approved"
-                      : "Declined"}
+                      : mentor.status === "pending"
+                        ? "Waiting for their school"
+                        : "Declined"}
+                  {data.teachers.has(mentor.user_id)
+                    ? `, teacher at ${data.schools.find(({ id }) => id === data.teachers.get(mentor.user_id)?.school_id)?.name}`
+                    : ""}
                   {mentor.reviewed_at ? ` on ${day(mentor.reviewed_at)}` : ""}.
                 </p>
               </div>

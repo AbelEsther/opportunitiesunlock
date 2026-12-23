@@ -1,0 +1,242 @@
+import { Copy } from "lucide-react";
+import { useState } from "react";
+
+import { Confirm } from "@/components/live/Confirm";
+import { buttonClass } from "@/components/site/buttons";
+import { Loading } from "@/components/study/StudyPage";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+import { useAccountAction, useSchoolPeople } from "@/lib/account/school";
+import { site } from "@/lib/site";
+
+import { FormError } from "./fields";
+
+export function SchoolHome({ school }: { school: Tables<"schools"> }) {
+  if (school.status !== "active") {
+    return (
+      <div className="max-w-2xl text-lg">
+        <h2 className="text-2xl font-bold">
+          {school.status === "pending"
+            ? "We have your school’s details"
+            : "Your school account is paused"}
+        </h2>
+        <p className="mt-3">
+          {school.status === "pending"
+            ? `We will contact ${school.contact_name} on ${school.phone} to agree a price. Then we will switch the account on, and your codes for teachers and students will appear here.`
+            : "You and your teachers cannot see your students right now. Contact us to open it again."}
+        </p>
+        <p className="mt-3">
+          Questions? Email{" "}
+          <a
+            href={`mailto:${site.contactEmail}`}
+            className="break-words font-semibold text-primary underline underline-offset-4"
+          >
+            {site.contactEmail}
+          </a>
+          .
+        </p>
+      </div>
+    );
+  }
+  return <Active school={school} />;
+}
+
+function Active({ school }: { school: Tables<"schools"> }) {
+  const query = useSchoolPeople(school.id);
+  const { busy, error, run } = useAccountAction();
+  if (query.isError) {
+    return (
+      <div>
+        <p className="text-lg">We could not load your school. Check your connection.</p>
+        <button
+          type="button"
+          className={buttonClass("cta", "mt-6")}
+          onClick={() => void query.refetch()}
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (!query.data) return <Loading />;
+  const teachers = query.data.teachers.filter(({ status }) => status !== "removed");
+  const approved = teachers.filter(({ status }) => status === "approved");
+  const { students } = query.data;
+  const review = (p_mentor_id: string, p_decision: "approved" | "removed") => () =>
+    void run(() => supabase.rpc("school_review_teacher", { p_mentor_id, p_decision }));
+
+  return (
+    <div className="grid gap-14">
+      <section aria-labelledby="codes">
+        <h2 id="codes" className="text-3xl font-bold">
+          Your codes
+        </h2>
+        <p className="mt-2 max-w-2xl text-lg">
+          Teachers and students create their own accounts with their own emails, then enter a code.
+          Share each code only with the right people.
+        </p>
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          <Code
+            title="Teacher code"
+            code={school.teacher_code}
+            help="Teachers choose “Apply to be a mentor”, then “I have a code”. You approve each one below."
+            kind="teacher"
+          />
+          <Code
+            title="Student code"
+            code={school.student_code}
+            help="Students log in, open Student dashboard from the Account menu, and enter it under “Your school”."
+            kind="student"
+          />
+        </div>
+      </section>
+
+      <FormError>{error}</FormError>
+
+      <section aria-labelledby="teachers">
+        <h2 id="teachers" className="text-3xl font-bold">
+          Teachers ({teachers.length} of {school.teacher_limit})
+        </h2>
+        {teachers.length ? (
+          <ul className="mt-4 max-w-4xl divide-y border-y">
+            {teachers.map((teacher) => (
+              <li
+                key={teacher.mentor_id}
+                className="flex flex-wrap items-center justify-between gap-4 py-4"
+              >
+                <div className="min-w-0 flex-1 basis-60">
+                  <p className="break-words text-lg font-semibold">{teacher.full_name}</p>
+                  <p className="text-muted-foreground">
+                    {teacher.status === "pending" ? "Waiting for you to approve them. " : ""}
+                    {teacher.subjects.join(", ")}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  {teacher.status === "pending" ? (
+                    <Confirm
+                      cta
+                      label="Approve"
+                      title={`Approve ${teacher.full_name}?`}
+                      text="They will be able to see the students you give them. Approve only people who work at your school."
+                      yes="Approve"
+                      onYes={review(teacher.mentor_id, "approved")}
+                    />
+                  ) : null}
+                  <Confirm
+                    label="Remove"
+                    title={`Remove ${teacher.full_name}?`}
+                    text="They will lose access to your students straight away, and those students will have no teacher until you choose another."
+                    yes="Remove"
+                    onYes={review(teacher.mentor_id, "removed")}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-lg">No teachers yet. Share your teacher code with them.</p>
+        )}
+      </section>
+
+      <section aria-labelledby="students">
+        <h2 id="students" className="text-3xl font-bold">
+          Students ({students.length} of {school.student_limit})
+        </h2>
+        {students.length ? (
+          <ul className="mt-4 max-w-4xl divide-y border-y">
+            {students.map((student) => {
+              const outside =
+                student.teacher_id !== null &&
+                !teachers.some(({ mentor_id }) => mentor_id === student.teacher_id);
+              return (
+                <li
+                  key={student.student_id}
+                  className="flex flex-wrap items-center justify-between gap-4 py-4"
+                >
+                  <div className="min-w-0 flex-1 basis-60">
+                    <p className="break-words text-lg font-semibold">{student.full_name}</p>
+                    <p className="text-muted-foreground">
+                      {student.subjects.join(", ")}. Exam year {student.exam_year}.
+                      {student.consent_status === "pending"
+                        ? " Waiting for a parent or guardian’s consent."
+                        : ""}
+                      {outside ? " Has a mentor from outside your school." : ""}
+                    </p>
+                  </div>
+                  <select
+                    aria-label={`Teacher for ${student.full_name}`}
+                    className="min-h-11 max-w-full rounded-full border-2 border-input bg-background px-3 font-medium disabled:opacity-60"
+                    disabled={busy || outside || student.consent_status === "pending"}
+                    value={outside ? "" : (student.teacher_id ?? "")}
+                    onChange={(event) => {
+                      const teacher = event.target.value;
+                      void run(() =>
+                        supabase.rpc("school_assign_student", {
+                          p_student_id: student.student_id,
+                          ...(teacher ? { p_mentor_id: teacher } : {}),
+                        }),
+                      );
+                    }}
+                  >
+                    <option value="">No teacher</option>
+                    {approved.map((teacher) => (
+                      <option key={teacher.mentor_id} value={teacher.mentor_id}>
+                        {teacher.full_name}
+                      </option>
+                    ))}
+                  </select>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mt-3 text-lg">No students yet. Share your student code with them.</p>
+        )}
+      </section>
+      <p className="max-w-2xl text-muted-foreground">
+        Your students’ scores are not shown here yet.
+      </p>
+    </div>
+  );
+}
+
+function Code({
+  title,
+  code,
+  help,
+  kind,
+}: {
+  title: string;
+  code: string;
+  help: string;
+  kind: "teacher" | "student";
+}) {
+  const { error, run } = useAccountAction();
+  const [copied, setCopied] = useState("");
+  const copy = () =>
+    void navigator.clipboard.writeText(code).then(
+      () => setCopied(code),
+      () => setCopied(""),
+    );
+  return (
+    <div className="rounded-2xl bg-tint p-5">
+      <h3 className="text-xl font-bold">{title}</h3>
+      <p className="mt-2 break-all font-mono text-2xl font-bold tracking-wide">{code}</p>
+      <p className="mt-2">{help}</p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button type="button" className={buttonClass("outline", "bg-background")} onClick={copy}>
+          <Copy className="size-5" aria-hidden="true" />
+          {copied === code ? "Copied" : "Copy"}
+        </button>
+        <Confirm
+          label="Replace this code"
+          title={`Replace the ${kind} code?`}
+          text="The old code stops working straight away. People who have joined already are not affected."
+          yes="Replace it"
+          onYes={() => void run(() => supabase.rpc("school_new_code", { p_kind: kind }))}
+        />
+      </div>
+      <FormError>{error}</FormError>
+    </div>
+  );
+}

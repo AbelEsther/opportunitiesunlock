@@ -9,7 +9,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { changeDisplay, useDisplay, useDisplayFromAccount } from "@/lib/app/display";
+import {
+  changeDisplay,
+  onOpenDisplayPanel,
+  useDisplay,
+  useDisplayFromAccount,
+} from "@/lib/app/display";
 
 import { buttonClass } from "./buttons";
 
@@ -107,6 +112,7 @@ export function AccessibilityPanel() {
   const display = useDisplay();
   const reader = useReader();
   const [open, setOpen] = useState(false);
+  useEffect(() => onOpenDisplayPanel(() => setOpen(true)), []);
   const [canRead, setCanRead] = useState(false);
   useDisplayFromAccount();
   useEffect(() => setCanRead("speechSynthesis" in window), []);

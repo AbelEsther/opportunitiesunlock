@@ -1,7 +1,7 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import { CircleUser } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
+import { AccountMenu } from "@/components/site/AccountMenu";
 import { DropMenu } from "@/components/site/DropMenu";
 import { Wordmark } from "@/components/site/Logo";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -68,14 +68,15 @@ export function StudyPage({
           >
             <Wordmark />
           </Link>
-          <Link
-            to="/account"
-            className={cn(linkClass, "gap-2 lg:order-last")}
-            activeProps={activeProps}
-          >
-            <CircleUser className="size-5" aria-hidden="true" />
-            Account
-          </Link>
+          <div className="lg:order-last">
+            <AccountMenu
+              className={cn(
+                linkClass,
+                ["/account", "/dashboard", "/settings", "/admin"].includes(path) &&
+                  activeProps.className,
+              )}
+            />
+          </div>
           <nav
             aria-label="Study"
             className="-mx-2 grid w-full grid-cols-[repeat(auto-fit,minmax(6.75rem,1fr))] py-1 sm:flex sm:justify-start lg:ml-auto lg:w-auto"

@@ -75,5 +75,8 @@ use the editor.
 - `/quizzes/quick` and the end-of-week quiz need no account. Keep them working without the database.
 
 ## Account architecture
+- One email has one type of account (student, mentor, school or admin), as the owner asked. The database rule is
+  `docs/database/one-account-type-per-email.sql`. Every login goes through `enterAs` in `src/lib/account/kind.ts`,
+  which logs people out if they chose the wrong type. That is guidance only: access always follows the database role.
 - App sessions are owned by `src/lib/account/session.tsx`; it owns account lifecycle changes and clears private queries on sign-out. Why: session and cache state must agree across pages.
 - Private dashboards and admin routes live under `_authenticated`; Cloud RLS and checked database functions enforce permissions independently. Why: URL guards alone cannot protect private records.

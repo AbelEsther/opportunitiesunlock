@@ -55,6 +55,10 @@ function PrivacyPage() {
           <strong>Mentors:</strong> name, email address, subjects, a short bio, experience and
           reasons for applying.
         </li>
+        <li>
+          <strong>Schools:</strong> the school’s name, town and state, and the name, role, phone
+          number and email address of the person who set up the account.
+        </li>
       </ul>
       <p>
         We use this to run your account, match students with mentors and keep students safe. We will
@@ -116,6 +120,11 @@ function PrivacyPage() {
         <li>
           A mentor will see only the students linked to them, and never a parent or guardian’s
           contact details, your files or your conversations with the tutor.
+        </li>
+        <li>
+          If you join with your school’s code, your school can see your name, subjects, exam year,
+          teacher and whether we have any consent you need. It cannot see your parent or guardian’s
+          contact details. You can leave the school from your dashboard.
         </li>
         <li>Our administrators can see what they need to run the programme and keep it safe.</li>
       </ul>

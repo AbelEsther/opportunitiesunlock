@@ -5,11 +5,32 @@ import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
 import { useLive } from "@/lib/live/api";
+import { useMySchool } from "@/lib/account/school";
 import type { MenteeProgress } from "@/lib/live/types";
 import { percent } from "@/lib/study/session";
 import type { Tables } from "@/integrations/supabase/types";
 
 export function MentorHome({ mentor }: { mentor: Tables<"mentors"> }) {
+  const query = useMySchool(mentor.user_id);
+  if (query.isPending) return <Loading />;
+  const school = query.data;
+  if (school?.teacher_status) {
+    const text =
+      mentor.status === "declined" || school.teacher_status === "removed"
+        ? `You are no longer a teacher for ${school.name} here. Ask the school if you think this is a mistake.`
+        : school.school_status !== "active"
+          ? `${school.name}’s account is paused, so you cannot see your students right now.`
+          : school.teacher_status === "pending"
+            ? `${school.name} has not approved you yet. Ask them to log in and approve you. You cannot see any students until then.`
+            : null;
+    if (text) return <p className="max-w-2xl text-lg">{text}</p>;
+    return (
+      <>
+        <p className="mb-6 text-lg font-semibold">You are a teacher at {school.name}.</p>
+        <Students id={mentor.user_id} />
+      </>
+    );
+  }
   if (mentor.status === "pending") {
     return (
       <div className="max-w-2xl text-lg">
@@ -68,7 +89,9 @@ function Students({ id }: { id: string }) {
       </div>
       <h2 className="text-2xl font-bold">Your students</h2>
       {query.data.length === 0 ? (
-        <p className="mt-3 text-lg">You are approved. We will link you with a student soon.</p>
+        <p className="mt-3 text-lg">
+          You are approved. You will see your students here once they are linked with you.
+        </p>
       ) : (
         <ul className="mt-4 max-w-3xl divide-y border-y">
           {query.data.map((student) => (

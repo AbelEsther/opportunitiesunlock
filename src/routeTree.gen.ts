@@ -30,12 +30,14 @@ import { Route as MyNotesRouteImport } from './routes/my-notes'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReadinessTestRouteImport } from './routes/readiness-test'
 import { Route as ReadingTextRouteImport } from './routes/reading-text'
+import { Route as RegisterSchoolRouteImport } from './routes/register-school'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as StudyPlanRouteImport } from './routes/study-plan'
 import { Route as StudyTutorRouteImport } from './routes/study-tutor'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as LiveClassesIndexRouteImport } from './routes/live-classes.index'
 import { Route as LiveClassesIdRouteImport } from './routes/live-classes.$id'
 import { Route as LiveClassesHostRouteImport } from './routes/live-classes.host'
@@ -152,6 +154,11 @@ const ReadingTextRoute = ReadingTextRouteImport.update({
   path: '/reading-text',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegisterSchoolRoute = RegisterSchoolRouteImport.update({
+  id: '/register-school',
+  path: '/register-school',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -180,6 +187,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const LiveClassesIndexRoute = LiveClassesIndexRouteImport.update({
@@ -259,12 +271,14 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/readiness-test': typeof ReadinessTestRoute
   '/reading-text': typeof ReadingTextRoute
+  '/register-school': typeof RegisterSchoolRoute
   '/reset-password': typeof ResetPasswordRoute
   '/study-plan': typeof StudyPlanRoute
   '/study-tutor': typeof StudyTutorRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/live-classes/$id': typeof LiveClassesIdRoute
   '/live-classes/host': typeof LiveClassesHostRoute
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
@@ -298,12 +312,14 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/readiness-test': typeof ReadinessTestRoute
   '/reading-text': typeof ReadingTextRoute
+  '/register-school': typeof RegisterSchoolRoute
   '/reset-password': typeof ResetPasswordRoute
   '/study-plan': typeof StudyPlanRoute
   '/study-tutor': typeof StudyTutorRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/live-classes/$id': typeof LiveClassesIdRoute
   '/live-classes/host': typeof LiveClassesHostRoute
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
@@ -339,12 +355,14 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/readiness-test': typeof ReadinessTestRoute
   '/reading-text': typeof ReadingTextRoute
+  '/register-school': typeof RegisterSchoolRoute
   '/reset-password': typeof ResetPasswordRoute
   '/study-plan': typeof StudyPlanRoute
   '/study-tutor': typeof StudyTutorRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/live-classes/$id': typeof LiveClassesIdRoute
   '/live-classes/host': typeof LiveClassesHostRoute
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
@@ -380,12 +398,14 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/readiness-test'
     | '/reading-text'
+    | '/register-school'
     | '/reset-password'
     | '/study-plan'
     | '/study-tutor'
     | '/terms'
     | '/admin'
     | '/dashboard'
+    | '/settings'
     | '/live-classes/$id'
     | '/live-classes/host'
     | '/live-quizzes/$id'
@@ -419,12 +439,14 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/readiness-test'
     | '/reading-text'
+    | '/register-school'
     | '/reset-password'
     | '/study-plan'
     | '/study-tutor'
     | '/terms'
     | '/admin'
     | '/dashboard'
+    | '/settings'
     | '/live-classes/$id'
     | '/live-classes/host'
     | '/live-quizzes/$id'
@@ -459,12 +481,14 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/readiness-test'
     | '/reading-text'
+    | '/register-school'
     | '/reset-password'
     | '/study-plan'
     | '/study-tutor'
     | '/terms'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
+    | '/_authenticated/settings'
     | '/live-classes/$id'
     | '/live-classes/host'
     | '/live-quizzes/$id'
@@ -500,6 +524,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ReadinessTestRoute: typeof ReadinessTestRoute
   ReadingTextRoute: typeof ReadingTextRoute
+  RegisterSchoolRoute: typeof RegisterSchoolRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   StudyPlanRoute: typeof StudyPlanRoute
   StudyTutorRoute: typeof StudyTutorRoute
@@ -666,6 +691,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReadingTextRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/register-school': {
+      id: '/register-school'
+      path: '/register-school'
+      fullPath: '/register-school'
+      preLoaderRoute: typeof RegisterSchoolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -706,6 +738,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/live-classes/': {
@@ -791,11 +830,13 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -823,6 +864,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ReadinessTestRoute: ReadinessTestRoute,
   ReadingTextRoute: ReadingTextRoute,
+  RegisterSchoolRoute: RegisterSchoolRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   StudyPlanRoute: StudyPlanRoute,
   StudyTutorRoute: StudyTutorRoute,

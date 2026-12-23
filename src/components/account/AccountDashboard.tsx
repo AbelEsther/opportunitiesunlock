@@ -1,17 +1,18 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 
 import { AccountTypes } from "@/components/account/AccountTypes";
 import { MentorHome } from "@/components/account/MentorHome";
+import { SchoolHome } from "@/components/account/SchoolHome";
 import { StudentDetails } from "@/components/account/StudentDetails";
 import { LiveNotices } from "@/components/live/parts";
+import { StudentSchool } from "@/components/account/StudentSchool";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
-import { supabase } from "@/integrations/supabase/client";
 import { useAccount, type Account } from "@/lib/account/use-account";
+import { useLogOut } from "@/lib/account/use-log-out";
 import { site } from "@/lib/site";
 import { MentorStatus } from "./MentorStatus";
-import { useQueryClient } from "@tanstack/react-query";
-import { setLesson, useStudy } from "@/lib/study/store";
+import { useStudy } from "@/lib/study/store";
 
 export function AccountDashboard() {
   const account = useAccount();
@@ -20,9 +21,13 @@ export function AccountDashboard() {
       ? `Hello, ${account.student.preferred_name}`
       : account.status === "mentor"
         ? `Hello, ${account.mentor.full_name}`
-        : account.status === "new"
-          ? "Finish your account"
-          : "Your account";
+        : account.status === "school"
+          ? account.school.name
+          : account.status === "new"
+            ? account.admin
+              ? "Administrator"
+              : "Finish your account"
+            : "Your account";
   return (
     <StudyPage
       title={title}
@@ -61,8 +66,19 @@ function Body({ account }: { account: Account }) {
         </div>
       );
     case "new":
-      if (account.suspended) return <p className="text-lg">Your account is paused. Contact us if you think this is a mistake.</p>;
-      if (account.admin) return <p className="text-lg">Welcome. Open the admin pages above to review applications, record consent and link students with mentors.</p>;
+      if (account.suspended)
+        return (
+          <p className="text-lg">
+            Your account is paused. Contact us if you think this is a mistake.
+          </p>
+        );
+      if (account.admin)
+        return (
+          <p className="text-lg">
+            Welcome. Open the admin pages above to review applications, record consent and link
+            students with mentors.
+          </p>
+        );
       return study ? (
         <>
           <p className="mb-8 max-w-xl text-lg">
@@ -73,12 +89,12 @@ function Body({ account }: { account: Account }) {
             >
               Go to the mentor application
             </Link>
-            . Asking for your school?{" "}
+            . Joining for your school?{" "}
             <Link
-              to="/for-schools"
+              to="/register-school"
               className="font-semibold text-primary underline underline-offset-4"
             >
-              Go to {site.schoolsLabel}
+              Go to school accounts
             </Link>
             .
           </p>
@@ -86,6 +102,14 @@ function Body({ account }: { account: Account }) {
         </>
       ) : (
         <Loading />
+      );
+    case "school":
+      return account.suspended ? (
+        <p className="text-lg">
+          Your account is paused. Contact us if you think this is a mistake.
+        </p>
+      ) : (
+        <SchoolHome school={account.school} />
       );
     case "mentor":
       return account.suspended ? (
@@ -96,7 +120,12 @@ function Body({ account }: { account: Account }) {
         <MentorHome mentor={account.mentor} />
       );
     case "student": {
-      if (account.suspended) return <p className="text-lg">Your account is paused. Contact us if you think this is a mistake.</p>;
+      if (account.suspended)
+        return (
+          <p className="text-lg">
+            Your account is paused. Contact us if you think this is a mistake.
+          </p>
+        );
       const { student } = account;
       const rows = [
         ["Name", student.full_name],
@@ -114,6 +143,7 @@ function Body({ account }: { account: Account }) {
             </p>
           ) : null}
           <MentorStatus student={student} />
+          <StudentSchool student={student} />
           <dl className="divide-y border-y text-lg">
             {rows.map(([label, value]) => (
               <div key={label} className="grid gap-1 py-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
@@ -122,7 +152,18 @@ function Body({ account }: { account: Account }) {
               </div>
             ))}
           </dl>
-          <section className="mt-10 grid gap-4 sm:grid-cols-2">{["Study Plan", "Planning", "Practice", "My Progress"].map(label => <div key={label} className="rounded-2xl border bg-tint p-5"><h2 className="text-xl font-bold">{label}</h2><p className="mt-2 text-muted-foreground">{label === "Practice" || label === "Study Plan" ? "Available on this device. Account progress syncing is coming soon." : "Coming soon. Your saved account activity will appear here."}</p></div>)}</section>
+          <section className="mt-10 grid gap-4 sm:grid-cols-2">
+            {["Study Plan", "Planning", "Practice", "My Progress"].map((label) => (
+              <div key={label} className="rounded-2xl border bg-tint p-5">
+                <h2 className="text-xl font-bold">{label}</h2>
+                <p className="mt-2 text-muted-foreground">
+                  {label === "Practice" || label === "Study Plan"
+                    ? "Available on this device. Account progress syncing is coming soon."
+                    : "Coming soon. Your saved account activity will appear here."}
+                </p>
+              </div>
+            ))}
+          </section>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/study-plan" className={buttonClass("cta")}>
               Open my study plan
@@ -141,19 +182,14 @@ function Body({ account }: { account: Account }) {
 }
 
 function LogOut({ email }: { email: string }) {
-  const queries = useQueryClient();
-  const navigate = useNavigate();
+  const logOut = useLogOut();
   return (
     <div className="mt-12 border-t pt-6">
       <p className="break-words text-muted-foreground">Logged in as {email}</p>
       <button
         type="button"
         className={buttonClass("outline", "mt-3")}
-        onClick={() => {
-          // The open lesson may hold the student's own notes, so it does not stay behind.
-          setLesson(null);
-          void (async () => { await queries.cancelQueries(); queries.clear(); await supabase.auth.signOut({ scope: "local" }); await navigate({ to: "/login", replace: true }); })();
-        }}
+        onClick={() => void logOut()}
       >
         {site.logoutLabel}
       </button>

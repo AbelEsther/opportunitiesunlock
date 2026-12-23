@@ -45,7 +45,11 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check your details.");
     setBusy(true);
     const { p_guardian_name, p_guardian_email, ...details } = parsed.data;
-    const result = await supabase.rpc("register_student", { ...details, ...(p_guardian_name !== undefined ? { p_guardian_name } : {}), ...(p_guardian_email !== undefined ? { p_guardian_email } : {}) });
+    const result = await supabase.rpc("register_student", {
+      ...details,
+      ...(p_guardian_name !== undefined ? { p_guardian_name } : {}),
+      ...(p_guardian_email !== undefined ? { p_guardian_email } : {}),
+    });
     setBusy(false);
     if (result.error) return setError(friendly(result.error));
     return refresh();

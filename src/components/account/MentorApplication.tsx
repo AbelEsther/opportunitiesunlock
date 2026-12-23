@@ -1,9 +1,8 @@
 import { useId, useState, type FormEvent } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
-import { Choice } from "@/components/study/Choice";
 import { supabase } from "@/integrations/supabase/client";
-import { friendly, jambSubjects } from "@/lib/account/details";
+import { friendly } from "@/lib/account/details";
 import {
   countWords,
   mentorSchema,
@@ -11,10 +10,10 @@ import {
   MENTOR_WORDS,
 } from "@/lib/account/validation";
 import { useRefreshAccount } from "@/lib/account/use-account";
-import { ENGLISH } from "@/lib/study/subjects";
 import { cn } from "@/lib/utils";
 
 import { Field, FormError } from "./fields";
+import { SubjectChoices } from "./SubjectChoices";
 
 function TextArea({
   label,
@@ -99,28 +98,7 @@ export function MentorApplication() {
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
-      <fieldset>
-        <legend className="font-semibold">Subjects you can help with</legend>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {[ENGLISH, ...jambSubjects].map((subject) => (
-            <Choice
-              key={subject}
-              type="checkbox"
-              name="mentor-subject"
-              checked={subjects.includes(subject)}
-              onChange={() =>
-                setSubjects(
-                  subjects.includes(subject)
-                    ? subjects.filter((other) => other !== subject)
-                    : [...subjects, subject],
-                )
-              }
-            >
-              {subject}
-            </Choice>
-          ))}
-        </div>
-      </fieldset>
+      <SubjectChoices chosen={subjects} onChange={setSubjects} />
       <TextArea
         label="Introduce yourself"
         hint="An introduction for students. Leave out your phone number and email."

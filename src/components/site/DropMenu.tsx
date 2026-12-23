@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import type { MenuLinks } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -8,11 +8,14 @@ import { cn } from "@/lib/utils";
 /** A menu button that opens a short list of pages. */
 export function DropMenu({
   label,
-  links,
+  links = [],
+  children,
   className,
 }: {
-  label: string;
-  links: MenuLinks;
+  label: ReactNode;
+  links?: MenuLinks | readonly [];
+  /** Other rows for the list. They call the function to close it. */
+  children?: (close: () => void) => ReactNode;
   className: string;
 }) {
   const id = useId();
@@ -80,6 +83,7 @@ export function DropMenu({
               </Link>
             </li>
           ))}
+          {children?.(() => setOpen(false))}
         </ul>
       ) : null}
     </div>
