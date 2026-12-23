@@ -5,7 +5,7 @@ import { QuickQuizForm } from "@/components/live/QuickQuizForm";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { site } from "@/lib/site";
-import { currentWeek } from "@/lib/study/plan";
+import { currentWeek, sessionsLeft } from "@/lib/study/plan";
 import { useStudy, type StudyState } from "@/lib/study/store";
 
 const title = `Quizzes | ${site.name}`;
@@ -54,6 +54,9 @@ function Quizzes() {
 function Weekly({ study }: { study: StudyState }) {
   const { plan } = study;
   const week = plan ? currentWeek(plan, new Date()) : 0;
+  const left = plan ? sessionsLeft(plan, week) : 0;
+  const session = study.sessions[`quiz:${week}`];
+  const locked = left > 0 && !session?.finished;
   return (
     <section
       aria-labelledby="weekly"
@@ -65,17 +68,23 @@ function Weekly({ study }: { study: StudyState }) {
         </h2>
         <p className="mt-2 max-w-xl text-lg">
           {plan
-            ? "20 questions on the topics in your study plan this week."
+            ? locked
+              ? `Finish and tick the ${left} ${left === 1 ? "session" : "sessions"} left in this week of your study plan to open it.`
+              : "20 questions on the topics in your study plan this week."
             : "Every week of your study plan ends with 20 questions on that week’s topics. Make a plan to start."}
         </p>
       </div>
-      {plan ? (
+      {locked ? (
+        <Link to="/study-plan" className={buttonClass("cta", "shrink-0")}>
+          Go to my study plan
+        </Link>
+      ) : plan ? (
         <Link
           to="/weekly-quiz/$week"
           params={{ week: String(week) }}
           className={buttonClass("cta", "shrink-0")}
         >
-          {study.sessions[`quiz:${week}`] ? "Open the quiz" : "Take the quiz"}
+          {session ? "Open the quiz" : "Take the quiz"}
         </Link>
       ) : (
         <Link

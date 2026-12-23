@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { JoinBanner } from "@/components/site/JoinBanner";
 import { TextPage } from "@/components/site/TextPage";
 import { site } from "@/lib/site";
 
@@ -45,7 +46,7 @@ const reasons = [
 
 function ContactPage() {
   return (
-    <TextPage title="Contact">
+    <TextPage title="Contact" foot={<JoinBanner />}>
       <p>
         Email us at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
       </p>

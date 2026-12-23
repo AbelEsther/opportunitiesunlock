@@ -71,6 +71,7 @@ use the editor.
 - Notices and reminders show inside the site only. Never say that an email, text or phone alert was sent.
 - As the owner asked, Quizzes sits under Study plan in the menus, and Live quizzes (`/live-quizzes`) under Live
   classes. Live quizzes need a login.
+- The end-of-week quiz stays locked until every session of that week is ticked (`sessionsLeft`), as the owner asked.
 - `/quizzes/quick` and the end-of-week quiz need no account. Keep them working without the database.
 
 ## Account architecture

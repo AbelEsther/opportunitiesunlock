@@ -7,10 +7,13 @@ import { SiteHeader } from "./SiteHeader";
 export function TextPage({
   title,
   note,
+  foot,
   children,
 }: {
   title: string;
   note?: string;
+  /** Something across the whole width, below the text. */
+  foot?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -28,6 +31,7 @@ export function TextPage({
             {children}
           </div>
         </div>
+        {foot}
       </main>
       <SiteFooter />
     </div>

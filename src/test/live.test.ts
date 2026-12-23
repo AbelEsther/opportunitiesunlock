@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { calendarFile, classPhase, fromBox, reminders, toBox, wat, watDate } from "@/lib/live/time";
 import type { LiveClass, LiveQuiz } from "@/lib/live/types";
-import { currentWeek } from "@/lib/study/plan";
+import { currentWeek, sessionsLeft } from "@/lib/study/plan";
 import { startQuickQuiz } from "@/lib/study/session";
 import { addToPlan, deleteStudy, updateStudy, type StudyState } from "@/lib/study/store";
 import { loadBank } from "@/lib/study/subjects";
@@ -107,6 +107,7 @@ describe("Adding a topic to the study plan", () => {
     let now: StudyState | undefined;
     updateStudy((old) => ({ ...old, plan }));
     expect(currentWeek(plan, today)).toBe(1);
+    expect(sessionsLeft(plan, 1)).toBe(1);
     expect(addToPlan(topic, today)).toBe("added");
     updateStudy((old) => (now = old));
     expect(now?.plan?.slots.map((one) => one.topic)).toEqual(["Motion", "International relations"]);

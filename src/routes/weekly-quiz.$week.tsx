@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { TestPage } from "@/components/study/TestPage";
-import { currentWeek, weekTopics } from "@/lib/study/plan";
+import { currentWeek, sessionsLeft, weekTopics } from "@/lib/study/plan";
 import { startQuiz } from "@/lib/study/session";
 import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { useStudy } from "@/lib/study/store";
@@ -36,6 +36,9 @@ function WeeklyQuiz() {
   const plan = study?.plan;
   const topics = plan ? weekTopics(plan, week) : [];
   const open = plan && topics.length > 0 && week <= currentWeek(plan, new Date());
+  const left = plan ? sessionsLeft(plan, week) : 0;
+  // A finished quiz stays readable, even if the student later unticks a session.
+  const locked = left > 0 && !study?.sessions[`quiz:${week}`]?.finished;
   return (
     <StudyPage title={`Week ${Number.isInteger(week) ? week : ""} quiz`}>
       {!study ? (
@@ -44,6 +47,17 @@ function WeeklyQuiz() {
         <div>
           <p className="text-lg">
             This quiz is not open. Quizzes open when that week of your study plan begins.
+          </p>
+          <Link to="/study-plan" className={buttonClass("cta", "mt-6")}>
+            Go to my study plan
+          </Link>
+        </div>
+      ) : locked ? (
+        <div className="max-w-xl">
+          <h2 className="text-2xl font-bold">Finish this week’s study first</h2>
+          <p className="mt-2 text-lg">
+            You have {left} {left === 1 ? "session" : "sessions"} left in week {week}. Tick each one
+            in your study plan when you finish it, and the quiz will open.
           </p>
           <Link to="/study-plan" className={buttonClass("cta", "mt-6")}>
             Go to my study plan

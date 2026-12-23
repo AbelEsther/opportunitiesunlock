@@ -23,6 +23,7 @@ import { useLiveEvents } from "@/lib/live/use-events";
 import { site } from "@/lib/site";
 import {
   currentWeek,
+  sessionsLeft,
   slotTime,
   toDay,
   weekStart,
@@ -234,7 +235,7 @@ function WeekView({ study, plan, setup }: { study: StudyState; plan: Plan; setup
       ) : (
         <p className="mt-6 text-lg">There are no study days left in this week.</p>
       )}
-      {slots.length ? <QuizRow study={study} week={week} open={week <= now} /> : null}
+      {slots.length ? <QuizRow study={study} plan={plan} week={week} open={week <= now} /> : null}
     </section>
   );
 }
@@ -325,7 +326,18 @@ function DayRow({
   );
 }
 
-function QuizRow({ study, week, open }: { study: StudyState; week: number; open: boolean }) {
+function QuizRow({
+  study,
+  plan,
+  week,
+  open,
+}: {
+  study: StudyState;
+  plan: Plan;
+  week: number;
+  open: boolean;
+}) {
+  const left = sessionsLeft(plan, week);
   const session = study.sessions[`quiz:${week}`];
   const last = study.results
     .filter((result) => result.kind === "quiz" && result.week === week)
@@ -338,11 +350,13 @@ function QuizRow({ study, week, open }: { study: StudyState; week: number; open:
           {last
             ? `Your score: ${percent(last.right, last.total)}% (${last.right} of ${last.total}).`
             : open
-              ? "Take it at the end of the week, on the topics you have studied."
+              ? left
+                ? `Locked. Finish and tick ${left === 1 ? "your last session" : `the ${left} sessions left`} this week to open it.`
+                : "You have finished this week’s study, so the quiz is open."
               : "Opens when this week begins."}
         </p>
       </div>
-      {open ? (
+      {open && (left === 0 || session?.finished) ? (
         <Link
           to="/weekly-quiz/$week"
           params={{ week: String(week) }}

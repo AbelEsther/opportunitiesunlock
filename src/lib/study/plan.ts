@@ -145,6 +145,10 @@ export function slotTime(setup: Setup, position: number) {
   return format(new Date(2000, 0, 1, Math.floor(total / 60), total % 60), "h:mm a").toLowerCase();
 }
 
+/** How many of a week's sessions are not ticked yet. The week's quiz stays locked until this is 0. */
+export const sessionsLeft = (plan: Plan, week: number) =>
+  plan.slots.filter((slot) => slot.week === week && !slot.done).length;
+
 export function weekTopics(plan: Plan, week: number) {
   const topics = new Map<string, { subject: string; topic: string }>();
   for (const { week: w, subject, topic } of plan.slots) {
