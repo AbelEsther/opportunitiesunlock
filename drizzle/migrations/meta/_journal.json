@@ -71,6 +71,13 @@
       "when": 1798026684604,
       "tag": "0009_live_quizzes_and_classes",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798026759626,
+      "tag": "0010_mentor_answer_length",
+      "breakpoints": true
     }
   ]
 }
