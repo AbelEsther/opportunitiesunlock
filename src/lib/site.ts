@@ -29,7 +29,7 @@ export const site = {
   schoolsLabel: "For schools",
   practiceLabel: "Practice",
   progressLabel: "My progress",
-  quizzesLabel: "Quizzes",
+  gamesLabel: "Game room",
   liveQuizzesLabel: "Live quizzes",
   classesLabel: "Live classes",
   planLabel: "Study plan",
@@ -45,8 +45,8 @@ export const site = {
 /** The pages under "Study plan" in the menus. */
 export const planLinks = [
   { label: site.planLabel, to: "/study-plan" },
-  { label: site.quizzesLabel, to: "/quizzes" },
   { label: site.progressLabel, to: "/my-progress" },
+  { label: site.gamesLabel, to: "/game-room" },
 ] as const;
 
 /** The pages under "Resources" in the header menu. */

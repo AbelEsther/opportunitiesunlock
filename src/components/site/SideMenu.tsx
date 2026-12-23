@@ -20,7 +20,7 @@ type Page =
   | "/live-quizzes/host"
   | "/study-plan"
   | "/practice"
-  | "/quizzes"
+  | "/game-room"
   | "/my-progress"
   | "/my-notes"
   | "/study-tutor"

@@ -39,6 +39,8 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as GameRoomIndexRouteImport } from './routes/game-room.index'
+import { Route as GameRoomPlayRouteImport } from './routes/game-room.play'
 import { Route as LiveClassesIndexRouteImport } from './routes/live-classes.index'
 import { Route as LiveClassesIdRouteImport } from './routes/live-classes.$id'
 import { Route as LiveClassesHostRouteImport } from './routes/live-classes.host'
@@ -200,6 +202,16 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const GameRoomIndexRoute = GameRoomIndexRouteImport.update({
+  id: '/game-room/',
+  path: '/game-room/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GameRoomPlayRoute = GameRoomPlayRouteImport.update({
+  id: '/game-room/play',
+  path: '/game-room/play',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LiveClassesIndexRoute = LiveClassesIndexRouteImport.update({
   id: '/live-classes/',
   path: '/live-classes/',
@@ -286,6 +298,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/game-room/play': typeof GameRoomPlayRoute
   '/live-classes/$id': typeof LiveClassesIdRoute
   '/live-classes/host': typeof LiveClassesHostRoute
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
@@ -293,6 +306,7 @@ export interface FileRoutesByFullPath {
   '/practice/$subject': typeof PracticeSubjectRoute
   '/quizzes/quick': typeof QuizzesQuickRoute
   '/weekly-quiz/$week': typeof WeeklyQuizWeekRoute
+  '/game-room/': typeof GameRoomIndexRoute
   '/live-classes/': typeof LiveClassesIndexRoute
   '/live-quizzes/': typeof LiveQuizzesIndexRoute
   '/practice/': typeof PracticeIndexRoute
@@ -328,6 +342,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/game-room/play': typeof GameRoomPlayRoute
   '/live-classes/$id': typeof LiveClassesIdRoute
   '/live-classes/host': typeof LiveClassesHostRoute
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
@@ -335,6 +350,7 @@ export interface FileRoutesByTo {
   '/practice/$subject': typeof PracticeSubjectRoute
   '/quizzes/quick': typeof QuizzesQuickRoute
   '/weekly-quiz/$week': typeof WeeklyQuizWeekRoute
+  '/game-room': typeof GameRoomIndexRoute
   '/live-classes': typeof LiveClassesIndexRoute
   '/live-quizzes': typeof LiveQuizzesIndexRoute
   '/practice': typeof PracticeIndexRoute
@@ -372,6 +388,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/game-room/play': typeof GameRoomPlayRoute
   '/live-classes/$id': typeof LiveClassesIdRoute
   '/live-classes/host': typeof LiveClassesHostRoute
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
@@ -379,6 +396,7 @@ export interface FileRoutesById {
   '/practice/$subject': typeof PracticeSubjectRoute
   '/quizzes/quick': typeof QuizzesQuickRoute
   '/weekly-quiz/$week': typeof WeeklyQuizWeekRoute
+  '/game-room/': typeof GameRoomIndexRoute
   '/live-classes/': typeof LiveClassesIndexRoute
   '/live-quizzes/': typeof LiveQuizzesIndexRoute
   '/practice/': typeof PracticeIndexRoute
@@ -416,6 +434,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/dashboard'
     | '/settings'
+    | '/game-room/play'
     | '/live-classes/$id'
     | '/live-classes/host'
     | '/live-quizzes/$id'
@@ -423,6 +442,7 @@ export interface FileRouteTypes {
     | '/practice/$subject'
     | '/quizzes/quick'
     | '/weekly-quiz/$week'
+    | '/game-room/'
     | '/live-classes/'
     | '/live-quizzes/'
     | '/practice/'
@@ -458,6 +478,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/dashboard'
     | '/settings'
+    | '/game-room/play'
     | '/live-classes/$id'
     | '/live-classes/host'
     | '/live-quizzes/$id'
@@ -465,6 +486,7 @@ export interface FileRouteTypes {
     | '/practice/$subject'
     | '/quizzes/quick'
     | '/weekly-quiz/$week'
+    | '/game-room'
     | '/live-classes'
     | '/live-quizzes'
     | '/practice'
@@ -501,6 +523,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/_authenticated/settings'
+    | '/game-room/play'
     | '/live-classes/$id'
     | '/live-classes/host'
     | '/live-quizzes/$id'
@@ -508,6 +531,7 @@ export interface FileRouteTypes {
     | '/practice/$subject'
     | '/quizzes/quick'
     | '/weekly-quiz/$week'
+    | '/game-room/'
     | '/live-classes/'
     | '/live-quizzes/'
     | '/practice/'
@@ -542,6 +566,7 @@ export interface RootRouteChildren {
   StudyPlanRoute: typeof StudyPlanRoute
   StudyTutorRoute: typeof StudyTutorRoute
   TermsRoute: typeof TermsRoute
+  GameRoomPlayRoute: typeof GameRoomPlayRoute
   LiveClassesIdRoute: typeof LiveClassesIdRoute
   LiveClassesHostRoute: typeof LiveClassesHostRoute
   LiveQuizzesIdRoute: typeof LiveQuizzesIdRoute
@@ -549,6 +574,7 @@ export interface RootRouteChildren {
   PracticeSubjectRoute: typeof PracticeSubjectRoute
   QuizzesQuickRoute: typeof QuizzesQuickRoute
   WeeklyQuizWeekRoute: typeof WeeklyQuizWeekRoute
+  GameRoomIndexRoute: typeof GameRoomIndexRoute
   LiveClassesIndexRoute: typeof LiveClassesIndexRoute
   LiveQuizzesIndexRoute: typeof LiveQuizzesIndexRoute
   PracticeIndexRoute: typeof PracticeIndexRoute
@@ -767,6 +793,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/game-room/': {
+      id: '/game-room/'
+      path: '/game-room'
+      fullPath: '/game-room/'
+      preLoaderRoute: typeof GameRoomIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/game-room/play': {
+      id: '/game-room/play'
+      path: '/game-room/play'
+      fullPath: '/game-room/play'
+      preLoaderRoute: typeof GameRoomPlayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/live-classes/': {
       id: '/live-classes/'
       path: '/live-classes'
@@ -890,6 +930,7 @@ const rootRouteChildren: RootRouteChildren = {
   StudyPlanRoute: StudyPlanRoute,
   StudyTutorRoute: StudyTutorRoute,
   TermsRoute: TermsRoute,
+  GameRoomPlayRoute: GameRoomPlayRoute,
   LiveClassesIdRoute: LiveClassesIdRoute,
   LiveClassesHostRoute: LiveClassesHostRoute,
   LiveQuizzesIdRoute: LiveQuizzesIdRoute,
@@ -897,6 +938,7 @@ const rootRouteChildren: RootRouteChildren = {
   PracticeSubjectRoute: PracticeSubjectRoute,
   QuizzesQuickRoute: QuizzesQuickRoute,
   WeeklyQuizWeekRoute: WeeklyQuizWeekRoute,
+  GameRoomIndexRoute: GameRoomIndexRoute,
   LiveClassesIndexRoute: LiveClassesIndexRoute,
   LiveQuizzesIndexRoute: LiveQuizzesIndexRoute,
   PracticeIndexRoute: PracticeIndexRoute,

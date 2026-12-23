@@ -11,7 +11,7 @@ export const nameOf = (result: Pick<Result, "kind" | "week" | "subjects" | "topi
     : result.kind === "tutor"
       ? `Tutor quiz: ${result.topics[0]?.topic}`
       : result.kind === "quick"
-        ? `${result.subjects[0]} quick quiz`
+        ? `${result.subjects[0]} game`
         : `${result.subjects[0]} practice`);
 
 export type WeekReport = {

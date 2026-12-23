@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { bestGame, starsFor, toughTopics } from "@/lib/study/games";
 import { mergeWork, savedParts, type SavedWork } from "@/lib/study/merge";
 import type { Plan } from "@/lib/study/plan";
 import { nextSession, startingPoint, weekReports } from "@/lib/study/progress";
@@ -104,5 +105,31 @@ describe("my progress", () => {
     expect(nextSession(plan("a"), today)?.id).toBe("d");
     expect(nextSession(plan("a", "d"), today)?.id).toBe("c");
     expect(nextSession(plan("a", "b", "c", "d"), today)).toBeUndefined();
+  });
+});
+
+describe("game room", () => {
+  const study: StudyState = {
+    ...empty,
+    results: [
+      result("quick", "2026-12-07T10:00:00Z", 8),
+      result("practice", "2026-12-08T10:00:00Z", 3),
+      result("quick", "2026-12-09T10:00:00Z", 5),
+    ],
+  };
+  it("keeps the best game score, not other tests", () => {
+    expect(bestGame(study, "Biology")).toBe(80);
+    expect(bestGame(study, "Physics")).toBeNull();
+  });
+  it("offers a rematch only on topics whose latest score is low", () => {
+    expect(toughTopics(study, "Biology")).toEqual(["Cells"]);
+    const won = {
+      ...study,
+      results: [...study.results, result("quick", "2026-12-10T10:00:00Z", 7)],
+    };
+    expect(toughTopics(won, "Biology")).toEqual([]);
+  });
+  it("gives stars at 50, 70 and 90 per cent", () => {
+    expect([49, 50, 70, 89, 90].map(starsFor)).toEqual([0, 1, 2, 2, 3]);
   });
 });

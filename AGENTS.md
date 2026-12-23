@@ -69,12 +69,14 @@ use the editor.
 - The `live_*` tables have no grants or policies on purpose. All access goes through the `live_*` functions, which
   check who is asking. Never return `meeting_url` or correct answers to students from anywhere else.
 - Notices and reminders show inside the site only. Never say that an email, text or phone alert was sent.
-- As the owner asked, Quizzes sits under Study plan in the menus. Live classes and Live quizzes each have their own
+- As the owner asked, there is no page where students make their own quiz. The Game room (`src/lib/study/games.ts`) has
+  three set games and sits under Study plan in the menus. The end-of-week quiz is reached only from the study plan. Live classes and Live quizzes each have their own
   place, and Resources and Contact are in the menu on every page. Live quizzes need a login.
 - The end-of-week quiz stays locked until every session of that week is ticked (`sessionsLeft`), as the owner asked.
-- `/quizzes/quick` and the end-of-week quiz need no account. Keep them working without the database.
+- `/game-room` and the end-of-week quiz need no account. Keep them working without the database.
 
 ## Account architecture
+
 - A school's teacher list is `docs/database/school-teacher-list.sql`; until Lovable applies it, the upload is hidden on
   the school dashboard. Spreadsheets are read in the browser (`src/lib/account/spreadsheet.ts`) and never uploaded. The
   templates are `public/*-template.xlsx`: keep their headings in step with `headings` there.

@@ -27,8 +27,8 @@ const groups: SideGroup[] = [
     items: [
       { to: "/study-plan", label: site.planLabel },
       { to: "/practice", label: site.practiceLabel },
-      { to: "/quizzes", label: site.quizzesLabel },
       { to: "/my-progress", label: site.progressLabel },
+      { to: "/game-room", label: site.gamesLabel },
       { to: "/study-tutor", label: site.tutorLabel },
       { to: "/my-notes", label: "My Notes" },
     ],

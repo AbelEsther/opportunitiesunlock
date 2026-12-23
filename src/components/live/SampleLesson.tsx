@@ -99,8 +99,8 @@ export function SampleLesson() {
           </button>
         ) : (
           <Link
-            to="/quizzes/quick"
-            search={{ subject: "mathematics", topics: ["Sequences and series"], count: 10 }}
+            to="/game-room/play"
+            search={{ subject: "mathematics", topics: ["Sequences and series"], game: "topic" }}
             className={buttonClass("cta")}
             onClick={() => removeSession("quick")}
           >

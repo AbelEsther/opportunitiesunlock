@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
 
-import { planLinks, site } from "@/lib/site";
+import { site } from "@/lib/site";
 
 import { Logo, Wordmark } from "./Logo";
 
@@ -36,17 +36,6 @@ export function SiteFooter() {
               <Link to="/study-plan" className={linkClass}>
                 {site.planLabel}
               </Link>
-              <ul className="mt-3 grid gap-3 border-l pl-3">
-                {planLinks
-                  .filter((item) => item.to !== "/study-plan")
-                  .map((item) => (
-                    <li key={item.to}>
-                      <Link to={item.to} className={linkClass}>
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-              </ul>
             </li>
             <li>
               <Link to="/live-classes" className={linkClass}>
@@ -63,29 +52,9 @@ export function SiteFooter() {
                 {site.tutorLabel}
               </Link>
             </li>
-            <li>
-              <a href="#footer-resources" className={linkClass}>
-                {site.resourcesLabel}
-              </a>
-            </li>
-            <li>
-              <Link to="/" hash="for-mentors" className={linkClass}>
-                {site.mentorsLabel}
-              </Link>
-            </li>
-            <li>
-              <Link to="/for-schools" className={linkClass}>
-                {site.schoolsLabel}
-              </Link>
-            </li>
-            <li>
-              <Link to="/contact" className={linkClass}>
-                {site.contactLabel}
-              </Link>
-            </li>
           </ul>
         </nav>
-        <nav aria-label={site.resourcesLabel} id="footer-resources">
+        <nav aria-label={site.resourcesLabel}>
           <h2 className={titleClass}>{site.resourcesLabel}</h2>
           <ul className="grid gap-3 font-medium">
             <li>
