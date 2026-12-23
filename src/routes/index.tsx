@@ -265,19 +265,42 @@ function Features() {
         {/* JAMB-style practice */}
         <Reveal className="mt-20 grid items-end gap-8 md:mt-28 lg:grid-cols-[7fr_5fr] lg:gap-14">
           <div className="order-2 min-w-0 lg:order-1">
-            <PracticePreview />
+            <Link
+              to="/practice"
+              aria-label="Go to the practice page"
+              className="block rounded-3xl transition-transform hover:-translate-y-1 motion-reduce:transform-none"
+            >
+              <PracticePreview />
+            </Link>
           </div>
           <div className="order-1 lg:order-2">
-            <ArchFrame
-              src={studentBoyImage}
-              alt="Illustration of a student practising questions on his phone"
+            {/* The heading and buttons lead to the same place, so keyboards skip the picture. */}
+            <Link
+              to="/practice"
+              tabIndex={-1}
+              aria-hidden="true"
               className="mb-8 hidden w-56 lg:block"
-            />
-            <h3 className="text-3xl font-bold md:text-4xl">JAMB-style practice</h3>
+            >
+              <ArchFrame src={studentBoyImage} alt="" />
+            </Link>
+            <h3 className="text-3xl font-bold md:text-4xl">
+              <Link to="/practice" className="underline-offset-4 hover:underline">
+                JAMB-style practice
+              </Link>
+            </h3>
             <p className="mt-4 text-lg text-muted-foreground">
               Practise with timed questions set out like the real exam, then take a quiz each week
               to see what has stuck.
             </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/practice" className={buttonClass("cta")}>
+                Start practising
+                <ArrowRight className="size-5" aria-hidden="true" />
+              </Link>
+              <Link to="/mock-exam" className={buttonClass("outline")}>
+                {site.mockLabel}
+              </Link>
+            </div>
           </div>
         </Reveal>
 
