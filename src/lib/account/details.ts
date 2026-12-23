@@ -116,6 +116,18 @@ const messages: [RegExp, string][] = [
   [/INVALID_NAME/, "Enter the name of your school."],
   [/INVALID_TOWN/, "Enter your town."],
   [/INVALID_CONTACT_NAME/, "Enter your name."],
+  [
+    /SCHOOL_LEADERS_ONLY/,
+    "Only an owner, principal, vice principal or administrator can register a school.",
+  ],
+  [/SCHOOL_NOT_DECLARED/, "Tick the box to confirm that you may register this school."],
+  [/SCHOOL_NOT_CHECKED/, "Record that you have checked this school before you switch it on."],
+  [/INVALID_ADDRESS/, "Enter the school’s address in 5 to 200 characters."],
+  [/SAME_PHONE/, "Enter the school’s official phone number, not your own again."],
+  [
+    /INVALID_SCHOOL_DETAILS/,
+    "Keep the website under 200 characters and the approval number under 60.",
+  ],
   [/INVALID_CONTACT_ROLE/, "Enter your role at the school."],
   [/INVALID_PHONE/, "Enter a correct phone number, using only numbers, spaces and +."],
   [/INVALID_LIMIT/, "Enter how many students and teachers the school can have."],

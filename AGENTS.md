@@ -87,6 +87,10 @@ use the editor.
 
 ## Account architecture
 
+- Only people who run a school may register one (`schoolRoles` in `school.ts`, `docs/database/school-checks.sql`). A new school
+  cannot be switched on until an administrator records that they called it (`school_checks`).
+- Every student and approved mentor has a permanent number, shown as 001 (`number.ts`, `docs/database/member-numbers.sql`).
+  Never use it to log in, link accounts or prove who someone is, because anyone can guess it.
 - New passwords follow `src/lib/account/password.ts` and are typed twice (`NewPassword.tsx`), on `/join` and `/reset-password`.
   Never check them at login: older accounts may have shorter ones.
 - The side bar comes from `src/components/account/use-side-menu.ts`, and `StudyPage` shows it on the dashboards and on every

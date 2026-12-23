@@ -7,7 +7,8 @@ import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import { useAccountAction, useSchoolPeople } from "@/lib/account/school";
+import { showNumber } from "@/lib/account/number";
+import { useAccountAction, useSchoolNumbers, useSchoolPeople } from "@/lib/account/school";
 import { site } from "@/lib/site";
 
 import { FormError } from "./fields";
@@ -47,6 +48,8 @@ export function SchoolHome({ school }: { school: Tables<"schools"> }) {
 function Active({ school }: { school: Tables<"schools"> }) {
   const query = useSchoolPeople(school.id);
   const { busy, error, run } = useAccountAction();
+  const numbers = useSchoolNumbers(school.id).data;
+  const names = (id: string) => (numbers?.[id] ? `${showNumber(numbers[id])}. ` : "");
   if (query.isError) {
     return (
       <div>
@@ -110,7 +113,10 @@ function Active({ school }: { school: Tables<"schools"> }) {
                 className="flex flex-wrap items-center justify-between gap-4 py-4"
               >
                 <div className="min-w-0 flex-1 basis-60">
-                  <p className="break-words text-lg font-semibold">{teacher.full_name}</p>
+                  <p className="break-words text-lg font-semibold">
+                    {names(teacher.mentor_id)}
+                    {teacher.full_name}
+                  </p>
                   <p className="text-muted-foreground">
                     {teacher.status === "pending" ? "Waiting for you to approve them. " : ""}
                     {teacher.subjects.join(", ")}
@@ -161,7 +167,10 @@ function Active({ school }: { school: Tables<"schools"> }) {
                   className="flex flex-wrap items-center justify-between gap-4 py-4"
                 >
                   <div className="min-w-0 flex-1 basis-60">
-                    <p className="break-words text-lg font-semibold">{student.full_name}</p>
+                    <p className="break-words text-lg font-semibold">
+                      {names(student.student_id)}
+                      {student.full_name}
+                    </p>
                     <p className="text-muted-foreground">
                       {student.subjects.join(", ")}. Exam year {student.exam_year}.
                       {student.consent_status === "pending"

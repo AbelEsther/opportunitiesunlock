@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { buttonClass } from "@/components/site/buttons";
 import type { DashboardSection } from "@/lib/account/dashboard-sections";
+import { numberOf } from "@/lib/account/number";
 import type { Account } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 
@@ -18,6 +19,7 @@ export function StudentHome({
   section: DashboardSection;
 }) {
   const { student } = account;
+  const number = numberOf(student);
   return (
     <>
       {student.consent_status === "pending" ? (
@@ -37,6 +39,11 @@ export function StudentHome({
         </>
       ) : (
         <>
+          {number ? (
+            <p className="mb-6 text-lg">
+              Your student number is <strong>{number}</strong>.
+            </p>
+          ) : null}
           <StudentBoxes />
           <div className="flex flex-wrap gap-3">
             <Link to="/study-tutor" className={buttonClass("cta")}>

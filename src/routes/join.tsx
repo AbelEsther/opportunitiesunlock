@@ -146,6 +146,11 @@ function JoinPage() {
         <p className="mb-8 max-w-md rounded-2xl border-2 border-foreground px-5 py-4 text-lg">
           <strong>School accounts are not free.</strong> You can create one now, and we will contact
           you to agree a price. You pay nothing until then.
+          <span className="mt-3 block">
+            <strong>This is only for the people who run a school:</strong> an owner, principal, vice
+            principal or administrator. We call the school to check. Teachers, choose Mentor.
+            Students, choose Student.
+          </span>
         </p>
       ) : null}
       <form method="post" className="grid max-w-md gap-6" onSubmit={(event) => void submit(event)}>

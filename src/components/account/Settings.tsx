@@ -2,14 +2,21 @@ import { useState } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
 import { supabase } from "@/integrations/supabase/client";
+import { schoolExtra } from "@/lib/account/school";
 import { friendly } from "@/lib/account/details";
 import { kindName } from "@/lib/account/kind";
+import { numberOf } from "@/lib/account/number";
 import type { Account } from "@/lib/account/use-account";
 import { useLogOut } from "@/lib/account/use-log-out";
 import { openDisplayPanel } from "@/lib/app/display";
 import { site } from "@/lib/site";
 
 import { FormError } from "./fields";
+
+const numberRow = (label: string, person: object): Rows => {
+  const number = numberOf(person);
+  return number ? [[label, number]] : [];
+};
 
 type Rows = readonly (readonly [string, string])[];
 
@@ -21,6 +28,7 @@ function detailsOf(account: Account): { type: string; rows: Rows } {
       return {
         type: kindName.student,
         rows: [
+          ...numberRow("Student number", student),
           ["Full name", student.full_name],
           ["We call you", student.preferred_name],
           ["Subjects", student.subjects.join(", ")],
@@ -33,12 +41,14 @@ function detailsOf(account: Account): { type: string; rows: Rows } {
       return {
         type: kindName.mentor,
         rows: [
+          ...numberRow("Mentor number", account.mentor),
           ["Full name", account.mentor.full_name],
           ["Subjects", account.mentor.subjects.join(", ")],
         ],
       };
     case "school": {
       const { school } = account;
+      const more = schoolExtra(school);
       return {
         type: kindName.school,
         rows: [
@@ -46,6 +56,8 @@ function detailsOf(account: Account): { type: string; rows: Rows } {
           ["Town and state", `${school.town}, ${school.state}`],
           ["Contact", `${school.contact_name}, ${school.contact_role}`],
           ["Phone number", school.phone],
+          ...(more.address ? [["School address", more.address] as const] : []),
+          ...(more.school_phone ? [["School phone", more.school_phone] as const] : []),
         ],
       };
     }

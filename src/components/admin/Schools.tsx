@@ -1,11 +1,15 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { Field, FormError } from "@/components/account/fields";
 import { matches, SearchBox } from "@/components/admin/SearchBox";
 import { DeleteAccount } from "@/components/admin/DeleteAccount";
+import { Tick } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
 import { supabase } from "@/integrations/supabase/client";
 import type { AdminData } from "@/lib/account/admin";
+import { schoolChecks, schoolExtra, type SchoolCheck } from "@/lib/account/school";
+import { wat } from "@/lib/live/time";
 
 import { Confirm, useAction } from "./People";
 
@@ -15,6 +19,12 @@ const label = { pending: "Waiting for you", active: "Active", paused: "Paused" }
 /** Prices are agreed and paid outside the site. This only opens the account and sets its limits. */
 export function Schools({ data }: { data: AdminData }) {
   const [search, setSearch] = useState("");
+  // Under "admin", so it loads again after every change.
+  const checks = useQuery({
+    queryKey: ["admin", "school-checks"],
+    retry: false,
+    queryFn: schoolChecks.list,
+  });
   const schools = data.schools
     .filter((row) =>
       matches(search, [row.name, row.town, row.state, row.contact_name, row.phone, row.email]),
@@ -24,8 +34,8 @@ export function Schools({ data }: { data: AdminData }) {
     <section>
       <h2 className="text-3xl font-bold">Schools ({schools.length})</h2>
       <p className="mt-2 max-w-2xl text-lg">
-        Contact a new school, agree a price, then switch it on with the number of students and
-        teachers you agreed. The site does not take payments.
+        Call a new school to confirm the person, agree a price, then switch it on with the number of
+        students and teachers you agreed. The site does not take payments.
       </p>
       {data.schools.length ? (
         <div className="mt-6">
@@ -43,6 +53,7 @@ export function Schools({ data }: { data: AdminData }) {
             <School
               key={`${school.id}-${school.status}`}
               school={school}
+              check={checks.data?.find(({ id }) => id === school.id)}
               students={data.students.filter(({ school_id }) => school_id === school.id).length}
               teachers={
                 [...data.teachers.values()].filter(
@@ -63,26 +74,38 @@ export function Schools({ data }: { data: AdminData }) {
 
 function School({
   school,
+  check,
   students,
   teachers,
 }: {
+  check: SchoolCheck | undefined;
   school: AdminData["schools"][number];
   students: number;
   teachers: number;
 }) {
   const { busy, error, run } = useAction();
+  const [ticked, setTicked] = useState(false);
+  const more = schoolExtra(school);
+  // Schools from before the check was brought in do not need one.
+  const needed = school.status === "pending" || (more.check_needed === true && !check);
   const [studentLimit, setStudentLimit] = useState(String(school.student_limit || ""));
   const [teacherLimit, setTeacherLimit] = useState(String(school.teacher_limit || ""));
-  const ready = Number(studentLimit) > 0 && Number(teacherLimit) > 0;
+  const limits = Number(studentLimit) > 0 && Number(teacherLimit) > 0;
+  const checked = Boolean(check) || ticked || !needed;
+  const ready = limits && (school.status === "active" || checked);
   const save = (p_status: "active" | "paused") =>
-    void run(() =>
-      supabase.rpc("admin_set_school", {
+    void run(async () => {
+      if (p_status === "active" && ticked && !check) {
+        const saved = await schoolChecks.save(school.id);
+        if (saved.error) return saved;
+      }
+      return supabase.rpc("admin_set_school", {
         p_school_id: school.id,
         p_status,
         p_student_limit: Number(studentLimit),
         p_teacher_limit: Number(teacherLimit),
-      }),
-    );
+      });
+    });
   return (
     <li className="py-6">
       <p className="text-xl font-bold">
@@ -101,6 +124,34 @@ function School({
         </a>
         , {school.email}.
       </p>
+      <dl className="mt-3 grid max-w-3xl gap-1 [&_dd]:inline [&_dd]:break-words [&_dt]:inline [&_dt]:font-semibold">
+        {(
+          [
+            ["Address", more.address],
+            ["School’s official phone", more.school_phone],
+            ["Website or page", more.website],
+            ["Approval number", more.approval_number],
+            [
+              "Confirmed they may register it",
+              more.declared_at ? wat(more.declared_at) : undefined,
+            ],
+          ] as const
+        ).map(([name, value]) => (
+          <div key={name}>
+            <dt>{name}: </dt>
+            <dd>{value || "not given"}</dd>
+          </div>
+        ))}
+        {check ? (
+          <div>
+            <dt>Checked: </dt>
+            <dd>
+              {wat(check.at)}
+              {check.by ? ` by ${check.by}` : ""}
+            </dd>
+          </div>
+        ) : null}
+      </dl>
       <p className="mt-1">
         {students} students and {teachers} teachers have joined.
       </p>
@@ -122,6 +173,16 @@ function School({
           onChange={(event) => setTeacherLimit(event.target.value)}
         />
       </div>
+      {needed && !check ? (
+        <div className="mt-4 max-w-2xl">
+          <Tick
+            label="I called the school and confirmed this person"
+            hint="Find the school’s number yourself, such as on its website, signboard or Google Maps. Ask whether this person works there and may register the school."
+            checked={ticked}
+            onChange={(event) => setTicked(event.target.checked)}
+          />
+        </div>
+      ) : null}
       <div className="mt-4 flex flex-wrap gap-3">
         {school.status === "active" ? (
           <>
@@ -151,7 +212,7 @@ function School({
             busy={busy || !ready}
             onConfirm={() => save("active")}
           >
-            Do this once you have checked the school is real and agreed a price. It will get its
+            Do this once you have confirmed the person and agreed a price. The school will get its
             codes for teachers and students.
           </Confirm>
         )}
@@ -161,7 +222,11 @@ function School({
         </DeleteAccount>
       </div>
       {ready ? null : (
-        <p className="mt-2 text-muted-foreground">Enter both limits before you switch it on.</p>
+        <p className="mt-2 text-muted-foreground">
+          {limits
+            ? "Tick that you have confirmed this person before you switch it on."
+            : "Enter both limits before you switch it on."}
+        </p>
       )}
       <FormError>{error}</FormError>
     </li>

@@ -15,6 +15,7 @@ import { useLive, useLiveLists } from "@/lib/live/api";
 import { classPhase } from "@/lib/live/time";
 import { site } from "@/lib/site";
 import { isBehind, usePlans, type StudentPlan } from "@/lib/account/mentor-plans";
+import { numberOf } from "@/lib/account/number";
 import type { Account } from "@/lib/account/use-account";
 import { useMySchool } from "@/lib/account/school";
 import type { MenteeProgress } from "@/lib/live/types";
@@ -43,6 +44,7 @@ export function MentorHome({
       {section === "details" ? (
         <Details
           rows={[
+            ...(numberOf(mentor) ? [["Mentor number", numberOf(mentor)!] as const] : []),
             ["Name", mentor.full_name],
             ["Subjects", mentor.subjects.join(", ")],
             ...(teaches ? [["School", teaches.name] as const] : []),
@@ -136,6 +138,7 @@ function Overview({ mentor, school }: { mentor: Tables<"mentors">; school: strin
   const id = mentor.user_id;
   // Missing until docs/database/find-school-and-mentor.sql is applied.
   const code = (mentor as { mentor_code?: string }).mentor_code;
+  const number = numberOf(mentor);
   const students = useMyStudents(id);
   const { classes, quizzes, status } = useLiveLists();
   const behind = (usePlans(id).data ?? []).filter(isBehind).flatMap((plan) => {
@@ -150,6 +153,11 @@ function Overview({ mentor, school }: { mentor: Tables<"mentors">; school: strin
   return (
     <section>
       <h2 className="text-3xl font-bold">Overview</h2>
+      {number ? (
+        <p className="mt-2 text-lg">
+          Your mentor number is <strong>{number}</strong>.
+        </p>
+      ) : null}
       {school ? <p className="mt-2 text-lg font-semibold">You are a teacher at {school}.</p> : null}
       <div className="mt-6">
         <Incoming id={id} kind="mentor" />
@@ -232,7 +240,8 @@ const useMyStudents = (id: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("students")
-        .select("user_id, preferred_name, subjects, exam_year")
+        // Everything, because asking for a number by name fails until member-numbers.sql is applied.
+        .select("*")
         .eq("mentor_id", id)
         .order("preferred_name");
       if (error) throw error;
@@ -274,6 +283,7 @@ function Students({ id }: { id: string }) {
             <li key={student.user_id} className="py-4">
               <p className="font-display text-xl font-bold">{student.preferred_name}</p>
               <p className="text-muted-foreground">
+                {numberOf(student) ? `Student ${numberOf(student)}. ` : ""}
                 {student.subjects.join(", ")}. Exam year {student.exam_year}.
               </p>
               {results.data ? (

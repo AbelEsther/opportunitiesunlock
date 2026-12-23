@@ -58,6 +58,10 @@ function TermsPage() {
       <ul>
         <li>Use the site for your own study, or to support a student.</li>
         <li>Give true information about yourself, including your age.</li>
+        <li>
+          Register a school only if you are its owner, principal, vice principal or administrator,
+          with permission to do so.
+        </li>
         <li>Do not share your password or use another person’s account.</li>
         <li>Do not copy our questions to sell or publish them.</li>
         <li>Do not try to damage the site or see other people’s information.</li>

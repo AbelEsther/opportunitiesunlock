@@ -23,6 +23,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { AdminSearch, PeopleSection } from "@/lib/account/admin-sections";
 import { useRefreshAdmin, type AdminData } from "@/lib/account/admin";
 import { friendly } from "@/lib/account/details";
+import { numberOf } from "@/lib/account/number";
 import { site } from "@/lib/site";
 
 const day = (date: string) => format(parseISO(date), "d MMM yyyy");
@@ -83,6 +84,13 @@ export function Confirm({
   );
 }
 
+function Number({ person }: { person: Student | Mentor }) {
+  const number = numberOf(person);
+  return number ? (
+    <span className="mr-2 rounded-full bg-secondary px-3 py-0.5 text-sm">{number}</span>
+  ) : null;
+}
+
 function Section({
   title,
   empty,
@@ -124,12 +132,13 @@ export function People({
     return matches(search, [
       row.full_name,
       row.email,
+      numberOf(row),
       ...row.subjects,
       guardian?.guardian_name,
       guardian?.guardian_email,
     ]);
   };
-  const box = (label: string, placeholder = "Name, email or subject") => (
+  const box = (label: string, placeholder = "Name, number, email or subject") => (
     <SearchBox label={label} placeholder={placeholder} value={search} onChange={setSearch} />
   );
   const pending = data.mentors.filter(
@@ -206,7 +215,10 @@ export function People({
               className="flex flex-wrap items-center justify-between gap-4 py-4"
             >
               <div className="min-w-0">
-                <p className="text-lg font-semibold">{mentor.full_name}</p>
+                <p className="text-lg font-semibold">
+                  <Number person={mentor} />
+                  {mentor.full_name}
+                </p>
                 <p className="break-words text-muted-foreground">
                   {mentor.email}. {mentor.subjects.join(", ")}.{" "}
                   {mentor.suspended
@@ -421,6 +433,7 @@ function StudentRow({ student, mentors }: { student: Student; mentors: Mentor[] 
     <li className="flex flex-wrap items-center justify-between gap-4 py-4">
       <div className="min-w-0 flex-1 basis-72">
         <p className="text-lg font-semibold">
+          <Number person={student} />
           {student.full_name}
           {student.suspended ? " (paused)" : ""}
         </p>

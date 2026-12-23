@@ -34,6 +34,67 @@ export function useSchoolPeople(id: string) {
   });
 }
 
+/** Each person's number, for a school's own people. Fails quietly until docs/database/member-numbers.sql is applied. */
+export const useSchoolNumbers = (id: string) =>
+  useQuery({
+    queryKey: ["account", "school", id, "numbers"],
+    retry: false,
+    queryFn: () => read<Record<string, number>>("school_numbers"),
+  });
+
+/** What docs/database/school-checks.sql adds to a school. Not yet in the generated types. */
+export type SchoolExtra = {
+  address?: string | null;
+  school_phone?: string | null;
+  website?: string | null;
+  approval_number?: string | null;
+  declared_at?: string | null;
+  check_needed?: boolean;
+};
+export const schoolExtra = (school: object) => school as SchoolExtra;
+
+/** Who may set up a school. The database has the same list. */
+export const schoolRoles = [
+  "Owner or proprietor",
+  "Principal or head teacher",
+  "Vice principal",
+  "School administrator",
+] as const;
+
+export type SchoolForm = Record<
+  "name" | "town" | "state" | "contact_name" | "contact_role" | "phone",
+  string
+> & {
+  address: string;
+  school_phone: string;
+  website: string;
+  approval_number: string;
+  declared: boolean;
+};
+export async function registerSchool(p: SchoolForm) {
+  const result = await database.rpc("register_checked_school", { p });
+  if (result.error?.code !== "PGRST202") return result;
+  // Until the new function is applied, the details it needs cannot be saved.
+  return supabase.rpc("register_school", {
+    p_name: p.name,
+    p_town: p.town,
+    p_state: p.state,
+    p_contact_name: p.contact_name,
+    p_contact_role: p.contact_role,
+    p_phone: p.phone,
+  });
+}
+
+export type SchoolCheck = { id: string; by: string | null; at: string };
+export const schoolChecks = {
+  list: () => read<SchoolCheck[]>("admin_school_checks"),
+  /** Records that this administrator checked the school. */
+  save: async (p_school_id: string) => {
+    const { error } = await database.rpc("admin_check_school", { p_school_id });
+    return { error: error?.code === "PGRST202" ? null : error };
+  },
+};
+
 /** Runs one change to an account, then loads the account again. */
 export function useAccountAction() {
   const queries = useQueryClient();

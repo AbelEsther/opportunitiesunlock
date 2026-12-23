@@ -72,9 +72,15 @@ function PrivacyPage() {
           year.
         </li>
         <li>
+          <strong>Your number:</strong> each student and approved mentor gets a number, such as 001.
+          You, our administrators, your linked mentor and your school can see it.
+        </li>
+        <li>
           <strong>Schools:</strong> the school’s name, town and state, and the name, role, phone
-          number and email address of the person who set up the account. A school can also give us a
-          list of its teachers’ names, email addresses and subjects, so that they can join it.
+          number and email address of the person who set up the account. We also keep the school’s
+          address, official phone number, website and approval number if given, and which
+          administrator checked it. A school can also give us a list of its teachers’ names, email
+          addresses and subjects, so that they can join it.
         </li>
       </ul>
       <p>
