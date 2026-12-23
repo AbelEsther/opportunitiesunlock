@@ -12,6 +12,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { matches, SearchBox } from "@/components/admin/SearchBox";
+import { caseTabs, type CaseTab } from "@/lib/account/admin-sections";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "@/lib/account/details";
 import { wat } from "@/lib/live/time";
@@ -88,26 +90,42 @@ export function useMessagesWaiting() {
   return query.data ?? 0;
 }
 
-/** Everything people have sent, with its history. Resolved items stay here. */
-export function Cases({ source }: { source: Source }) {
-  const [tab, setTab] = useState<Status | "all">("new");
-  const [search, setSearch] = useState("");
-  const query = useQuery({
+const useCases = (source: Source) =>
+  useQuery({
     queryKey: [...KEY, source],
     refetchInterval: 60_000,
     retry: 1,
     queryFn: () => call<Case[]>("admin_list_cases", { p_source: source }),
   });
+
+/** For the overview. Undefined until the list has loaded, so it never shows a wrong number. */
+export function useCaseCounts(source: Source) {
+  const { data } = useCases(source);
+  if (!data) return undefined;
+  const count = (status: Status) => data.filter((item) => item.status === status).length;
+  return {
+    new: count("new"),
+    in_progress: count("in_progress"),
+    resolved: count("resolved"),
+  };
+}
+
+/** Everything people have sent, with its history. Resolved items stay here. */
+export function Cases({ source, tab }: { source: Source; tab: CaseTab }) {
+  const [search, setSearch] = useState("");
+  const query = useCases(source);
   const { title, intro } = words[source];
   const all = query.data ?? [];
-  const wanted = search.trim().toLowerCase();
   const shown = all
     .filter((item) => tab === "all" || item.status === tab)
     .filter((item) =>
-      [item.body, item.sender, item.name, item.about, ...item.events.map(({ note }) => note)]
-        .join(" ")
-        .toLowerCase()
-        .includes(wanted),
+      matches(search, [
+        item.body,
+        item.sender,
+        item.name,
+        item.about,
+        ...item.events.map(({ note }) => note),
+      ]),
     )
     // Concerns first while they are open. Otherwise the newest is at the top.
     .sort((a, b) => Number(b.urgent && tab !== "all") - Number(a.urgent && tab !== "all"));
@@ -128,33 +146,32 @@ export function Cases({ source }: { source: Source }) {
         <Loading />
       ) : (
         <>
-          <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Show">
-            {(["new", "in_progress", "resolved", "all"] as const).map((name) => (
-              <button
+          <nav className="mb-6 mt-6 flex flex-wrap gap-2" aria-label="Show">
+            {caseTabs.map((name) => (
+              <Link
                 key={name}
-                type="button"
-                aria-pressed={tab === name}
-                onClick={() => setTab(name)}
+                to="/admin"
+                search={{
+                  section: source === "message" ? "messages" : "reports",
+                  ...(name === "new" ? {} : { show: name }),
+                }}
+                resetScroll={false}
+                aria-current={tab === name ? "page" : undefined}
                 className={cn(
-                  "min-h-11 rounded-full border-2 border-foreground px-4 font-semibold",
+                  "inline-flex min-h-11 items-center rounded-full border-2 border-foreground px-4 font-semibold",
                   tab === name ? "bg-foreground text-background" : "hover:bg-secondary",
                 )}
               >
-                {name === "all" ? "All" : statusName[name]} (
-                {name === "all" ? all.length : all.filter(({ status }) => status === name).length})
-              </button>
+                {`${name === "all" ? "All" : statusName[name]} (${name === "all" ? all.length : all.filter(({ status }) => status === name).length})`}
+              </Link>
             ))}
-          </div>
-          <label className="mt-6 block max-w-md font-semibold">
-            Search
-            <input
-              type="search"
-              className="mt-2 min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
-              placeholder="Words, notes or email"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </label>
+          </nav>
+          <SearchBox
+            label={`Search ${title.toLowerCase()}`}
+            placeholder="Words, notes or email"
+            value={search}
+            onChange={setSearch}
+          />
           {shown.length ? (
             <ul className="mt-6 max-w-3xl divide-y border-y">
               {shown.map((item) => (

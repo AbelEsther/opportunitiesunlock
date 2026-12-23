@@ -35,7 +35,6 @@ export function AdminMenu({
       ],
     },
     {
-      name: "Messages and reports",
       items: [
         part("messages", "Contact messages"),
         part("reports", "Class and quiz reports"),

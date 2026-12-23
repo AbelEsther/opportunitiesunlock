@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
+import { useState } from "react";
 
+import { matches, SearchBox } from "@/components/admin/SearchBox";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +34,7 @@ export function TutorUse({ data }: { data: AdminData }) {
       return data;
     },
   });
+  const [search, setSearch] = useState("");
   const now = new Date();
   const today = nigerianDay(now);
   const rows = (query.data ?? [])
@@ -48,6 +51,10 @@ export function TutorUse({ data }: { data: AdminData }) {
     ["Students in the last 7 days", rows.filter((row) => row.week > 0).length],
     ["Questions in the last 7 days", rows.reduce((sum, row) => sum + row.week, 0)],
   ] as const;
+
+  const shown = rows.filter(({ student }) =>
+    matches(search, [student.full_name, student.email, ...student.subjects]),
+  );
 
   return (
     <section>
@@ -80,8 +87,18 @@ export function TutorUse({ data }: { data: AdminData }) {
             ))}
           </dl>
           {rows.length ? (
-            <ul className="mt-8 divide-y border-y">
-              {rows.map(({ student, use, latest, today, week }) => {
+            <div className="mt-8">
+              <SearchBox
+                label="Search students"
+                placeholder="Name, email or subject"
+                value={search}
+                onChange={setSearch}
+              />
+            </div>
+          ) : null}
+          {shown.length ? (
+            <ul className="mt-6 divide-y border-y">
+              {shown.map(({ student, use, latest, today, week }) => {
                 const own = (quizzes.data ?? [])
                   .filter(({ student_id }) => student_id === student.user_id)
                   .slice(0, 5);
@@ -113,7 +130,9 @@ export function TutorUse({ data }: { data: AdminData }) {
               })}
             </ul>
           ) : (
-            <p className="mt-8 text-lg">No student has used the tutor yet.</p>
+            <p className="mt-6 text-lg">
+              {rows.length ? "No students found." : "No student has used the tutor yet."}
+            </p>
           )}
         </>
       )}

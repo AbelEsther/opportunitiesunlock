@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
 import { useState, type ReactNode } from "react";
 
+import { useCaseCounts } from "@/components/admin/Cases";
+import { matches, SearchBox } from "@/components/admin/SearchBox";
 import { DeleteAccount } from "@/components/admin/DeleteAccount";
 import type { Waiting } from "@/components/admin/AdminMenu";
 import { FormError } from "@/components/account/fields";
@@ -18,7 +20,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
-import type { PeopleSection } from "@/lib/account/admin-sections";
+import type { AdminSearch, PeopleSection } from "@/lib/account/admin-sections";
 import { useRefreshAdmin, type AdminData } from "@/lib/account/admin";
 import { friendly } from "@/lib/account/details";
 import { site } from "@/lib/site";
@@ -117,9 +119,19 @@ export function People({
   waiting: Waiting;
 }) {
   const [search, setSearch] = useState("");
-  const wanted = search.trim().toLowerCase();
-  const found = <T extends { full_name: string; email: string }>(row: T) =>
-    `${row.full_name} ${row.email}`.toLowerCase().includes(wanted);
+  const found = (row: Student | Mentor) => {
+    const guardian = data.guardians.get(row.user_id);
+    return matches(search, [
+      row.full_name,
+      row.email,
+      ...row.subjects,
+      guardian?.guardian_name,
+      guardian?.guardian_email,
+    ]);
+  };
+  const box = (label: string, placeholder = "Name, email or subject") => (
+    <SearchBox label={label} placeholder={placeholder} value={search} onChange={setSearch} />
+  );
   const pending = data.mentors.filter(
     (row) => row.status === "pending" && !data.teachers.has(row.user_id),
   );
@@ -129,39 +141,39 @@ export function People({
   if (section === "overview") return <Overview data={data} waiting={counts} />;
   if (section === "applications")
     return (
-      <Section title="Mentor applications" empty="No applications are waiting.">
-        {pending.map((mentor) => (
-          <MentorReview key={mentor.user_id} mentor={mentor} />
-        ))}
-      </Section>
+      <div className="grid gap-8">
+        {pending.length ? box("Search applications") : null}
+        <Section
+          title="Mentor applications"
+          empty={pending.length ? "No applications found." : "No applications are waiting."}
+        >
+          {pending.filter(found).map((mentor) => (
+            <MentorReview key={mentor.user_id} mentor={mentor} />
+          ))}
+        </Section>
+      </div>
     );
   if (section === "consent")
     return (
-      <Section title="Waiting for parental consent" empty="Nobody is waiting.">
-        {waiting.map((student) => (
-          <Consent
-            key={student.user_id}
-            student={student}
-            guardian={data.guardians.get(student.user_id)}
-          />
-        ))}
-      </Section>
+      <div className="grid gap-8">
+        {waiting.length ? box("Search students or parents", "Name or email") : null}
+        <Section
+          title="Waiting for parental consent"
+          empty={waiting.length ? "Nobody found." : "Nobody is waiting."}
+        >
+          {waiting.filter(found).map((student) => (
+            <Consent
+              key={student.user_id}
+              student={student}
+              guardian={data.guardians.get(student.user_id)}
+            />
+          ))}
+        </Section>
+      </div>
     );
-  const box = (
-    <label className="block max-w-md font-semibold">
-      Search {section}
-      <input
-        type="search"
-        className="mt-2 min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
-        placeholder="Name or email"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-      />
-    </label>
-  );
   return section === "students" ? (
     <div className="grid gap-8">
-      {box}
+      {box("Search students")}
       <Section title="Students" empty="No students found.">
         {data.students.filter(found).map((student) => (
           <StudentRow
@@ -182,7 +194,7 @@ export function People({
     </div>
   ) : (
     <div className="grid gap-8">
-      {box}
+      {box("Search mentors")}
       <Section title="Mentors" empty="No mentors found.">
         {data.mentors
           .filter(
@@ -226,26 +238,46 @@ export function People({
 
 /** The numbers first. Each one opens its own section. */
 function Overview({ data, waiting }: { data: AdminData; waiting: Waiting }) {
-  const cards: [PeopleSection | "schools" | "messages" | "reports", string, number | undefined][] =
-    [
-      ["students", "Total students", data.counts?.total_students],
-      ["mentors", "Total mentors", data.counts?.total_mentors],
-      ["applications", "Pending mentors", waiting.applications],
-      ["consent", "Consent waiting", waiting.consent],
-      ["schools", "Schools waiting", waiting.schools],
-      ["messages", "New messages", waiting.messages],
-      ["reports", "Class and quiz reports", waiting.reports],
-    ];
+  const messages = useCaseCounts("message");
+  const reports = useCaseCounts("report");
+  const cards: { to: AdminSearch; label: string; value: number | undefined }[] = [
+    { to: { section: "students" }, label: "Total students", value: data.counts?.total_students },
+    { to: { section: "mentors" }, label: "Total mentors", value: data.counts?.total_mentors },
+    { to: { section: "applications" }, label: "Pending mentors", value: waiting.applications },
+    { to: { section: "consent" }, label: "Consent waiting", value: waiting.consent },
+    { to: { section: "schools" }, label: "Schools waiting", value: waiting.schools },
+    { to: { section: "messages", show: "new" }, label: "New messages", value: messages?.new },
+    {
+      to: { section: "messages", show: "in_progress" },
+      label: "Messages in progress",
+      value: messages?.in_progress,
+    },
+    {
+      to: { section: "messages", show: "resolved" },
+      label: "Resolved messages",
+      value: messages?.resolved,
+    },
+    {
+      to: { section: "reports" },
+      label: "Class and quiz reports waiting",
+      value: waiting.reports,
+    },
+    {
+      to: { section: "reports", show: "resolved" },
+      label: "Resolved class and quiz reports",
+      value: reports?.resolved,
+    },
+  ];
   return (
     <section>
       <h2 className="text-3xl font-bold">Overview</h2>
       <ul className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-3">
-        {cards.map(([section, label, value]) =>
+        {cards.map(({ to, label, value }) =>
           value === undefined ? null : (
-            <li key={section}>
+            <li key={label}>
               <Link
                 to="/admin"
-                search={{ section }}
+                search={to}
                 resetScroll={false}
                 className="block h-full rounded-2xl border bg-tint p-5 hover:border-foreground"
               >

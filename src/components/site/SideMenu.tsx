@@ -32,7 +32,8 @@ export type SideItem = { label: string; count?: number | undefined } & (
   /** A part of the page the menu is on. The first part has no name in the address. */
   | { section: string }
 );
-export type SideGroup = { name: string; items: SideItem[] };
+/** A group without a name is set apart by a space only. */
+export type SideGroup = { name?: string; items: SideItem[] };
 
 type MenuProps = {
   title: string;
@@ -57,8 +58,8 @@ function Items({ title, base, current, groups, onChoose }: MenuProps & { onChoos
   return (
     <nav aria-label={title} className="grid gap-5">
       {groups.map(({ name, items }) => (
-        <div key={name}>
-          <p className="px-3 text-sm font-semibold text-muted-foreground">{name}</p>
+        <div key={items[0]?.label}>
+          {name ? <p className="px-3 text-sm font-semibold text-muted-foreground">{name}</p> : null}
           <ul className="mt-1 grid gap-0.5">
             {items.map((item) => (
               <li key={item.label}>

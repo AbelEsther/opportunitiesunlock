@@ -9,7 +9,12 @@ import { Cases, useMessagesWaiting } from "@/components/admin/Cases";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAdminData, type AdminData } from "@/lib/account/admin";
-import { adminSections, type AdminSection } from "@/lib/account/admin-sections";
+import {
+  adminSections,
+  caseTabs,
+  type AdminSearch,
+  type AdminSection,
+} from "@/lib/account/admin-sections";
 import { useLive } from "@/lib/live/api";
 import type { Report } from "@/lib/live/types";
 import { useAccount } from "@/lib/account/use-account";
@@ -20,9 +25,13 @@ const title = `Admin | ${site.name}`;
 const description = `For ${site.name} administrators.`;
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  validateSearch: (search: Record<string, unknown>): { section?: AdminSection } => {
+  validateSearch: (search: Record<string, unknown>): AdminSearch => {
     const section = adminSections.find((name) => name === search["section"]);
-    return section && section !== "overview" ? { section } : {};
+    const show = caseTabs.find((name) => name === search["show"]);
+    return {
+      ...(section && section !== "overview" ? { section } : {}),
+      ...(show && (section === "messages" || section === "reports") ? { show } : {}),
+    };
   },
   beforeLoad: async ({ context }) => {
     const { data, error } = await supabase.rpc("has_role", {
@@ -87,6 +96,7 @@ function AdminPage() {
 }
 
 function Sections({ data, section, who }: { data: AdminData; section: AdminSection; who: string }) {
+  const show = Route.useSearch().show ?? "new";
   const messages = useMessagesWaiting();
   const reports = useLive<Report[]>("list_reports", {}, { who, often: true });
   const waiting = {
@@ -105,9 +115,9 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
       ) : section === "tutor" ? (
         <TutorUse data={data} />
       ) : section === "messages" ? (
-        <Cases key="message" source="message" />
+        <Cases key="message" source="message" tab={show} />
       ) : section === "reports" ? (
-        <Cases key="report" source="report" />
+        <Cases key="report" source="report" tab={show} />
       ) : section === "impact" ? (
         <Impact data={data} />
       ) : (

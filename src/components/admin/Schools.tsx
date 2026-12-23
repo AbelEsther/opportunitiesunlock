@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { Field, FormError } from "@/components/account/fields";
+import { matches, SearchBox } from "@/components/admin/SearchBox";
 import { DeleteAccount } from "@/components/admin/DeleteAccount";
 import { buttonClass } from "@/components/site/buttons";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +14,12 @@ const label = { pending: "Waiting for you", active: "Active", paused: "Paused" }
 
 /** Prices are agreed and paid outside the site. This only opens the account and sets its limits. */
 export function Schools({ data }: { data: AdminData }) {
-  const schools = [...data.schools].sort((a, b) => order[a.status] - order[b.status]);
+  const [search, setSearch] = useState("");
+  const schools = data.schools
+    .filter((row) =>
+      matches(search, [row.name, row.town, row.state, row.contact_name, row.phone, row.email]),
+    )
+    .sort((a, b) => order[a.status] - order[b.status]);
   return (
     <section>
       <h2 className="text-3xl font-bold">Schools ({schools.length})</h2>
@@ -21,6 +27,16 @@ export function Schools({ data }: { data: AdminData }) {
         Contact a new school, agree a price, then switch it on with the number of students and
         teachers you agreed. The site does not take payments.
       </p>
+      {data.schools.length ? (
+        <div className="mt-6">
+          <SearchBox
+            label="Search schools"
+            placeholder="School, town, state or contact"
+            value={search}
+            onChange={setSearch}
+          />
+        </div>
+      ) : null}
       {schools.length ? (
         <ul className="mt-6 max-w-4xl divide-y border-y">
           {schools.map((school) => (
@@ -37,7 +53,9 @@ export function Schools({ data }: { data: AdminData }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-6 text-lg">No school has asked for an account yet.</p>
+        <p className="mt-6 text-lg">
+          {data.schools.length ? "No schools found." : "No school has asked for an account yet."}
+        </p>
       )}
     </section>
   );
