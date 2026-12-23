@@ -63,6 +63,58 @@ export type Database = {
           },
         ]
       }
+      case_replies: {
+        Row: {
+          body: string
+          by_email: string | null
+          by_id: string | null
+          concern_id: string | null
+          created_at: string
+          from_admin: boolean
+          id: number
+          message_id: string | null
+          read_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          by_email?: string | null
+          by_id?: string | null
+          concern_id?: string | null
+          created_at?: string
+          from_admin: boolean
+          id?: never
+          message_id?: string | null
+          read_at?: string | null
+        }
+        Update: {
+          body?: string
+          by_email?: string | null
+          by_id?: string | null
+          concern_id?: string | null
+          created_at?: string
+          from_admin?: boolean
+          id?: never
+          message_id?: string | null
+          read_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_replies_concern_id_fkey"
+            columns: ["concern_id"]
+            isOneToOne: false
+            referencedRelation: "live_concerns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_replies_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       certificates: {
         Row: {
           code: string
@@ -1141,6 +1193,7 @@ export type Database = {
           type: Database["public"]["Enums"]["report_type"]
           updated_at: string
           urgent: boolean | null
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1152,6 +1205,7 @@ export type Database = {
           type: Database["public"]["Enums"]["report_type"]
           updated_at?: string
           urgent?: never
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -1162,6 +1216,7 @@ export type Database = {
           type?: Database["public"]["Enums"]["report_type"]
           updated_at?: string
           urgent?: never
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -1736,6 +1791,10 @@ export type Database = {
         Args: { p_note?: string; p_school_id: string }
         Returns: undefined
       }
+      admin_reply_case: {
+        Args: { p_body: string; p_id: string; p_source: string }
+        Returns: undefined
+      }
       admin_review_mentor: {
         Args: {
           p_decision: Database["public"]["Enums"]["mentor_status"]
@@ -1802,7 +1861,13 @@ export type Database = {
         }
         Returns: undefined
       }
+      can_be_answered: { Args: { p_user: string }; Returns: boolean }
       cancel_link_request: { Args: { p_id: string }; Returns: undefined }
+      case_owner: { Args: { p_id: string; p_source: string }; Returns: string }
+      case_reply_list: {
+        Args: { p_concern: string; p_message: string }
+        Returns: Json
+      }
       class_askers: { Args: { p_request: string }; Returns: Json }
       dashboard_counts: {
         Args: Record<PropertyKey, never>
@@ -2150,6 +2215,7 @@ export type Database = {
           status: string
         }[]
       }
+      my_messages: { Args: Record<PropertyKey, never>; Returns: Json }
       my_school_invites: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2161,6 +2227,7 @@ export type Database = {
       }
       new_mentor_code: { Args: Record<PropertyKey, never>; Returns: string }
       new_school_code: { Args: { p_prefix: string }; Returns: string }
+      read_my_messages: { Args: Record<PropertyKey, never>; Returns: undefined }
       register_checked_school: { Args: { p: Json }; Returns: undefined }
       register_school: {
         Args: {
@@ -2184,6 +2251,10 @@ export type Database = {
           p_state: string
           p_subjects: string[]
         }
+        Returns: undefined
+      }
+      reply_to_case: {
+        Args: { p_body: string; p_id: string; p_source: string }
         Returns: undefined
       }
       request_class_for_group: {
