@@ -10,6 +10,7 @@ import { useAccountAction, useSchoolPeople } from "@/lib/account/school";
 import { site } from "@/lib/site";
 
 import { FormError } from "./fields";
+import { TeacherList } from "./TeacherList";
 
 export function SchoolHome({ school }: { school: Tables<"schools"> }) {
   if (school.status !== "active") {
@@ -79,7 +80,7 @@ function Active({ school }: { school: Tables<"schools"> }) {
           <Code
             title="Teacher code"
             code={school.teacher_code}
-            help="Teachers choose “Apply to be a mentor”, then “I have a code”. You approve each one below."
+            help="Teachers create a mentor account, choose “With my school” and enter this. You approve each one below."
             kind="teacher"
           />
           <Code
@@ -97,8 +98,9 @@ function Active({ school }: { school: Tables<"schools"> }) {
         <h2 id="teachers" className="text-3xl font-bold">
           Teachers ({teachers.length} of {school.teacher_limit})
         </h2>
+        <TeacherList school={school.name} room={school.teacher_limit - teachers.length} />
         {teachers.length ? (
-          <ul className="mt-4 max-w-4xl divide-y border-y">
+          <ul className="mt-8 max-w-4xl divide-y border-y">
             {teachers.map((teacher) => (
               <li
                 key={teacher.mentor_id}
@@ -134,7 +136,9 @@ function Active({ school }: { school: Tables<"schools"> }) {
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-lg">No teachers yet. Share your teacher code with them.</p>
+          <p className="mt-3 text-lg">
+            No teachers have joined yet. Upload your list, or share your teacher code.
+          </p>
         )}
       </section>
 

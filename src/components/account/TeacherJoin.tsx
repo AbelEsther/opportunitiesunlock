@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
 import { Tick } from "@/components/live/parts";
@@ -31,6 +32,16 @@ export function TeacherJoin() {
   };
   return (
     <form className="grid max-w-2xl gap-7" onSubmit={submit}>
+      <p className="rounded-2xl bg-tint p-5">
+        Ask your school for its <strong>teacher code</strong>. You will be added under that school,
+        and the school approves you. If your school has uploaded a list of its teachers, log in with
+        the email on that list and you will not need a code. If your school has no account yet, ask
+        it to{" "}
+        <Link to="/for-schools" className="font-semibold text-primary underline underline-offset-4">
+          set one up
+        </Link>
+        .
+      </p>
       <Field name="code" label="Teacher code" required maxLength={30} autoComplete="off" />
       <Field
         name="name"

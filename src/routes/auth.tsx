@@ -8,7 +8,10 @@ import { useSessionUser } from "@/lib/account/session";
 import { enterAs, kinds } from "@/lib/account/kind";
 import { site } from "@/lib/site";
 export const Route = createFileRoute("/auth")({
-  validateSearch: z.object({ as: z.enum(kinds).optional().catch(undefined) }),
+  validateSearch: z.object({
+    as: z.enum(kinds).optional().catch(undefined),
+    with: z.enum(["school", "us"]).optional().catch(undefined),
+  }),
   head: () => ({
     meta: [
       { title: `Continue to your account | ${site.name}` },
@@ -23,7 +26,7 @@ export const Route = createFileRoute("/auth")({
 });
 function Callback() {
   const user = useSessionUser();
-  const as = Route.useSearch().as;
+  const { as, with: school } = Route.useSearch();
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const checking = useRef(false);
@@ -32,9 +35,13 @@ function Callback() {
     checking.current = true;
     void enterAs(as).then((entry) => {
       if (entry.error !== undefined) return setError(entry.error);
-      return navigate({ to: entry.to, replace: true });
+      return navigate({
+        to: entry.to,
+        search: entry.to === "/become-a-mentor" && school ? { with: school } : {},
+        replace: true,
+      });
     });
-  }, [user, navigate, as]);
+  }, [user, navigate, as, school]);
   return (
     <AuthLayout title="Continue to your account">
       {!error && (user === undefined || user || checking.current) ? (

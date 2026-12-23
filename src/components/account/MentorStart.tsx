@@ -1,0 +1,104 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+
+import { Tick } from "@/components/live/parts";
+import { buttonClass } from "@/components/site/buttons";
+import { Loading } from "@/components/study/StudyPage";
+import { teacherList, useAccountAction, type MyInvite } from "@/lib/account/school";
+
+import { Field, FormError } from "./fields";
+import { MentorApplication } from "./MentorApplication";
+import { SubjectChoices } from "./SubjectChoices";
+import { TeacherJoin } from "./TeacherJoin";
+import { WithSchool } from "./WithSchool";
+
+/** The second half of joining as a mentor: with a school, or with Opportunities Unlock. */
+export function MentorStart({ id, startWith }: { id: string; startWith: boolean | null }) {
+  const [school, setSchool] = useState(startWith);
+  const invites = useQuery({
+    queryKey: ["account", "my-invites", id],
+    retry: false,
+    queryFn: teacherList.mine,
+  });
+  if (invites.isPending) return <Loading />;
+  // If the check fails, they can still use a code or apply.
+  const invite = invites.data?.[0];
+  if (invite && school !== false) {
+    return (
+      <>
+        <AcceptInvite invite={invite} />
+        <p className="mt-8">
+          <button
+            type="button"
+            className="min-h-11 font-semibold text-primary underline underline-offset-4"
+            onClick={() => setSchool(false)}
+          >
+            I do not want to mentor with this school
+          </button>
+        </p>
+      </>
+    );
+  }
+  return (
+    <>
+      <div className="mb-10 max-w-2xl">
+        <WithSchool school={school} onChange={setSchool} />
+      </div>
+      {school === null ? null : school ? <TeacherJoin /> : <MentorApplication />}
+    </>
+  );
+}
+
+/** Their school put their email on its list, so it has already approved them. */
+function AcceptInvite({ invite }: { invite: MyInvite }) {
+  const { busy, error, run } = useAccountAction();
+  const [subjects, setSubjects] = useState<string[]>(invite.subjects);
+  const [problem, setProblem] = useState("");
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (subjects.length === 0 || subjects.length > 10) {
+      return setProblem("Choose between 1 and 10 subjects.");
+    }
+    setProblem("");
+    const form = new FormData(event.currentTarget);
+    return void run(() =>
+      teacherList.accept({
+        p_school_id: invite.school_id,
+        p_full_name: String(form.get("name")),
+        p_subjects: subjects,
+        p_is_adult: form.has("adult"),
+      }),
+    );
+  };
+  return (
+    <form className="grid max-w-2xl gap-7" onSubmit={submit}>
+      <div className="rounded-2xl bg-tint p-5">
+        <h2 className="text-2xl font-bold">{invite.school_name} has added you as a teacher</h2>
+        <p className="mt-2">Check these details, and you will join the school straight away.</p>
+      </div>
+      <Field
+        name="name"
+        label="Full name"
+        required
+        minLength={2}
+        maxLength={100}
+        autoComplete="name"
+        defaultValue={invite.full_name}
+      />
+      <SubjectChoices chosen={subjects} onChange={setSubjects} />
+      <Tick
+        name="adult"
+        required
+        label="I am 18 or over, and I will follow the mentor rules in the Terms."
+      />
+      <FormError>{problem || error}</FormError>
+      <button
+        type="submit"
+        disabled={busy}
+        className={buttonClass("cta", "justify-self-start disabled:opacity-60")}
+      >
+        {busy ? "Joining…" : `Join ${invite.school_name}`}
+      </button>
+    </form>
+  );
+}

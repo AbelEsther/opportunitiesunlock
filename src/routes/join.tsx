@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { z } from "zod";
 
 import { GoogleButton } from "@/components/account/GoogleButton";
+import { WithSchool } from "@/components/account/WithSchool";
 import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import { AuthLayout } from "@/components/account/AuthLayout";
@@ -10,12 +11,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { credentialsSchema } from "@/lib/account/validation";
 import { friendly } from "@/lib/account/details";
 import { site } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
-const title = `Join as a student | ${site.name}`;
-const description = "Create a free student account to use the AI study tutor.";
+const title = `Join | ${site.name}`;
+const description =
+  "Create a free student or mentor account, or set up an account for your school.";
 
 export const Route = createFileRoute("/join")({
-  validateSearch: z.object({ as: z.enum(["mentor", "school"]).optional().catch(undefined) }),
+  validateSearch: z.object({
+    as: z.enum(["mentor", "school"]).optional().catch(undefined),
+    with: z.enum(["school", "us"]).optional().catch(undefined),
+  }),
   head: () => ({
     meta: [
       { title },
@@ -29,13 +35,21 @@ export const Route = createFileRoute("/join")({
   component: JoinPage,
 });
 
+const types = [
+  { kind: "student", label: "Student", price: "Free" },
+  { kind: "mentor", label: "Mentor", price: "Free" },
+  { kind: "school", label: "School", price: "Not free" },
+] as const;
+
 const linkClass = "font-semibold text-primary underline underline-offset-4";
 
 function JoinPage() {
   const navigate = useNavigate();
-  const kind = Route.useSearch().as ?? "student";
+  const search = Route.useSearch();
+  const kind = search.as ?? "student";
   const mentor = kind === "mentor";
   const loginSearch = kind === "student" ? {} : { as: kind };
+  const school = kind === "mentor" ? search.with : undefined;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [sent, setSent] = useState(false);
@@ -52,11 +66,13 @@ function JoinPage() {
     const { data, error: problem } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      options: { emailRedirectTo: `${window.location.origin}/auth?as=${kind}` },
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth?as=${kind}${school ? `&with=${school}` : ""}`,
+      },
     });
     setBusy(false);
     if (problem) return setError(friendly(problem));
-    if (data.session) return navigate({ to: "/auth", search: { as: kind } });
+    if (data.session) return navigate({ to: "/auth", search: { as: kind, with: school } });
     return setSent(true);
   };
 
@@ -89,14 +105,57 @@ function JoinPage() {
       intro={
         {
           student: "Joining is free. Confirm your email, then tell us your subjects and goals.",
-          mentor: "First, create an account. Then you can fill in your application.",
+          mentor: "Joining is free. First, create an account. Then tell us about yourself.",
           school:
-            "First, create an account with your school’s email. Then tell us about your school. You pay nothing until we have agreed a price with you.",
+            "First, create an account with your school’s email. Then tell us about your school.",
         }[kind]
       }
     >
+      <nav aria-label="Type of account" className="mb-8">
+        <p className="font-semibold">I am joining as a</p>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+          {types.map((type) => (
+            <li key={type.kind}>
+              <Link
+                to="/join"
+                search={type.kind === "student" ? {} : { as: type.kind }}
+                aria-current={type.kind === kind ? "page" : undefined}
+                onClick={() => setError("")}
+                className={cn(
+                  "flex min-h-14 items-center justify-between gap-2 rounded-xl border-2 px-4 py-2 sm:flex-col sm:items-start sm:gap-0",
+                  type.kind === kind
+                    ? "border-deep bg-deep text-deep-foreground"
+                    : "border-input hover:bg-secondary",
+                )}
+              >
+                <span className="text-lg font-bold">{type.label}</span>
+                <span>{type.price}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {kind === "school" ? (
+        <p className="mb-8 max-w-md rounded-2xl border-2 border-foreground px-5 py-4 text-lg">
+          <strong>School accounts are not free.</strong> You can create one now, and we will contact
+          you to agree a price. You pay nothing until then.
+        </p>
+      ) : null}
       <form method="post" className="grid max-w-md gap-6" onSubmit={(event) => void submit(event)}>
-        <GoogleButton kind={kind} />
+        {mentor ? (
+          <WithSchool
+            school={school === undefined ? null : school === "school"}
+            onChange={(yes) =>
+              void navigate({
+                to: "/join",
+                search: { as: "mentor", with: yes ? "school" : "us" },
+                replace: true,
+                resetScroll: false,
+              })
+            }
+          />
+        ) : null}
+        <GoogleButton kind={kind} school={school} />
         <Field
           label="Email"
           type="email"
@@ -139,9 +198,8 @@ function JoinPage() {
           </Link>
         </p>
         <p>
-          Not a {kind}?{" "}
           <Link to="/account" className={linkClass}>
-            See every type of account
+            Compare the types of account
           </Link>
         </p>
         {kind !== "student" ? null : (

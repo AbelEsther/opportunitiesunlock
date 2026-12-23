@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { z } from "zod";
 
-import { MentorApplication } from "@/components/account/MentorApplication";
-import { TeacherJoin } from "@/components/account/TeacherJoin";
+import { MentorStart } from "@/components/account/MentorStart";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAccount } from "@/lib/account/use-account";
@@ -12,6 +11,7 @@ const title = `Apply to be a mentor | ${site.name}`;
 const description = "Help a student in Nigeria prepare for JAMB. Apply to be a mentor.";
 
 export const Route = createFileRoute("/become-a-mentor")({
+  validateSearch: z.object({ with: z.enum(["school", "us"]).optional().catch(undefined) }),
   head: () => ({
     meta: [
       { title },
@@ -36,32 +36,9 @@ function MentorPage() {
   );
 }
 
-function Choose() {
-  const [teacher, setTeacher] = useState(false);
-  return (
-    <>
-      <div className="mb-10 max-w-2xl rounded-2xl bg-tint p-5">
-        <h2 className="text-xl font-bold">Has your school given you a teacher code?</h2>
-        <p className="mt-1">
-          {teacher
-            ? "Enter it below, and your school will approve you."
-            : "You do not need this application. Join your school instead."}
-        </p>
-        <button
-          type="button"
-          className={buttonClass("outline", "mt-4 bg-background")}
-          onClick={() => setTeacher(!teacher)}
-        >
-          {teacher ? "I have no code" : "I have a code"}
-        </button>
-      </div>
-      {teacher ? <TeacherJoin /> : <MentorApplication />}
-    </>
-  );
-}
-
 function Body() {
   const account = useAccount();
+  const { with: school } = Route.useSearch();
   switch (account.status) {
     case "loading":
       return <Loading />;
@@ -119,7 +96,10 @@ function Body() {
           You are logged in as an administrator. To apply as a mentor, use a different email.
         </p>
       ) : (
-        <Choose />
+        <MentorStart
+          id={account.email}
+          startWith={school === undefined ? null : school === "school"}
+        />
       );
   }
 }

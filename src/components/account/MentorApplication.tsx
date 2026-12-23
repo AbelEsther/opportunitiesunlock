@@ -3,6 +3,7 @@ import { useId, useState, type FormEvent } from "react";
 import { buttonClass } from "@/components/site/buttons";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "@/lib/account/details";
+import type { MentorRow } from "@/lib/account/spreadsheet";
 import {
   countWords,
   mentorSchema,
@@ -12,7 +13,8 @@ import {
 import { useRefreshAccount } from "@/lib/account/use-account";
 import { cn } from "@/lib/utils";
 
-import { Field, FormError } from "./fields";
+import { Field, FormError, SelectField } from "./fields";
+import { SheetUpload } from "./SheetUpload";
 import { SubjectChoices } from "./SubjectChoices";
 
 function TextArea({
@@ -64,8 +66,26 @@ export function MentorApplication() {
   const [experience, setExperience] = useState("");
   const [motivation, setMotivation] = useState("");
   const [adult, setAdult] = useState(false);
+  const [people, setPeople] = useState<MentorRow[]>([]);
+  const [filled, setFilled] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const fill = (person: MentorRow | undefined) => {
+    setFilled("");
+    if (!person) return;
+    // Anything the file leaves out keeps what was typed.
+    if (person.name) setName(person.name);
+    if (person.subjects.length) setSubjects(person.subjects);
+    if (person.bio) setBio(person.bio);
+    if (person.experience) setExperience(person.experience);
+    if (person.motivation) setMotivation(person.motivation);
+    setFilled(
+      person.unknown.length
+        ? `We filled in the form, but do not know this subject: ${person.unknown.join(", ")}. Choose it below.`
+        : "We filled in the form. Check it, then send it.",
+    );
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -90,6 +110,42 @@ export function MentorApplication() {
 
   return (
     <form className="grid max-w-2xl gap-7" onSubmit={(event) => void submit(event)}>
+      <div className="rounded-2xl bg-tint p-5">
+        <h2 className="text-xl font-bold">Already have your answers in Excel?</h2>
+        <p className="mb-4 mt-1">
+          Upload the file and we will fill in the form for you. You can check and change everything
+          before you send it.
+        </p>
+        <SheetUpload
+          label="Fill in from an Excel file"
+          template="/mentor-details-template.xlsx"
+          onRead={(rows) => {
+            setPeople(rows);
+            fill(rows.length === 1 ? rows[0] : undefined);
+          }}
+        />
+        {people.length > 1 ? (
+          <div className="mt-4 max-w-md">
+            <SelectField
+              label="This file has several people. Which one are you?"
+              defaultValue=""
+              onChange={(event) => fill(people[Number(event.target.value)])}
+            >
+              <option value="" disabled>
+                Choose your name
+              </option>
+              {people.map((person, index) => (
+                <option key={person.row} value={index}>
+                  {person.name || `Row ${person.row}`}
+                </option>
+              ))}
+            </SelectField>
+          </div>
+        ) : null}
+        <p role="status" className="mt-3 font-semibold empty:hidden">
+          {filled}
+        </p>
+      </div>
       <Field
         label="Full name"
         autoComplete="name"

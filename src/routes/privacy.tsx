@@ -57,7 +57,8 @@ function PrivacyPage() {
         </li>
         <li>
           <strong>Schools:</strong> the school’s name, town and state, and the name, role, phone
-          number and email address of the person who set up the account.
+          number and email address of the person who set up the account. A school can also give us a
+          list of its teachers’ names, email addresses and subjects, so that they can join it.
         </li>
       </ul>
       <p>

@@ -75,6 +75,9 @@ use the editor.
 - `/quizzes/quick` and the end-of-week quiz need no account. Keep them working without the database.
 
 ## Account architecture
+- A school's teacher list is `docs/database/school-teacher-list.sql`; until Lovable applies it, the upload is hidden on
+  the school dashboard. Spreadsheets are read in the browser (`src/lib/account/spreadsheet.ts`) and never uploaded. The
+  templates are `public/*-template.xlsx`: keep their headings in step with `headings` there.
 - One email has one type of account (student, mentor, school or admin), as the owner asked. The database rule is
   `docs/database/one-account-type-per-email.sql`. Every login goes through `enterAs` in `src/lib/account/kind.ts`,
   which logs people out if they chose the wrong type. That is guidance only: access always follows the database role.

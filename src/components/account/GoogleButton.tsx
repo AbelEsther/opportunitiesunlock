@@ -5,7 +5,14 @@ import { FormError } from "./fields";
 import { friendly } from "@/lib/account/details";
 import type { Kind } from "@/lib/account/kind";
 import { site } from "@/lib/site";
-export function GoogleButton({ kind }: { kind: Kind }) {
+export function GoogleButton({
+  kind,
+  school,
+}: {
+  kind: Kind;
+  /** For a new mentor: whether they mentor with a school. */
+  school?: "school" | "us" | undefined;
+}) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -14,10 +21,11 @@ export function GoogleButton({ kind }: { kind: Kind }) {
     setBusy(true);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: `${window.location.origin}/auth?as=${kind}`,
+        redirect_uri: `${window.location.origin}/auth?as=${kind}${school ? `&with=${school}` : ""}`,
       });
       if (result.error) setError(friendly(result.error));
-      else if (!result.redirected) await navigate({ to: "/auth", search: { as: kind } });
+      else if (!result.redirected)
+        await navigate({ to: "/auth", search: { as: kind, with: school } });
     } catch {
       setError("We could not connect to Google. Try again, or use email instead.");
     } finally {
