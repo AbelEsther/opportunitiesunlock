@@ -9,6 +9,7 @@ import { site } from "@/lib/site";
 
 import { ApplicationReceived } from "./MentorApplication";
 import { MentorStatus } from "./MentorStatus";
+import { MyMessages } from "./MyMessages";
 import { ReviewNotice } from "./ReviewNotice";
 import { Settings } from "./Settings";
 import { StudentBoxes } from "./StudentBoxes";
@@ -41,6 +42,8 @@ export function StudentHome({
         <MentorStatus student={student} />
       ) : section === "school" ? (
         <StudentSchool student={student} />
+      ) : section === "messages" ? (
+        <MyMessages who={student.user_id} />
       ) : section === "profile" ? (
         <>
           <h2 className="mb-8 text-3xl font-bold">Profile</h2>

@@ -117,6 +117,9 @@ use the editor.
 - Private dashboards and admin routes live under `_authenticated`; Cloud RLS and checked database functions enforce permissions independently. Why: URL guards alone cannot protect private records.
 - Contact messages and class or quiz reports are never removed when resolved. Database triggers write every change to
   `case_events` (`docs/database/report-tracking.sql`), and `src/components/admin/Cases.tsx` shows both in one list, Message report.
+- People with an account are answered inside the site: Message report for administrators, Messages on the dashboard for everyone else
+  (`Conversation.tsx`, `src/lib/account/messages.ts`, `docs/database/message-replies.sql`). Visitors must give an email address and
+  are answered from the owner's own email. The site sends no email. Never show people which administrator answered.
 - Contact pictures are in `report_pictures` (`docs/database/report-pictures.sql`), made small in the browser by
   `src/lib/pictures.ts`. Only administrators can read them. Never make them public.
 - A mentor can give one subject outside the JAMB list, saved as `Other: …` (`src/lib/account/other-subject.ts` and

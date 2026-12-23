@@ -6,7 +6,6 @@ import { Bell } from "lucide-react";
 import { buttonClass } from "@/components/site/buttons";
 import { SetUpGame } from "@/components/games/SetUpGame";
 import { CreateQuizHere, ScheduleClassHere } from "@/components/live/HostTools";
-import { ContactForm } from "@/components/site/ContactForm";
 import { endsWhen } from "@/components/study/WeekReminder";
 import { Loading } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,6 +25,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { Details } from "./Details";
 import { ApplicationReceived } from "./MentorApplication";
 import { Incoming } from "./Incoming";
+import { MyMessages } from "./MyMessages";
 import { Settings } from "./Settings";
 
 export function MentorHome({
@@ -57,13 +57,8 @@ export function MentorHome({
           <h2 className="mb-8 text-3xl font-bold">{site.settingsLabel}</h2>
           <Settings account={account} />
         </>
-      ) : section === "contact" ? (
-        <>
-          <h2 className="mb-6 text-3xl font-bold">{site.contactLabel}</h2>
-          <div className="max-w-2xl text-lg">
-            <ContactForm />
-          </div>
-        </>
+      ) : section === "messages" ? (
+        <MyMessages who={mentor.user_id} />
       ) : notice ? (
         notice
       ) : section === "schedule" ? (

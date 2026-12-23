@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import { FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
+import { Lines, ReplyForm } from "@/components/site/Conversation";
 import { Loading } from "@/components/study/StudyPage";
 import {
   Dialog,
@@ -16,15 +17,16 @@ import { matches, SearchBox } from "@/components/admin/SearchBox";
 import { caseTabs, type CaseTab } from "@/lib/account/admin-sections";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "@/lib/account/details";
+import { kindName, type Kind } from "@/lib/account/kind";
+import { messageKinds, type MessageSource } from "@/lib/account/messages";
 import { wat } from "@/lib/live/time";
 import { site } from "@/lib/site";
 import { call } from "@/lib/study/sync";
 import { cn } from "@/lib/utils";
 
-type Source = "message" | "report";
 type Status = "new" | "in_progress" | "resolved";
 type Case = {
-  source: Source;
+  source: MessageSource;
   id: string;
   kind: string;
   status: Status;
@@ -38,6 +40,17 @@ type Case = {
   quiz_id?: string | null;
   question?: number | null;
   about?: string | null;
+  /** These three are missing until docs/database/message-replies.sql is applied. */
+  role?: Kind | null;
+  can_reply?: boolean;
+  replies?: {
+    id: number;
+    from_admin: boolean;
+    body: string;
+    at: string;
+    by: string | null;
+    read_at: string | null;
+  }[];
   events: {
     id: number;
     status: Status | null;
@@ -52,14 +65,6 @@ const statusName: Record<Status, string> = {
   new: "New",
   in_progress: "In progress",
   resolved: "Resolved",
-};
-const kindName: Record<string, string> = {
-  concern_about_person: "Concern about a person",
-  wrong_question: "Wrong question",
-  technical_problem: "Technical problem",
-  something_else: "Question",
-  concern: "Concern",
-  question: "Question reported as wrong",
 };
 /** The contact form and the "report" buttons in live classes and quizzes, in one list. */
 const useCases = () =>
@@ -105,6 +110,7 @@ export function Cases({ tab }: { tab: CaseTab }) {
         item.name,
         item.about,
         ...item.events.map(({ note }) => note),
+        ...(item.replies ?? []).map(({ body }) => body),
       ]),
     )
     // Concerns first while they are open. Otherwise the newest is at the top.
@@ -117,7 +123,8 @@ export function Cases({ tab }: { tab: CaseTab }) {
       </h2>
       <p className="mt-2 max-w-2xl text-lg">
         Everything sent from the contact page, and concerns from live classes and quizzes. They
-        appear only here: we do not email you about them, so check often.
+        appear only here: we do not email you about them, so check often. You can answer students,
+        mentors and schools here. Answer everyone else by email.
       </p>
       {query.isError ? (
         <p className="mt-6 text-lg">
@@ -175,6 +182,10 @@ function CaseRow({ item }: { item: Case }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const refresh = async () => {
+    await queries.invalidateQueries({ queryKey: KEY });
+    await queries.invalidateQueries({ queryKey: ["live"] });
+  };
   const save = async (status?: Status) => {
     setBusy(true);
     setError("");
@@ -186,8 +197,7 @@ function CaseRow({ item }: { item: Case }) {
         ...(note.trim() ? { p_note: note.trim() } : {}),
       });
       setNote("");
-      await queries.invalidateQueries({ queryKey: KEY });
-      await queries.invalidateQueries({ queryKey: ["live"] });
+      await refresh();
     } catch (problem) {
       setError(friendly(problem as Error));
     }
@@ -197,7 +207,7 @@ function CaseRow({ item }: { item: Case }) {
     <li className="grid gap-3 py-6">
       <p className="flex flex-wrap items-center gap-2 text-lg font-bold">
         <span className="break-words">
-          {kindName[item.kind] ?? "Message"}
+          {messageKinds[item.kind] ?? "Message"}
           {item.about ? `: ${item.about}` : ""}
         </span>
         <span className="rounded-full bg-secondary px-3 py-0.5 text-sm font-semibold">
@@ -220,6 +230,29 @@ function CaseRow({ item }: { item: Case }) {
       </p>
       <p className="whitespace-pre-line break-words text-lg">{item.body}</p>
       {item.pictures ? <Pictures id={item.id} count={item.pictures} /> : null}
+      {item.replies?.length ? (
+        <Lines
+          lines={item.replies.map(({ id, from_admin, body, at, by, read_at }) => ({
+            id,
+            mine: from_admin,
+            who: from_admin
+              ? `${by ?? "An administrator"}${read_at ? " (they have read it)" : ""}`
+              : (item.name ?? "They"),
+            body,
+            at,
+          }))}
+        />
+      ) : null}
+      {item.can_reply ? (
+        <ReplyForm
+          admin
+          source={item.source}
+          id={item.id}
+          label={`Reply to ${item.name ?? item.sender ?? "them"}`}
+          hint="They will see it under Messages on their dashboard, and can write back."
+          onSent={refresh}
+        />
+      ) : null}
       <History item={item} />
       <form
         className="grid gap-3"
@@ -229,7 +262,7 @@ function CaseRow({ item }: { item: Case }) {
         }}
       >
         <label className="font-semibold">
-          Add a note (optional)
+          Add a private note (optional)
           <input
             className="mt-2 min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
             placeholder="What did you do about it?"
@@ -275,9 +308,9 @@ function CaseRow({ item }: { item: Case }) {
               Save the note only
             </button>
           ) : null}
-          {item.sender ? (
+          {item.sender && !item.can_reply ? (
             <a
-              href={`mailto:${encodeURIComponent(item.sender)}?subject=${encodeURIComponent(`Your message to ${site.name}`)}`}
+              href={`mailto:${encodeURIComponent(item.sender)}?subject=${encodeURIComponent(`Your message to ${site.name}`)}&body=${encodeURIComponent(`\n\nYou wrote:\n${item.body.slice(0, 600)}`)}`}
               className={buttonClass("outline", "min-h-11")}
             >
               Reply by email
@@ -321,6 +354,7 @@ function History({ item }: { item: Case }) {
       <ol className="mt-2 grid gap-2">
         <li className="break-words">
           Received {wat(item.created_at)} from {item.name ? `${item.name}, ` : ""}
+          {item.role ? `${kindName[item.role]}, ` : ""}
           {item.sender ??
             (item.source === "message" ? "someone who left no email address" : "a deleted account")}
         </li>

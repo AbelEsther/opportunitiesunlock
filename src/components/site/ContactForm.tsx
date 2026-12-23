@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Field, FormError } from "@/components/account/fields";
@@ -6,7 +7,9 @@ import { Choice } from "@/components/study/Choice";
 import { supabase } from "@/integrations/supabase/client";
 import type { Enums } from "@/integrations/supabase/types";
 import { friendly } from "@/lib/account/details";
+import { isMember } from "@/lib/account/messages";
 import { useSessionUser } from "@/lib/account/session";
+import { useAccount } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 
 import { AddPictures, type Picture } from "./AddPictures";
@@ -42,9 +45,14 @@ const database = supabase as unknown as {
   ) => PromiseLike<{ error: { message: string; code?: string } | null }>;
 };
 
-/** Saves the message for administrators. It does not send an email, so it never says that it did. */
-export function ContactForm() {
+/**
+ * Saves the message for administrators. It does not send an email, so it never says that it did.
+ * People with a dashboard are answered there. Everyone else must give an email address.
+ */
+export function ContactForm({ onSent }: { onSent?: () => unknown }) {
   const user = useSessionUser();
+  const account = useAccount();
+  const member = isMember(account);
   const [type, setType] = useState(reasons[0]!.type);
   const [email, setEmail] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -52,7 +60,8 @@ export function ContactForm() {
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
   const [error, setError] = useState("");
   const thanks = useRef<HTMLDivElement>(null);
-  const address = email ?? user?.email ?? "";
+  const address = ((member ? null : email) ?? user?.email ?? "").trim();
+  const typed = email ?? user?.email ?? "";
   const reason = reasons.find((item) => item.type === type);
 
   // The form is taller than the thank you, so without this phones are left looking past it.
@@ -64,6 +73,8 @@ export function ContactForm() {
     event.preventDefault();
     setError("");
     if (message.trim().length < 10) return setError("Write a little more, at least 10 characters.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address))
+      return setError("Enter your email address, so that we can answer you.");
     setState("busy");
     const sent = takesPictures(type) ? pictures.map(({ data }) => data) : [];
     const result = await database.rpc(
@@ -71,7 +82,7 @@ export function ContactForm() {
       {
         p_type: type,
         p_message: message.trim(),
-        ...(address.trim() ? { p_email: address.trim() } : {}),
+        p_email: address,
         ...(sent.length ? { p_pictures: sent } : {}),
       },
     );
@@ -87,6 +98,7 @@ export function ContactForm() {
               : friendly(result.error),
       );
     }
+    void onSent?.();
     setPictures([]);
     return setMessage("");
   };
@@ -96,10 +108,24 @@ export function ContactForm() {
       <div ref={thanks} role="status" className="rounded-2xl bg-tint px-5 py-6 sm:px-8">
         <p className="font-display text-2xl font-bold">Thank you. We have your message.</p>
         <p className="mt-2">
-          Our administrators will see it when they log in.
-          {address.trim()
-            ? " If it needs an answer, we will write to you by email."
-            : " You did not leave an email address, so we cannot reply."}
+          {member ? (
+            <>
+              Our administrators will see it when they log in. The answer will be in{" "}
+              <Link
+                to="/dashboard"
+                search={{ section: "messages" }}
+                className="font-semibold text-primary underline underline-offset-4"
+              >
+                Messages on your dashboard
+              </Link>
+              .
+            </>
+          ) : (
+            <>
+              You will receive our answer by email, at{" "}
+              <strong className="break-all">{address}</strong>. Look in your spam folder too.
+            </>
+          )}
         </p>
         <button
           type="button"
@@ -143,15 +169,22 @@ export function ContactForm() {
         onChange={(event) => setMessage(event.target.value)}
       />
       {takesPictures(type) ? <AddPictures pictures={pictures} onChange={setPictures} /> : null}
-      <Field
-        label="Your email (optional)"
-        hint="Add it if you would like a reply."
-        type="email"
-        autoComplete="email"
-        maxLength={255}
-        value={address}
-        onChange={(event) => setEmail(event.target.value)}
-      />
+      {member ? (
+        <p className="rounded-2xl bg-tint px-5 py-4">
+          You are logged in, so our answer will be in Messages on your dashboard.
+        </p>
+      ) : (
+        <Field
+          label="Your email"
+          hint="You will receive our answer by email, so check that this is right."
+          required
+          type="email"
+          autoComplete="email"
+          maxLength={255}
+          value={typed}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+      )}
       <p className="text-muted-foreground">Never send us a password, a JAMB PIN or bank details.</p>
       <FormError>{error}</FormError>
       {error ? (

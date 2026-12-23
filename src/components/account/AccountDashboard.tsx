@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { AccountTypes } from "@/components/account/AccountTypes";
 import { MentorHome } from "@/components/account/MentorHome";
+import { MyMessages } from "@/components/account/MyMessages";
 import { SchoolHome } from "@/components/account/SchoolHome";
 import { StudentDetails } from "@/components/account/StudentDetails";
 import { LiveNotices } from "@/components/live/parts";
@@ -9,6 +10,7 @@ import { StudentHome } from "@/components/account/StudentHome";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import type { DashboardSection } from "@/lib/account/dashboard-sections";
+import { unreadIn, useMyMessages } from "@/lib/account/messages";
 import { useAccount, type Account } from "@/lib/account/use-account";
 import { useLogOut } from "@/lib/account/use-log-out";
 import { site } from "@/lib/site";
@@ -117,7 +119,7 @@ function Body({ account, section }: { account: Account; section: DashboardSectio
           Your account is paused. Contact us if you think this is a mistake.
         </p>
       ) : (
-        <SchoolHome school={account.school} />
+        <SchoolPages school={account.school} section={section} />
       );
     case "mentor":
       return account.suspended ? (
@@ -137,6 +139,32 @@ function Body({ account, section }: { account: Account; section: DashboardSectio
       return <StudentHome account={account} section={section} />;
     }
   }
+}
+
+/** A school has no side bar, so its messages open from a link at the top. */
+function SchoolPages({
+  school,
+  section,
+}: {
+  school: Extract<Account, { status: "school" }>["school"];
+  section: DashboardSection;
+}) {
+  const unread = unreadIn(useMyMessages(school.owner_id).data);
+  const open = section === "messages";
+  return (
+    <>
+      <p className="mb-8">
+        <Link
+          to="/dashboard"
+          search={open ? {} : { section: "messages" }}
+          className={buttonClass("outline")}
+        >
+          {open ? "Back to my school" : `Messages${unread ? ` (${unread} new)` : ""}`}
+        </Link>
+      </p>
+      {open ? <MyMessages who={school.owner_id} /> : <SchoolHome school={school} />}
+    </>
+  );
 }
 
 function LogOut({ email }: { email: string }) {

@@ -242,7 +242,8 @@ export function ReportConcern({ about }: { about?: { class_id?: string; quiz_id?
   if (sent) {
     return (
       <p role="status" className="max-w-2xl text-lg font-semibold">
-        Thank you. Your report is saved, and administrators will see it when they log in.
+        Thank you. Your report is saved, and administrators will see it when they log in. Any answer
+        will be in Messages on your dashboard.
       </p>
     );
   }

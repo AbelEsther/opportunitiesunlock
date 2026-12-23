@@ -6,11 +6,12 @@ import { useWaiting, type Waiting } from "@/lib/account/admin-waiting";
 import { dashboardSections } from "@/lib/account/dashboard-sections";
 import { useIncoming } from "@/lib/account/links";
 import { canTeach, isBehind, usePlans } from "@/lib/account/mentor-plans";
+import { unreadIn, useMyMessages } from "@/lib/account/messages";
 import { useMySchool } from "@/lib/account/school";
 import { useAccount } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 
-const studentGroups: SideGroup[] = [
+const studentGroups = (unread: number): SideGroup[] => [
   {
     name: "My account",
     items: [
@@ -18,6 +19,7 @@ const studentGroups: SideGroup[] = [
       { section: "profile", label: "Profile" },
       { section: "mentor", label: "My mentor" },
       { section: "school", label: "My school" },
+      { section: "messages", label: "Messages", count: unread },
     ],
   },
   {
@@ -40,12 +42,13 @@ const studentGroups: SideGroup[] = [
   },
 ];
 
-const mentorGroups = (teaches: boolean, waiting: number): SideGroup[] => [
+const mentorGroups = (teaches: boolean, waiting: number, unread: number): SideGroup[] => [
   {
     name: "My account",
     items: [
       { section: "overview", label: "Overview" },
       ...(teaches ? [{ section: "students", label: "My students", count: waiting }] : []),
+      { section: "messages", label: "Messages", count: unread },
       { section: "details", label: "My details" },
       { section: "profile", label: site.settingsLabel },
     ],
@@ -64,7 +67,6 @@ const mentorGroups = (teaches: boolean, waiting: number): SideGroup[] => [
         } satisfies SideGroup,
       ]
     : []),
-  { name: "Help", items: [{ section: "contact", label: site.contactLabel }] },
 ];
 
 function adminGroups(waiting: Waiting): SideGroup[] {
@@ -129,6 +131,9 @@ export function useSideMenu(): SideMenuProps | null {
   const teaches = mentor !== null && !school.isPending && canTeach(mentor, school.data);
   const plans = usePlans(mentorId, teaches);
   const asking = useIncoming(mentorId, teaches);
+  const memberId =
+    account.status === "student" && !account.suspended ? account.student.user_id : mentorId;
+  const unread = unreadIn(useMyMessages(memberId).data);
   const waiting = useWaiting(admin, "email" in account ? account.email : "visitor");
 
   const has = (groups: SideGroup[]) =>
@@ -148,10 +153,11 @@ export function useSideMenu(): SideMenuProps | null {
   const student = account.status === "student" && !account.suspended;
   if (!student && !mentor) return null;
   const groups = student
-    ? studentGroups
+    ? studentGroups(unread)
     : mentorGroups(
         teaches,
         (plans.data?.filter(isBehind).length ?? 0) + (asking.data?.length ?? 0),
+        unread,
       );
   if (path !== "/dashboard" && path !== "/settings" && !onLive && !has(groups)) return null;
   const asked = dashboardSections.find((name) => name === section);
