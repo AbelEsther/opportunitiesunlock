@@ -99,6 +99,13 @@
       "when": 1798032021760,
       "tag": "0013_study_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798033349362,
+      "tag": "0014_week_reminders",
+      "breakpoints": true
     }
   ]
 }

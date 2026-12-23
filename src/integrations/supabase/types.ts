@@ -1567,6 +1567,7 @@ export type Database = {
       mentor_plans: {
         Args: Record<PropertyKey, never>
         Returns: {
+          days_left: number
           done: number
           student_id: string
           total: number
