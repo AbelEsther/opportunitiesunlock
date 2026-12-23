@@ -14,6 +14,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      case_events: {
+        Row: {
+          by_email: string | null
+          by_id: string | null
+          concern_id: string | null
+          created_at: string
+          id: number
+          message_id: string | null
+          note: string | null
+          status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          by_email?: string | null
+          by_id?: string | null
+          concern_id?: string | null
+          created_at?: string
+          id?: never
+          message_id?: string | null
+          note?: string | null
+          status?: string | null
+        }
+        Update: {
+          by_email?: string | null
+          by_id?: string | null
+          concern_id?: string | null
+          created_at?: string
+          id?: never
+          message_id?: string | null
+          note?: string | null
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_events_concern_id_fkey"
+            columns: ["concern_id"]
+            isOneToOne: false
+            referencedRelation: "live_concerns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "case_events_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       certificates: {
         Row: {
           code: string
@@ -340,6 +389,7 @@ export type Database = {
           quiz_id: string | null
           reporter_id: string | null
           resolved_at: string | null
+          status: string
         }
         ComputedFields: never
         Insert: {
@@ -352,6 +402,7 @@ export type Database = {
           quiz_id?: string | null
           reporter_id?: string | null
           resolved_at?: string | null
+          status?: string
         }
         Update: {
           body?: string
@@ -363,6 +414,7 @@ export type Database = {
           quiz_id?: string | null
           reporter_id?: string | null
           resolved_at?: string | null
+          status?: string
         }
         Relationships: [
           {
@@ -728,6 +780,36 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      report_pictures: {
+        Row: {
+          id: string
+          picture: string
+          position: number
+          report_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          picture: string
+          position: number
+          report_id: string
+        }
+        Update: {
+          id?: string
+          picture?: string
+          position?: number
+          report_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_pictures_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       report_rate_limits: {
         Row: {
@@ -1273,6 +1355,7 @@ export type Database = {
         Args: { p_mentor_id?: string; p_student_id: string }
         Returns: undefined
       }
+      admin_list_cases: { Args: { p_source: string }; Returns: Json }
       admin_record_consent: {
         Args: { p_student_id: string }
         Returns: undefined
@@ -1310,6 +1393,15 @@ export type Database = {
           pending_mentors: number
           total_students: number
         }[]
+      }
+      admin_track_case: {
+        Args: {
+          p_id: string
+          p_note?: string
+          p_source: string
+          p_status?: string
+        }
+        Returns: undefined
       }
       admin_withdraw_consent: {
         Args: { p_student_id: string }
@@ -1667,6 +1759,15 @@ export type Database = {
         Args: {
           p_email?: string
           p_message: string
+          p_type: Database["public"]["Enums"]["report_type"]
+        }
+        Returns: string
+      }
+      submit_report_with_pictures: {
+        Args: {
+          p_email?: string
+          p_message: string
+          p_pictures: string[]
           p_type: Database["public"]["Enums"]["report_type"]
         }
         Returns: string
