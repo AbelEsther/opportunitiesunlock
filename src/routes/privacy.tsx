@@ -31,13 +31,15 @@ function PrivacyPage() {
 
       <h2>What stays on your device</h2>
       <p>
-        Your study times, answers, scores, study plan, saved notes and open tutor lesson are kept in
-        your own browser, on your own device. We do not receive them, and neither does a mentor.
+        Your saved notes and open tutor lesson are kept only in your own browser, on your own
+        device. If you do not log in, so are your study times, answers, scores and study plan. We do
+        not receive them, and neither does a mentor.
       </p>
       <p>
         You can delete this at any time with the “Delete my saved work” button on the{" "}
-        <Link to="/practice">Practice page</Link>. Anyone who uses the same browser can see your
-        work, so delete it when you finish on a shared device.
+        <Link to="/my-progress">My progress page</Link>. If you are not logged in, anyone who uses
+        the same browser can see your work, so delete it when you finish on a shared device. When
+        you log out, a copy of your work stays hidden in the browser for the next time you log in.
       </p>
 
       <h2>What we save when you create an account</h2>
@@ -46,6 +48,13 @@ function PrivacyPage() {
           <strong>Students:</strong> name, email address, state, JAMB subjects, exam year and
           whether you are 18 or over. We also count how many times you use the tutor each day, and
           keep any accessibility choices you make.
+        </li>
+        <li>
+          <strong>Students’ study progress:</strong> while you are logged in as a student, we save
+          your study times, study plan, test answers and scores to your account, so that they are
+          there on any device. If you have a linked mentor, they can see your scores, your weak
+          topics and how many study sessions you have done. You can delete all of this yourself on
+          the <Link to="/my-progress">My progress page</Link>.
         </li>
         <li>
           <strong>Students under 18:</strong> a parent or guardian’s name and email address, so that

@@ -19,6 +19,7 @@ import { installScript, startApp } from "@/lib/app/use-app";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { site } from "@/lib/site";
+import { StudySync } from "@/components/account/StudySync";
 import { SessionProvider } from "@/lib/account/session";
 
 function NotFoundComponent() {
@@ -153,6 +154,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
+        <StudySync />
         <InstallBar />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />

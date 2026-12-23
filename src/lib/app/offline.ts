@@ -49,6 +49,7 @@ export async function saveForOffline(router: AnyRouter, study: StudyState) {
     "/get-started",
     "/readiness-test",
     "/study-plan",
+    "/my-progress",
     "/study-tutor",
     "/my-notes",
     "/install",

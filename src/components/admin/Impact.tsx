@@ -85,8 +85,7 @@ export function Impact({ data }: { data: AdminData }) {
         ))}
       </dl>
       <p className="mt-4 max-w-2xl text-muted-foreground print:hidden">
-        “Not enough data” means that students’ scores are still kept on their own devices. These
-        numbers will appear when scores are saved to accounts.
+        “Not enough data” means that this report cannot work out the number yet.
       </p>
       <div className="mt-8 flex flex-wrap gap-3 print:hidden">
         <button type="button" className={buttonClass("cta")} onClick={download}>

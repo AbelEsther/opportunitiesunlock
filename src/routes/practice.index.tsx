@@ -1,27 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { format, parseISO } from "date-fns";
 import { ArrowRight, Search } from "lucide-react";
 import { useState } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
-import { LiveProgress } from "@/components/live/LiveProgress";
 import { LiveNotices } from "@/components/live/parts";
-import { Encouragement } from "@/components/study/Encouragement";
-import { Loading, ScoreBar, StudyPage } from "@/components/study/StudyPage";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { site } from "@/lib/site";
-import { percent, type Result } from "@/lib/study/session";
-import { deleteStudy, latestReadiness, useStudy, type StudyState } from "@/lib/study/store";
+import { nameOf } from "@/lib/study/progress";
+import { percent } from "@/lib/study/session";
+import { latestReadiness, useStudy, type StudyState } from "@/lib/study/store";
 import { subjects } from "@/lib/study/subjects";
 
 const title = `Practice | ${site.name}`;
@@ -56,7 +43,6 @@ function Practice() {
           <SubjectList study={study} />
           <MockExam study={study} />
           <Progress study={study} />
-          <LiveProgress />
         </div>
       ) : (
         <Loading />
@@ -196,93 +182,26 @@ function MockExam({ study }: { study: StudyState }) {
   );
 }
 
-const nameOf = (result: Result) =>
-  result.kind === "readiness"
-    ? "Readiness test"
-    : result.kind === "quiz"
-      ? `Week ${result.week} quiz`
-      : result.kind === "tutor"
-        ? `Tutor quiz: ${result.topics[0]?.topic}`
-        : result.kind === "mock"
-          ? "Mock exam"
-          : result.kind === "quick"
-            ? `${result.subjects[0]} quick quiz`
-            : `${result.subjects[0]} practice`;
-
 function Progress({ study }: { study: StudyState }) {
-  if (study.results.length === 0 && study.studied.length === 0 && !study.setup) return null;
-  const recent = [...study.results].reverse().slice(0, 10);
+  const last = study.results.at(-1);
+  if (!last) return null;
   return (
-    <section aria-labelledby="progress">
-      <h2 id="progress" className="text-3xl font-bold">
-        My progress
-      </h2>
-      {recent.length ? (
-        <ul className="mt-6 grid gap-5 md:max-w-2xl">
-          {recent.map((result) => (
-            <li key={result.date + result.kind}>
-              <ScoreBar
-                label={`${nameOf(result)}, ${format(parseISO(result.date), "d MMM")}`}
-                value={percent(result.right, result.total)}
-                detail={`${result.right} of ${result.total}`}
-              />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-3 text-lg text-muted-foreground">
-          Your scores will appear here after your first test.
+    <section
+      aria-labelledby="progress"
+      className="flex flex-col gap-6 border-t pt-10 md:flex-row md:items-center md:justify-between"
+    >
+      <div>
+        <h2 id="progress" className="text-3xl font-bold">
+          {site.progressLabel}
+        </h2>
+        <p className="mt-2 text-lg">
+          Your latest score: {nameOf(last)}, {percent(last.right, last.total)}%.
         </p>
-      )}
-      <Encouragement study={study} />
-      {study.studied.length ? (
-        <div className="mt-10">
-          <h3 className="text-2xl font-bold">Topics studied with the tutor</h3>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {study.studied.slice(0, 20).map((item) => (
-              <li
-                key={`${item.subject}${item.topic}`}
-                className="break-words rounded-lg bg-secondary px-3 py-1.5"
-              >
-                <strong>{item.subject}: </strong>
-                {item.topic}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      <p className="mt-10 max-w-2xl text-muted-foreground">
-        Your work is saved only in this browser, on this device. Clearing your browser data removes
-        it. On a shared phone or computer, delete it when you finish.
-      </p>
-      <AlertDialog>
-        <AlertDialogTrigger className={buttonClass("outline", "mt-4")}>
-          Delete my saved work
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete your saved work?</AlertDialogTitle>
-            <AlertDialogDescription className="text-base">
-              This removes your subjects, study plan, answers, scores, notes and tutor lesson from
-              this device. You cannot get them back.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className={buttonClass("outline", "mt-0")}>
-              Keep it
-            </AlertDialogCancel>
-            <AlertDialogAction
-              className={buttonClass(
-                "cta",
-                "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-              )}
-              onClick={deleteStudy}
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      </div>
+      <Link to="/my-progress" className={buttonClass("outline", "shrink-0")}>
+        See all my scores
+        <ArrowRight className="size-5" aria-hidden="true" />
+      </Link>
     </section>
   );
 }

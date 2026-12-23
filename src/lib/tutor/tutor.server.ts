@@ -16,15 +16,22 @@ const MODEL = "openai/gpt-6.1-terra";
 type Prompt = { system: string; user: string };
 type Account = { userId: string; supabase: SupabaseClient<Database> };
 
-/** Under-18s need recorded consent from a parent or guardian before using the tutor. */
+/**
+ * Under-18s need recorded consent from a parent or guardian before using the tutor.
+ * Administrators can use it too, to check what students see. They have the same daily limit.
+ */
 async function checkAccess({ userId, supabase }: Account): Promise<Problem | null> {
   const [student, profile] = await Promise.all([
     supabase.from("students").select("consent_status").eq("user_id", userId).maybeSingle(),
     supabase.from("profiles").select("suspended").eq("user_id", userId).maybeSingle(),
   ]);
   if (student.error || profile.error) throw student.error ?? profile.error;
-  if (!student.data || !profile.data) return "no_account";
+  if (!profile.data) return "no_account";
   if (profile.data.suspended) return "suspended";
+  const admin = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+  if (admin.error) throw admin.error;
+  if (admin.data) return null;
+  if (!student.data) return "no_account";
   return student.data.consent_status === "pending" ? "consent" : null;
 }
 

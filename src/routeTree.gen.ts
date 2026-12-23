@@ -27,6 +27,7 @@ import { Route as KeyDatesRouteImport } from './routes/key-dates'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MockExamRouteImport } from './routes/mock-exam'
 import { Route as MyNotesRouteImport } from './routes/my-notes'
+import { Route as MyProgressRouteImport } from './routes/my-progress'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReadinessTestRouteImport } from './routes/readiness-test'
 import { Route as ReadingTextRouteImport } from './routes/reading-text'
@@ -137,6 +138,11 @@ const MockExamRoute = MockExamRouteImport.update({
 const MyNotesRoute = MyNotesRouteImport.update({
   id: '/my-notes',
   path: '/my-notes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyProgressRoute = MyProgressRouteImport.update({
+  id: '/my-progress',
+  path: '/my-progress',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/mock-exam': typeof MockExamRoute
   '/my-notes': typeof MyNotesRoute
+  '/my-progress': typeof MyProgressRoute
   '/privacy': typeof PrivacyRoute
   '/readiness-test': typeof ReadinessTestRoute
   '/reading-text': typeof ReadingTextRoute
@@ -309,6 +316,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/mock-exam': typeof MockExamRoute
   '/my-notes': typeof MyNotesRoute
+  '/my-progress': typeof MyProgressRoute
   '/privacy': typeof PrivacyRoute
   '/readiness-test': typeof ReadinessTestRoute
   '/reading-text': typeof ReadingTextRoute
@@ -352,6 +360,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/mock-exam': typeof MockExamRoute
   '/my-notes': typeof MyNotesRoute
+  '/my-progress': typeof MyProgressRoute
   '/privacy': typeof PrivacyRoute
   '/readiness-test': typeof ReadinessTestRoute
   '/reading-text': typeof ReadingTextRoute
@@ -395,6 +404,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mock-exam'
     | '/my-notes'
+    | '/my-progress'
     | '/privacy'
     | '/readiness-test'
     | '/reading-text'
@@ -436,6 +446,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mock-exam'
     | '/my-notes'
+    | '/my-progress'
     | '/privacy'
     | '/readiness-test'
     | '/reading-text'
@@ -478,6 +489,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/mock-exam'
     | '/my-notes'
+    | '/my-progress'
     | '/privacy'
     | '/readiness-test'
     | '/reading-text'
@@ -521,6 +533,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MockExamRoute: typeof MockExamRoute
   MyNotesRoute: typeof MyNotesRoute
+  MyProgressRoute: typeof MyProgressRoute
   PrivacyRoute: typeof PrivacyRoute
   ReadinessTestRoute: typeof ReadinessTestRoute
   ReadingTextRoute: typeof ReadingTextRoute
@@ -668,6 +681,13 @@ declare module '@tanstack/react-router' {
       path: '/my-notes'
       fullPath: '/my-notes'
       preLoaderRoute: typeof MyNotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-progress': {
+      id: '/my-progress'
+      path: '/my-progress'
+      fullPath: '/my-progress'
+      preLoaderRoute: typeof MyProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -861,6 +881,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MockExamRoute: MockExamRoute,
   MyNotesRoute: MyNotesRoute,
+  MyProgressRoute: MyProgressRoute,
   PrivacyRoute: PrivacyRoute,
   ReadinessTestRoute: ReadinessTestRoute,
   ReadingTextRoute: ReadingTextRoute,

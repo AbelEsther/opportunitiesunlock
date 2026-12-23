@@ -27,6 +27,8 @@ export type Session = {
 export type TopicScore = { subject: string; topic: string; right: number; total: number };
 
 export type Result = {
+  /** Made on this device, so that the same result is never saved to the account twice. */
+  id?: string;
   kind: TestKind | "tutor";
   week: number | null;
   subjects: string[];
@@ -187,7 +189,7 @@ export const percent = (right: number, total: number) =>
 /** Below this, a topic is worth studying again. */
 export const PASS_MARK = 60;
 
-export const weakTopics = (result: Result) =>
+export const weakTopics = (result: Pick<Result, "topics">) =>
   result.topics
     .filter(({ right, total }) => percent(right, total) < PASS_MARK)
     .sort((a, b) => a.right / a.total - b.right / b.total);

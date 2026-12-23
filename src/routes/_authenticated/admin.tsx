@@ -1,15 +1,18 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useState } from "react";
 
 import { Impact } from "@/components/admin/Impact";
 import { People } from "@/components/admin/People";
 import { Schools } from "@/components/admin/Schools";
-import { Reports } from "@/components/admin/Reports";
+import { LiveReports } from "@/components/admin/Reports";
+import { AdminMenu } from "@/components/admin/AdminMenu";
+import { ContactMessages, useMessagesWaiting } from "@/components/admin/ContactMessages";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
-import { useAdminData } from "@/lib/account/admin";
+import { useAdminData, type AdminData } from "@/lib/account/admin";
+import { adminSections, type AdminSection } from "@/lib/account/admin-sections";
+import { useLive } from "@/lib/live/api";
+import type { Report } from "@/lib/live/types";
 import { useAccount } from "@/lib/account/use-account";
-import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { site } from "@/lib/site";
 
@@ -17,6 +20,10 @@ const title = `Admin | ${site.name}`;
 const description = `For ${site.name} administrators.`;
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  validateSearch: (search: Record<string, unknown>): { section?: AdminSection } => {
+    const section = adminSections.find((name) => name === search["section"]);
+    return section && section !== "overview" ? { section } : {};
+  },
   beforeLoad: async ({ context }) => {
     const { data, error } = await supabase.rpc("has_role", {
       _user_id: context.user.id,
@@ -42,7 +49,7 @@ function AdminPage() {
   const account = useAccount();
   const admin = "admin" in account && account.admin;
   const query = useAdminData(admin);
-  const [tab, setTab] = useState<"People" | "Schools" | "Reports" | "Impact">("People");
+  const section = Route.useSearch().section ?? "overview";
 
   return (
     <StudyPage title="Admin">
@@ -69,46 +76,44 @@ function AdminPage() {
       ) : !query.data ? (
         <Loading />
       ) : (
-        <>
-          <div className="mb-8 flex flex-wrap gap-3 print:hidden">
-            <Link to="/live-classes/host" className={buttonClass("cta")}>
-              Schedule a class
-            </Link>
-            <Link to="/live-quizzes/host" className={buttonClass("cta")}>
-              Create a live quiz
-            </Link>
-          </div>
-          <div
-            className="mb-10 inline-flex max-w-full flex-wrap rounded-3xl border-2 border-foreground p-1 print:hidden"
-            role="group"
-            aria-label="Admin pages"
-          >
-            {(["People", "Schools", "Reports", "Impact"] as const).map((name) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={tab === name}
-                onClick={() => setTab(name)}
-                className={cn(
-                  "min-h-11 rounded-full px-4 font-semibold sm:px-6",
-                  tab === name && "bg-foreground text-background",
-                )}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          {tab === "People" ? (
-            <People data={query.data} />
-          ) : tab === "Schools" ? (
-            <Schools data={query.data} />
-          ) : tab === "Reports" ? (
-            <Reports who={"email" in account ? account.email : ""} />
-          ) : (
-            <Impact data={query.data} />
-          )}
-        </>
+        <Sections
+          data={query.data}
+          section={section}
+          who={"email" in account ? account.email : ""}
+        />
       )}
     </StudyPage>
+  );
+}
+
+function Sections({ data, section, who }: { data: AdminData; section: AdminSection; who: string }) {
+  const messages = useMessagesWaiting();
+  const reports = useLive<Report[]>("list_reports", {}, { who, often: true });
+  const waiting = {
+    applications: data.mentors.filter(
+      (row) => row.status === "pending" && !data.teachers.has(row.user_id),
+    ).length,
+    consent: data.students.filter((row) => row.consent_status === "pending").length,
+    schools: data.schools.filter(({ status }) => status === "pending").length,
+    messages,
+    reports: reports.data?.length ?? 0,
+  };
+  return (
+    <div className="lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10">
+      <AdminMenu current={section} waiting={waiting} />
+      <div className="min-w-0">
+        {section === "schools" ? (
+          <Schools data={data} />
+        ) : section === "messages" ? (
+          <ContactMessages />
+        ) : section === "reports" ? (
+          <LiveReports who={who} />
+        ) : section === "impact" ? (
+          <Impact data={data} />
+        ) : (
+          <People key={section} data={data} section={section} waiting={waiting} />
+        )}
+      </div>
+    </div>
   );
 }

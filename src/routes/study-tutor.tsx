@@ -87,6 +87,19 @@ function Tutor({ study }: { study: StudyState }) {
       </div>
     );
   }
+  const tutor = showLesson ? (
+    <LessonView key={lesson.id} lesson={lesson} />
+  ) : (
+    <StartLesson
+      key={`${subject}|${topic}`}
+      subject={tutorSubjects.find((name) => name === subject)}
+      topic={topic}
+      onStarted={() => {
+        void navigate({ to: "/study-tutor", search: {}, replace: true });
+        window.scrollTo(0, 0);
+      }}
+    />
+  );
   switch (account.status) {
     case "loading":
       return <Loading />;
@@ -123,10 +136,15 @@ function Tutor({ study }: { study: StudyState }) {
       );
     case "new":
       if (account.admin) {
+        if (account.suspended) return <TroubleNote trouble="suspended" />;
         return (
-          <Gate title="The tutor is for students">
-            <p>You are logged in with an administrator account.</p>
-          </Gate>
+          <>
+            <p className="mb-8 max-w-2xl rounded-2xl bg-tint px-5 py-4">
+              You are logged in as an administrator. This is what students see, with the same limit
+              of {DAILY_LIMIT} questions a day.
+            </p>
+            {tutor}
+          </>
         );
       }
       return (
@@ -146,18 +164,6 @@ function Tutor({ study }: { study: StudyState }) {
     case "student":
       if (account.suspended) return <TroubleNote trouble="suspended" />;
       if (account.student.consent_status === "pending") return <TroubleNote trouble="consent" />;
-      return showLesson ? (
-        <LessonView key={lesson.id} lesson={lesson} />
-      ) : (
-        <StartLesson
-          key={`${subject}|${topic}`}
-          subject={tutorSubjects.find((name) => name === subject)}
-          topic={topic}
-          onStarted={() => {
-            void navigate({ to: "/study-tutor", search: {}, replace: true });
-            window.scrollTo(0, 0);
-          }}
-        />
-      );
+      return tutor;
   }
 }

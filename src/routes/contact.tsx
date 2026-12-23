@@ -29,12 +29,6 @@ function ContactPage() {
       <p>
         You can also email us at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
       </p>
-
-      <h2>If someone is in danger</h2>
-      <p>
-        We are not an emergency service. In Nigeria, call <a href="tel:112">112</a>, and tell an
-        adult you trust straight away.
-      </p>
     </TextPage>
   );
 }

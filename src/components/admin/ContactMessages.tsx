@@ -18,6 +18,23 @@ const names: Record<Enums<"report_type">, string> = {
 };
 const KEY = ["admin", "messages"];
 
+/** How many messages nobody has finished with yet. */
+export function useMessagesWaiting() {
+  const query = useQuery({
+    queryKey: [...KEY, "count"],
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("reports")
+        .select("id", { count: "exact", head: true })
+        .neq("status", "resolved");
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+  return query.data ?? 0;
+}
+
 /** Messages from the form on the contact page. Concerns about a person come first. */
 export function ContactMessages() {
   const queries = useQueryClient();

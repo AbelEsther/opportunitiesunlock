@@ -5,6 +5,7 @@ import { MentorHome } from "@/components/account/MentorHome";
 import { SchoolHome } from "@/components/account/SchoolHome";
 import { StudentDetails } from "@/components/account/StudentDetails";
 import { LiveNotices } from "@/components/live/parts";
+import { StudentBoxes } from "@/components/account/StudentBoxes";
 import { StudentSchool } from "@/components/account/StudentSchool";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
@@ -76,7 +77,14 @@ function Body({ account }: { account: Account }) {
         return (
           <p className="text-lg">
             Welcome. Open the admin pages above to review applications, record consent and link
-            students with mentors.
+            students with mentors. You can also open the{" "}
+            <Link
+              to="/study-tutor"
+              className="font-semibold text-primary underline underline-offset-4"
+            >
+              {site.tutorLabel}
+            </Link>{" "}
+            to see what students see.
           </p>
         );
       return study ? (
@@ -142,6 +150,7 @@ function Body({ account }: { account: Account }) {
               your study plan, but not the AI study tutor or a mentor.
             </p>
           ) : null}
+          <StudentBoxes />
           <MentorStatus student={student} />
           <StudentSchool student={student} />
           <dl className="divide-y border-y text-lg">
@@ -152,23 +161,8 @@ function Body({ account }: { account: Account }) {
               </div>
             ))}
           </dl>
-          <section className="mt-10 grid gap-4 sm:grid-cols-2">
-            {["Study Plan", "Planning", "Practice", "My Progress"].map((label) => (
-              <div key={label} className="rounded-2xl border bg-tint p-5">
-                <h2 className="text-xl font-bold">{label}</h2>
-                <p className="mt-2 text-muted-foreground">
-                  {label === "Practice" || label === "Study Plan"
-                    ? "Available on this device. Account progress syncing is coming soon."
-                    : "Coming soon. Your saved account activity will appear here."}
-                </p>
-              </div>
-            ))}
-          </section>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/study-plan" className={buttonClass("cta")}>
-              Open my study plan
-            </Link>
-            <Link to="/study-tutor" className={buttonClass("outline")}>
+            <Link to="/study-tutor" className={buttonClass("cta")}>
               Open the {site.tutorLabel}
             </Link>
             <Link to="/live-classes" className={buttonClass("outline")}>

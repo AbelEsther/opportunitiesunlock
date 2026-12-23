@@ -17,6 +17,7 @@ function pagesFor(account: Account) {
       pages: [
         { to: "/dashboard", label: "Student dashboard" },
         { to: "/study-plan", label: "My study plan" },
+        { to: "/my-progress", label: site.progressLabel },
       ],
     } as const;
   }
@@ -35,7 +36,10 @@ function pagesFor(account: Account) {
   if (account.status === "new" && account.admin) {
     return {
       name: "Administrator account",
-      pages: [{ to: "/admin", label: "Admin dashboard" }],
+      pages: [
+        { to: "/admin", label: "Admin dashboard" },
+        { to: "/study-tutor", label: site.tutorLabel },
+      ],
     } as const;
   }
   return {

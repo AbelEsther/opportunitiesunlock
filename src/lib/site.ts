@@ -28,6 +28,7 @@ export const site = {
   mentorsLabel: "For mentors",
   schoolsLabel: "For schools",
   practiceLabel: "Practice",
+  progressLabel: "My progress",
   quizzesLabel: "Quizzes",
   liveQuizzesLabel: "Live quizzes",
   classesLabel: "Live classes",
@@ -45,6 +46,7 @@ export const site = {
 export const planLinks = [
   { label: site.planLabel, to: "/study-plan" },
   { label: site.quizzesLabel, to: "/quizzes" },
+  { label: site.progressLabel, to: "/my-progress" },
 ] as const;
 
 /** The pages under "Resources" in the header menu. */

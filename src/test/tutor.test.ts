@@ -30,20 +30,21 @@ const good = {
   from: "material",
   refs: ["Page 2", "Page 99"],
 };
-const account = (consent: string | null, suspended = false) => ({
+const account = (consent: string | null, suspended = false, admin = false) => ({
   userId: "u1",
   supabase: {
+    rpc: async () => ({ data: admin, error: null }),
     from: (table: string) => ({
       select: () => ({
         eq: () => ({
           maybeSingle: async () => ({
             error: null,
             data:
-              consent === null
-                ? null
-                : table === "students"
-                  ? { consent_status: consent }
-                  : { suspended },
+              table === "profiles"
+                ? { suspended }
+                : consent === null
+                  ? null
+                  : { consent_status: consent },
           }),
         }),
       }),
@@ -79,6 +80,15 @@ describe("Tutor access and limits", () => {
   it("answers students with consent and counts the request", async () => {
     vi.stubGlobal("fetch", reply(good));
     expect(await run(account("received"))).toMatchObject({ ok: true, left: DAILY_LIMIT - 1 });
+  });
+
+  it("answers administrators, with the same daily limit, unless they are suspended", async () => {
+    vi.stubGlobal("fetch", reply(good));
+    expect(await run(account(null, false, true))).toMatchObject({
+      ok: true,
+      left: DAILY_LIMIT - 1,
+    });
+    expect(await run(account(null, true, true))).toEqual({ ok: false, problem: "suspended" });
   });
 
   it("stops at the daily limit without calling the AI", async () => {

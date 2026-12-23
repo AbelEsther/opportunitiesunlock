@@ -1,25 +1,14 @@
 import { Link } from "@tanstack/react-router";
 
 import { FormError } from "@/components/account/fields";
-import { ContactMessages } from "@/components/admin/ContactMessages";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
 import { call, isMissing, useAction, useLive } from "@/lib/live/api";
 import { wat } from "@/lib/live/time";
 import type { Report } from "@/lib/live/types";
 
-/** Concerns and wrong questions sent by students and mentors. */
-/** Messages from the contact page, then reports from live classes and quizzes. */
-export function Reports({ who }: { who: string }) {
-  return (
-    <div className="grid gap-16">
-      <ContactMessages />
-      <LiveReports who={who} />
-    </div>
-  );
-}
-
-function LiveReports({ who }: { who: string }) {
+/** Concerns and wrong questions sent by students and mentors in live classes and quizzes. */
+export function LiveReports({ who }: { who: string }) {
   const query = useLive<Report[]>("list_reports", {}, { who, often: true });
   const { run, busy, error } = useAction();
   if (isMissing(query.error)) {

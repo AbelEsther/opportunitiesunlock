@@ -40,6 +40,9 @@ const title = `Study plan | ${site.name}`;
 const description = "Your weekly JAMB study plan and timetable, built from your readiness test.";
 
 export const Route = createFileRoute("/study-plan")({
+  // The Planning box on a student's dashboard opens the calendar.
+  validateSearch: (search: Record<string, unknown>): { view?: "month" } =>
+    search["view"] === "month" ? { view: "month" } : {},
   head: () => ({
     meta: [
       { title },
@@ -103,7 +106,7 @@ function LiveSoon() {
 }
 
 function PlanView({ study, plan, setup }: { study: StudyState; plan: Plan; setup: Setup }) {
-  const [view, setView] = useState<"week" | "month">("week");
+  const [view, setView] = useState<"week" | "month">(Route.useSearch().view ?? "week");
   const done = plan.slots.filter((slot) => slot.done).length;
   return (
     <div>

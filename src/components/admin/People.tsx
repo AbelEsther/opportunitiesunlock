@@ -1,6 +1,8 @@
+import { Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
 import { useState, type ReactNode } from "react";
 
+import type { Waiting } from "@/components/admin/AdminMenu";
 import { FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import {
@@ -15,6 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
+import type { PeopleSection } from "@/lib/account/admin-sections";
 import { useRefreshAdmin, type AdminData } from "@/lib/account/admin";
 import { friendly } from "@/lib/account/details";
 import { site } from "@/lib/site";
@@ -88,7 +91,7 @@ function Section({
 }) {
   return (
     <section>
-      <h2 className="text-2xl font-bold">
+      <h2 className="text-3xl font-bold">
         {title} ({children.length})
       </h2>
       {children.length ? (
@@ -103,7 +106,15 @@ function Section({
 type Student = AdminData["students"][number];
 type Mentor = AdminData["mentors"][number];
 
-export function People({ data }: { data: AdminData }) {
+export function People({
+  data,
+  section,
+  waiting: counts,
+}: {
+  data: AdminData;
+  section: PeopleSection;
+  waiting: Waiting;
+}) {
   const [search, setSearch] = useState("");
   const wanted = search.trim().toLowerCase();
   const found = <T extends { full_name: string; email: string }>(row: T) =>
@@ -114,28 +125,17 @@ export function People({ data }: { data: AdminData }) {
   const waiting = data.students.filter((row) => row.consent_status === "pending");
   const approved = data.mentors.filter((row) => row.status === "approved" && !row.suspended);
 
-  return (
-    <div className="grid gap-14">
-      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {data.counts
-          ? [
-              ["Total students", data.counts.total_students],
-              ["Total mentors", data.counts.total_mentors],
-              ["Pending mentors", pending.length],
-              ["Consent waiting", data.counts.consent_waiting],
-            ].map(([label, value]) => (
-              <div key={label} className="rounded-2xl bg-tint p-5">
-                <dt className="font-semibold">{label}</dt>
-                <dd className="mt-2 font-display text-3xl font-bold">{value}</dd>
-              </div>
-            ))
-          : null}
-      </dl>
+  if (section === "overview") return <Overview data={data} waiting={counts} />;
+  if (section === "applications")
+    return (
       <Section title="Mentor applications" empty="No applications are waiting.">
         {pending.map((mentor) => (
           <MentorReview key={mentor.user_id} mentor={mentor} />
         ))}
       </Section>
+    );
+  if (section === "consent")
+    return (
       <Section title="Waiting for parental consent" empty="Nobody is waiting.">
         {waiting.map((student) => (
           <Consent
@@ -145,16 +145,22 @@ export function People({ data }: { data: AdminData }) {
           />
         ))}
       </Section>
-      <label className="block max-w-md font-semibold">
-        Search students and mentors
-        <input
-          type="search"
-          className="mt-2 min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
-          placeholder="Name or email"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-      </label>
+    );
+  const box = (
+    <label className="block max-w-md font-semibold">
+      Search {section}
+      <input
+        type="search"
+        className="mt-2 min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
+        placeholder="Name or email"
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+      />
+    </label>
+  );
+  return section === "students" ? (
+    <div className="grid gap-8">
+      {box}
       <Section title="Students" empty="No students found.">
         {data.students.filter(found).map((student) => (
           <StudentRow
@@ -172,6 +178,10 @@ export function People({ data }: { data: AdminData }) {
           />
         ))}
       </Section>
+    </div>
+  ) : (
+    <div className="grid gap-8">
+      {box}
       <Section title="Mentors" empty="No mentors found.">
         {data.mentors
           .filter(
@@ -204,6 +214,42 @@ export function People({ data }: { data: AdminData }) {
           ))}
       </Section>
     </div>
+  );
+}
+
+/** The numbers first. Each one opens its own section. */
+function Overview({ data, waiting }: { data: AdminData; waiting: Waiting }) {
+  const cards: [PeopleSection | "schools" | "messages" | "reports", string, number | undefined][] =
+    [
+      ["students", "Total students", data.counts?.total_students],
+      ["mentors", "Total mentors", data.counts?.total_mentors],
+      ["applications", "Pending mentors", waiting.applications],
+      ["consent", "Consent waiting", waiting.consent],
+      ["schools", "Schools waiting", waiting.schools],
+      ["messages", "New messages", waiting.messages],
+      ["reports", "Class and quiz reports", waiting.reports],
+    ];
+  return (
+    <section>
+      <h2 className="text-3xl font-bold">Overview</h2>
+      <ul className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-3">
+        {cards.map(([section, label, value]) =>
+          value === undefined ? null : (
+            <li key={section}>
+              <Link
+                to="/admin"
+                search={{ section }}
+                resetScroll={false}
+                className="block h-full rounded-2xl border bg-tint p-5 hover:border-foreground"
+              >
+                <span className="block font-semibold">{label}</span>
+                <span className="mt-2 block font-display text-3xl font-bold">{value}</span>
+              </Link>
+            </li>
+          ),
+        )}
+      </ul>
+    </section>
   );
 }
 

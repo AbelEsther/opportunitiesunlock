@@ -1,13 +1,15 @@
 import { useSyncExternalStore } from "react";
 
 import { carryForward, currentWeek, findNeeds, makePlan, type Plan, type Setup } from "./plan";
+import { SAVED_PARTS, type SavedWork } from "./merge";
 import { markTest, weakTopics, type Result, type Seen, type Session } from "./session";
 import type { Bank } from "./subjects";
 import type { Lesson, Note } from "../tutor/lesson";
 
 /**
- * A student's work, kept in this browser until it can be saved to their account.
- * Everything goes through this file, so moving it to the database is a change in one place.
+ * A student's work, kept in this browser so that it works without internet.
+ * When a student logs in, `sync.ts` also saves it to their account. Each student on a shared phone
+ * has their own copy, and so does anyone who has not logged in.
  */
 export type StudyState = {
   version: 1;
@@ -22,6 +24,8 @@ export type StudyState = {
   studied: { subject: string; topic: string; date: string }[];
   /** The last course the student checked and chose to keep. */
   course: SavedCourse | null;
+  /** When something that is saved to the account last changed. */
+  changedAt?: string | undefined;
 };
 
 export type SavedCourse = {
@@ -33,7 +37,7 @@ export type SavedCourse = {
 };
 
 const KEY = "opportunities-unlock-study";
-const empty: StudyState = {
+export const empty: StudyState = {
   version: 1,
   setup: null,
   sessions: {},
@@ -46,25 +50,73 @@ const empty: StudyState = {
   course: null,
 };
 
+const OWNER = `${KEY}-owner`;
+/** The logged-in student whose work this is, or null for someone who has not logged in. */
+const readOwner = () => {
+  try {
+    return window.localStorage.getItem(OWNER);
+  } catch {
+    return null;
+  }
+};
+const keyFor = (owner: string | null) => (owner ? `${KEY}:${owner}` : KEY);
+
 let state: StudyState | null = null;
 let saved = true;
 const listeners = new Set<() => void>();
 
 function read(): StudyState {
   if (state) return state;
-  try {
-    const stored = JSON.parse(window.localStorage.getItem(KEY) ?? "null") as StudyState | null;
-    state = stored?.version === 1 ? { ...empty, ...stored } : empty;
-  } catch {
-    state = empty;
-  }
+  state = stored(readOwner());
   return state;
 }
 
-export function updateStudy(change: (state: StudyState) => StudyState) {
-  state = change(read());
+function stored(owner: string | null): StudyState {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(state));
+    const found = JSON.parse(
+      window.localStorage.getItem(keyFor(owner)) ?? "null",
+    ) as StudyState | null;
+    return found?.version === 1 ? { ...empty, ...found } : empty;
+  } catch {
+    return empty;
+  }
+}
+
+/** Shows another person's work when someone logs in or out. */
+export function switchOwner(owner: string | null) {
+  if (readOwner() === owner) return;
+  try {
+    if (owner) window.localStorage.setItem(OWNER, owner);
+    else window.localStorage.removeItem(OWNER);
+  } catch {
+    return;
+  }
+  state = null;
+  listeners.forEach((listener) => listener());
+}
+export const currentOwner = readOwner;
+export const currentWork = () => read();
+
+/** Work done on this device by someone who had not logged in. */
+export const visitorWork = () => stored(null);
+export const removeVisitorWork = () => window.localStorage.removeItem(KEY);
+
+/** Puts in work that came from the account, without marking it as a change made here. */
+export function replaceWork(work: SavedWork) {
+  write({ ...read(), ...work });
+}
+
+export function updateStudy(change: (state: StudyState) => StudyState) {
+  const old = read();
+  const next = change(old);
+  const changed = SAVED_PARTS.some((part) => next[part] !== old[part]);
+  write(changed ? { ...next, changedAt: new Date().toISOString() } : next);
+}
+
+function write(next: StudyState) {
+  state = next;
+  try {
+    window.localStorage.setItem(keyFor(readOwner()), JSON.stringify(state));
     saved = true;
   } catch {
     // Private browsing or a full device: the work still lasts until the page is closed.
@@ -73,9 +125,9 @@ export function updateStudy(change: (state: StudyState) => StudyState) {
   listeners.forEach((listener) => listener());
 }
 
-function subscribe(listener: () => void) {
+export function subscribe(listener: () => void) {
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== KEY && event.key !== null) return;
+    if (event.key !== null && event.key !== OWNER && event.key !== keyFor(readOwner())) return;
     state = null;
     listener();
   };
@@ -97,7 +149,7 @@ export const useIsSaved = () =>
   );
 
 export function deleteStudy() {
-  updateStudy(() => empty);
+  updateStudy(() => ({ ...empty }));
 }
 
 const sameSubjects = (a: readonly string[], b: readonly string[]) =>

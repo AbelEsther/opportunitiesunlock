@@ -114,8 +114,8 @@ export function AccountTypes() {
             <Link to="/mock-exam">mock exam</Link> or a <Link to="/study-plan">study plan</Link>.
           </li>
           <li>
-            Your answers and scores are saved on the phone or computer you use. They do not move to
-            another device when you log in.
+            Without an account, your answers and scores stay on the phone or computer you use. Log
+            in as a student to save them to your account.
           </li>
           <li>
             Each email address can have one type of account. To have another type, use a different
