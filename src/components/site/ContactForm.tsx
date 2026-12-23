@@ -9,6 +9,7 @@ import { friendly } from "@/lib/account/details";
 import { useSessionUser } from "@/lib/account/session";
 import { site } from "@/lib/site";
 
+import { AddPictures, type Picture } from "./AddPictures";
 import { buttonClass } from "./buttons";
 
 const reasons: { type: Enums<"report_type">; title: string; hint: string }[] = [
@@ -29,12 +30,25 @@ const reasons: { type: Enums<"report_type">; title: string; hint: string }[] = [
   },
 ];
 
+/** A picture helps us find a wrong question or see a problem. Other messages are words only. */
+const takesPictures = (type: Enums<"report_type">) =>
+  type === "wrong_question" || type === "technical_problem";
+
+/** In docs/database/report-pictures.sql, and not yet in the generated types. */
+const database = supabase as unknown as {
+  rpc: (
+    name: string,
+    args: Record<string, unknown>,
+  ) => PromiseLike<{ error: { message: string; code?: string } | null }>;
+};
+
 /** Saves the message for administrators. It does not send an email, so it never says that it did. */
 export function ContactForm() {
   const user = useSessionUser();
   const [type, setType] = useState(reasons[0]!.type);
   const [email, setEmail] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+  const [pictures, setPictures] = useState<Picture[]>([]);
   const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
   const [error, setError] = useState("");
   const thanks = useRef<HTMLDivElement>(null);
@@ -51,19 +65,29 @@ export function ContactForm() {
     setError("");
     if (message.trim().length < 10) return setError("Write a little more, at least 10 characters.");
     setState("busy");
-    const result = await supabase.rpc("submit_report", {
-      p_type: type,
-      p_message: message.trim(),
-      ...(address.trim() ? { p_email: address.trim() } : {}),
-    });
+    const sent = takesPictures(type) ? pictures.map(({ data }) => data) : [];
+    const result = await database.rpc(
+      sent.length ? "submit_report_with_pictures" : "submit_report",
+      {
+        p_type: type,
+        p_message: message.trim(),
+        ...(address.trim() ? { p_email: address.trim() } : {}),
+        ...(sent.length ? { p_pictures: sent } : {}),
+      },
+    );
     setState(result.error ? "idle" : "sent");
     if (result.error) {
       return setError(
-        /report_type|reports_/.test(result.error.message)
-          ? "Check your message and email address, then try again."
-          : friendly(result.error),
+        result.error.code === "PGRST202"
+          ? "Pictures cannot be sent yet. Remove them and send your message without them."
+          : /report_pictures|INVALID_PICTURES/.test(result.error.message)
+            ? "One of your pictures could not be sent. Remove it and try again."
+            : /report_type|reports_/.test(result.error.message)
+              ? "Check your message and email address, then try again."
+              : friendly(result.error),
       );
     }
+    setPictures([]);
     return setMessage("");
   };
 
@@ -118,6 +142,7 @@ export function ContactForm() {
         value={message}
         onChange={(event) => setMessage(event.target.value)}
       />
+      {takesPictures(type) ? <AddPictures pictures={pictures} onChange={setPictures} /> : null}
       <Field
         label="Your email (optional)"
         hint="Add it if you would like a reply."

@@ -87,6 +87,10 @@ use the editor.
   which logs people out if they chose the wrong type. That is guidance only: access always follows the database role.
 - App sessions are owned by `src/lib/account/session.tsx`; it owns account lifecycle changes and clears private queries on sign-out. Why: session and cache state must agree across pages.
 - Private dashboards and admin routes live under `_authenticated`; Cloud RLS and checked database functions enforce permissions independently. Why: URL guards alone cannot protect private records.
+- Contact messages and class or quiz reports are never removed when resolved. Database triggers write every change to
+  `case_events` (`docs/database/report-tracking.sql`), and `src/components/admin/Cases.tsx` shows it.
+- Contact pictures are in `report_pictures` (`docs/database/report-pictures.sql`), made small in the browser by
+  `src/lib/pictures.ts`. Only administrators can read them. Never make them public.
 - Administrators delete accounts with `deleteAccount` in `src/lib/account/admin.functions.ts`, which checks the role on the
   server and never deletes an administrator. New tables that hold a person's data must cascade from their account.
 - Tutor counts are in each account's `app_metadata.tutor` (`src/lib/tutor/use.ts`). Administrators see counts only: tutor

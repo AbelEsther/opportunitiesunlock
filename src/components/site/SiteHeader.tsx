@@ -106,9 +106,6 @@ export function SiteHeader() {
             {site.tutorLabel}
           </Link>
           <DropMenu label={site.resourcesLabel} links={resourceLinks} className={wideLink} />
-          <a href="/#for-mentors" className={wideLink}>
-            {site.mentorsLabel}
-          </a>
           <Link to="/for-schools" className={wideLink}>
             {site.schoolsLabel}
           </Link>
@@ -184,11 +181,6 @@ export function SiteHeader() {
               </Link>
             </li>
             <PhoneMenu label={site.resourcesLabel} links={resourceLinks} onChoose={close} />
-            <li>
-              <a href="/#for-mentors" onClick={close} className={phoneLink}>
-                {site.mentorsLabel}
-              </a>
-            </li>
             <li>
               <Link to="/for-schools" onClick={close} className={phoneLink}>
                 {site.schoolsLabel}

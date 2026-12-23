@@ -4,9 +4,8 @@ import { Impact } from "@/components/admin/Impact";
 import { People } from "@/components/admin/People";
 import { TutorUse } from "@/components/admin/TutorUse";
 import { Schools } from "@/components/admin/Schools";
-import { LiveReports } from "@/components/admin/Reports";
 import { AdminMenu } from "@/components/admin/AdminMenu";
-import { ContactMessages, useMessagesWaiting } from "@/components/admin/ContactMessages";
+import { Cases, useMessagesWaiting } from "@/components/admin/Cases";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAdminData, type AdminData } from "@/lib/account/admin";
@@ -106,9 +105,9 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
       ) : section === "tutor" ? (
         <TutorUse data={data} />
       ) : section === "messages" ? (
-        <ContactMessages />
+        <Cases key="message" source="message" />
       ) : section === "reports" ? (
-        <LiveReports who={who} />
+        <Cases key="report" source="report" />
       ) : section === "impact" ? (
         <Impact data={data} />
       ) : (

@@ -25,7 +25,6 @@ export const site = {
   syllabusUrl: "https://ibass.jamb.gov.ng/e-syllabus",
   homeLabel: "Home",
   resourcesLabel: "Resources",
-  mentorsLabel: "For mentors",
   schoolsLabel: "For schools",
   practiceLabel: "Practice",
   progressLabel: "My progress",
