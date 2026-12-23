@@ -3,14 +3,14 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
 import { useSessionUser } from "@/lib/account/session";
-import { resourceLinks, site, tutorLinks } from "@/lib/site";
+import { classLinks, planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
 
 import { buttonClass } from "./buttons";
 import { DropMenu } from "./DropMenu";
 import { Wordmark } from "./Logo";
 
 const wideLink =
-  "whitespace-nowrap rounded-full px-2 py-2 text-[0.9375rem] font-medium hover:bg-secondary";
+  "whitespace-nowrap rounded-full px-1.5 py-2 text-[0.9375rem] font-medium hover:bg-secondary";
 const phoneLink = "block rounded-lg px-3 py-3 text-lg font-medium hover:bg-secondary";
 
 /** The same kind of list inside the phone menu. */
@@ -20,7 +20,7 @@ function PhoneMenu({
   onChoose,
 }: {
   label: string;
-  links: typeof resourceLinks | typeof tutorLinks;
+  links: MenuLinks;
   onChoose: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -93,13 +93,11 @@ export function SiteHeader() {
           <Link to="/practice" className={wideLink}>
             {site.practiceLabel}
           </Link>
-          <Link to="/quizzes" className={wideLink}>
-            {site.quizzesLabel}
+          <DropMenu label={site.planLabel} links={planLinks} className={wideLink} />
+          <DropMenu label={site.classesLabel} links={classLinks} className={wideLink} />
+          <Link to="/study-tutor" className={wideLink}>
+            {site.tutorLabel}
           </Link>
-          <Link to="/live-classes" className={wideLink}>
-            {site.classesLabel}
-          </Link>
-          <DropMenu label={site.tutorLabel} links={tutorLinks} className={wideLink} />
           <DropMenu label={site.resourcesLabel} links={resourceLinks} className={wideLink} />
           <a href="/#for-mentors" className={wideLink}>
             {site.mentorsLabel}
@@ -110,20 +108,29 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            to={user ? "/dashboard" : "/login"}
-            className={buttonClass(
-              "ghost",
-              "hidden min-h-11 whitespace-nowrap px-3 sm:inline-flex xl:px-2",
-            )}
-          >
-            {user ? site.dashboardLabel : site.loginLabel}
-          </Link>
+          {user ? null : (
+            <Link
+              to="/login"
+              className={buttonClass(
+                "ghost",
+                "hidden min-h-11 whitespace-nowrap px-3 sm:inline-flex xl:px-1",
+              )}
+            >
+              {site.loginLabel}
+            </Link>
+          )}
           <Link
             to={user ? "/dashboard" : "/join"}
             className={buttonClass("cta", "header-join min-h-11 whitespace-nowrap px-4")}
           >
-            {user ? "Account" : site.joinLabel}
+            {user ? (
+              <>
+                <span className="sm:hidden">Account</span>
+                <span className="max-sm:hidden">{site.dashboardLabel}</span>
+              </>
+            ) : (
+              site.joinLabel
+            )}
           </Link>
           <button
             type="button"
@@ -159,17 +166,13 @@ export function SiteHeader() {
                 {site.practiceLabel}
               </Link>
             </li>
+            <PhoneMenu label={site.planLabel} links={planLinks} onChoose={close} />
+            <PhoneMenu label={site.classesLabel} links={classLinks} onChoose={close} />
             <li>
-              <Link to="/quizzes" onClick={close} className={phoneLink}>
-                {site.quizzesLabel}
+              <Link to="/study-tutor" onClick={close} className={phoneLink}>
+                {site.tutorLabel}
               </Link>
             </li>
-            <li>
-              <Link to="/live-classes" onClick={close} className={phoneLink}>
-                {site.classesLabel}
-              </Link>
-            </li>
-            <PhoneMenu label={site.tutorLabel} links={tutorLinks} onChoose={close} />
             <PhoneMenu label={site.resourcesLabel} links={resourceLinks} onChoose={close} />
             <li>
               <a href="/#for-mentors" onClick={close} className={phoneLink}>
@@ -182,9 +185,11 @@ export function SiteHeader() {
               </Link>
             </li>
             <li className="mt-2 border-t pt-2 sm:hidden">
-              <Link to={user ? "/dashboard" : "/join"} onClick={close} className={phoneLink}>
-                {user ? "Account" : site.joinLabel}
-              </Link>
+              {user ? null : (
+                <Link to="/join" onClick={close} className={phoneLink}>
+                  {site.joinLabel}
+                </Link>
+              )}
               <Link to={user ? "/dashboard" : "/login"} onClick={close} className={phoneLink}>
                 {user ? site.dashboardLabel : site.loginLabel}
               </Link>

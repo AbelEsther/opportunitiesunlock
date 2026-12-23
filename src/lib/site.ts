@@ -38,9 +38,15 @@ export const site = {
     "UnlockJAMB is run by Opportunities Unlock. We are independent and are not part of JAMB.",
 } as const;
 
-/** The pages under "Study Tutor" in the menus. Both need an account. */
-export const tutorLinks = [
-  { label: site.tutorLabel, to: "/study-tutor" },
+/** The pages under "Study plan" in the menus. */
+export const planLinks = [
+  { label: site.planLabel, to: "/study-plan" },
+  { label: site.quizzesLabel, to: "/quizzes" },
+] as const;
+
+/** The pages under "Live classes" in the menus. Both need an account. */
+export const classLinks = [
+  { label: site.classesLabel, to: "/live-classes" },
   { label: site.liveQuizzesLabel, to: "/live-quizzes" },
 ] as const;
 
@@ -52,3 +58,6 @@ export const resourceLinks = [
   { label: "Exam-day guide", to: "/exam-day" },
   { label: "After JAMB", to: "/after-jamb" },
 ] as const;
+
+/** Any of the lists that open from a menu button. */
+export type MenuLinks = typeof planLinks | typeof classLinks | typeof resourceLinks;

@@ -253,13 +253,27 @@ function Features() {
         {/* Study plan and timetable */}
         <Reveal className="mt-14 grid items-center gap-8 lg:grid-cols-[5fr_7fr] lg:gap-14">
           <div>
-            <h3 className="text-3xl font-bold md:text-4xl">Study plan and timetable</h3>
+            <h3 className="text-3xl font-bold md:text-4xl">
+              <Link to="/study-plan" className="underline-offset-4 hover:underline">
+                Study plan and timetable
+              </Link>
+            </h3>
             <p className="mt-4 text-lg text-muted-foreground">
               See what to study each day of the week, built around your subjects and the areas you
               most need to improve.
             </p>
+            <Link to="/study-plan" className={buttonClass("cta", "mt-6")}>
+              See my study plan
+              <ArrowRight className="size-5" aria-hidden="true" />
+            </Link>
           </div>
-          <TimetablePreview />
+          <Link
+            to="/study-plan"
+            aria-label="Go to the study plan page"
+            className="block min-w-0 rounded-3xl transition-transform hover:-translate-y-1 motion-reduce:transform-none"
+          >
+            <TimetablePreview />
+          </Link>
         </Reveal>
 
         {/* JAMB-style practice */}

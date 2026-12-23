@@ -7,7 +7,7 @@ import { Wordmark } from "@/components/site/Logo";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { offlineIsOld, saveForOffline } from "@/lib/app/offline";
 import { useOnline } from "@/lib/app/use-app";
-import { site, tutorLinks } from "@/lib/site";
+import { classLinks, planLinks, site, type MenuLinks } from "@/lib/site";
 import { useIsSaved, useStudy } from "@/lib/study/store";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +16,7 @@ const linkClass =
 /** Two rows of three on phones, or two in a row with large text. One line on wider screens. */
 const navClass = cn(
   linkClass,
-  "justify-center whitespace-nowrap px-1 text-[0.9375rem] sm:px-3 sm:text-base",
+  "justify-center whitespace-nowrap px-0.5 text-[0.9375rem] sm:px-3 sm:text-base",
 );
 const activeProps = { className: "bg-deep text-deep-foreground hover:bg-deep" };
 
@@ -48,9 +48,14 @@ export function StudyPage({
 }) {
   const saved = useIsSaved();
   const online = useOnline();
-  const inTutor = useRouterState({
-    select: ({ location }) => tutorLinks.some(({ to }) => location.pathname.startsWith(to)),
-  });
+  const path = useRouterState({ select: ({ location }) => location.pathname });
+  const under = (links: MenuLinks) => links.some(({ to }) => path.startsWith(to));
+  const inPlan = under(planLinks) || path.startsWith("/weekly-quiz");
+  const inClasses = under(classLinks);
+  // Only on the pages themselves, so nothing pulls a student out of a quiz they are taking.
+  const beside = [planLinks, classLinks].find((links) =>
+    links.some(({ to }) => to === path.replace(/\/$/, "")),
+  );
   useFreshOfflineCopy(online);
   return (
     <div className="flex min-h-screen flex-col">
@@ -81,21 +86,19 @@ export function StudyPage({
             <Link to="/practice" className={navClass} activeProps={activeProps}>
               {site.practiceLabel}
             </Link>
-            <Link to="/quizzes" className={navClass} activeProps={activeProps}>
-              {site.quizzesLabel}
-            </Link>
-            <Link to="/live-classes" className={navClass} activeProps={activeProps}>
-              {site.classesLabel}
-            </Link>
-            <Link to="/study-plan" className={navClass} activeProps={activeProps}>
-              {site.planLabel}
-            </Link>
             <DropMenu
-              right
-              label={site.tutorLabel}
-              links={tutorLinks}
-              className={cn(navClass, "w-full", inTutor && activeProps.className)}
+              label={site.planLabel}
+              links={planLinks}
+              className={cn(navClass, "w-full", inPlan && activeProps.className)}
             />
+            <DropMenu
+              label={site.classesLabel}
+              links={classLinks}
+              className={cn(navClass, "w-full", inClasses && activeProps.className)}
+            />
+            <Link to="/study-tutor" className={navClass} activeProps={activeProps}>
+              {site.tutorLabel}
+            </Link>
           </nav>
         </div>
         {online ? null : (
@@ -114,6 +117,20 @@ export function StudyPage({
             <h1 className="text-4xl font-bold md:text-5xl">{title}</h1>
             {intro ? (
               <div className="mt-4 max-w-2xl text-lg text-muted-foreground">{intro}</div>
+            ) : null}
+            {beside ? (
+              <nav aria-label="In this section" className="mt-6 flex flex-wrap gap-2 print:hidden">
+                {beside.map(({ label, to }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    className="inline-flex min-h-11 items-center rounded-full border-2 border-foreground px-5 font-semibold hover:bg-secondary"
+                    activeProps={{ className: "bg-foreground text-background hover:bg-foreground" }}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
             ) : null}
           </div>
         </div>

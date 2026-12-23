@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 
-import type { resourceLinks, tutorLinks } from "@/lib/site";
+import type { MenuLinks } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /** A menu button that opens a short list of pages. */
@@ -10,21 +10,23 @@ export function DropMenu({
   label,
   links,
   className,
-  right = false,
 }: {
   label: string;
-  links: typeof resourceLinks | typeof tutorLinks;
+  links: MenuLinks;
   className: string;
-  /** Lines the list up with the right of the button, for one near the edge of the screen. */
-  right?: boolean;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  // Lines the list up with the right of the button when it would not fit on the screen otherwise.
+  const [right, setRight] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
+    const list = box.current?.querySelector("ul");
+    const left = box.current?.getBoundingClientRect().left ?? 0;
+    setRight(left + (list?.offsetWidth ?? 0) > document.documentElement.clientWidth - 8);
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setOpen(false);
@@ -51,11 +53,11 @@ export function DropMenu({
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((value) => !value)}
-        className={cn(className, "inline-flex items-center gap-1")}
+        className={cn(className, "inline-flex items-center gap-0.5")}
       >
         {label}
         <ChevronDown
-          className={`size-4 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`size-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
           aria-hidden="true"
         />
       </button>
