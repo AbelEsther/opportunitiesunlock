@@ -22,6 +22,20 @@
       "when": 1798022647947,
       "tag": "0002_limit_account_table_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798024123997,
+      "tag": "0003_create_study_results",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798024155950,
+      "tag": "0004_limit_study_results_privileges",
+      "breakpoints": true
     }
   ]
 }

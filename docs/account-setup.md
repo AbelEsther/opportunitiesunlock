@@ -15,3 +15,6 @@ Consent is recorded by an admin after they receive the guardian's reply. The sit
 
 ## Verification status
 Email verification remains on at the owner's request. No real test accounts were created. Public pages, signed-out route protection, all 81 project tests and real anonymous database access denials passed. All five account views were checked in the browser using mocked replies only; these are not proof of signed-in database access. Full signed-in checks for an adult student, under-18 student, pending mentor, approved mentor and admin remain to be done with authorised accounts. Google completion and the delivery/opening of verification and recovery emails need a real email/Google account and were not exercised end-to-end.
+
+## Practice results
+The `study_results` table keeps each student's practice results. The result's ID is made on the student's device, so the same result is never saved twice. Students can add and read only their own; an approved mentor can read only the results of students an admin linked to them, and not while consent is pending; admins can read all. Results cannot be edited or deleted by anyone signed in. The practice pages do not save into this table yet.

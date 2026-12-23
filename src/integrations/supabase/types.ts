@@ -184,6 +184,51 @@ export type Database = {
           },
         ]
       }
+      study_results: {
+        Row: {
+          id: string
+          kind: string
+          right: number
+          student_id: string
+          subjects: string[]
+          taken_at: string
+          topics: NonNullable<Json>
+          total: number
+          week: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          kind: string
+          right: number
+          student_id: string
+          subjects?: string[]
+          taken_at?: string
+          topics?: NonNullable<Json>
+          total: number
+          week?: number | null
+        }
+        Update: {
+          id?: string
+          kind?: string
+          right?: number
+          student_id?: string
+          subjects?: string[]
+          taken_at?: string
+          topics?: NonNullable<Json>
+          total?: number
+          week?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_results_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
