@@ -173,6 +173,10 @@ function PrivacyPage() {
           Authorised administrators may review conversations between mentors and students on this
           website, to keep students safe.
         </li>
+        <li>
+          Every administrator must use a second step to log in. We record what administrators do,
+          including each time one opens a safeguarding concern. Nobody can see your password.
+        </li>
         <li>Our administrators can see what they need to run the programme and keep it safe.</li>
       </ul>
 

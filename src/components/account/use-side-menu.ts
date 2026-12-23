@@ -104,6 +104,10 @@ function adminGroups(waiting: Waiting): SideGroup[] {
         part("messages", "Message report"),
       ],
     },
+    {
+      name: "Security",
+      items: [part("team", "Administrators"), part("activity", "Activity log")],
+    },
   ];
 }
 

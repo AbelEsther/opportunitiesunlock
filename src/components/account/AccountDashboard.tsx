@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { AdminOffers } from "@/components/admin/AdminOffers";
 import { AccountTypes } from "@/components/account/AccountTypes";
 import { MentorHome } from "@/components/account/MentorHome";
 import { MyMessages } from "@/components/account/MyMessages";
@@ -10,6 +11,7 @@ import { StudentHome } from "@/components/account/StudentHome";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import type { DashboardSection } from "@/lib/account/dashboard-sections";
+import { useAdminAccess } from "@/lib/account/security";
 import { unreadIn, useMyMessages } from "@/lib/account/messages";
 import { useAccount, type Account } from "@/lib/account/use-account";
 import { useLogOut } from "@/lib/account/use-log-out";
@@ -18,6 +20,9 @@ import { useStudy } from "@/lib/study/store";
 
 export function AccountDashboard({ section }: { section: DashboardSection }) {
   const account = useAccount();
+  const fresh = account.status === "new" && !account.admin && !account.suspended;
+  const access = useAdminAccess(fresh).data;
+  const offered = fresh && (access?.can_claim === true || Boolean(access?.invited_by));
   const title =
     account.status === "student"
       ? `Hello, ${account.student.preferred_name}`
@@ -45,7 +50,8 @@ export function AccountDashboard({ section }: { section: DashboardSection }) {
           Open the admin pages
         </Link>
       ) : null}
-      <Body account={account} section={section} />
+      {/* Without the student form, which would give this email the wrong type of account. */}
+      {offered ? <AdminOffers /> : <Body account={account} section={section} />}
       {/* The owner asked for no log out on a student’s Profile, and mentors’ Settings has its own. */}
       {"email" in account && section !== "profile" ? <LogOut email={account.email} /> : null}
     </StudyPage>

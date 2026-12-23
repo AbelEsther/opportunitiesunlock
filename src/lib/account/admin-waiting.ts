@@ -5,6 +5,7 @@ import { useLive } from "@/lib/live/api";
 import type { Report } from "@/lib/live/types";
 
 import { useAdminData } from "./admin";
+import { useAdminAccess, useTeam } from "./security";
 import { studentReview } from "./review";
 import { signUps } from "./sign-ups";
 import type { AdminSection } from "./admin-sections";
@@ -12,7 +13,10 @@ import type { AdminSection } from "./admin-sections";
 /** How many people or messages are waiting in each section, where we know it. */
 export type Waiting = Partial<Record<AdminSection, number>>;
 
-export function useWaiting(enabled: boolean, who: string): Waiting {
+export function useWaiting(admin: boolean, who: string): Waiting {
+  const access = useAdminAccess(admin).data;
+  // Before two-factor, the database would refuse every one of these.
+  const enabled = admin && access !== undefined && (!access?.owner_set || access.two_factor_ok);
   const { data } = useAdminData(enabled);
   const messages = useQuery({
     queryKey: ["admin", "cases", "count"],
@@ -28,9 +32,11 @@ export function useWaiting(enabled: boolean, who: string): Waiting {
     },
   });
   const reports = useLive<Report[]>("list_reports", {}, { who, enabled, often: true });
+  const team = useTeam(enabled && access?.super === true).data;
   if (!data) return {};
   const waiting = signUps(data);
   return {
+    team: team?.invites.filter(({ status }) => status === "pending").length ?? 0,
     applications: waiting.students.length + waiting.mentors.length + waiting.schools.length,
     consent: data.students.filter(
       (row) => row.consent_status === "pending" && studentReview(row) !== "rejected",

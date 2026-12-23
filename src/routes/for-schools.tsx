@@ -76,7 +76,7 @@ function ForSchools() {
           <ol className="mt-4 grid list-decimal gap-3 pl-6 text-lg">
             <li>We contact you to talk about what your school needs.</li>
             <li>We agree a price with you.</li>
-            <li>We switch your account on. You get one code for teachers and one for students.</li>
+            <li>We switch your account on.</li>
             <li>You approve each teacher, then match students with them.</li>
           </ol>
           <p className="mt-6">

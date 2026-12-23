@@ -6,6 +6,15 @@ import { readUse, type TutorUse } from "@/lib/tutor/use";
 
 type Asker = { userId: string; supabase: SupabaseClient<Database> };
 
+/** In docs/database/super-admin.sql, and not yet in the generated types. */
+const rules = ({ supabase }: Asker) =>
+  supabase as unknown as {
+    rpc: (
+      name: string,
+      args: Record<string, unknown>,
+    ) => PromiseLike<{ error: { message: string; code?: string } | null }>;
+  };
+
 /** The database decides who is an administrator, on every request. */
 async function isAdmin({ userId, supabase }: Asker) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -24,6 +33,15 @@ export async function removeAccount(
   if (id === asker.userId || roles.data.some(({ role }) => role === "admin")) {
     return fail("Administrator accounts cannot be deleted here.");
   }
+  // Records the deletion, and stops an ordinary administrator deleting many accounts in a day.
+  const allowed = await rules(asker).rpc("admin_before_delete", { p_user: id });
+  if (allowed.error && allowed.error.code !== "PGRST202") {
+    return fail(
+      /DELETE_LIMIT/.test(allowed.error.message)
+        ? "You have deleted 10 accounts today, which is the most an administrator can. Ask the Super Admin."
+        : "You cannot delete this account.",
+    );
+  }
   // Classes they were going to teach are cancelled first, so students are told and do not wait.
   const classes = await supabaseAdmin
     .from("live_classes")
@@ -40,6 +58,7 @@ export async function removeAccount(
   const { error } = await supabaseAdmin.auth.admin.deleteUser(id);
   if (error) {
     console.error("[admin] An account was not deleted", error.message);
+    await rules(asker).rpc("admin_delete_failed", { p_user: id });
     return fail("We could not delete this account. Try again.");
   }
   return { error: null };

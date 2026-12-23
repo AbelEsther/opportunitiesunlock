@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as AdminInviteRouteImport } from './routes/admin-invite'
 import { Route as AfterJambRouteImport } from './routes/after-jamb'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BecomeAMentorRouteImport } from './routes/become-a-mentor'
@@ -67,6 +68,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminInviteRoute = AdminInviteRouteImport.update({
+  id: '/admin-invite',
+  path: '/admin-invite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AfterJambRoute = AfterJambRouteImport.update({
@@ -283,6 +289,7 @@ const GameRoomWithCodeRoute = GameRoomWithCodeRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/admin-invite': typeof AdminInviteRoute
   '/after-jamb': typeof AfterJambRoute
   '/auth': typeof AuthRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
@@ -329,6 +336,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/admin-invite': typeof AdminInviteRoute
   '/after-jamb': typeof AfterJambRoute
   '/auth': typeof AuthRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
@@ -377,6 +385,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/account': typeof AccountRoute
+  '/admin-invite': typeof AdminInviteRoute
   '/after-jamb': typeof AfterJambRoute
   '/auth': typeof AuthRoute
   '/become-a-mentor': typeof BecomeAMentorRoute
@@ -425,6 +434,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/admin-invite'
     | '/after-jamb'
     | '/auth'
     | '/become-a-mentor'
@@ -471,6 +481,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
+    | '/admin-invite'
     | '/after-jamb'
     | '/auth'
     | '/become-a-mentor'
@@ -518,6 +529,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/account'
+    | '/admin-invite'
     | '/after-jamb'
     | '/auth'
     | '/become-a-mentor'
@@ -566,6 +578,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AccountRoute: typeof AccountRoute
+  AdminInviteRoute: typeof AdminInviteRoute
   AfterJambRoute: typeof AfterJambRoute
   AuthRoute: typeof AuthRoute
   BecomeAMentorRoute: typeof BecomeAMentorRoute
@@ -628,6 +641,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-invite': {
+      id: '/admin-invite'
+      path: '/admin-invite'
+      fullPath: '/admin-invite'
+      preLoaderRoute: typeof AdminInviteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/after-jamb': {
@@ -946,6 +966,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AccountRoute: AccountRoute,
+  AdminInviteRoute: AdminInviteRoute,
   AfterJambRoute: AfterJambRoute,
   AuthRoute: AuthRoute,
   BecomeAMentorRoute: BecomeAMentorRoute,

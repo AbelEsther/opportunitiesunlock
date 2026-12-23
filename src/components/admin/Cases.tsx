@@ -40,6 +40,8 @@ type Case = {
   quiz_id?: string | null;
   question?: number | null;
   about?: string | null;
+  /** A concern. Its words are sent only when an administrator opens it, and that is recorded. */
+  locked?: boolean;
   /** These three are missing until docs/database/message-replies.sql is applied. */
   role?: Kind | null;
   can_reply?: boolean;
@@ -165,7 +167,7 @@ export function Cases({ tab }: { tab: CaseTab }) {
           {shown.length ? (
             <ul className="mt-6 max-w-3xl divide-y border-y">
               {shown.map((item) => (
-                <CaseRow key={item.id} item={item} />
+                <CaseRow key={item.id} listed={item} />
               ))}
             </ul>
           ) : (
@@ -177,7 +179,16 @@ export function Cases({ tab }: { tab: CaseTab }) {
   );
 }
 
-function CaseRow({ item }: { item: Case }) {
+function CaseRow({ listed }: { listed: Case }) {
+  const [open, setOpen] = useState(false);
+  const opened = useQuery({
+    queryKey: [...KEY, "open", listed.id],
+    enabled: open,
+    retry: false,
+    queryFn: () => call<Case>("admin_open_case", { p_source: listed.source, p_id: listed.id }),
+  });
+  const item: Case =
+    listed.locked && opened.data ? { ...opened.data, source: listed.source } : listed;
   const queries = useQueryClient();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -228,7 +239,24 @@ function CaseRow({ item }: { item: Case }) {
           </span>
         ) : null}
       </p>
-      <p className="whitespace-pre-line break-words text-lg">{item.body}</p>
+      {item.locked ? (
+        <div className="rounded-2xl bg-tint px-5 py-4">
+          <p>This is private. Open it only if you are dealing with it: each opening is recorded.</p>
+          <button
+            type="button"
+            disabled={open && opened.isFetching}
+            className={buttonClass("cta", "mt-3 min-h-11")}
+            onClick={() => (open ? void opened.refetch() : setOpen(true))}
+          >
+            {open && opened.isFetching ? "Opening…" : "Open this concern"}
+          </button>
+          <FormError>
+            {opened.isError ? "We could not open it. Check your connection and try again." : ""}
+          </FormError>
+        </div>
+      ) : (
+        <p className="whitespace-pre-line break-words text-lg">{item.body}</p>
+      )}
       {item.pictures ? <Pictures id={item.id} count={item.pictures} /> : null}
       {item.replies?.length ? (
         <Lines
@@ -243,7 +271,7 @@ function CaseRow({ item }: { item: Case }) {
           }))}
         />
       ) : null}
-      {item.can_reply ? (
+      {item.can_reply && !item.locked ? (
         <ReplyForm
           admin
           source={item.source}
@@ -253,7 +281,7 @@ function CaseRow({ item }: { item: Case }) {
           onSent={refresh}
         />
       ) : null}
-      <History item={item} />
+      {item.locked ? null : <History item={item} />}
       <form
         className="grid gap-3"
         onSubmit={(event: FormEvent) => {

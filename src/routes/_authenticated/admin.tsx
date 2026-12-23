@@ -1,6 +1,11 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 
 import { Impact } from "@/components/admin/Impact";
+import { Activity } from "@/components/admin/Activity";
+import { AdminOffers } from "@/components/admin/AdminOffers";
+import { TwoFactorGate } from "@/components/account/TwoFactor";
+import { Team } from "@/components/admin/Team";
+import { useAdminAccess } from "@/lib/account/security";
 import { Applications } from "@/components/admin/Applications";
 import { People } from "@/components/admin/People";
 import { TutorUse } from "@/components/admin/TutorUse";
@@ -41,11 +46,13 @@ export const Route = createFileRoute("/_authenticated/admin")({
     };
   },
   beforeLoad: async ({ context }) => {
-    const { data, error } = await supabase.rpc("has_role", {
-      _user_id: context.user.id,
-      _role: "admin",
-    });
-    if (error || !data) throw redirect({ to: "/dashboard" });
+    // Not has_role: that says no until two-factor is done, and this page is where they do it.
+    const { data, error } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.user.id)
+      .eq("role", "admin");
+    if (error || !data.length) throw redirect({ to: "/dashboard" });
   },
   head: () => ({
     meta: [
@@ -64,7 +71,10 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function AdminPage() {
   const account = useAccount();
   const admin = "admin" in account && account.admin;
-  const query = useAdminData(admin);
+  const access = useAdminAccess("email" in account);
+  // Once there is a Super Admin, nothing loads until this login has passed two-factor.
+  const locked = access.data?.owner_set === true && !access.data.two_factor_ok;
+  const query = useAdminData(admin && !access.isPending && !locked);
   // The router keeps a value that `validateSearch` leaves out, such as a section that has been removed.
   const asked = Route.useSearch().section;
   const section = adminSections.find((name) => name === asked) ?? "overview";
@@ -75,11 +85,21 @@ function AdminPage() {
         <Loading />
       ) : !admin ? (
         <div>
+          <AdminOffers />
           <p className="text-lg">This page is only for administrators.</p>
           <Link to="/account" className={buttonClass("cta", "mt-6")}>
             Go to your account
           </Link>
         </div>
+      ) : access.isPending ? (
+        <Loading />
+      ) : locked ? (
+        <TwoFactorGate
+          ok={false}
+          why="Every administrator needs this. As well as your password, you will need a code from an app on your phone."
+        >
+          {null}
+        </TwoFactorGate>
       ) : query.isError ? (
         <div>
           <p className="text-lg">We could not load the records. Check your connection.</p>
@@ -94,11 +114,14 @@ function AdminPage() {
       ) : !query.data ? (
         <Loading />
       ) : (
-        <Sections
-          data={query.data}
-          section={section}
-          who={"email" in account ? account.email : ""}
-        />
+        <>
+          <AdminOffers />
+          <Sections
+            data={query.data}
+            section={section}
+            who={"email" in account ? account.email : ""}
+          />
+        </>
       )}
     </StudyPage>
   );
@@ -129,6 +152,10 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
         <Cases tab={caseTabs.find((name) => name === wanted) ?? "new"} />
       ) : section === "reports" ? (
         <Finished tab={finishedTabs.find((name) => name === wanted) ?? "quizzes"} />
+      ) : section === "team" ? (
+        <Team />
+      ) : section === "activity" ? (
+        <Activity />
       ) : section === "impact" ? (
         <Impact data={data} />
       ) : (

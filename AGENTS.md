@@ -117,6 +117,11 @@ use the editor.
 - Private dashboards and admin routes live under `_authenticated`; Cloud RLS and checked database functions enforce permissions independently. Why: URL guards alone cannot protect private records.
 - Contact messages and class or quiz reports are never removed when resolved. Database triggers write every change to
   `case_events` (`docs/database/report-tracking.sql`), and `src/components/admin/Cases.tsx` shows both in one list, Message report.
+- There is one Super Admin (`platform_owner`, tied to the account's ID) and any number of administrators. Everything is enforced in
+  `docs/database/super-admin.sql`: once the Super Admin is set, `has_role(…, 'admin')` is false for a login without two-factor. New
+  administrators are invited by one administrator and approved by the Super Admin. Never add another way to give the role.
+- `admin_log` cannot be edited. It names students and mentors by number only. Add a trigger or `write_log` for any new thing
+  administrators can change. The words of a concern leave the database only through `admin_open_case`, which records it.
 - People with an account are answered inside the site: Message report for administrators, Messages on the dashboard for everyone else
   (`Conversation.tsx`, `src/lib/account/messages.ts`, `docs/database/message-replies.sql`). Visitors must give an email address and
   are answered from the owner's own email. The site sends no email. Never show people which administrator answered.
