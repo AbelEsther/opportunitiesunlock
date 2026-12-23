@@ -50,6 +50,20 @@
       "when": 1798024866062,
       "tag": "0006_add_report_sender_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798025425524,
+      "tag": "0007_add_school_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798025512102,
+      "tag": "0008_school_accounts",
+      "breakpoints": true
     }
   ]
 }
