@@ -141,7 +141,10 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
       {adult === false ? (
         <fieldset className="grid gap-6 rounded-2xl border-2 border-input p-5">
           <legend className="px-2 font-semibold">Your parent or guardian</legend>
-          <p>We need their consent before you can use the AI study tutor or have a mentor.</p>
+          <p>
+            We need their consent before you can use the AI study tutor, have a mentor, or message
+            other people here.
+          </p>
           <Field
             label="Their full name"
             required

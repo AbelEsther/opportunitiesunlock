@@ -37,7 +37,7 @@ export const Route = createFileRoute("/login")({
 const tabs = [
   { label: "Student", search: {} },
   { label: "Mentor", search: { as: "mentor" } },
-  { label: "School", search: { as: "school" } },
+  { label: "School or organisation", search: { as: "school" } },
 ] as const;
 
 const linkClass = "font-semibold text-primary underline underline-offset-4";

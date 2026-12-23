@@ -57,11 +57,18 @@ export function useAccount(): Account {
       ]);
       const error = profile.error ?? student.error ?? mentor.error ?? school.error ?? roles.error;
       if (error) throw error;
+      let run = school.data;
+      if (!run && roles.data?.some(({ role }) => role === "school")) {
+        // The second admin of a school. The database shows them only the one they help to run.
+        const second = await supabase.from("schools").select("*").limit(1).maybeSingle();
+        if (second.error) throw second.error;
+        run = second.data;
+      }
       return {
         suspended: profile.data?.suspended ?? false,
         student: student.data,
         mentor: mentor.data,
-        school: school.data,
+        school: run,
         admin: roles.data?.some(({ role }) => role === "admin") ?? false,
       };
     },

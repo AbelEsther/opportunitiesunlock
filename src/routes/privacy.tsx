@@ -69,11 +69,11 @@ function PrivacyPage() {
           mentor with your school, it can see your name, email address and subjects.
         </li>
         <li>
-          <strong>Finding each other:</strong> logged-in students can search for an approved mentor
-          or a school by name. They see the mentor’s name, photo, subjects and bio, and are told if
-          the mentor is only for one school’s students. If a student asks for a mentor, the mentor
-          sees the name they like to be called, their subjects and exam year. If they ask to join a
-          school, the school sees their full name, subjects and exam year.
+          <strong>Finding each other:</strong> logged-in students can search for a school by name,
+          and for an approved mentor in their own group. They see the mentor’s name, photo, subjects
+          and bio. If a student asks for a mentor, the mentor sees the name they like to be called,
+          their subjects and exam year. If they ask to join a school, the school sees their full
+          name, subjects and exam year.
         </li>
         <li>
           <strong>Your number:</strong> each student and approved mentor gets a number, such as 001.
@@ -170,8 +170,16 @@ function PrivacyPage() {
           contact details. You can leave the school from your dashboard.
         </li>
         <li>
-          Authorised administrators may review conversations between mentors and students on this
-          website, to keep students safe.
+          <strong>Groups:</strong> everyone belongs to one group: their school, their organisation
+          or {site.owner}. People in your group can find you to send a message. They see the name
+          you like to be called and your student number, or a mentor’s full name. People in other
+          groups cannot.
+        </li>
+        <li>
+          <strong>Chats:</strong> we save the messages you send. The person you write to can read
+          them, and so can authorised administrators of {site.owner}, to keep students safe. Each
+          time an administrator opens a chat between other people, it is recorded. People who run a
+          school or organisation cannot read other people’s chats.
         </li>
         <li>
           Every administrator must use a second step to log in. We record what administrators do,
@@ -182,9 +190,9 @@ function PrivacyPage() {
 
       <h2>If you are under 18</h2>
       <p>
-        We need consent from a parent or guardian before you can use the {site.tutorLabel} or be
-        linked with a mentor. We record the date we received it. They can withdraw it at any time by
-        contacting us, and we will then pause your account.
+        We need consent from a parent or guardian before you can use the {site.tutorLabel}, be
+        linked with a mentor or message other people. We record the date we received it. They can
+        withdraw it at any time by contacting us, and we will then pause your account.
       </p>
 
       <h2>How long we keep it</h2>

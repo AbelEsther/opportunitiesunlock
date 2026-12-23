@@ -9,7 +9,7 @@ import { Tick } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
 import { supabase } from "@/integrations/supabase/client";
 import type { AdminData } from "@/lib/account/admin";
-import { schoolChecks, schoolExtra, type SchoolCheck } from "@/lib/account/school";
+import { groupWord, schoolChecks, schoolExtra, type SchoolCheck } from "@/lib/account/school";
 import { reviewOf } from "@/lib/account/review";
 import { rejectSchool, signUps } from "@/lib/account/sign-ups";
 import { wat } from "@/lib/live/time";
@@ -33,9 +33,9 @@ export function Schools({ data }: { data: AdminData }) {
     .sort((a, b) => order[a.status] - order[b.status]);
   return (
     <section>
-      <h2 className="text-3xl font-bold">Schools ({schools.length})</h2>
+      <h2 className="text-3xl font-bold">Schools and organisations ({schools.length})</h2>
       <p className="mt-2 max-w-2xl text-lg">
-        Schools you have approved.{" "}
+        Schools and organisations you have approved.{" "}
         <Link
           to="/admin"
           search={{ section: "applications", show: "schools" }}
@@ -135,6 +135,7 @@ function School({
       <p className="text-xl font-bold">
         {school.name}{" "}
         <span className="ml-1 inline-block rounded-full bg-secondary px-3 py-0.5 font-sans text-sm font-semibold tracking-normal">
+          {groupWord(school) === "organisation" ? "Organisation. " : ""}
           {rejected_at ? "Rejected" : label[school.status]}
         </span>
       </p>

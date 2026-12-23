@@ -135,6 +135,7 @@ export function People({
       row.full_name,
       row.email,
       numberOf(row),
+      "school_id" in row ? groupName(row.school_id) : "",
       ...row.subjects,
       guardian?.guardian_name,
       guardian?.guardian_email,
@@ -143,6 +144,8 @@ export function People({
   const box = (label: string, placeholder = "Name, number, email or subject") => (
     <SearchBox label={label} placeholder={placeholder} value={search} onChange={setSearch} />
   );
+  const groupName = (id: string | null) =>
+    data.schools.find((school) => school.id === id)?.name ?? site.owner;
   const waiting = data.students.filter(
     (row) => row.consent_status === "pending" && studentReview(row) !== "rejected",
   );
@@ -175,6 +178,7 @@ export function People({
           <StudentRow
             key={student.user_id}
             student={student}
+            group={groupName(student.school_id)}
             mentors={approved.filter((mentor) => {
               const teacher = data.teachers.get(mentor.user_id);
               // Someone already linked stays in the list, so the menu shows them.
@@ -433,7 +437,15 @@ Thank you.`;
   );
 }
 
-function StudentRow({ student, mentors }: { student: Student; mentors: Mentor[] }) {
+function StudentRow({
+  student,
+  mentors,
+  group,
+}: {
+  student: Student;
+  mentors: Mentor[];
+  group: string;
+}) {
   const { busy, error, run } = useAction();
   const review = studentReview(student);
   const consent = {
@@ -452,7 +464,7 @@ function StudentRow({ student, mentors }: { student: Student; mentors: Mentor[] 
           {review === "rejected" ? " (rejected)" : ""}
         </p>
         <p className="break-words text-muted-foreground">
-          {student.email}. {student.subjects.join(", ")}. {consent}.
+          {student.email}. {student.subjects.join(", ")}. {consent}. Group: {group}.
         </p>
         <FormError>{error}</FormError>
       </div>

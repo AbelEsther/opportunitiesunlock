@@ -9,8 +9,8 @@ const options = [
   },
   {
     school: true,
-    title: "With my school",
-    text: "You join your school’s account, and your school gives you its students.",
+    title: "With my school or organisation",
+    text: "You join its account, and it gives you its students.",
   },
 ] as const;
 

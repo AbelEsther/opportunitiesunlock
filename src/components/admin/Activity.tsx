@@ -25,6 +25,7 @@ const actions: Record<string, string> = {
   account_delete_failed: "Could not delete the account of",
   students_exported: "Exported all students",
   safeguarding_opened: "Opened a safeguarding report",
+  chat_read: "Read",
   message: "Changed a message",
   live_report: "Changed a report from a class or quiz",
   reply: "Answered a message",

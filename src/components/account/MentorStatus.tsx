@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { canContactMentor } from "@/lib/account/validation";
 import { isApproved } from "@/lib/account/review";
@@ -49,7 +50,15 @@ export function MentorStatus({ student }: { student: Tables<"students"> }) {
       (student.mentor_id === null || query.data?.length === 0) ? (
         <FindMentor id={student.user_id} schoolId={student.school_id} />
       ) : (
-        <p className="mt-2 text-muted-foreground">Messages: Coming soon.</p>
+        <p className="mt-2">
+          <Link
+            to="/dashboard"
+            search={{ section: "messages" }}
+            className="font-semibold text-primary underline underline-offset-4"
+          >
+            Open Messages
+          </Link>
+        </p>
       )}
     </section>
   );

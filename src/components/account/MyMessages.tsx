@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
+import { Chats, type ChatSide } from "@/components/account/Chats";
 import { ContactForm } from "@/components/site/ContactForm";
 import { Lines, ReplyForm } from "@/components/site/Conversation";
 import { Loading } from "@/components/study/StudyPage";
@@ -15,7 +16,15 @@ import { isMissing } from "@/lib/live/api";
 import { site } from "@/lib/site";
 
 /** Everything this person has sent to the administrators, with the answers. */
-export function MyMessages({ who }: { who: string }) {
+export function MyMessages({
+  who,
+  side,
+  grouped = false,
+}: {
+  who: string;
+  side: ChatSide;
+  grouped?: boolean;
+}) {
   const queries = useQueryClient();
   const query = useMyMessages(who);
   const unread = unreadIn(query.data);
@@ -33,12 +42,18 @@ export function MyMessages({ who }: { who: string }) {
   return (
     <div className="grid max-w-3xl gap-12">
       <section aria-labelledby="messages">
-        <h2 id="messages" className="text-3xl font-bold">
+        <h2 id="messages" className="mb-6 text-3xl font-bold">
           Messages
         </h2>
+        <Chats who={who} side={side} grouped={grouped} />
+      </section>
+      <section aria-labelledby="questions">
+        <h2 id="questions" className="text-2xl font-bold">
+          Questions and problems
+        </h2>
         <p className="mt-2 text-lg">
-          Your messages to {site.owner}, and our answers. Look here for a reply: we do not send it
-          by email.
+          What you have sent {site.owner} from the contact form, and our answers. Look here for a
+          reply: we do not send it by email.
         </p>
         {query.isPending ? (
           <Loading />
@@ -84,7 +99,7 @@ export function MyMessages({ who }: { who: string }) {
       </section>
       <section aria-labelledby="new-message">
         <h2 id="new-message" className="mb-6 text-2xl font-bold">
-          Send a new message
+          Ask a question or report a problem
         </h2>
         <div className="text-lg">
           <ContactForm onSent={refresh} />

@@ -6,6 +6,7 @@ import { useWaiting, type Waiting } from "@/lib/account/admin-waiting";
 import { dashboardSections } from "@/lib/account/dashboard-sections";
 import { useIncoming } from "@/lib/account/links";
 import { canTeach, isBehind, usePlans } from "@/lib/account/mentor-plans";
+import { unreadChats, useChats } from "@/lib/account/chats";
 import { unreadIn, useMyMessages } from "@/lib/account/messages";
 import { useMySchool } from "@/lib/account/school";
 import { useAccount } from "@/lib/account/use-account";
@@ -83,6 +84,7 @@ function adminGroups(waiting: Waiting): SideGroup[] {
         part("schedule", "Schedule a class"),
         part("quiz", "Create a live quiz"),
         part("game", "Set up a game"),
+        part("inbox", "Messages"),
       ],
     },
     {
@@ -92,7 +94,7 @@ function adminGroups(waiting: Waiting): SideGroup[] {
         part("consent", "Parental consent"),
         part("students", "Students"),
         part("mentors", "Mentors"),
-        part("schools", "Schools"),
+        part("schools", "Schools and organisations"),
         part("tutor", "AI tutor use"),
       ],
     },
@@ -102,6 +104,7 @@ function adminGroups(waiting: Waiting): SideGroup[] {
         part("reports", "Class and quiz reports"),
         part("impact", "Impact"),
         part("messages", "Message report"),
+        part("chats", "Everyone’s chats"),
       ],
     },
     {
@@ -137,7 +140,7 @@ export function useSideMenu(): SideMenuProps | null {
   const asking = useIncoming(mentorId, teaches);
   const memberId =
     account.status === "student" && !account.suspended ? account.student.user_id : mentorId;
-  const unread = unreadIn(useMyMessages(memberId).data);
+  const unread = unreadIn(useMyMessages(memberId).data) + unreadChats(useChats(memberId).data);
   const waiting = useWaiting(admin, "email" in account ? account.email : "visitor");
 
   const has = (groups: SideGroup[]) =>

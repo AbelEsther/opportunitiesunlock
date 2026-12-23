@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { AdminOffers } from "@/components/admin/AdminOffers";
 import { AccountTypes } from "@/components/account/AccountTypes";
 import { MentorHome } from "@/components/account/MentorHome";
+import { SchoolInvite, useSchoolInvite } from "@/components/account/SchoolAdmins";
 import { MyMessages } from "@/components/account/MyMessages";
 import { SchoolHome } from "@/components/account/SchoolHome";
 import { StudentDetails } from "@/components/account/StudentDetails";
@@ -12,6 +13,7 @@ import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import type { DashboardSection } from "@/lib/account/dashboard-sections";
 import { useAdminAccess } from "@/lib/account/security";
+import { unreadChats, useChats } from "@/lib/account/chats";
 import { unreadIn, useMyMessages } from "@/lib/account/messages";
 import { useAccount, type Account } from "@/lib/account/use-account";
 import { useLogOut } from "@/lib/account/use-log-out";
@@ -22,6 +24,7 @@ export function AccountDashboard({ section }: { section: DashboardSection }) {
   const account = useAccount();
   const fresh = account.status === "new" && !account.admin && !account.suspended;
   const access = useAdminAccess(fresh).data;
+  const schoolInvite = useSchoolInvite(fresh).data;
   const offered = fresh && (access?.can_claim === true || Boolean(access?.invited_by));
   const title =
     account.status === "student"
@@ -51,7 +54,13 @@ export function AccountDashboard({ section }: { section: DashboardSection }) {
         </Link>
       ) : null}
       {/* Without the student form, which would give this email the wrong type of account. */}
-      {offered ? <AdminOffers /> : <Body account={account} section={section} />}
+      {offered ? (
+        <AdminOffers />
+      ) : fresh && schoolInvite ? (
+        <SchoolInvite school={schoolInvite} />
+      ) : (
+        <Body account={account} section={section} />
+      )}
       {/* The owner asked for no log out on a student’s Profile, and mentors’ Settings has its own. */}
       {"email" in account && section !== "profile" ? <LogOut email={account.email} /> : null}
     </StudyPage>
@@ -155,7 +164,8 @@ function SchoolPages({
   school: Extract<Account, { status: "school" }>["school"];
   section: DashboardSection;
 }) {
-  const unread = unreadIn(useMyMessages(school.owner_id).data);
+  const unread =
+    unreadIn(useMyMessages(school.owner_id).data) + unreadChats(useChats(school.owner_id).data);
   const open = section === "messages";
   return (
     <>
@@ -168,7 +178,11 @@ function SchoolPages({
           {open ? "Back to my school" : `Messages${unread ? ` (${unread} new)` : ""}`}
         </Link>
       </p>
-      {open ? <MyMessages who={school.owner_id} /> : <SchoolHome school={school} />}
+      {open ? (
+        <MyMessages who={school.owner_id} side="school" grouped />
+      ) : (
+        <SchoolHome school={school} />
+      )}
     </>
   );
 }

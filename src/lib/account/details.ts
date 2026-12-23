@@ -121,10 +121,7 @@ const messages: [RegExp, string][] = [
     "This is not switched on yet. Ask Lovable to apply docs/database/review-sign-ups.sql.",
   ],
   [/STUDENT_NOT_REVIEWED/, "An administrator must approve this student’s account first."],
-  [
-    /SCHOOL_LEADERS_ONLY/,
-    "Only an owner, principal, vice principal or administrator can register a school.",
-  ],
+  [/SCHOOL_LEADERS_ONLY/, "Only someone who runs a school or organisation can register it."],
   [/SCHOOL_NOT_DECLARED/, "Tick the box to confirm that you may register this school."],
   [/SCHOOL_NOT_CHECKED/, "Record that you have checked this school before you switch it on."],
   [/INVALID_ADDRESS/, "Enter the school’s address in 5 to 200 characters."],
@@ -141,6 +138,15 @@ const messages: [RegExp, string][] = [
   [/INVALID_STATE/, "Choose your state."],
   [/INVALID_SUBJECTS/, "Check the subjects you chose."],
   [/INVALID_EXAM_YEAR/, "Choose your exam year."],
+  [
+    /CHAT_HAS_CONTACT/,
+    "Take out the phone number, email or link. Chats here must stay on this website.",
+  ],
+  [/CHAT_STOPPED/, "This chat has been stopped, so you cannot write in it."],
+  [/CHATS_NOT_OPEN/, "Chats are not open for your account yet."],
+  [/INVALID_CONTACT/, "You cannot message this person. You can message people in your own group."],
+  [/TOO_MANY_CHATS/, "You have started a lot of new chats today. Try again tomorrow."],
+  [/TWO_ADMINS_ALREADY/, "You have two admins already. Remove the second one first."],
   [
     /SUPER_ADMIN_PROTECTED/,
     "The Super Admin cannot be paused or removed. Move ownership to someone else first.",

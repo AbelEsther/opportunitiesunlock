@@ -27,7 +27,7 @@ export function StudentSchool({ student }: { student: Tables<"students"> }) {
     return <p className="text-lg">We could not load your school. Check your connection.</p>;
   return (
     <section className="mb-8 rounded-2xl bg-tint p-5">
-      <h2 className="text-xl font-bold">Your school</h2>
+      <h2 className="text-xl font-bold">Your school or organisation</h2>
       {query.data ? (
         <>
           <p className="mb-4 mt-2">
@@ -49,11 +49,12 @@ export function StudentSchool({ student }: { student: Tables<"students"> }) {
       ) : (
         <>
           <p className="mb-6 mt-2 max-w-2xl">
-            Join your school if it uses {site.name}. It will see your name, subjects, exam year and
-            teacher. If it does not, you can skip this.
+            Join your school or organisation if it uses {site.name}. It will see your name,
+            subjects, exam year and teacher, and you can message its teachers and students. If it
+            does not, you can skip this.
           </p>
           <FindSchool id={student.user_id} />
-          <h3 className="mt-8 text-lg font-bold">Have a student code from your school?</h3>
+          <h3 className="mt-8 text-lg font-bold">Have a student code?</h3>
           <p className="mt-1">It links you straight away.</p>
           <form className="mt-3 grid max-w-sm gap-4" onSubmit={submit}>
             <Field

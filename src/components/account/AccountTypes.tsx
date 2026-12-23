@@ -26,7 +26,7 @@ const types: {
       "Your subjects and exam year in one place",
     ],
     needs:
-      "Your name, state, four JAMB subjects and exam year. If you are under 18, we also need your parent or guardian’s consent before you use the tutor or have a mentor.",
+      "Your name, state, four JAMB subjects and exam year. If you are under 18, we also need your parent or guardian’s consent before you use the tutor, have a mentor or message other people.",
     create: "Create a student account",
   },
   {

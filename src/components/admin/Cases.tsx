@@ -124,7 +124,7 @@ export function Cases({ tab }: { tab: CaseTab }) {
         Message report
       </h2>
       <p className="mt-2 max-w-2xl text-lg">
-        Everything sent from the contact page, and concerns from live classes and quizzes. They
+        Everything sent from the contact page, and concerns from live classes, live quizzes and chats. They
         appear only here: we do not email you about them, so check often. You can answer students,
         mentors and schools here. Answer everyone else by email.
       </p>
@@ -231,7 +231,7 @@ function CaseRow({ listed }: { listed: Case }) {
               ? "Live quiz"
               : item.class_id
                 ? "Live class"
-                : "Live classes and quizzes"}
+                : "Classes, quizzes and chats"}
         </span>
         {item.urgent && item.status !== "resolved" ? (
           <span className="rounded-full bg-destructive px-3 py-0.5 text-sm text-destructive-foreground">

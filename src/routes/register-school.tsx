@@ -7,7 +7,13 @@ import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { states } from "@/lib/account/details";
 import { kindName } from "@/lib/account/kind";
-import { registerSchool, schoolRoles, useAccountAction } from "@/lib/account/school";
+import {
+  registerSchool,
+  organisationRoles,
+  schoolRoles,
+  type GroupKind,
+  useAccountAction,
+} from "@/lib/account/school";
 import { useAccount } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 
@@ -32,7 +38,7 @@ function RegisterSchool() {
   return (
     <StudyPage
       title={site.schoolLabel}
-      intro="Tell us about your school. We will call the school to check your details and agree a price before anything opens."
+      intro="Tell us about your school or organisation. We will call to check your details, and agree how we work together before anything opens."
     >
       <Body />
     </StudyPage>
@@ -55,7 +61,7 @@ function Body() {
   if (account.status === "signed-out") {
     return (
       <div>
-        <p className="max-w-2xl text-lg">You need a school account first. It takes a minute.</p>
+        <p className="max-w-2xl text-lg">You need an account first. It takes a minute.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link to="/join" search={{ as: "school" }} className={buttonClass("cta")}>
             Create an account
@@ -70,7 +76,7 @@ function Body() {
   if (account.status === "school") {
     return (
       <div>
-        <p className="text-lg">We have your school’s details.</p>
+        <p className="text-lg">We have your details.</p>
         <Link to="/dashboard" className={buttonClass("cta", "mt-6")}>
           {site.dashboardLabel}
         </Link>
@@ -92,6 +98,7 @@ function Body() {
 function Form() {
   const { busy, error, run } = useAccountAction();
   const [role, setRole] = useState("");
+  const [kind, setKind] = useState<GroupKind>("school");
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -109,47 +116,60 @@ function Form() {
         website: get("website"),
         approval_number: get("approval"),
         declared: form.has("declared"),
+        kind,
       }),
     );
   };
   return (
     <form className="grid max-w-xl gap-6" onSubmit={submit}>
       <SelectField
-        label="Your role at the school"
+        label="What are you setting up?"
+        value={kind}
+        onChange={(event) => {
+          setKind(event.target.value === "organisation" ? "organisation" : "school");
+          setRole("");
+        }}
+      >
+        <option value="school">A school</option>
+        <option value="organisation">An organisation that brings its own students</option>
+      </SelectField>
+      <SelectField
+        label={`Your role at the ${kind}`}
         required
         value={role}
         onChange={(event) => setRole(event.target.value)}
       >
         <option value="">Choose</option>
-        {schoolRoles.map((name) => (
+        {(kind === "school" ? schoolRoles : organisationRoles).map((name) => (
           <option key={name}>{name}</option>
         ))}
-        <option value="teacher">Teacher</option>
+        <option value="teacher">{kind === "school" ? "Teacher" : "Mentor or teacher"}</option>
         <option value="student">Student</option>
         <option value="other">Someone else</option>
       </SelectField>
       {role === "teacher" || role === "student" || role === "other" ? (
-        <NotForYou role={role} />
+        <NotForYou role={role} kind={kind} />
       ) : (
-        <SchoolFields busy={busy} error={error} />
+        <SchoolFields kind={kind} busy={busy} error={error} />
       )}
     </form>
   );
 }
 
 /** For people who chose the wrong type of account. Nothing has been saved yet, so they can still change. */
-function NotForYou({ role }: { role: "teacher" | "student" | "other" }) {
+function NotForYou({ role, kind }: { role: "teacher" | "student" | "other"; kind: GroupKind }) {
   return (
     <div role="status" className="rounded-2xl border-2 border-foreground px-5 py-5 text-lg">
       <p>
         <strong>
-          Only an owner, principal, vice principal or administrator can register a school.
+          Only someone who runs {kind === "school" ? "a school" : "an organisation"} can register
+          it.
         </strong>{" "}
         {role === "teacher"
-          ? "Teachers join as mentors, then link with their school."
+          ? `Teachers join as mentors, then link with their ${kind}.`
           : role === "student"
-            ? "Students have their own free account, and can link it with their school."
-            : "Ask someone who runs the school to set up its account."}
+            ? `Students have their own free account, and can link it with their ${kind}.`
+            : `Ask someone who runs the ${kind} to set up its account.`}
       </p>
       {role === "other" ? null : (
         <Link
@@ -164,11 +184,19 @@ function NotForYou({ role }: { role: "teacher" | "student" | "other" }) {
   );
 }
 
-function SchoolFields({ busy, error }: { busy: boolean; error: string }) {
+function SchoolFields({ kind, busy, error }: { kind: GroupKind; busy: boolean; error: string }) {
+  const school = kind === "school";
+  const Word = school ? "School" : "Organisation";
   return (
     <>
-      <Field name="school" label="School" required maxLength={120} autoComplete="organization" />
-      <Field name="address" label="School address" required minLength={5} maxLength={200} />
+      <Field
+        name="school"
+        label={school ? "School" : "Organisation’s name"}
+        required
+        maxLength={120}
+        autoComplete="organization"
+      />
+      <Field name="address" label={`${Word} address`} required minLength={5} maxLength={200} />
       <Field name="town" label="Town" required maxLength={80} />
       <SelectField name="state" label="State" required defaultValue="">
         <option value="">Choose</option>
@@ -179,14 +207,14 @@ function SchoolFields({ busy, error }: { busy: boolean; error: string }) {
       <Field
         name="school_phone"
         type="tel"
-        label="School’s official phone number"
-        hint="The number parents call, not your own. We will call the school to check that you work there."
+        label={`${Word}’s official phone number`}
+        hint={`The number people call, not your own. We will call the ${kind} to check that you work there.`}
         required
         maxLength={20}
       />
       <Field
         name="website"
-        label="School’s website or social media page (optional)"
+        label={`${Word}’s website or social media page (optional)`}
         maxLength={200}
       />
       <Field
@@ -207,7 +235,11 @@ function SchoolFields({ busy, error }: { busy: boolean; error: string }) {
       <Tick
         name="declared"
         required
-        label="I confirm that I am the owner, principal, vice principal or an administrator of this school, and I have permission to register it."
+        label={
+          school
+            ? "I confirm that I am the owner, principal, vice principal or an administrator of this school, and I have permission to register it."
+            : "I confirm that I help to run this organisation, and I have permission to register it."
+        }
         hint="If this is not true, we will close the account."
       />
       <FormError>{error}</FormError>
@@ -216,7 +248,7 @@ function SchoolFields({ busy, error }: { busy: boolean; error: string }) {
         disabled={busy}
         className={buttonClass("cta", "justify-self-start disabled:opacity-60")}
       >
-        {busy ? "Saving…" : "Send my school’s details"}
+        {busy ? "Saving…" : "Send these details"}
       </button>
     </>
   );

@@ -41,7 +41,7 @@ export const Route = createFileRoute("/join")({
 const types = [
   { kind: "student", label: "Student", price: "Free" },
   { kind: "mentor", label: "Mentor", price: "Free" },
-  { kind: "school", label: "School", price: "Not free" },
+  { kind: "school", label: "School or organisation", price: "Not free" },
 ] as const;
 
 const linkClass = "font-semibold text-primary underline underline-offset-4";
@@ -145,11 +145,12 @@ function JoinPage() {
       {kind === "school" ? (
         <p className="mb-8 max-w-md rounded-2xl border-2 border-foreground px-5 py-4 text-lg">
           <strong>School accounts are not free.</strong> You can create one now, and we will contact
-          you to agree a price. You pay nothing until then.
+          you to agree a price. You pay nothing until then. If you run an organisation that wants to
+          bring its own students, we will contact you to agree how we work together.
           <span className="mt-3 block">
-            <strong>This is only for the people who run a school:</strong> an owner, principal, vice
-            principal or administrator. We call the school to check. Teachers, choose Mentor.
-            Students, choose Student.
+            <strong>This is only for the people who run a school or organisation:</strong> an owner,
+            principal, vice principal or administrator. We call the school to check. Teachers,
+            choose Mentor. Students, choose Student.
           </span>
         </p>
       ) : null}

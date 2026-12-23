@@ -117,6 +117,11 @@ use the editor.
 - Private dashboards and admin routes live under `_authenticated`; Cloud RLS and checked database functions enforce permissions independently. Why: URL guards alone cannot protect private records.
 - Contact messages and class or quiz reports are never removed when resolved. Database triggers write every change to
   `case_events` (`docs/database/report-tracking.sql`), and `src/components/admin/Cases.tsx` shows both in one list, Message report.
+- Everyone is in one group: a school, an organisation (`schools.kind`) or Opportunities Unlock. Names never cross groups. Chats, groups and
+  the second school admin are in `docs/database/groups-and-chats.sql`; `chat_people` and `may_chat` decide everything. Use
+  `my_school_owner()`, never `owner_id = auth.uid()`, for what either admin of a school may do. At most two admins each, by design.
+- Every chat can be read by administrators, the page must always say so, and `admin_read_chat` records it. Keep the block on phone
+  numbers, emails and links for students and mentors.
 - There is one Super Admin (`platform_owner`, tied to the account's ID) and any number of administrators. Everything is enforced in
   `docs/database/super-admin.sql`: once the Super Admin is set, `has_role(…, 'admin')` is false for a login without two-factor. New
   administrators are invited by one administrator and approved by the Super Admin. Never add another way to give the role.

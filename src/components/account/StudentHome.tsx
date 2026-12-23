@@ -4,6 +4,7 @@ import { buttonClass } from "@/components/site/buttons";
 import type { DashboardSection } from "@/lib/account/dashboard-sections";
 import { numberOf } from "@/lib/account/number";
 import { studentReview } from "@/lib/account/review";
+import { useMySchool } from "@/lib/account/school";
 import type { Account } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 
@@ -24,13 +25,14 @@ export function StudentHome({
 }) {
   const { student } = account;
   const number = numberOf(student);
+  const group = useMySchool(student.user_id, student.school_id !== null);
   return (
     <>
       <ReviewNotice student={student} />
       {student.consent_status === "pending" && studentReview(student) !== "rejected" ? (
         <p className="mb-8 rounded-2xl border-2 border-foreground px-5 py-4 text-lg">
           We still need your parent or guardian’s consent. Until then, you can use practice and your
-          study plan, but not the AI study tutor or a mentor.
+          study plan, but not the AI study tutor, a mentor or messages.
         </p>
       ) : null}
       {account.applied?.status === "pending" && section === "overview" ? (
@@ -43,7 +45,7 @@ export function StudentHome({
       ) : section === "school" ? (
         <StudentSchool student={student} />
       ) : section === "messages" ? (
-        <MyMessages who={student.user_id} />
+        <MyMessages who={student.user_id} side="student" grouped={student.school_id !== null} />
       ) : section === "profile" ? (
         <>
           <h2 className="mb-8 text-3xl font-bold">Profile</h2>
@@ -54,6 +56,11 @@ export function StudentHome({
           {number ? (
             <p className="mb-6 text-lg">
               Your student number is <strong>{number}</strong>.
+            </p>
+          ) : null}
+          {student.school_id === null || group.data ? (
+            <p className="mb-6 text-lg">
+              Your group is <strong>{group.data?.name ?? site.owner}</strong>.
             </p>
           ) : null}
           <StudentBoxes />

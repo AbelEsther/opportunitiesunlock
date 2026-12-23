@@ -19,7 +19,7 @@ export const site = {
   dashboardLabel: "My dashboard",
   googleLabel: "Continue with Google",
   mockLabel: "Take a mock exam",
-  schoolLabel: "Set up a school account",
+  schoolLabel: "Set up a school or organisation",
   /** Shown in the FAQs. */
   cost: "It is free for students. Schools pay to use it with their own students and teachers. Contact us for a price.",
   syllabusUrl: "https://ibass.jamb.gov.ng/e-syllabus",

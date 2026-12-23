@@ -9,30 +9,37 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { showNumber } from "@/lib/account/number";
 import { reviewOf } from "@/lib/account/review";
-import { useAccountAction, useSchoolNumbers, useSchoolPeople } from "@/lib/account/school";
+import {
+  groupWord,
+  useAccountAction,
+  useSchoolNumbers,
+  useSchoolPeople,
+} from "@/lib/account/school";
 import { site } from "@/lib/site";
 
 import { FormError } from "./fields";
 import { Incoming } from "./Incoming";
+import { SchoolAdmins } from "./SchoolAdmins";
 import { TeacherList } from "./TeacherList";
 
 export function SchoolHome({ school }: { school: Tables<"schools"> }) {
   if (school.status !== "active") {
+    const word = groupWord(school);
     const { rejected_at, review_note } = reviewOf(school);
     return (
       <div className="max-w-2xl text-lg">
         <h2 className="text-2xl font-bold">
           {rejected_at
-            ? "We could not approve your school"
+            ? `We could not approve your ${word}`
             : school.status === "pending"
-              ? "We have your school’s details"
-              : "Your school account is paused"}
+              ? `We have your ${word}’s details`
+              : `Your ${word}’s account is paused`}
         </h2>
         <p className="mt-3">
           {rejected_at
             ? (review_note ?? "Contact us if you think this is a mistake.")
             : school.status === "pending"
-              ? `We will contact ${school.contact_name} on ${school.phone} to agree a price. Then we will switch the account on, and your codes for teachers and students will appear here.`
+              ? `We will contact ${school.contact_name} on ${school.phone} to agree how we work together. Then we will switch the account on, and your codes for teachers and students will appear here.`
               : "You and your teachers cannot see your students right now. Contact us to open it again."}
         </p>
         <p className="mt-3">
@@ -80,6 +87,7 @@ function Active({ school }: { school: Tables<"schools"> }) {
   return (
     <div className="grid gap-14">
       <Incoming id={school.owner_id} kind="school" />
+      <SchoolAdmins id={school.id} />
       <section aria-labelledby="codes">
         <h2 id="codes" className="text-3xl font-bold">
           Your codes

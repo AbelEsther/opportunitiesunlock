@@ -58,7 +58,7 @@ export function MentorHome({
           <Settings account={account} />
         </>
       ) : section === "messages" ? (
-        <MyMessages who={mentor.user_id} />
+        <MyMessages who={mentor.user_id} side="mentor" grouped={teaches !== null} />
       ) : notice ? (
         notice
       ) : section === "schedule" ? (
@@ -146,7 +146,9 @@ function Overview({ mentor, school }: { mentor: Tables<"mentors">; school: strin
           Your mentor number is <strong>{number}</strong>.
         </p>
       ) : null}
-      {school ? <p className="mt-2 text-lg font-semibold">You are a teacher at {school}.</p> : null}
+      <p className="mt-2 text-lg">
+        Your group is <strong>{school ?? site.owner}</strong>.
+      </p>
       <div className="mt-6">
         <Incoming id={id} kind="mentor" />
       </div>

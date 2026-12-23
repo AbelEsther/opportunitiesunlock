@@ -82,6 +82,11 @@ function TermsPage() {
         <li>Mentors must not ask students for money, gifts or private contact details.</li>
         <li>Mentors must not ask for a student’s JAMB password or PIN.</li>
         <li>Mentoring must stay on this website, where we can keep it safe.</li>
+        <li>
+          You can message people in your own group. Do not send phone numbers, emails, links, or
+          anything unkind or sexual. Administrators can read chats to keep students safe, and you
+          can stop or report a chat at any time.
+        </li>
       </ul>
 
       <h2>If someone breaks these terms</h2>

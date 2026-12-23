@@ -50,10 +50,20 @@ export type SchoolExtra = {
   approval_number?: string | null;
   declared_at?: string | null;
   check_needed?: boolean;
+  kind?: GroupKind;
 };
 export const schoolExtra = (school: object) => school as SchoolExtra;
 
-/** Who may set up a school. The database has the same list. */
+/** From docs/database/groups-and-chats.sql. Everything before it is a school. */
+export type GroupKind = "school" | "organisation";
+export const groupWord = (school: object): GroupKind => schoolExtra(school).kind ?? "school";
+
+/** Who may set up an organisation, and below, a school. The database has the same lists. */
+export const organisationRoles = [
+  "Founder or director",
+  "Programme manager or coordinator",
+  "Administrator",
+] as const;
 export const schoolRoles = [
   "Owner or proprietor",
   "Principal or head teacher",
@@ -70,6 +80,7 @@ export type SchoolForm = Record<
   website: string;
   approval_number: string;
   declared: boolean;
+  kind: GroupKind;
 };
 export async function registerSchool(p: SchoolForm) {
   const result = await database.rpc("register_checked_school", { p });

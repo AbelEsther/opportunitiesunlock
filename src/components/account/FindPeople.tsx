@@ -158,35 +158,29 @@ export function FindSchool({ id }: { id: string }) {
 }
 
 function SchoolMentors({
-  school,
+  id,
   children,
 }: {
-  school: { id: string; name: string };
+  id: string;
   children: (found: Awaited<ReturnType<typeof links.mentors>>) => ReactNode;
 }) {
   const query = useQuery({
-    queryKey: ["account", "find", "school-mentors", school.id],
-    queryFn: () => links.mentors({ p_school: school.id }),
+    queryKey: ["account", "find", "school-mentors", id],
+    queryFn: () => links.mentors({ p_school: id }),
   });
   if (query.isError) return <p>We could not load the mentors. Try again later.</p>;
   if (!query.data) return <p role="status">Loading mentors…</p>;
-  return query.data.length ? (
-    children(query.data)
-  ) : (
-    <p>{school.name} has no mentors on the site yet.</p>
-  );
+  return query.data.length ? children(query.data) : <p>No teacher has joined your group yet.</p>;
 }
 
 /** The mentors a search found. */
 function MentorList({
   found,
-  schoolId,
   busy,
   asked,
   onAsk,
 }: {
   found: FoundMentor[];
-  schoolId: string | null;
   busy: boolean;
   /** The name of the mentor they are waiting for. */
   asked: string | undefined;
@@ -196,7 +190,6 @@ function MentorList({
   return (
     <ul className={listClass}>
       {found.map((mentor) => {
-        const other = mentor.school_id !== null && mentor.school_id !== schoolId;
         return (
           <li key={mentor.id} className={rowClass}>
             <span className="min-w-0 flex-1 basis-56 break-words">
@@ -205,23 +198,16 @@ function MentorList({
                 subjects={mentor.subjects}
                 card={cards.data?.find((card) => card.id === mentor.id)}
               />
-              {other ? (
-                <span className="mt-1 block">
-                  Only for students of {mentor.school}. Join the school first, under My school.
-                </span>
-              ) : null}
             </span>
-            {other ? null : (
-              <button
-                type="button"
-                className={buttonClass("outline", "min-h-11 bg-background")}
-                disabled={busy || asked === mentor.name}
-                onClick={() => onAsk(mentor.id)}
-              >
-                Ask for this mentor
-                <span className="sr-only">: {mentor.name}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              className={buttonClass("outline", "min-h-11 bg-background")}
+              disabled={busy || asked === mentor.name}
+              onClick={() => onAsk(mentor.id)}
+            >
+              Ask for this mentor
+              <span className="sr-only">: {mentor.name}</span>
+            </button>
           </li>
         );
       })}
@@ -229,18 +215,15 @@ function MentorList({
   );
 }
 
-/** Finds a mentor by name, by code or by school. The mentor says yes before they are linked. */
+/** Finds a mentor in the student’s own group: their school’s teachers, or ours. The mentor says yes before they are linked. */
 export function FindMentor({ id, schoolId }: { id: string; schoolId: string | null }) {
   const { requests, off } = useMyRequests(id);
   const { busy, error, run } = useAccountAction();
-  const [by, setBy] = useState<"name" | "school">("name");
-  const [school, setSchool] = useState<{ id: string; name: string }>();
   if (off) return null;
   const request = requests.find(({ kind }) => kind === "mentor");
   const list = (found: FoundMentor[]) => (
     <MentorList
       found={found}
-      schoolId={schoolId}
       busy={busy}
       asked={request?.status === "pending" ? request.name : undefined}
       onAsk={(mentor) => void run(() => links.askMentor(mentor))}
@@ -254,77 +237,20 @@ export function FindMentor({ id, schoolId }: { id: string; schoolId: string | nu
         onCancel={(asked) => void run(() => links.cancel(asked))}
       />
       <h3 className="text-lg font-bold">Find a mentor</h3>
-      <div className="mb-5 mt-3 flex flex-wrap gap-2" role="group" aria-label="Find a mentor by">
-        {(
-          [
-            ["name", "Name or code"],
-            ["school", "School"],
-          ] as const
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={by === value}
-            className={`min-h-11 rounded-full border-2 border-foreground px-4 font-semibold ${
-              by === value ? "bg-foreground text-background" : "bg-background hover:bg-secondary"
-            }`}
-            onClick={() => {
-              setBy(value);
-              setSchool(undefined);
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {by === "name" ? (
+      {schoolId ? (
+        <div className="mt-3">
+          <p className="mb-2">These are the teachers in your group.</p>
+          <SchoolMentors id={schoolId}>{list}</SchoolMentors>
+        </div>
+      ) : (
         <Search
           name="mentor"
           label="Mentor’s name or mentor code"
           hint="At least 3 letters of the name, or the whole code"
-          nothing="We could not find this mentor. Check the spelling or the code."
+          nothing="We could not find this mentor. Check the spelling or the code. To have a teacher from your school, join your school first, under My school."
           find={(p_search) => links.mentors({ p_search })}
         >
           {list}
-        </Search>
-      ) : school ? (
-        <div>
-          <p className="font-semibold">Mentors at {school.name}</p>
-          <button type="button" className={linkClass} onClick={() => setSchool(undefined)}>
-            Choose another school
-          </button>
-          <div className="mt-2">
-            <SchoolMentors school={school}>{list}</SchoolMentors>
-          </div>
-        </div>
-      ) : (
-        <Search
-          name="school"
-          label="School name"
-          hint="At least 3 letters of its name"
-          nothing="We could not find this school. Check the spelling."
-          find={links.schools}
-        >
-          {(found) => (
-            <ul className={listClass}>
-              {found.map((item) => (
-                <li key={item.id} className={rowClass}>
-                  <span className="min-w-0 break-words">
-                    <strong className="block text-lg">{item.name}</strong>
-                    {item.town}, {item.state}
-                  </span>
-                  <button
-                    type="button"
-                    className={buttonClass("outline", "min-h-11 bg-background")}
-                    onClick={() => setSchool(item)}
-                  >
-                    See its mentors
-                    <span className="sr-only"> at {item.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
         </Search>
       )}
       <FormError>{error}</FormError>
