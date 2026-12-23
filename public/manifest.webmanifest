@@ -2,7 +2,7 @@
   "id": "/",
   "name": "UnlockJAMB by Opportunities Unlock",
   "short_name": "UnlockJAMB",
-  "description": "JAMB practice, a study plan and a study tutor.",
+  "description": "JAMB practice, a study plan and an AI study tutor.",
   "lang": "en-GB",
   "start_url": "/practice",
   "scope": "/",

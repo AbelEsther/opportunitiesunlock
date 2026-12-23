@@ -16,7 +16,7 @@ export type StudyState = {
   results: Result[];
   plan: Plan | null;
   seen: Seen;
-  /** The Study Tutor lesson the student is on, with any material they added. */
+  /** The AI study tutor lesson the student is on, with any material they added. */
   lesson: Lesson | null;
   notes: Note[];
   studied: { subject: string; topic: string; date: string }[];

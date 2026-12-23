@@ -1,5 +1,5 @@
 /**
- * Topics to start from in the Study Tutor. They follow the main areas of the JAMB syllabus.
+ * Topics to start from in the AI study tutor. They follow the main areas of the JAMB syllabus.
  * Students can also type any other topic.
  */
 export const tutorTopics: Record<string, readonly string[]> = {

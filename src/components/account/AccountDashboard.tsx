@@ -139,7 +139,7 @@ function Body({ account }: { account: Account }) {
           {student.consent_status === "pending" ? (
             <p className="mb-8 rounded-2xl border-2 border-foreground px-5 py-4 text-lg">
               We still need your parent or guardian’s consent. Until then, you can use practice and
-              your study plan, but not the Study Tutor or a mentor.
+              your study plan, but not the AI study tutor or a mentor.
             </p>
           ) : null}
           <MentorStatus student={student} />

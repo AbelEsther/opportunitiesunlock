@@ -125,7 +125,10 @@ const messages: [RegExp, string][] = [
   [/NOBODY_INVITED/, "Choose at least one student."],
   [/TOO_MANY_QUESTIONS/, "You can send up to 5 questions for each class."],
   [/TOO_MANY_REQUESTS/, "You have asked for 20 topics already. Wait for one to be scheduled."],
-  [/TOO_MANY_REPORTS/, "You have sent many reports today. Email us instead."],
+  [
+    /TOO_MANY_REPORTS/,
+    "Too many messages came from this connection. Wait an hour, or email us instead.",
+  ],
   [/CLASS_NOT_OPEN/, "The class is not open yet. You can join 10 minutes before it starts."],
   [/CLASS_STARTED/, "The class has started, so ask your question there."],
   [/CLASS_OVER/, "This class has ended."],

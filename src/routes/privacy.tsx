@@ -107,6 +107,14 @@ function PrivacyPage() {
         </li>
       </ul>
 
+      <h2>Messages you send us</h2>
+      <p>
+        If you use the form on our <Link to="/contact">Contact page</Link>, we save your message,
+        what it is about, and your email address if you give one. Only our administrators can read
+        it. To stop spam, we also keep a scrambled version of your internet address, and of your
+        email address, for a few hours.
+      </p>
+
       <h2>Other companies</h2>
       <p>
         Lovable hosts this website and our accounts, and our lettering comes from Google Fonts. Like

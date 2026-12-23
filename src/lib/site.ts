@@ -32,7 +32,7 @@ export const site = {
   liveQuizzesLabel: "Live quizzes",
   classesLabel: "Live classes",
   planLabel: "Study plan",
-  tutorLabel: "Study Tutor",
+  tutorLabel: "AI study tutor",
   installLabel: "Install the app",
   readinessLabel: "Take the readiness test",
   /** Shown on the Contact and Privacy pages. Leave empty until there is an address to publish. */

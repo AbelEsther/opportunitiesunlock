@@ -12,7 +12,7 @@ import { friendly } from "@/lib/account/details";
 import { site } from "@/lib/site";
 
 const title = `Join as a student | ${site.name}`;
-const description = "Create a free student account to use the Study Tutor.";
+const description = "Create a free student account to use the AI study tutor.";
 
 export const Route = createFileRoute("/join")({
   validateSearch: z.object({ as: z.enum(["mentor", "school"]).optional().catch(undefined) }),

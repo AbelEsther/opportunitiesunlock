@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { FormError } from "@/components/account/fields";
+import { ContactMessages } from "@/components/admin/ContactMessages";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
 import { call, isMissing, useAction, useLive } from "@/lib/live/api";
@@ -8,7 +9,17 @@ import { wat } from "@/lib/live/time";
 import type { Report } from "@/lib/live/types";
 
 /** Concerns and wrong questions sent by students and mentors. */
+/** Messages from the contact page, then reports from live classes and quizzes. */
 export function Reports({ who }: { who: string }) {
+  return (
+    <div className="grid gap-16">
+      <ContactMessages />
+      <LiveReports who={who} />
+    </div>
+  );
+}
+
+function LiveReports({ who }: { who: string }) {
   const query = useLive<Report[]>("list_reports", {}, { who, often: true });
   const { run, busy, error } = useAction();
   if (isMissing(query.error)) {
@@ -18,7 +29,7 @@ export function Reports({ who }: { who: string }) {
   if (!query.data) return <Loading />;
   return (
     <section>
-      <h2 className="text-3xl font-bold">Reports ({query.data.length})</h2>
+      <h2 className="text-3xl font-bold">Live classes and quizzes ({query.data.length})</h2>
       <p className="mt-2 max-w-2xl text-lg">
         Read concerns as soon as you can. They appear only here: we do not email you about them.
       </p>

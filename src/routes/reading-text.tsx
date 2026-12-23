@@ -89,8 +89,8 @@ function ReadingText() {
         </p>
         <p>
           Summaries can help you revise, but they cannot replace the book. The{" "}
-          <Link to="/study-tutor">Study Tutor</Link> has not read it, so do not rely on it for the
-          story.
+          <Link to="/study-tutor">AI study tutor</Link> has not read it, so do not rely on it for
+          the story.
         </p>
 
         <h2>Your reading record</h2>

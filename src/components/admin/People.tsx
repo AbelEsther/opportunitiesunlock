@@ -290,7 +290,7 @@ function Consent({
 ${student.full_name} has joined ${site.name}, a website run by ${site.owner} that helps students prepare for JAMB, and gave us your name as their parent or guardian.
 
 Because they are under 18, we need your consent before they can:
-- use the Study Tutor, which is an AI that explains school topics
+- use the AI study tutor, which explains school topics
 - be linked with a mentor, whom we have checked and approved
 
 You can read how we use information at ${window.location.origin}/privacy

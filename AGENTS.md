@@ -39,7 +39,7 @@ use the editor.
 - School accounts exist in the database (`schools`, `school_teachers`, `students.school_id`, reached only through the `school_*`, `join_school_*`, `leave_school`, `register_school` and `admin_set_school` functions), but their pages are not built yet: `/for-schools` starts an email, and `/login?as=school` says so. Why: a school must only ever get the limited columns those functions return.
 - Home-page building blocks live in `src/components/site/`; the arched doorway (`Door`, `ArchFrame`) is the brand motif and is reused rather than redrawn.
 - Student practice lives in `src/lib/study/` (questions, marking, plans) and `src/components/study/`. All reading and saving goes through `store.ts`; change it there when moving work into accounts. In `bank/`, the first option is always the correct one.
-- The Study Tutor must stay behind `requireSupabaseAuth`, the consent check and the daily limit: every request spends the owner's credits, and many students are under 18. Do not switch it to a Gemini model, because Google's API terms bar apps likely to be used by under-18s.
+- The AI study tutor must stay behind `requireSupabaseAuth`, the consent check and the daily limit: every request spends the owner's credits, and many students are under 18. Do not switch it to a Gemini model, because Google's API terms bar apps likely to be used by under-18s.
 - `public/sw.js` must never store account pages, database replies or tutor replies.
 
 ## Guides, accessibility and admin

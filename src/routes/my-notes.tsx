@@ -8,7 +8,8 @@ import { site } from "@/lib/site";
 import { deleteNote, useStudy } from "@/lib/study/store";
 
 const title = `My Notes | ${site.name}`;
-const description = "Explanations you saved from the Study Tutor, ready to read without internet.";
+const description =
+  "Explanations you saved from the AI study tutor, ready to read without internet.";
 
 export const Route = createFileRoute("/my-notes")({
   head: () => ({
