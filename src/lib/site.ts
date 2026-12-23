@@ -46,12 +46,6 @@ export const planLinks = [
   { label: site.quizzesLabel, to: "/quizzes" },
 ] as const;
 
-/** The pages under "Live classes" in the menus. Both need an account. */
-export const classLinks = [
-  { label: site.classesLabel, to: "/live-classes" },
-  { label: site.liveQuizzesLabel, to: "/live-quizzes" },
-] as const;
-
 /** The pages under "Resources" in the header menu. */
 export const resourceLinks = [
   { label: "Key dates", to: "/key-dates" },
@@ -62,4 +56,4 @@ export const resourceLinks = [
 ] as const;
 
 /** Any of the lists that open from a menu button. */
-export type MenuLinks = typeof planLinks | typeof classLinks | typeof resourceLinks;
+export type MenuLinks = typeof planLinks | typeof resourceLinks;

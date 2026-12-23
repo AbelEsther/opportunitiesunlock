@@ -41,7 +41,7 @@ function Quizzes() {
             <Link to="/live-quizzes" className={textLink}>
               {site.liveQuizzesLabel}
             </Link>
-            , under {site.classesLabel} in the menu. You need to log in.
+            in the menu. You need to log in.
           </p>
         </div>
       ) : (

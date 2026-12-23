@@ -27,7 +27,7 @@ export function InstallBar() {
       aria-label={site.installLabel}
       className="on-colour bg-deep text-deep-foreground print:hidden [@media(display-mode:standalone)]:hidden"
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 py-1.5 sm:px-6">
+      <div className="mx-auto flex max-w-[84rem] flex-wrap items-center justify-between gap-x-4 px-4 py-1.5 sm:px-6">
         <p className="font-medium max-sm:text-sm">Study on your phone</p>
         {install ? (
           <button type="button" className={buttonStyle} onClick={() => void install()}>

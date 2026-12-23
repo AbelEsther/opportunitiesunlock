@@ -7,16 +7,16 @@ import { Wordmark } from "@/components/site/Logo";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { offlineIsOld, saveForOffline } from "@/lib/app/offline";
 import { useOnline } from "@/lib/app/use-app";
-import { classLinks, planLinks, site, type MenuLinks } from "@/lib/site";
+import { planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
 import { useIsSaved, useStudy } from "@/lib/study/store";
 import { cn } from "@/lib/utils";
 
 const linkClass =
-  "inline-flex min-h-11 items-center rounded-full px-3 font-semibold hover:bg-secondary sm:px-4";
+  "inline-flex min-h-11 items-center rounded-full px-3 font-semibold hover:bg-secondary md:px-4";
 /** Two rows of three on phones, or two in a row with large text. One line on wider screens. */
 const navClass = cn(
   linkClass,
-  "justify-center whitespace-nowrap px-0.5 text-[0.9375rem] sm:px-3 sm:text-base",
+  "justify-center whitespace-nowrap px-0.5 text-[0.9375rem] md:px-2 md:text-base lg:px-3",
 );
 const activeProps = { className: "bg-deep text-deep-foreground hover:bg-deep" };
 
@@ -51,16 +51,13 @@ export function StudyPage({
   const path = useRouterState({ select: ({ location }) => location.pathname });
   const under = (links: MenuLinks) => links.some(({ to }) => path.startsWith(to));
   const inPlan = under(planLinks) || path.startsWith("/weekly-quiz");
-  const inClasses = under(classLinks);
   // Only on the pages themselves, so nothing pulls a student out of a quiz they are taking.
-  const beside = [planLinks, classLinks].find((links) =>
-    links.some(({ to }) => to === path.replace(/\/$/, "")),
-  );
+  const beside = planLinks.some(({ to }) => to === path.replace(/\/$/, "")) ? planLinks : null;
   useFreshOfflineCopy(online);
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b bg-background print:hidden">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 py-2 sm:px-6 lg:h-20 lg:flex-nowrap lg:py-0">
+        <div className="mx-auto flex max-w-[84rem] flex-wrap items-center justify-between gap-x-4 px-4 py-2 sm:px-6 xl:h-20 xl:flex-nowrap xl:py-0">
           <Link
             to="/"
             className="shrink-0 rounded-md"
@@ -68,7 +65,7 @@ export function StudyPage({
           >
             <Wordmark />
           </Link>
-          <div className="lg:order-last">
+          <div className="xl:order-last">
             <AccountMenu
               className={cn(
                 linkClass,
@@ -79,7 +76,7 @@ export function StudyPage({
           </div>
           <nav
             aria-label="Study"
-            className="-mx-2 grid w-full grid-cols-[repeat(auto-fit,minmax(6.75rem,1fr))] py-1 sm:flex sm:justify-start lg:ml-auto lg:w-auto"
+            className="-mx-2 grid w-full grid-cols-[repeat(auto-fit,minmax(6.75rem,1fr))] py-1 md:flex md:justify-start xl:ml-auto xl:w-auto"
           >
             <Link to="/" className={navClass}>
               {site.homeLabel}
@@ -92,14 +89,20 @@ export function StudyPage({
               links={planLinks}
               className={cn(navClass, "w-full", inPlan && activeProps.className)}
             />
-            <DropMenu
-              label={site.classesLabel}
-              links={classLinks}
-              className={cn(navClass, "w-full", inClasses && activeProps.className)}
-            />
+            <Link to="/live-classes" className={navClass} activeProps={activeProps}>
+              {site.classesLabel}
+            </Link>
+            <Link to="/live-quizzes" className={navClass} activeProps={activeProps}>
+              {site.liveQuizzesLabel}
+            </Link>
             <Link to="/study-tutor" className={navClass} activeProps={activeProps}>
               {site.tutorLabel}
             </Link>
+            <DropMenu
+              label={site.resourcesLabel}
+              links={resourceLinks}
+              className={cn(navClass, "w-full", under(resourceLinks) && activeProps.className)}
+            />
           </nav>
         </div>
         {online ? null : (

@@ -1,8 +1,7 @@
-import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Door } from "@/components/site/Door";
-import { Wordmark } from "@/components/site/Logo";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteHeader } from "@/components/site/SiteHeader";
 import { site } from "@/lib/site";
 
 export function AuthLayout({
@@ -16,16 +15,7 @@ export function AuthLayout({
 }) {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b bg-background">
-        <div className="mx-auto flex min-h-20 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link to="/" aria-label={`${site.name} home`}>
-            <Wordmark />
-          </Link>
-          <Link to="/" className="font-semibold underline underline-offset-4">
-            Back to home
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
       <main className="flex-1 bg-tint">
         <div className="mx-auto grid max-w-6xl gap-12 px-4 py-10 sm:px-6 md:py-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
           <aside className="hidden lg:block">

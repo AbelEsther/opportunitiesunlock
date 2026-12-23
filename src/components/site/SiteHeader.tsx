@@ -3,7 +3,7 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
 import { useSessionUser } from "@/lib/account/session";
-import { classLinks, planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
+import { planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 import { AccountItems, AccountMenu } from "./AccountMenu";
@@ -79,7 +79,7 @@ export function SiteHeader() {
       >
         Skip to content
       </a>
-      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+      <div className="mx-auto flex h-20 max-w-[84rem] items-center justify-between gap-2 px-4 sm:px-6">
         <Link
           to="/"
           className="shrink-0 rounded-md"
@@ -96,7 +96,12 @@ export function SiteHeader() {
             {site.practiceLabel}
           </Link>
           <DropMenu label={site.planLabel} links={planLinks} className={wideLink} />
-          <DropMenu label={site.classesLabel} links={classLinks} className={wideLink} />
+          <Link to="/live-classes" className={wideLink}>
+            {site.classesLabel}
+          </Link>
+          <Link to="/live-quizzes" className={wideLink}>
+            {site.liveQuizzesLabel}
+          </Link>
           <Link to="/study-tutor" className={wideLink}>
             {site.tutorLabel}
           </Link>
@@ -160,7 +165,16 @@ export function SiteHeader() {
               </Link>
             </li>
             <PhoneMenu label={site.planLabel} links={planLinks} onChoose={close} />
-            <PhoneMenu label={site.classesLabel} links={classLinks} onChoose={close} />
+            <li>
+              <Link to="/live-classes" onClick={close} className={phoneLink}>
+                {site.classesLabel}
+              </Link>
+            </li>
+            <li>
+              <Link to="/live-quizzes" onClick={close} className={phoneLink}>
+                {site.liveQuizzesLabel}
+              </Link>
+            </li>
             <li>
               <Link to="/study-tutor" onClick={close} className={phoneLink}>
                 {site.tutorLabel}
