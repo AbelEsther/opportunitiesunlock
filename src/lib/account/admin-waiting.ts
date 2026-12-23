@@ -33,7 +33,7 @@ export function useWaiting(enabled: boolean, who: string): Waiting {
     ).length,
     consent: data.students.filter((row) => row.consent_status === "pending").length,
     schools: data.schools.filter(({ status }) => status === "pending").length,
-    messages: messages.data ?? 0,
-    reports: reports.data?.length ?? 0,
+    // Concerns from live classes and quizzes are in the same list as the contact form.
+    messages: (messages.data ?? 0) + (reports.data?.length ?? 0),
   };
 }

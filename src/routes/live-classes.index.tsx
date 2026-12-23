@@ -156,7 +156,13 @@ function LiveClasses() {
         {ready ? (
           <Section
             id="requests"
-            title={role === "student" ? "Request a class" : "What students want"}
+            title={
+              role === "student"
+                ? "Request a class"
+                : role === "mentor"
+                  ? "Request a class, or teach one"
+                  : "Requested classes"
+            }
           >
             <Requests lists={lists} />
           </Section>

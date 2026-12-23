@@ -19,7 +19,22 @@ export type PeopleSection = Extract<
   "overview" | "applications" | "consent" | "students" | "mentors"
 >;
 
-/** Which messages or reports to show. */
+/** Which messages to show. */
 export const caseTabs = ["new", "in_progress", "resolved", "all"] as const;
 export type CaseTab = (typeof caseTabs)[number];
-export type AdminSearch = { section?: AdminSection; show?: CaseTab };
+/** The parts of "Schedule a class" and of "Class and quiz reports". The first one is shown when none is named. */
+export const classTabs = ["form", "requested", "classes"] as const;
+export type ClassTab = (typeof classTabs)[number];
+export const finishedTabs = ["quizzes", "classes"] as const;
+export type FinishedTab = (typeof finishedTabs)[number];
+
+const tabsOf: Partial<Record<AdminSection, readonly string[]>> = {
+  messages: caseTabs,
+  schedule: classTabs,
+  reports: finishedTabs,
+};
+/** The part asked for, if this section has it. */
+export const tabIn = (section: AdminSection | undefined, show: unknown) =>
+  section && tabsOf[section]?.find((name) => name === show);
+
+export type AdminSearch = { section?: AdminSection; show?: string };

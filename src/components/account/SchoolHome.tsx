@@ -2,6 +2,7 @@ import { Copy } from "lucide-react";
 import { useState } from "react";
 
 import { Confirm } from "@/components/live/Confirm";
+import { RequestForm } from "@/components/live/Requests";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
@@ -198,6 +199,13 @@ function Active({ school }: { school: Tables<"schools"> }) {
         ) : (
           <p className="mt-3 text-lg">No students yet. Share your student code with them.</p>
         )}
+      </section>
+      <section aria-labelledby="request-class" className="max-w-xl">
+        <h2 id="request-class" className="text-3xl font-bold">
+          Request a class
+        </h2>
+        <p className="mb-6 mt-2 text-lg">Ask us for a live class on a topic your students need.</p>
+        <RequestForm group />
       </section>
       <p className="max-w-2xl text-muted-foreground">
         Your students’ scores are not shown here yet.

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { buttonClass } from "@/components/site/buttons";
 
 import { CreateQuiz } from "./CreateQuiz";
-import { ScheduleClass } from "./ScheduleClass";
+import { ScheduleClass, type ClassSearch } from "./ScheduleClass";
 
 function Saved({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
@@ -22,7 +22,7 @@ function Saved({ title, text, children }: { title: string; text: string; childre
 }
 
 /** Schedules a class without leaving the dashboard. */
-export function ScheduleClassHere() {
+export function ScheduleClassHere({ search }: { search?: ClassSearch | undefined }) {
   const [id, setId] = useState<string>();
   return (
     <section>
@@ -37,7 +37,7 @@ export function ScheduleClassHere() {
           </Link>
         </Saved>
       ) : (
-        <ScheduleClass onSaved={setId} />
+        <ScheduleClass search={search} onSaved={setId} />
       )}
     </section>
   );

@@ -113,12 +113,14 @@ function PrivacyPage() {
         </li>
         <li>
           The host of a class or quiz can see these with your first name. Your linked mentor can see
-          your attendance and quiz scores. Only administrators can see a concern you report.
+          your attendance and quiz scores. Only administrators can see a concern you report. If you
+          ask for a class, administrators see your name, email and school.
         </li>
         <li>
-          Other students can see only a leaderboard nickname, and only if you choose to appear. In a
-          game with others, players see the name you type for the game, your score and your time. A
-          mentor or administrator who set up the game also sees the name you like to be called.
+          Other students can see only a leaderboard nickname, and only if you choose to appear.
+          After a quiz they also see the average and highest scores, without names. In a game with
+          others, players see the name you type for the game, your score and your time. A mentor or
+          administrator who set up the game also sees the name you like to be called.
         </li>
         <li>
           Classes run on Google Meet or Zoom. They receive the name you join with, and your voice or

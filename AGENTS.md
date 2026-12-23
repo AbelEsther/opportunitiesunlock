@@ -79,6 +79,12 @@ use the editor.
 - The end-of-week quiz stays locked until every session of that week is ticked (`sessionsLeft`), as the owner asked.
 - `/game-room` and the end-of-week quiz need no account. Keep them working without the database.
 
+- Students see their live quiz score, place, average and highest score as soon as they finish (`docs/database/quiz-standing.sql`,
+  `QuizStanding.tsx`), as the owner asked. Never name other students there, and keep the answers hidden until the quiz closes.
+- `docs/database/class-tracking.sql` keeps each class's history in `class_events` (a trigger writes it) and who asked for a class.
+  `ClassDesk.tsx` shows both under Admin > Schedule a class, and `Finished.tsx` shows quizzes and classes that are over. Classes are
+  cancelled, never deleted. Mentors and schools ask with `request_class_for_group`, students with `live_request_class`.
+
 ## Account architecture
 
 - The side bar comes from `src/components/account/use-side-menu.ts`, and `StudyPage` shows it on the dashboards and on every
@@ -96,7 +102,7 @@ use the editor.
 - App sessions are owned by `src/lib/account/session.tsx`; it owns account lifecycle changes and clears private queries on sign-out. Why: session and cache state must agree across pages.
 - Private dashboards and admin routes live under `_authenticated`; Cloud RLS and checked database functions enforce permissions independently. Why: URL guards alone cannot protect private records.
 - Contact messages and class or quiz reports are never removed when resolved. Database triggers write every change to
-  `case_events` (`docs/database/report-tracking.sql`), and `src/components/admin/Cases.tsx` shows it.
+  `case_events` (`docs/database/report-tracking.sql`), and `src/components/admin/Cases.tsx` shows both in one list, Message report.
 - Contact pictures are in `report_pictures` (`docs/database/report-pictures.sql`), made small in the browser by
   `src/lib/pictures.ts`. Only administrators can read them. Never make them public.
 - A mentor can give one subject outside the JAMB list, saved as `Other: …` (`src/lib/account/other-subject.ts` and

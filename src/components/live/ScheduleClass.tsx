@@ -20,7 +20,7 @@ export function ScheduleClass({
   search = {},
   onSaved,
 }: {
-  search?: ClassSearch;
+  search?: ClassSearch | undefined;
   /** Without this, saving opens the class. */
   onSaved?: ((id: string) => void) | undefined;
 }) {

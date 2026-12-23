@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { forWhom, ListState, ReportConcern, RoleNote } from "@/components/live/parts";
 import { QuizHost } from "@/components/live/QuizHost";
 import { QuizResultView } from "@/components/live/QuizResultView";
+import { ScoreNow } from "@/components/live/QuizStanding";
 import { TakeQuiz } from "@/components/live/TakeQuiz";
 import { buttonClass } from "@/components/site/buttons";
 import { StudyPage } from "@/components/study/StudyPage";
@@ -62,11 +63,7 @@ function QuizPage() {
           {phase === "closed" ? (
             <QuizResultView quiz={quiz} who={lists.who} />
           ) : quiz.finished ? (
-            <p className="max-w-2xl rounded-2xl bg-tint px-5 py-5 text-lg">
-              <strong>You have finished this quiz.</strong> Your score and the answers appear here
-              when it closes, on {wat(quiz.closes_at)}. Until then, please do not share the
-              questions.
-            </p>
+            <ScoreNow quiz={quiz} who={lists.who} />
           ) : quiz.status === "paused" && !quiz.started ? (
             <p className="text-lg">The host has paused this quiz. Try again later.</p>
           ) : phase === "later" ? (

@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 type Source = "message" | "report";
 type Status = "new" | "in_progress" | "resolved";
 type Case = {
+  source: Source;
   id: string;
   kind: string;
   status: Status;
@@ -60,30 +61,27 @@ const kindName: Record<string, string> = {
   concern: "Concern",
   question: "Question reported as wrong",
 };
-const words = {
-  message: {
-    title: "Message report",
-    intro:
-      "These come from the form on the contact page. They appear only here: we do not email you about them, so check often.",
-  },
-  report: {
-    title: "Class and quiz reports",
-    intro:
-      "Concerns and wrong questions from live classes and quizzes. They appear only here: we do not email you about them.",
-  },
-};
-
-const useCases = (source: Source) =>
+/** The contact form and the "report" buttons in live classes and quizzes, in one list. */
+const useCases = () =>
   useQuery({
-    queryKey: [...KEY, source],
+    queryKey: KEY,
     refetchInterval: 60_000,
     retry: 1,
-    queryFn: () => call<Case[]>("admin_list_cases", { p_source: source }),
+    queryFn: async () => {
+      const lists = await Promise.all(
+        (["message", "report"] as const).map(async (source) =>
+          (await call<Omit<Case, "source">[]>("admin_list_cases", { p_source: source })).map(
+            (item): Case => ({ ...item, source }),
+          ),
+        ),
+      );
+      return lists.flat().sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
   });
 
 /** For the overview. Undefined until the list has loaded, so it never shows a wrong number. */
-export function useCaseCounts(source: Source) {
-  const { data } = useCases(source);
+export function useCaseCounts() {
+  const { data } = useCases();
   if (!data) return undefined;
   const count = (status: Status) => data.filter((item) => item.status === status).length;
   return {
@@ -94,10 +92,9 @@ export function useCaseCounts(source: Source) {
 }
 
 /** Everything people have sent, with its history. Resolved items stay here. */
-export function Cases({ source, tab }: { source: Source; tab: CaseTab }) {
+export function Cases({ tab }: { tab: CaseTab }) {
   const [search, setSearch] = useState("");
-  const query = useCases(source);
-  const { title, intro } = words[source];
+  const query = useCases();
   const all = query.data ?? [];
   const shown = all
     .filter((item) => tab === "all" || item.status === tab)
@@ -116,9 +113,12 @@ export function Cases({ source, tab }: { source: Source; tab: CaseTab }) {
   return (
     <section aria-labelledby="cases">
       <h2 id="cases" className="text-3xl font-bold">
-        {title}
+        Message report
       </h2>
-      <p className="mt-2 max-w-2xl text-lg">{intro}</p>
+      <p className="mt-2 max-w-2xl text-lg">
+        Everything sent from the contact page, and concerns from live classes and quizzes. They
+        appear only here: we do not email you about them, so check often.
+      </p>
       {query.isError ? (
         <p className="mt-6 text-lg">
           {(query.error as { code?: string }).code === "PGRST202"
@@ -135,7 +135,7 @@ export function Cases({ source, tab }: { source: Source; tab: CaseTab }) {
                 key={name}
                 to="/admin"
                 search={{
-                  section: source === "message" ? "messages" : "reports",
+                  section: "messages",
                   ...(name === "new" ? {} : { show: name }),
                 }}
                 resetScroll={false}
@@ -150,7 +150,7 @@ export function Cases({ source, tab }: { source: Source; tab: CaseTab }) {
             ))}
           </nav>
           <SearchBox
-            label={`Search ${title.toLowerCase()}`}
+            label="Search messages"
             placeholder="Words, notes or email"
             value={search}
             onChange={setSearch}
@@ -158,7 +158,7 @@ export function Cases({ source, tab }: { source: Source; tab: CaseTab }) {
           {shown.length ? (
             <ul className="mt-6 max-w-3xl divide-y border-y">
               {shown.map((item) => (
-                <CaseRow key={item.id} item={item} source={source} />
+                <CaseRow key={item.id} item={item} />
               ))}
             </ul>
           ) : (
@@ -170,7 +170,7 @@ export function Cases({ source, tab }: { source: Source; tab: CaseTab }) {
   );
 }
 
-function CaseRow({ item, source }: { item: Case; source: Source }) {
+function CaseRow({ item }: { item: Case }) {
   const queries = useQueryClient();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -180,7 +180,7 @@ function CaseRow({ item, source }: { item: Case; source: Source }) {
     setError("");
     try {
       await call("admin_track_case", {
-        p_source: source,
+        p_source: item.source,
         p_id: item.id,
         ...(status ? { p_status: status } : {}),
         ...(note.trim() ? { p_note: note.trim() } : {}),
@@ -203,6 +203,15 @@ function CaseRow({ item, source }: { item: Case; source: Source }) {
         <span className="rounded-full bg-secondary px-3 py-0.5 text-sm font-semibold">
           {statusName[item.status]}
         </span>
+        <span className="rounded-full border px-3 py-0.5 text-sm font-semibold">
+          {item.source === "message"
+            ? "Contact page"
+            : item.quiz_id
+              ? "Live quiz"
+              : item.class_id
+                ? "Live class"
+                : "Live classes and quizzes"}
+        </span>
         {item.urgent && item.status !== "resolved" ? (
           <span className="rounded-full bg-destructive px-3 py-0.5 text-sm text-destructive-foreground">
             Read first
@@ -211,7 +220,7 @@ function CaseRow({ item, source }: { item: Case; source: Source }) {
       </p>
       <p className="whitespace-pre-line break-words text-lg">{item.body}</p>
       {item.pictures ? <Pictures id={item.id} count={item.pictures} /> : null}
-      <History item={item} source={source} />
+      <History item={item} />
       <form
         className="grid gap-3"
         onSubmit={(event: FormEvent) => {
@@ -305,7 +314,7 @@ const did: Record<Status, string> = {
   resolved: "Marked as resolved",
 };
 
-function History({ item, source }: { item: Case; source: Source }) {
+function History({ item }: { item: Case }) {
   return (
     <div className="rounded-2xl bg-tint px-5 py-4">
       <p className="font-semibold">Tracking</p>
@@ -313,7 +322,7 @@ function History({ item, source }: { item: Case; source: Source }) {
         <li className="break-words">
           Received {wat(item.created_at)} from {item.name ? `${item.name}, ` : ""}
           {item.sender ??
-            (source === "message" ? "someone who left no email address" : "a deleted account")}
+            (item.source === "message" ? "someone who left no email address" : "a deleted account")}
         </li>
         {item.events.map(({ id, status, note, by, at }) => (
           <li key={id} className="break-words">

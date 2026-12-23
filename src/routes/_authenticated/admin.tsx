@@ -3,16 +3,21 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { Impact } from "@/components/admin/Impact";
 import { People } from "@/components/admin/People";
 import { TutorUse } from "@/components/admin/TutorUse";
-import { CreateQuizHere, ScheduleClassHere } from "@/components/live/HostTools";
+import { CreateQuizHere } from "@/components/live/HostTools";
 import { SetUpGame } from "@/components/games/SetUpGame";
 import { Schools } from "@/components/admin/Schools";
 import { Cases } from "@/components/admin/Cases";
+import { ClassDesk } from "@/components/admin/ClassDesk";
+import { Finished } from "@/components/admin/Finished";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAdminData, type AdminData } from "@/lib/account/admin";
 import {
   adminSections,
   caseTabs,
+  classTabs,
+  finishedTabs,
+  tabIn,
   type AdminSearch,
   type AdminSection,
 } from "@/lib/account/admin-sections";
@@ -27,10 +32,10 @@ const description = `For ${site.name} administrators.`;
 export const Route = createFileRoute("/_authenticated/admin")({
   validateSearch: (search: Record<string, unknown>): AdminSearch => {
     const section = adminSections.find((name) => name === search["section"]);
-    const show = caseTabs.find((name) => name === search["show"]);
+    const show = tabIn(section, search["show"]);
     return {
       ...(section && section !== "overview" ? { section } : {}),
-      ...(show && (section === "messages" || section === "reports") ? { show } : {}),
+      ...(show ? { show } : {}),
     };
   },
   beforeLoad: async ({ context }) => {
@@ -99,12 +104,11 @@ function AdminPage() {
 
 function Sections({ data, section, who }: { data: AdminData; section: AdminSection; who: string }) {
   const wanted = Route.useSearch().show;
-  const show = caseTabs.find((name) => name === wanted) ?? "new";
   const waiting = useWaiting(true, who);
   return (
     <>
       {section === "schedule" ? (
-        <ScheduleClassHere />
+        <ClassDesk tab={classTabs.find((name) => name === wanted) ?? "form"} />
       ) : section === "quiz" ? (
         <CreateQuizHere />
       ) : section === "game" ? (
@@ -114,9 +118,9 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
       ) : section === "tutor" ? (
         <TutorUse data={data} />
       ) : section === "messages" ? (
-        <Cases key="message" source="message" tab={show} />
+        <Cases tab={caseTabs.find((name) => name === wanted) ?? "new"} />
       ) : section === "reports" ? (
-        <Cases key="report" source="report" tab={show} />
+        <Finished tab={finishedTabs.find((name) => name === wanted) ?? "quizzes"} />
       ) : section === "impact" ? (
         <Impact data={data} />
       ) : (

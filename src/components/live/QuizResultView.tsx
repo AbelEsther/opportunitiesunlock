@@ -10,6 +10,7 @@ import { PASS_MARK, percent } from "@/lib/study/session";
 
 import { AddToPlan } from "./AddToPlan";
 import { textLink } from "./parts";
+import { Compared, ScoreArch } from "./QuizStanding";
 
 export function QuizResultView({ quiz, who }: { quiz: LiveQuiz; who: string }) {
   const query = useLive<QuizResult>("quiz_result", { p_id: quiz.id }, { who });
@@ -37,16 +38,9 @@ export function QuizResultView({ quiz, who }: { quiz: LiveQuiz; who: string }) {
   return (
     <>
       <section aria-label="Your result" className="grid gap-10 lg:grid-cols-[auto_minmax(0,1fr)]">
-        <div className="arch mx-auto flex h-64 w-48 flex-col items-center justify-center bg-deep pt-6 text-deep-foreground lg:mx-0">
-          <h2 className="text-base font-semibold">Your score</h2>
-          <p className="font-display text-6xl font-extrabold leading-tight">
-            {percent(right, total)}%
-          </p>
-          <p>
-            {right} of {total}
-          </p>
-        </div>
-        <div className="grid content-start gap-6">
+        <ScoreArch right={right} total={total} />
+        <div className="grid content-start gap-8">
+          <Compared quiz={quiz} who={who} />
           <div>
             <h3 className="text-2xl font-bold">
               {weak.length ? "Work on these topics next" : "No weak topics this time"}
@@ -83,6 +77,7 @@ export function QuizResultView({ quiz, who }: { quiz: LiveQuiz; who: string }) {
           <h2 id="board" className="text-3xl font-bold">
             Top 10
           </h2>
+          <p className="mt-2 text-lg">Only students who chose to show a nickname are listed.</p>
           {data.leaderboard.length ? (
             <ol className="mt-4 max-w-xl divide-y border-y text-lg">
               {data.leaderboard.map((row, index) => (

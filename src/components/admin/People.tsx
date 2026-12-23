@@ -238,8 +238,7 @@ export function People({
 
 /** The numbers first. Each one opens its own section. */
 function Overview({ data, waiting }: { data: AdminData; waiting: Waiting }) {
-  const messages = useCaseCounts("message");
-  const reports = useCaseCounts("report");
+  const messages = useCaseCounts();
   const cards: { to: AdminSearch; label: string; value: number | undefined }[] = [
     { to: { section: "students" }, label: "Total students", value: data.counts?.total_students },
     { to: { section: "mentors" }, label: "Total mentors", value: data.counts?.total_mentors },
@@ -256,16 +255,6 @@ function Overview({ data, waiting }: { data: AdminData; waiting: Waiting }) {
       to: { section: "messages", show: "resolved" },
       label: "Resolved messages",
       value: messages?.resolved,
-    },
-    {
-      to: { section: "reports" },
-      label: "Class and quiz reports waiting",
-      value: waiting.reports,
-    },
-    {
-      to: { section: "reports", show: "resolved" },
-      label: "Resolved class and quiz reports",
-      value: reports?.resolved,
     },
   ];
   return (

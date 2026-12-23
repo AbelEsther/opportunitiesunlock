@@ -20,7 +20,9 @@ function stateOf(quiz: LiveQuiz, phase: ReturnType<typeof quizPhase>) {
       ? "You missed this one."
       : `Your score: ${percent(quiz.right, quiz.count)}% (${quiz.right} of ${quiz.count}).`;
   }
-  return quiz.finished ? "Finished. Your result appears when it closes." : "";
+  return quiz.finished
+    ? "Finished. Open it to see your score. The answers appear when it closes."
+    : "";
 }
 
 export function QuizList({ items, now }: { items: readonly LiveQuiz[]; now: number }) {

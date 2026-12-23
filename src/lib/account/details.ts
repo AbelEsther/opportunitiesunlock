@@ -141,6 +141,7 @@ const messages: [RegExp, string][] = [
   [/INVALID_FEEDBACK/, "Keep the feedback under 1,000 characters."],
   [/NOBODY_INVITED/, "Choose at least one student."],
   [/TOO_MANY_QUESTIONS/, "You can send up to 5 questions for each class."],
+  [/CLASS_REQUESTS_OFF/, "Asking for a class is not switched on yet. Try again later."],
   [/TOO_MANY_REQUESTS/, "You have asked for 20 topics already. Wait for one to be scheduled."],
   [
     /TOO_MANY_REPORTS/,

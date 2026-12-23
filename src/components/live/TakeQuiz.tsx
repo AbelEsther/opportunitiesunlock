@@ -50,7 +50,7 @@ export function TakeQuiz({ quiz }: { quiz: LiveQuiz }) {
               `There are ${quiz.count} questions, and you have ${minutes} minutes.`,
               "You get one try. The clock keeps going, even if you leave the page or lose connection.",
               "Each answer is saved as you choose it. If your connection drops, come back and carry on.",
-              `Everyone’s time ends when the quiz closes, on ${wat(quiz.closes_at)}. Your score and the answers appear then.`,
+              `Everyone’s time ends when the quiz closes, on ${wat(quiz.closes_at)}. You see your score when you finish. The answers appear when the quiz closes.`,
             ]
         ).map((fact) => (
           <li key={fact} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3">
