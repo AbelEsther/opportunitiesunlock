@@ -2,6 +2,7 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 
 import { Impact } from "@/components/admin/Impact";
 import { People } from "@/components/admin/People";
+import { TutorUse } from "@/components/admin/TutorUse";
 import { Schools } from "@/components/admin/Schools";
 import { LiveReports } from "@/components/admin/Reports";
 import { AdminMenu } from "@/components/admin/AdminMenu";
@@ -102,6 +103,8 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
     <AdminMenu current={section} waiting={waiting}>
       {section === "schools" ? (
         <Schools data={data} />
+      ) : section === "tutor" ? (
+        <TutorUse data={data} />
       ) : section === "messages" ? (
         <ContactMessages />
       ) : section === "reports" ? (

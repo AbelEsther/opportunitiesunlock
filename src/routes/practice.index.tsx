@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
 import { LiveNotices } from "@/components/live/parts";
+import { WeekReminder } from "@/components/study/WeekReminder";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { site } from "@/lib/site";
 import { nameOf } from "@/lib/study/progress";
@@ -36,6 +37,7 @@ function Practice() {
       title="Practice"
       intro="Full-length, timed practice in one subject at a time. Some questions come from past JAMB papers, and we wrote the rest."
     >
+      <WeekReminder />
       <LiveNotices />
       {study ? (
         <div className="grid gap-16">

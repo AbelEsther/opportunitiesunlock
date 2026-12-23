@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database } from "@/integrations/supabase/types";
 
 import { DAILY_LIMIT, type Problem, type Reply } from "./schema";
+import { nextUse, nigerianDay, readUse } from "./use";
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 /**
@@ -35,9 +36,6 @@ async function checkAccess({ userId, supabase }: Account): Promise<Problem | nul
   return student.data.consent_status === "pending" ? "consent" : null;
 }
 
-const today = () =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
-
 /**
  * Counts today's requests in the account's app_metadata, which only the server can change.
  * Returns how many are left, or null if there are none.
@@ -45,12 +43,13 @@ const today = () =>
 async function changeCount(userId: string, by: 1 | -1): Promise<number | null> {
   const { data, error } = await supabaseAdmin.auth.admin.getUserById(userId);
   if (error) throw error;
-  const old = data.user.app_metadata["tutor"] as { day?: string; used?: number } | undefined;
-  const used = old?.day === today() ? (old.used ?? 0) : 0;
+  const now = new Date();
+  const old: unknown = data.user.app_metadata["tutor"];
+  const used = readUse(old)?.days[nigerianDay(now)] ?? 0;
   if (by === 1 && used >= DAILY_LIMIT) return null;
   const next = Math.max(0, used + by);
   const saved = await supabaseAdmin.auth.admin.updateUserById(userId, {
-    app_metadata: { tutor: { day: today(), used: next } },
+    app_metadata: { tutor: nextUse(old, next, by, now) },
   });
   if (saved.error) throw saved.error;
   return DAILY_LIMIT - next;

@@ -234,8 +234,7 @@ export function ReportConcern({ about }: { about?: { class_id?: string; quiz_id?
   if (sent) {
     return (
       <p role="status" className="max-w-2xl text-lg font-semibold">
-        Thank you. Your report is saved, and administrators will see it when they log in. If someone
-        is in danger now, tell an adult you trust or call 112.
+        Thank you. Your report is saved, and administrators will see it when they log in.
       </p>
     );
   }
@@ -255,7 +254,7 @@ export function ReportConcern({ about }: { about?: { class_id?: string; quiz_id?
       <TextArea
         name="text"
         label="What happened?"
-        hint="Only administrators see this. The mentor and other students do not. If someone is in danger now, call 112."
+        hint="Only administrators see this. The mentor and other students do not."
         required
         minLength={5}
         maxLength={2000}

@@ -1,6 +1,14 @@
 import { useSyncExternalStore } from "react";
 
-import { carryForward, currentWeek, findNeeds, makePlan, type Plan, type Setup } from "./plan";
+import {
+  carryForward,
+  currentWeek,
+  findNeeds,
+  makePlan,
+  rollOver,
+  type Plan,
+  type Setup,
+} from "./plan";
 import { SAVED_PARTS, type SavedWork } from "./merge";
 import { markTest, weakTopics, type Result, type Seen, type Session } from "./session";
 import type { Bank } from "./subjects";
@@ -269,6 +277,15 @@ export function changeSlot(id: string, change: { done?: boolean; doneOn?: string
         }
       : old,
   );
+}
+
+/** Moves unfinished sessions of earlier weeks into this one. */
+export function rollPlanOver(now: Date) {
+  updateStudy((old) => {
+    if (!old.plan || !old.setup) return old;
+    const plan = rollOver(old.plan, old.setup, now);
+    return plan === old.plan ? old : { ...old, plan };
+  });
 }
 
 /**

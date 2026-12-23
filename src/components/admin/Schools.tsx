@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { Field, FormError } from "@/components/account/fields";
+import { DeleteAccount } from "@/components/admin/DeleteAccount";
 import { buttonClass } from "@/components/site/buttons";
 import { supabase } from "@/integrations/supabase/client";
 import type { AdminData } from "@/lib/account/admin";
@@ -136,6 +137,10 @@ function School({
             codes for teachers and students.
           </Confirm>
         )}
+        <DeleteAccount id={school.owner_id} name={school.name}>
+          This removes the school’s account and codes. Its teachers can no longer see students. The
+          teachers’ and students’ own accounts stay.
+        </DeleteAccount>
       </div>
       {ready ? null : (
         <p className="mt-2 text-muted-foreground">Enter both limits before you switch it on.</p>

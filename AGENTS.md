@@ -72,6 +72,8 @@ use the editor.
 - As the owner asked, there is no page where students make their own quiz. The Game room (`src/lib/study/games.ts`) has
   three set games and sits under Study plan in the menus. The end-of-week quiz is reached only from the study plan. Live classes and Live quizzes each have their own
   place, and Resources and Contact are in the menu on every page. Live quizzes need a login.
+- Sessions left unfinished move into the next week (`rollOver`), which also adds them to that week's quiz. Reminders in the
+  last three days of a week show inside the site to the student and their mentor. They are not sent anywhere.
 - The end-of-week quiz stays locked until every session of that week is ticked (`sessionsLeft`), as the owner asked.
 - `/game-room` and the end-of-week quiz need no account. Keep them working without the database.
 
@@ -85,3 +87,7 @@ use the editor.
   which logs people out if they chose the wrong type. That is guidance only: access always follows the database role.
 - App sessions are owned by `src/lib/account/session.tsx`; it owns account lifecycle changes and clears private queries on sign-out. Why: session and cache state must agree across pages.
 - Private dashboards and admin routes live under `_authenticated`; Cloud RLS and checked database functions enforce permissions independently. Why: URL guards alone cannot protect private records.
+- Administrators delete accounts with `deleteAccount` in `src/lib/account/admin.functions.ts`, which checks the role on the
+  server and never deletes an administrator. New tables that hold a person's data must cascade from their account.
+- Tutor counts are in each account's `app_metadata.tutor` (`src/lib/tutor/use.ts`). Administrators see counts only: tutor
+  conversations are never stored.

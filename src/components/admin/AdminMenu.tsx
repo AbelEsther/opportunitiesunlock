@@ -31,6 +31,7 @@ export function AdminMenu({
         part("students", "Students"),
         part("mentors", "Mentors"),
         part("schools", "Schools"),
+        part("tutor", "AI tutor use"),
       ],
     },
     {
@@ -46,7 +47,7 @@ export function AdminMenu({
       items: [
         { to: "/live-classes/host", label: "Schedule a class" },
         { to: "/live-quizzes/host", label: "Create a live quiz" },
-        { to: "/study-tutor", label: site.tutorLabel },
+        { to: "/study-tutor", label: `Open the ${site.tutorLabel}` },
       ],
     },
   ];

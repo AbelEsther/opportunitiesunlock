@@ -83,9 +83,10 @@ function PrivacyPage() {
           email.
         </li>
         <li>
-          We do not keep your files or your conversations with the tutor. PDF, Word and PowerPoint
-          files are read on your device, and only their text is sent. A photo is sent once so that
-          it can be read.
+          We do not keep your files or your conversations with the tutor. Our administrators can see
+          how often and when you used it, and your scores in tutor quizzes, but not what you asked.
+          PDF, Word and PowerPoint files are read on your device, and only their text is sent. A
+          photo is sent once so that it can be read.
         </li>
         <li>
           OpenAI and Lovable may keep what is sent for a short time under their own rules, for

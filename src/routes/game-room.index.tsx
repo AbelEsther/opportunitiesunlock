@@ -6,6 +6,7 @@ import { SelectField } from "@/components/account/fields";
 import { LiveNotices } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
 import { Stars } from "@/components/study/Stars";
+import { WeekReminder } from "@/components/study/WeekReminder";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { site } from "@/lib/site";
 import { bestGame, games, toughTopics, type Game } from "@/lib/study/games";
@@ -38,6 +39,7 @@ function GameRoom() {
       title={site.gamesLabel}
       intro="Take a break and still get better. Each game is 10 questions and takes a few minutes."
     >
+      <WeekReminder />
       <LiveNotices />
       {study ? <Games study={study} /> : <Loading />}
     </StudyPage>

@@ -1,4 +1,4 @@
-import { currentWeek, toDay, type Plan, type Slot } from "./plan";
+import { currentWeek, toDay, weekSlots, type Plan, type Slot } from "./plan";
 import { PASS_MARK, percent, type Result, type Session, type TopicScore } from "./session";
 import type { StudyState } from "./store";
 
@@ -32,7 +32,7 @@ export function weekReports({ plan, results }: StudyState, today: Date): WeekRep
   if (!plan) return [];
   return Array.from({ length: currentWeek(plan, today) }, (_, index) => {
     const week = index + 1;
-    const slots = plan.slots.filter((slot) => slot.week === week);
+    const slots = weekSlots(plan, week);
     const quiz = results.filter((result) => result.kind === "quiz" && result.week === week).at(-1);
     const earlier = quiz ? results.slice(0, results.indexOf(quiz)) : [];
     const improved = (quiz?.topics ?? []).filter((topic) => {

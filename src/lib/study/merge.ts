@@ -51,7 +51,9 @@ export function mergeWork(main: SavedWork, other: SavedWork): SavedWork {
           ...main.plan,
           slots: main.plan.slots.map((slot, index) => {
             const twin = other.plan?.slots[index];
-            return !slot.done && twin?.done ? { ...slot, ...twin, date: slot.date } : slot;
+            return !slot.done && twin?.done
+              ? { ...twin, ...slot, done: true, ...(twin.doneOn ? { doneOn: twin.doneOn } : {}) }
+              : slot;
           }),
         }
       : (main.plan ?? other.plan);

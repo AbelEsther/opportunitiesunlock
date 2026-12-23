@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
 import { useState, type ReactNode } from "react";
 
+import { DeleteAccount } from "@/components/admin/DeleteAccount";
 import type { Waiting } from "@/components/admin/AdminMenu";
 import { FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
@@ -209,7 +210,13 @@ export function People({
                   {mentor.reviewed_at ? ` on ${day(mentor.reviewed_at)}` : ""}.
                 </p>
               </div>
-              <Suspend person={mentor} />
+              <div className="flex flex-wrap items-center gap-3">
+                <Suspend person={mentor} />
+                <DeleteAccount id={mentor.user_id} name={mentor.full_name}>
+                  This removes their account and details. Their students will have no mentor, and
+                  classes they were going to teach will be cancelled.
+                </DeleteAccount>
+              </div>
             </li>
           ))}
       </Section>
@@ -425,6 +432,10 @@ function StudentRow({ student, mentors }: { student: Student; mentors: Mentor[] 
           ))}
         </select>
         <Suspend person={student} />
+        <DeleteAccount id={student.user_id} name={student.full_name}>
+          This removes their account, details, study plan, scores and quiz results. They would have
+          to sign up again.
+        </DeleteAccount>
       </div>
     </li>
   );

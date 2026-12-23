@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { bestGame, starsFor, toughTopics } from "@/lib/study/games";
 import { mergeWork, savedParts, type SavedWork } from "@/lib/study/merge";
-import type { Plan } from "@/lib/study/plan";
+import { rollOver, sessionsLeft, weekEnding, weekTopics, type Plan } from "@/lib/study/plan";
 import { nextSession, startingPoint, weekReports } from "@/lib/study/progress";
 import type { Result } from "@/lib/study/session";
 import { empty, type StudyState } from "@/lib/study/store";
@@ -131,5 +131,50 @@ describe("game room", () => {
   });
   it("gives stars at 50, 70 and 90 per cent", () => {
     expect([49, 50, 70, 89, 90].map(starsFor)).toEqual([0, 1, 2, 2, 3]);
+  });
+});
+
+describe("weeks that end unfinished", () => {
+  const setup = {
+    subjects: ["Biology"],
+    confidence: {},
+    days: [2, 4],
+    hours: 1,
+    startTime: "16:00",
+    examDate: null,
+  };
+  const monday = new Date(2026, 11, 14, 9);
+  it("moves what is left into the new week, on study days, and keeps where it came from", () => {
+    const next = rollOver(plan("a"), setup, monday);
+    expect(next.slots[0]).toMatchObject({ week: 1, done: true });
+    // Tuesday already has a session, so it goes to Thursday.
+    expect(next.slots[1]).toMatchObject({ id: "b", week: 2, from: 1, date: "2026-12-17" });
+    expect(next.slots).toHaveLength(4);
+    expect(rollOver(next, setup, monday)).toBe(next);
+  });
+  it("keeps both weeks' quizzes locked until the moved session is ticked", () => {
+    const next = rollOver(plan("a"), setup, monday);
+    expect([sessionsLeft(next, 1), sessionsLeft(next, 2)]).toEqual([1, 2]);
+    expect(weekTopics(next, 1).map(({ topic }) => topic)).toEqual(["Topic a", "Topic b"]);
+  });
+  it("remembers the first week when a session moves twice, and stops at the end of the plan", () => {
+    const later = rollOver(rollOver(plan("a"), setup, monday), setup, new Date(2026, 11, 21));
+    expect(later.slots[1]).toMatchObject({ week: 3, from: 1 });
+    expect(later.slots[2]).toMatchObject({ week: 3, from: 2 });
+    expect(rollOver(plan(), setup, new Date(2027, 0, 5))).toEqual(plan());
+  });
+  it("reminds only in the last three days, and only if something is left", () => {
+    expect(weekEnding(plan(), new Date(2026, 11, 10, 20))).toBeNull();
+    expect(weekEnding(plan(), new Date(2026, 11, 11, 20))).toEqual({
+      week: 1,
+      left: 2,
+      daysLeft: 2,
+    });
+    expect(weekEnding(plan("a"), new Date(2026, 11, 13, 20))).toEqual({
+      week: 1,
+      left: 1,
+      daysLeft: 0,
+    });
+    expect(weekEnding(plan("a", "b"), new Date(2026, 11, 13))).toBeNull();
   });
 });

@@ -17,6 +17,7 @@ import { useState } from "react";
 import { EventRows } from "@/components/live/EventRows";
 import { LiveNotices } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
+import { WeekReminder } from "@/components/study/WeekReminder";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { datesOn } from "@/lib/jamb/dates";
 import { useLiveEvents } from "@/lib/live/use-events";
@@ -68,6 +69,7 @@ function StudyPlan() {
       title="Study plan"
       intro="Your weaker topics come up more often. Tick each session when you finish it."
     >
+      <WeekReminder />
       <LiveNotices />
       {!study ? (
         <Loading />
@@ -206,6 +208,8 @@ function WeekView({ study, plan, setup }: { study: StudyState; plan: Plan; setup
   const start = weekStart(plan, week);
   const dates = Array.from({ length: 7 }, (_, i) => toDay(addDays(start, i)));
   const slots = plan.slots.filter((slot) => slot.week === week);
+  const moved = plan.slots.some((slot) => slot.from === week);
+  const brought = slots.filter((slot) => slot.from && !slot.done).length;
   const used = dates.filter((date) => slots.some((slot) => slot.date === date));
   const events = useLiveEvents().filter(({ date }) => dates.includes(date));
 
@@ -217,6 +221,13 @@ function WeekView({ study, plan, setup }: { study: StudyState; plan: Plan; setup
         previous={{ label: "Previous week", go: week > 1 ? () => setWeek(week - 1) : null }}
         next={{ label: "Next week", go: week < plan.weeks ? () => setWeek(week + 1) : null }}
       />
+      {brought ? (
+        <p className="mt-6 rounded-2xl bg-tint px-5 py-4 text-lg">
+          {brought} unfinished {brought === 1 ? "session has" : "sessions have"} moved here from
+          earlier weeks. If it is too much, use “Change my subjects or study times” below to make a
+          new plan.
+        </p>
+      ) : null}
       {events.length ? (
         <div className="mt-6">
           <h3 className="mb-3 text-xl font-bold">Live this week</h3>
@@ -236,9 +247,15 @@ function WeekView({ study, plan, setup }: { study: StudyState; plan: Plan; setup
           ))}
         </div>
       ) : (
-        <p className="mt-6 text-lg">There are no study days left in this week.</p>
+        <p className="mt-6 text-lg">
+          {moved
+            ? "The sessions you did not finish have moved on."
+            : "There are no study days left in this week."}
+        </p>
       )}
-      {slots.length ? <QuizRow study={study} plan={plan} week={week} open={week <= now} /> : null}
+      {slots.length || moved ? (
+        <QuizRow study={study} plan={plan} week={week} open={week <= now} />
+      ) : null}
     </section>
   );
 }
@@ -289,6 +306,7 @@ function DayRow({
                 <span className="block font-semibold leading-snug">{slot.topic}</span>
                 <span className="block text-sm">
                   {slotTime(setup, position)}, {slot.subject}
+                  {slot.from ? `, moved from week ${slot.from}` : ""}
                 </span>
               </span>
             </label>
@@ -341,6 +359,7 @@ function QuizRow({
   open: boolean;
 }) {
   const left = sessionsLeft(plan, week);
+  const movedLeft = plan.slots.filter((slot) => slot.from === week && !slot.done).length;
   const session = study.sessions[`quiz:${week}`];
   const last = study.results
     .filter((result) => result.kind === "quiz" && result.week === week)
@@ -354,7 +373,9 @@ function QuizRow({
             ? `Your score: ${percent(last.right, last.total)}% (${last.right} of ${last.total}).`
             : open
               ? left
-                ? `Locked. Finish and tick ${left === 1 ? "your last session" : `the ${left} sessions left`} this week to open it.`
+                ? movedLeft
+                  ? `Locked. ${movedLeft} ${movedLeft === 1 ? "session" : "sessions"} from this week moved to week ${currentWeek(plan, new Date())}. Tick ${movedLeft === 1 ? "it" : "them"} there to open this quiz.`
+                  : `Locked. Finish and tick ${left === 1 ? "your last session" : `the ${left} sessions left`} this week to open it.`
                 : "You have finished this week’s study, so the quiz is open."
               : "Opens when this week begins."}
         </p>

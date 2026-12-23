@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
+import { Bell } from "lucide-react";
 
 import { buttonClass } from "@/components/site/buttons";
 import { WithSideMenu, type SideGroup } from "@/components/site/SideMenu";
+import { endsWhen } from "@/components/study/WeekReminder";
 import { Loading } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
 import type { DashboardSection } from "@/lib/account/dashboard-sections";
@@ -27,6 +29,7 @@ export function MentorHome({
   section: DashboardSection;
 }) {
   const query = useMySchool(mentor.user_id);
+  const behind = usePlans(mentor.user_id).data?.filter(isBehind).length;
   if (query.isPending) return <Loading />;
   const teaches = query.data?.teacher_status ? query.data : null;
   const notice = teaches ? teacherNotice(mentor, teaches) : applicationNotice(mentor);
@@ -35,7 +38,7 @@ export function MentorHome({
       name: "My account",
       items: [
         { section: "overview", label: "Overview" },
-        ...(notice ? [] : [{ section: "students", label: "My students" }]),
+        ...(notice ? [] : [{ section: "students", label: "My students", count: behind }]),
         { section: "details", label: "My details" },
         { to: "/settings", label: site.settingsLabel },
       ],
@@ -131,6 +134,10 @@ function Card({ label, value }: { label: string; value: number }) {
 function Overview({ id, school }: { id: string; school: string | undefined }) {
   const students = useMyStudents(id);
   const { classes, quizzes, status } = useLiveLists();
+  const behind = (usePlans(id).data ?? []).filter(isBehind).flatMap((plan) => {
+    const student = students.data?.find(({ user_id }) => user_id === plan.student_id);
+    return student ? [{ plan, name: student.preferred_name }] : [];
+  });
   const now = Date.now();
   const coming = classes.filter((item) => !item.cancelled && classPhase(item, now) !== "over");
   const open = quizzes.filter(
@@ -140,6 +147,25 @@ function Overview({ id, school }: { id: string; school: string | undefined }) {
     <section>
       <h2 className="text-3xl font-bold">Overview</h2>
       {school ? <p className="mt-2 text-lg font-semibold">You are a teacher at {school}.</p> : null}
+      {behind.length ? (
+        <section
+          aria-label="Student reminders"
+          className="mt-6 rounded-2xl border-2 border-foreground px-5 py-4"
+        >
+          <h3 className="flex items-center gap-2 text-xl font-bold">
+            <Bell className="size-5 shrink-0" aria-hidden="true" />
+            Study weeks about to end
+          </h3>
+          <ul className="mt-2 divide-y">
+            {behind.map(({ name, plan }) => (
+              <li key={plan.student_id} className="break-words py-2.5">
+                <strong>{name}</strong> has {plan.week_total - plan.week_done} of {plan.week_total}{" "}
+                sessions left in week {plan.week}, which ends {endsWhen(plan.days_left ?? 0)}.
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <ul className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-3">
         {students.data ? (
           <li>
@@ -183,6 +209,18 @@ function Overview({ id, school }: { id: string; school: string | undefined }) {
   );
 }
 
+/** Missing until docs/database/study-progress.sql is applied, so no error is shown for it. */
+const usePlans = (id: string) =>
+  useQuery({
+    queryKey: ["account", "mentor-plans", id],
+    retry: false,
+    queryFn: () => call<StudentPlan[]>("mentor_plans"),
+  });
+
+/** The week is about to end and some of it is unfinished. */
+const isBehind = ({ days_left, week_done, week_total }: StudentPlan) =>
+  days_left !== undefined && days_left >= 0 && days_left <= 2 && week_done < week_total;
+
 const useMyStudents = (id: string) =>
   useQuery({
     queryKey: ["account", "mentor-students", id],
@@ -215,12 +253,7 @@ function Students({ id }: { id: string }) {
       return data;
     },
   });
-  // Missing until docs/database/study-progress.sql is applied, so no error is shown for it.
-  const plans = useQuery({
-    queryKey: ["account", "mentor-plans", id],
-    retry: false,
-    queryFn: () => call<StudentPlan[]>("mentor_plans"),
-  });
+  const plans = usePlans(id);
   if (query.isError) return <p className="text-lg">We could not load your students. Try again.</p>;
   if (!query.data) return <Loading />;
   return (
@@ -270,6 +303,8 @@ type StudentPlan = {
   done: number;
   total: number;
   updated_at: string;
+  /** Not sent until docs/database/week-reminders.sql is applied. */
+  days_left?: number;
 };
 type SavedResult = Pick<
   Tables<"study_results">,
@@ -301,6 +336,9 @@ function OwnWork({ results, plan }: { results: SavedResult[]; plan: StudentPlan 
             {plan.week_done} of {plan.week_total}
           </strong>{" "}
           sessions done. Overall, {percent(plan.done, plan.total)}%.
+          {isBehind(plan) ? (
+            <strong> This week ends {endsWhen(plan.days_left ?? 0)}.</strong>
+          ) : null}
         </p>
       ) : null}
       {first ? <ul>{line(first)}</ul> : null}

@@ -24,6 +24,8 @@ export type Slot = {
   done: boolean;
   /** The day it was ticked, used for weekly streaks. */
   doneOn?: string;
+  /** The week it was first planned for, if it was not finished then and moved on. */
+  from?: number;
 };
 
 export type Plan = { startDate: string; weeks: number; slots: Slot[] };
@@ -119,7 +121,7 @@ export function carryForward(
   const missing = weak.filter((item) => !has(item)).slice(0, Math.ceil(next.length / 2));
   const isWeak = (slot: Slot) =>
     weak.some((item) => item.subject === slot.subject && item.topic === slot.topic);
-  const free = next.filter((slot) => !slot.done && !isWeak(slot)).reverse();
+  const free = next.filter((slot) => !slot.done && !slot.from && !isWeak(slot)).reverse();
   const swaps = new Map(missing.slice(0, free.length).map((item, i) => [free[i]?.id, item]));
   return {
     ...plan,
@@ -145,14 +147,57 @@ export function slotTime(setup: Setup, position: number) {
   return format(new Date(2000, 0, 1, Math.floor(total / 60), total % 60), "h:mm a").toLowerCase();
 }
 
+/** A session belongs to the week it is in now, and to the week it was first planned for. */
+const inWeek = (slot: Slot, week: number) => slot.week === week || slot.from === week;
+export const weekSlots = (plan: Plan, week: number) =>
+  plan.slots.filter((slot) => inWeek(slot, week));
+
 /** How many of a week's sessions are not ticked yet. The week's quiz stays locked until this is 0. */
 export const sessionsLeft = (plan: Plan, week: number) =>
-  plan.slots.filter((slot) => slot.week === week && !slot.done).length;
+  weekSlots(plan, week).filter((slot) => !slot.done).length;
+
+/**
+ * Moves sessions left over from earlier weeks into the week that has begun, spread over the study
+ * days that remain in it. Returns the same plan if there is nothing to move.
+ */
+export function rollOver(plan: Plan, setup: Setup, today: Date): Plan {
+  const week = currentWeek(plan, today);
+  const late = (slot: Slot) => !slot.done && slot.week < week;
+  const end = weekStart(plan, week + 1);
+  if (today >= end || !plan.slots.some(late)) return plan;
+
+  const start = parseISO(toDay(today));
+  const days = Array.from({ length: differenceInCalendarDays(end, start) }, (_, offset) =>
+    addDays(start, offset),
+  );
+  const study = days.filter((day) => setup.days.includes(getDay(day))).map(toDay);
+  const dates = study.length ? study : [toDay(start)];
+  const load = new Map(
+    dates.map((date) => [date, plan.slots.filter((slot) => slot.date === date).length]),
+  );
+  return {
+    ...plan,
+    slots: plan.slots.map((slot) => {
+      if (!late(slot)) return slot;
+      const date = dates.reduce((best, day) => (load.get(day)! < load.get(best)! ? day : best));
+      load.set(date, load.get(date)! + 1);
+      return { ...slot, week, date, from: slot.from ?? slot.week };
+    }),
+  };
+}
+
+/** Set in the last three days of a study week, if some of it is unfinished. */
+export function weekEnding(plan: Plan, today: Date) {
+  const week = currentWeek(plan, today);
+  const daysLeft = differenceInCalendarDays(weekStart(plan, week + 1), today) - 1;
+  const left = plan.slots.filter((slot) => slot.week === week && !slot.done).length;
+  return daysLeft >= 0 && daysLeft <= 2 && left > 0 ? { week, left, daysLeft } : null;
+}
 
 export function weekTopics(plan: Plan, week: number) {
   const topics = new Map<string, { subject: string; topic: string }>();
-  for (const { week: w, subject, topic } of plan.slots) {
-    if (w === week) topics.set(`${subject}|${topic}`, { subject, topic });
+  for (const { subject, topic } of weekSlots(plan, week)) {
+    topics.set(`${subject}|${topic}`, { subject, topic });
   }
   return [...topics.values()];
 }

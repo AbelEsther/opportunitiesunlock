@@ -5,6 +5,7 @@ export const adminSections = [
   "students",
   "mentors",
   "schools",
+  "tutor",
   "messages",
   "reports",
   "impact",

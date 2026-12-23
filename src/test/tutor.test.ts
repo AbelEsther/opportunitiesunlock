@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { explainPrompt } from "@/lib/tutor/prompts";
 import { DAILY_LIMIT, explanation, MAX_MATERIAL, quiz } from "@/lib/tutor/schema";
 import { pickSections, splitParts } from "@/lib/tutor/files";
+import { lastWeek, nextUse, readUse } from "@/lib/tutor/use";
 import { realRefs, tutorRequest } from "@/lib/tutor/tutor.server";
 
 let metadata: Record<string, unknown> = {};
@@ -177,5 +178,24 @@ describe("Student material", () => {
     });
     expect(system).toContain('"Wounds to Wings" by Samuel Adekoya. You have not read it.');
     expect(system).not.toContain("${");
+  });
+});
+
+describe("Tutor use, for administrators", () => {
+  const now = new Date("2026-12-23T12:00:00Z");
+  it("keeps a count for each day, and still reads older records", () => {
+    const first = nextUse({ day: "2026-12-20", used: 4 }, 1, 1, now);
+    expect(first).toMatchObject({ used: 1, days: { "2026-12-20": 4, "2026-12-23": 1 } });
+    expect(lastWeek(readUse(first)!, now)).toBe(5);
+    expect(lastWeek(readUse({ day: "2026-12-16", used: 9 })!, now)).toBe(0);
+  });
+  it("gives a failed request back, and keeps two weeks", () => {
+    expect(readUse(nextUse(undefined, 0, -1, now))).toBeNull();
+    const days = Object.fromEntries(
+      Array.from({ length: 14 }, (_, i) => [`2026-12-${String(i + 1).padStart(2, "0")}`, 1]),
+    );
+    const next = nextUse({ days }, 1, 1, now);
+    expect(Object.keys(next.days)).toHaveLength(14);
+    expect(next.days).not.toHaveProperty("2026-12-01");
   });
 });
