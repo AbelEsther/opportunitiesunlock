@@ -12,7 +12,7 @@ import { DropMenu } from "./DropMenu";
 import { Wordmark } from "./Logo";
 
 const wideLink =
-  "whitespace-nowrap rounded-full px-1 py-2 text-[0.9375rem] font-medium hover:bg-secondary";
+  "whitespace-nowrap rounded-full px-1 py-2 text-sm min-[1400px]:text-[0.9375rem] font-medium hover:bg-secondary";
 const phoneLink = "block rounded-lg px-3 py-3 text-lg font-medium hover:bg-secondary";
 
 /** The same kind of list inside the phone menu. */
@@ -112,6 +112,9 @@ export function SiteHeader() {
           <Link to="/for-schools" className={wideLink}>
             {site.schoolsLabel}
           </Link>
+          <Link to="/contact" className={wideLink}>
+            {site.contactLabel}
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -189,6 +192,11 @@ export function SiteHeader() {
             <li>
               <Link to="/for-schools" onClick={close} className={phoneLink}>
                 {site.schoolsLabel}
+              </Link>
+            </li>
+            <li>
+              <Link to="/contact" onClick={close} className={phoneLink}>
+                {site.contactLabel}
               </Link>
             </li>
             <li className="mt-2 border-t pt-2 sm:hidden">

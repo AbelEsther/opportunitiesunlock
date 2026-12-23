@@ -70,7 +70,7 @@ use the editor.
   check who is asking. Never return `meeting_url` or correct answers to students from anywhere else.
 - Notices and reminders show inside the site only. Never say that an email, text or phone alert was sent.
 - As the owner asked, Quizzes sits under Study plan in the menus. Live classes and Live quizzes each have their own
-  place, and Resources is in the menu on every page. Live quizzes need a login.
+  place, and Resources and Contact are in the menu on every page. Live quizzes need a login.
 - The end-of-week quiz stays locked until every session of that week is ticked (`sessionsLeft`), as the owner asked.
 - `/quizzes/quick` and the end-of-week quiz need no account. Keep them working without the database.
 

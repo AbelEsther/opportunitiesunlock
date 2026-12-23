@@ -13,6 +13,7 @@ export const site = {
   mentorLabel: "Apply to be a mentor",
   loginLabel: "Log in",
   logoutLabel: "Log out",
+  contactLabel: "Contact",
   accountLabel: "Account",
   settingsLabel: "Settings",
   dashboardLabel: "My dashboard",

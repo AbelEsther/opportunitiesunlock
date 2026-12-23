@@ -16,7 +16,7 @@ const linkClass =
 /** Two rows of three on phones, or two in a row with large text. One line on wider screens. */
 const navClass = cn(
   linkClass,
-  "justify-center whitespace-nowrap px-0.5 text-[0.9375rem] md:px-2 md:text-base lg:px-3",
+  "justify-center whitespace-nowrap px-0.5 text-[0.9375rem] lg:px-3 lg:text-base",
 );
 const activeProps = { className: "bg-deep text-deep-foreground hover:bg-deep" };
 
@@ -76,7 +76,7 @@ export function StudyPage({
           </div>
           <nav
             aria-label="Study"
-            className="-mx-2 grid w-full grid-cols-[repeat(auto-fit,minmax(6.75rem,1fr))] py-1 md:flex md:justify-start xl:ml-auto xl:w-auto"
+            className="-mx-2 grid w-full grid-cols-[repeat(auto-fit,minmax(6.75rem,1fr))] py-1 lg:flex lg:justify-start xl:ml-auto xl:w-auto"
           >
             <Link to="/" className={navClass}>
               {site.homeLabel}
@@ -103,6 +103,9 @@ export function StudyPage({
               links={resourceLinks}
               className={cn(navClass, "w-full", under(resourceLinks) && activeProps.className)}
             />
+            <Link to="/contact" className={navClass}>
+              {site.contactLabel}
+            </Link>
           </nav>
         </div>
         {online ? null : (
