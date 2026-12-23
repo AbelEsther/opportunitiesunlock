@@ -1,42 +1,59 @@
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
 import { Choice } from "@/components/study/Choice";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly, jambSubjects } from "@/lib/account/details";
-import { mentorSchema } from "@/lib/account/validation";
+import {
+  countWords,
+  mentorSchema,
+  MENTOR_CHARACTERS,
+  MENTOR_WORDS,
+} from "@/lib/account/validation";
 import { useRefreshAccount } from "@/lib/account/use-account";
 import { ENGLISH } from "@/lib/study/subjects";
+import { cn } from "@/lib/utils";
 
 import { Field, FormError } from "./fields";
 
 function TextArea({
   label,
   hint,
-  max,
   value,
   onChange,
 }: {
   label: string;
   hint: string;
-  max: number;
   value: string;
   onChange: (value: string) => void;
 }) {
+  const id = useId();
+  const words = countWords(value);
+  const enough = words >= MENTOR_WORDS;
   return (
-    <label className="block font-semibold">
-      {label}
-      <span className="block font-normal text-muted-foreground">{hint}</span>
-      <textarea
-        rows={5}
-        required
-        minLength={20}
-        maxLength={max}
-        className="mt-2 block w-full rounded-xl border-2 border-input bg-background px-4 py-3 font-normal"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </label>
+    <div>
+      <label className="block font-semibold">
+        {label}
+        <span className="block font-normal text-muted-foreground">
+          {hint} Write at least {MENTOR_WORDS} words.
+        </span>
+        <textarea
+          rows={9}
+          required
+          maxLength={MENTOR_CHARACTERS}
+          aria-describedby={id}
+          className="mt-2 block w-full rounded-xl border-2 border-input bg-background px-4 py-3 font-normal"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </label>
+      <p
+        id={id}
+        className={cn("mt-2 font-semibold", enough ? "text-primary" : "text-muted-foreground")}
+      >
+        {words} of {MENTOR_WORDS} words{enough ? ". That is enough." : ""}
+      </p>
+    </div>
   );
 }
 
@@ -106,22 +123,19 @@ export function MentorApplication() {
       </fieldset>
       <TextArea
         label="Introduce yourself"
-        hint="A short introduction for students. Leave out your phone number and email."
-        max={600}
+        hint="An introduction for students. Leave out your phone number and email."
         value={bio}
         onChange={setBio}
       />
       <TextArea
         label="Your experience"
         hint="Teaching, tutoring, mentoring, or how you got through JAMB yourself."
-        max={1500}
         value={experience}
         onChange={setExperience}
       />
       <TextArea
         label="Why do you want to help?"
         hint="Only our administrators read this."
-        max={1500}
         value={motivation}
         onChange={setMotivation}
       />

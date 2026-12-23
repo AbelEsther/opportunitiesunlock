@@ -10,8 +10,9 @@ describe("student account rules", () => {
  it("blocks mentor contact for suspended accounts", () => { expect(canContactMentor("received", true)).toBe(false); });
 });
 describe("mentor applications", () => {
- const mentor = { p_full_name: "Test Mentor", p_subjects: ["Physics"], p_bio: "I teach Physics and enjoy helping students.", p_experience: "I have taught secondary school Physics for several years.", p_motivation: "I want to help students understand difficult topics." };
+ const mentor = { p_full_name: "Test Mentor", p_subjects: ["Physics"], p_bio: "word ".repeat(150), p_experience: "word ".repeat(150), p_motivation: "word ".repeat(150) };
  it("accepts an application with experience and motivation", () => { expect(mentorSchema.safeParse(mentor).success).toBe(true); });
  it("requires subjects and meaningful experience", () => { expect(mentorSchema.safeParse({ ...mentor, p_subjects: [] }).success).toBe(false); expect(mentorSchema.safeParse({ ...mentor, p_experience: "" }).success).toBe(false); });
+ it("requires 150 words in each answer", () => { for (const key of ["p_bio", "p_experience", "p_motivation"]) { const result = mentorSchema.safeParse({ ...mentor, [key]: " word\n".repeat(149) }); expect(result.error?.issues[0]?.message).toContain("You have 149."); } });
 });
 describe("credentials", () => { it("requires email and at least eight password characters", () => { expect(credentialsSchema.safeParse({ email: "test@example.test", password: "a-long-password" }).success).toBe(true); expect(credentialsSchema.safeParse({ email: "bad", password: "short" }).success).toBe(false); }); });
