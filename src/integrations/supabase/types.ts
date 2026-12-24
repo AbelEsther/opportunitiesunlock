@@ -1799,6 +1799,49 @@ export type Database = {
         }
         Relationships: []
       }
+      play_campus: {
+        Row: {
+          at: string
+          place: string
+          round_id: string | null
+          student_id: string
+          subject: string
+          topic: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          place: string
+          round_id?: string | null
+          student_id: string
+          subject: string
+          topic?: string | null
+        }
+        Update: {
+          at?: string
+          place?: string
+          round_id?: string | null
+          student_id?: string
+          subject?: string
+          topic?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "play_campus_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "play_rounds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "play_campus_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "play_profiles"
+            referencedColumns: ["student_id"]
+          },
+        ]
+      }
       play_competitions: {
         Row: {
           audience: string
@@ -2141,6 +2184,33 @@ export type Database = {
           },
         ]
       }
+      play_quests: {
+        Row: {
+          done_at: string
+          team_id: string
+          week: string
+        }
+        ComputedFields: never
+        Insert: {
+          done_at?: string
+          team_id: string
+          week: string
+        }
+        Update: {
+          done_at?: string
+          team_id?: string
+          week?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "play_quests_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "play_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       play_rounds: {
         Row: {
           answers: Json | null
@@ -2154,6 +2224,7 @@ export type Database = {
           gives_xp: boolean
           id: string
           orders: NonNullable<Json>
+          place: string | null
           points: number
           questions: string[]
           ranked: boolean
@@ -2161,6 +2232,8 @@ export type Database = {
           started_at: string
           student_id: string
           subject: string
+          team_id: string | null
+          topic: string | null
           wrong: number
           xp: number
           play_odd: boolean | null
@@ -2178,6 +2251,7 @@ export type Database = {
           gives_xp: boolean
           id?: string
           orders: NonNullable<Json>
+          place?: string | null
           points?: number
           questions: string[]
           ranked: boolean
@@ -2185,6 +2259,8 @@ export type Database = {
           started_at?: string
           student_id: string
           subject: string
+          team_id?: string | null
+          topic?: string | null
           wrong?: number
           xp?: number
         }
@@ -2200,6 +2276,7 @@ export type Database = {
           gives_xp?: boolean
           id?: string
           orders?: NonNullable<Json>
+          place?: string | null
           points?: number
           questions?: string[]
           ranked?: boolean
@@ -2207,6 +2284,8 @@ export type Database = {
           started_at?: string
           student_id?: string
           subject?: string
+          team_id?: string | null
+          topic?: string | null
           wrong?: number
           xp?: number
         }
@@ -2232,7 +2311,79 @@ export type Database = {
             referencedRelation: "play_profiles"
             referencedColumns: ["student_id"]
           },
+          {
+            foreignKeyName: "play_rounds_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "play_teams"
+            referencedColumns: ["id"]
+          },
         ]
+      }
+      play_team_members: {
+        Row: {
+          joined_at: string
+          student_id: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          joined_at?: string
+          student_id: string
+          team_id: string
+        }
+        Update: {
+          joined_at?: string
+          student_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "play_team_members_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "play_profiles"
+            referencedColumns: ["student_id"]
+          },
+          {
+            foreignKeyName: "play_team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "play_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      play_teams: {
+        Row: {
+          avatar: string
+          code: string
+          colour: string
+          created_at: string
+          id: string
+          maker: string | null
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar: string
+          code: string
+          colour: string
+          created_at?: string
+          id?: string
+          maker?: string | null
+          name: string
+        }
+        Update: {
+          avatar?: string
+          code?: string
+          colour?: string
+          created_at?: string
+          id?: string
+          maker?: string | null
+          name?: string
+        }
+        Relationships: []
       }
       profile_pictures: {
         Row: {
@@ -3889,6 +4040,16 @@ export type Database = {
       new_mentor_code: { Args: Record<PropertyKey, never>; Returns: string }
       new_school_code: { Args: { p_prefix: string }; Returns: string }
       person_label: { Args: { p_id: string }; Returns: string }
+      play_add_team: {
+        Args: {
+          p_avatar: string
+          p_colour: string
+          p_first: string
+          p_number: number
+          p_second: string
+        }
+        Returns: string
+      }
       play_attempts: {
         Args: { p_game: string; p_student: string }
         Returns: number
@@ -3921,6 +4082,7 @@ export type Database = {
       play_competition_items: { Args: { p_id: string }; Returns: string[] }
       play_competitions: { Args: Record<PropertyKey, never>; Returns: Json }
       play_day: { Args: Record<PropertyKey, never>; Returns: string }
+      play_drop_member: { Args: { p_student: string }; Returns: string }
       play_duel: { Args: { p_id: string }; Returns: Json }
       play_duel_for: {
         Args: { p_duel: string; p_student: string }
@@ -3943,6 +4105,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      play_goal: { Args: { p_team: string }; Returns: number }
       play_invited: {
         Args: {
           c: Omit<
@@ -3955,14 +4118,35 @@ export type Database = {
           student_id: string
         }[]
       }
+      play_is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       play_items_for: { Args: { p_keys: string[] }; Returns: Json }
       play_join_duel: {
         Args: { p_duel: string; p_orders: Json; p_student: string }
         Returns: string
       }
+      play_join_team: { Args: { p_code: string }; Returns: string }
+      play_leave_team: { Args: Record<PropertyKey, never>; Returns: undefined }
+      play_look_team: { Args: { p_code: string }; Returns: Json }
+      play_make_team: {
+        Args: {
+          p_avatar: string
+          p_colour: string
+          p_first: string
+          p_number: number
+          p_second: string
+        }
+        Returns: string
+      }
       play_me: { Args: Record<PropertyKey, never>; Returns: Json }
+      play_my_campus: { Args: Record<PropertyKey, never>; Returns: Json }
       play_my_duels: { Args: Record<PropertyKey, never>; Returns: Json }
+      play_my_team: { Args: Record<PropertyKey, never>; Returns: Json }
+      play_need_player: { Args: Record<PropertyKey, never>; Returns: undefined }
       play_new_competition: { Args: { p: Json }; Returns: string }
+      play_next_place: {
+        Args: { p_student: string; p_subject: string }
+        Returns: string
+      }
       play_odd: {
         Args: {
           r: Omit<
@@ -3983,6 +4167,18 @@ export type Database = {
       }
       play_orders: { Args: { p_count: number }; Returns: Json }
       play_pick_items: { Args: { p_subject: string }; Returns: string[] }
+      play_places: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          at: number
+          count: number
+          minutes: number
+          pass: number
+          place: string
+          whole: boolean
+        }[]
+      }
+      play_quest_done: { Args: { p_team: string }; Returns: undefined }
       play_real: { Args: { p_student: string }; Returns: string }
       play_recent: { Args: { p_student: string }; Returns: string[] }
       play_round: {
@@ -4018,12 +4214,36 @@ export type Database = {
         }
         Returns: undefined
       }
+      play_staff_make_team: {
+        Args: {
+          p_avatar: string
+          p_colour: string
+          p_first: string
+          p_number: number
+          p_second: string
+          p_students: string[]
+        }
+        Returns: Json
+      }
+      play_staff_remove: { Args: { p_student: string }; Returns: undefined }
+      play_staff_teams: { Args: Record<PropertyKey, never>; Returns: Json }
       play_start_best: {
         Args: {
           p_orders: Json
           p_questions: string[]
           p_student: string
           p_subject: string
+        }
+        Returns: string
+      }
+      play_start_campus: {
+        Args: {
+          p_orders: Json
+          p_place: string
+          p_questions: string[]
+          p_student: string
+          p_subject: string
+          p_topic: string
         }
         Returns: string
       }
@@ -4042,12 +4262,39 @@ export type Database = {
         }
         Returns: string
       }
+      play_start_quest: {
+        Args: {
+          p_orders: Json
+          p_questions: string[]
+          p_student: string
+          p_subject: string
+        }
+        Returns: string
+      }
       play_taken_numbers: {
         Args: { p_first: string; p_second: string }
         Returns: number[]
       }
+      play_team_board: { Args: { p_week: boolean }; Returns: Json }
+      play_team_right: { Args: { p_team: string }; Returns: number }
+      play_team_shown: {
+        Args: { p_staff: boolean; p_team: string }
+        Returns: Json
+      }
       play_today: { Args: Record<PropertyKey, never>; Returns: string }
+      play_unlock: {
+        Args: {
+          p_correct: number
+          p_place: string
+          p_round: string
+          p_student: string
+          p_subject: string
+          p_topic: string
+        }
+        Returns: undefined
+      }
       play_week: { Args: Record<PropertyKey, never>; Returns: string }
+      play_week_quests: { Args: { p_student: string }; Returns: number }
       play_words: { Args: { p_kind: string }; Returns: string[] }
       profile_editor: {
         Args: { p_id: string; p_kind: string }
