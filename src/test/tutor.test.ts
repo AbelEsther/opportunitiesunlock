@@ -86,13 +86,10 @@ describe("Tutor access and limits", () => {
     expect(await run(account("received"))).toMatchObject({ ok: true, left: DAILY_LIMIT - 1 });
   });
 
-  it("answers administrators, with the same daily limit, unless they are suspended", async () => {
+  it("does not answer administrators, because the tutor is only for students", async () => {
     vi.stubGlobal("fetch", reply(good));
-    expect(await run(account(null, false, true))).toMatchObject({
-      ok: true,
-      left: DAILY_LIMIT - 1,
-    });
-    expect(await run(account(null, true, true))).toEqual({ ok: false, problem: "suspended" });
+    expect(await run(account(null, false, true))).toEqual({ ok: false, problem: "no_account" });
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("stops at the daily limit without calling the AI", async () => {
