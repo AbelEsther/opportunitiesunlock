@@ -214,3 +214,9 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 **Material for the tutor** (`src/lib/tutor/files.ts`): files are read in the browser, up to 50 MB. A PDF whose pages are pictures throws `ScannedPdf`; the student picks up to 5 pages, and each goes through `readPhoto` as one request. `public/pdf/` holds the picture decoders from `pdfjs-dist/wasm`: copy them again when that package is updated.
 
 **Contacting us**: use `<MessageUs>` (`src/components/account/MessageUs.tsx`), never an email link. It opens a new message in Messages for people with a dashboard, and the Contact page for anyone else. Only the contact form shows an email link, and only when a message could not be sent.
+
+**Editing profiles** (`docs/database/edit-profiles.sql`, `src/components/account/EditProfile.tsx`): `profile_editor()` is the one place that says who may change whom. Students change their own; administrators change students and mentors; a school’s admins change those in their school; only the Super Admin changes administrators and schools. Numbers, emails, account types, consent and approval are never in the form. The log names the fields, never the answers.
+
+**Page layout** (`StudyPage.tsx`): the side menu starts at the top, beside the title, and the title and the page share one left edge.
+
+**Exam-day guide** (`src/routes/exam-day.tsx`, `src/components/exam/Scenes.tsx`): the drawings are our own. Never draw a real JAMB slip or logo.

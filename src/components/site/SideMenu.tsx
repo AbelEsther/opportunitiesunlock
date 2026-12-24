@@ -148,32 +148,14 @@ export function MenuButton(menu: SideMenuProps) {
   );
 }
 
-/** The same list in a side panel on wide screens. */
-function SidePanel(menu: SideMenuProps) {
+/** The same list in a side panel on wide screens. It starts at the top of the page, beside the title. */
+export function SidePanel(menu: SideMenuProps) {
   return (
-    <aside className="hidden lg:block print:hidden">
-      <div className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-2xl border p-3 py-5">
+    <aside className="row-span-2 hidden pb-14 pt-6 lg:block print:hidden">
+      <div className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-2xl border bg-background p-3 py-5">
         {menu.person}
         <Items {...menu} />
       </div>
     </aside>
-  );
-}
-
-/** The page keeps its place here with or without a menu, so nothing typed is lost when one appears. */
-export function WithSideMenu({
-  menu,
-  children,
-}: {
-  menu: SideMenuProps | null;
-  children: ReactNode;
-}) {
-  return (
-    <div className={menu ? "lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10" : undefined}>
-      {menu ? <SidePanel {...menu} /> : null}
-      <div key="page" className="min-w-0">
-        {children}
-      </div>
-    </div>
   );
 }

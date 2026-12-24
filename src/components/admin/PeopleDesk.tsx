@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
 import { useState } from "react";
 
+import { EditProfile } from "@/components/account/EditProfile";
 import { FormError } from "@/components/account/fields";
 import {
   Mailbox,
@@ -333,6 +334,9 @@ function StudentPane({
           <div className="mt-4 border-t pt-4">
             <PersonCard id={student.user_id} adult={student.is_adult} />
           </div>
+          <div className="mt-4 border-t pt-4">
+            <EditProfile kind="student" id={student.user_id} />
+          </div>
         </Card>
         <OutcomeCard id={student.user_id} name={student.full_name} />
         <StartFollowUp person={student.user_id} />
@@ -461,7 +465,16 @@ function MentorPane({
       <PaneBody label="Mentor">
         <FormError>{error}</FormError>
         <Card title="Details">
-          <PersonCard id={mentor.user_id} />
+          <Facts
+            rows={[
+              ["Full name", mentor.full_name],
+              ["Subjects", mentor.subjects.join(", ")],
+            ]}
+          />
+          <div className="my-4 border-y py-4">
+            <PersonCard id={mentor.user_id} />
+          </div>
+          <EditProfile kind="mentor" id={mentor.user_id} />
         </Card>
         <Card title="School or organisation">
           <p className="break-words text-lg">

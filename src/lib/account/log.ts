@@ -36,6 +36,7 @@ const actions: Record<string, string> = {
   follow_up: "Follow-up with",
   outcome: "Admission of",
   report_downloaded: "Downloaded a report:",
+  profile_edited: "Details of",
   picture: "Changed the picture or logo of",
   student: "Changed",
   mentor: "Changed",
@@ -54,6 +55,7 @@ const actions: Record<string, string> = {
   question: "Game question",
 };
 const names: Record<string, string> = {
+  changed: "changed",
   review_status: "review",
   consent_status: "parental consent",
   mentor_id: "mentor",

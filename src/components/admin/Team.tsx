@@ -27,6 +27,7 @@ import { wat } from "@/lib/live/time";
 import { site } from "@/lib/site";
 import { call } from "@/lib/study/sync";
 
+import { EditProfile } from "@/components/account/EditProfile";
 import { MentorToo } from "@/components/account/StartMentoring";
 import { InviteEmail, useInviteEmail } from "@/components/account/InviteEmail";
 
@@ -132,6 +133,7 @@ function Person({ person, change }: { person: AdminPerson; change: boolean }) {
         {person.offered ? <Pill>Asked to become Super Admin</Pill> : null}
       </p>
       <p className="text-muted-foreground">Administrator since {wat(person.since)}</p>
+      {change ? <EditProfile kind="admin" id={person.id} name={person.email} /> : null}
       {change && !person.super ? (
         <div className="flex flex-wrap gap-3">
           {person.suspended ? (

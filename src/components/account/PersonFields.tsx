@@ -35,7 +35,12 @@ export function PersonFields({
   value,
   set,
   rules,
-}: Pick<ReturnType<typeof usePerson>, "value" | "set" | "rules">) {
+  optional = false,
+}: Pick<ReturnType<typeof usePerson>, "value" | "rules"> & {
+  set: (person: Person | null) => void;
+  /** For staff changing something else about a person who has not given these. */
+  optional?: boolean;
+}) {
   const change = (next: Partial<Person>) => set({ ...value, ...next });
   const socials = value.socials.length ? value.socials : [{ site: "" as const, url: "" }];
   const edit = (index: number, next: Partial<Person["socials"][number]>) =>
@@ -47,7 +52,7 @@ export function PersonFields({
           label="Age"
           type="number"
           inputMode="numeric"
-          required
+          required={!optional}
           min={rules.from}
           max={100}
           value={value.age}
@@ -55,7 +60,7 @@ export function PersonFields({
         />
         <SelectField
           label="Gender"
-          required
+          required={!optional}
           value={value.gender}
           onChange={(event) => change({ gender: event.target.value })}
         >

@@ -125,11 +125,6 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link to="/contact" className={linkClass}>
-                Contact
-              </Link>
-            </li>
-            <li>
               <a
                 href={site.syllabusUrl}
                 target="_blank"

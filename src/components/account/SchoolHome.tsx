@@ -1,3 +1,4 @@
+import { EditProfile } from "@/components/account/EditProfile";
 import { MessageUs } from "@/components/account/MessageUs";
 import { Link } from "@tanstack/react-router";
 import { Copy } from "lucide-react";
@@ -185,6 +186,11 @@ function Active({ school, part }: { school: Tables<"schools">; part: SchoolPart 
                     {teacher.subjects.join(", ")}
                   </p>
                   <PausedNote state={paused?.[teacher.mentor_id]} />
+                  {teacher.status === "approved" ? (
+                    <div className="mt-3">
+                      <EditProfile kind="mentor" id={teacher.mentor_id} name={teacher.full_name} />
+                    </div>
+                  ) : null}
                 </div>
                 <div className="flex flex-wrap gap-3">
                   {teacher.status === "pending" ? (
@@ -412,6 +418,9 @@ function SchoolStudents({
                   </p>
                 ) : null}
                 <PausedNote state={states?.[student.student_id]} />
+                <div className="mt-3">
+                  <EditProfile kind="student" id={student.student_id} name={student.full_name} />
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 {asked?.[student.student_id] ? (

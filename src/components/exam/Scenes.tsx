@@ -1,0 +1,331 @@
+import type { ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
+
+/** Our own drawings, in the site’s colours, so they follow the display choices too. */
+function Scene({
+  label,
+  box,
+  className,
+  children,
+}: {
+  label: string;
+  box: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <svg role="img" aria-label={label} viewBox={box} className={cn("block w-full", className)}>
+      {children}
+    </svg>
+  );
+}
+
+const Cloud = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${size})`} fill="white">
+    <circle cx="18" cy="16" r="14" />
+    <circle cx="38" cy="11" r="17" />
+    <circle cx="58" cy="17" r="13" />
+    <rect x="6" y="15" width="64" height="15" rx="7.5" />
+  </g>
+);
+const Palm = ({ x, y, size = 1 }: { x: number; y: number; size?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${size})`}>
+    <path d="M-4 0C-3-32 0-54 6-76l7 2C8-52 5-30 6 0Z" fill="#8a4b22" />
+    <g fill="#1f7a5a">
+      <path d="M10-76c-18-16-38-12-46 4 16-8 30-7 46-4Z" />
+      <path d="M10-76c-10-22-30-28-44-20 18 1 30 8 44 20Z" />
+      <path d="M10-76c18-16 38-12 46 4-16-8-30-7-46-4Z" />
+      <path d="M10-76c10-22 30-28 44-20-18 1-30 8-44 20Z" />
+      <path d="M10-76c-3-16 2-28 10-34 1 14-2 24-10 34Z" />
+    </g>
+  </g>
+);
+
+/** Two students, seen from behind, walking to the centre in the morning. They carry only a slip. */
+export const Morning = ({ className }: { className?: string }) => (
+  <Scene
+    label="Two students walk to the exam centre early in the morning, each holding a slip"
+    box="0 0 640 400"
+    {...(className ? { className } : {})}
+  >
+    <rect width="640" height="400" fill="#cfe9fb" />
+    <circle cx="140" cy="196" r="92" fill="#ffd9a8" />
+    <circle cx="140" cy="196" r="60" fill="var(--cta)" />
+    <Cloud x={40} y={48} />
+    <Cloud x={250} y={26} size={0.8} />
+    <Cloud x={520} y={56} size={0.9} />
+    <path d="M0 250c90-46 180-40 270-8s240 30 370-14v172H0Z" fill="#a9dcc4" />
+    <path d="M0 290c140-34 300-26 640-4v114H0Z" fill="#7cc6a4" />
+    {/* The centre, with the site’s own arched door. */}
+    <rect x="262" y="142" width="286" height="150" rx="4" fill="white" />
+    <path d="M250 146 405 88l155 58Z" fill="var(--deep)" />
+    <rect x="322" y="152" width="166" height="26" rx="13" fill="var(--primary)" />
+    <text
+      x="405"
+      y="170"
+      textAnchor="middle"
+      fontSize="15"
+      fontWeight="700"
+      fill="white"
+      fontFamily="inherit"
+    >
+      EXAM CENTRE
+    </text>
+    <path d="M372 292v-58a33 33 0 0 1 66 0v58Z" fill="var(--deep)" />
+    <path d="M379 292v-57a26 26 0 0 1 52 0v57Z" fill="#ffe3bf" />
+    <path d="M379 292v-57a26 26 0 0 1 12-22v79Z" fill="var(--cta)" />
+    {[290, 470].map((x) => (
+      <g key={x}>
+        <path d={`M${x} 250v-26a22 22 0 0 1 44 0v26Z`} fill="var(--sky)" />
+        <path d={`M${x + 22} 202v48M${x} 228h44`} stroke="white" strokeWidth="3" />
+      </g>
+    ))}
+    <path d="M372 292h66l110 108H262Z" fill="#f6dfc0" />
+    <path d="M405 300v12m0 14v16m0 16v20" stroke="white" strokeWidth="5" strokeLinecap="round" />
+    <Palm x={222} y={300} size={1.15} />
+    <Palm x={592} y={304} size={1.3} />
+    <Walker x={330} y={388} dress />
+    <Walker x={466} y={392} />
+  </Scene>
+);
+
+function Walker({ x, y, dress = false }: { x: number; y: number; dress?: boolean }) {
+  const skin = dress ? "#7a4526" : "#63361d";
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <ellipse cx="0" cy="0" rx="26" ry="5" fill="black" opacity="0.14" />
+      <path d="M-8-40v36M9-40v30" stroke={skin} strokeWidth="9" strokeLinecap="round" />
+      <path d="M-13-3h11M5-9h11" stroke="var(--deep)" strokeWidth="7" strokeLinecap="round" />
+      <path
+        d="M20-84c8 8 11 18 9 28"
+        stroke={skin}
+        strokeWidth="8"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M-20-84c-7 8-9 18-8 28"
+        stroke={skin}
+        strokeWidth="8"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <rect
+        x="21"
+        y="-64"
+        width="17"
+        height="23"
+        rx="2"
+        fill="white"
+        stroke="var(--primary)"
+        strokeWidth="2"
+      />
+      <path d="M25-57h9m-9 5h9m-9 5h6" stroke="var(--primary)" strokeWidth="1.6" />
+      <path d="M-20-92c4-8 36-8 40 0l3 16-8 3v31h-30v-31l-8-3Z" fill="white" />
+      {dress ? (
+        <path d="M-13-90h6v14H7v-14h6v18l8 40h-42l8-40Z" fill="var(--primary)" />
+      ) : (
+        <path d="M-15-52h30v22H3v-8h-6v8h-12Z" fill="var(--deep)" />
+      )}
+      <path d="M-5-104H5v12H-5Z" fill={skin} />
+      <circle cx="0" cy="-114" r="14" fill={skin} />
+      <path d="M-15-112a15 15 0 0 1 30 0c0 7-4 11-9 12H-6c-5-1-9-5-9-12Z" fill="#1c1838" />
+      {dress ? <circle cx="0" cy="-131" r="7" fill="#1c1838" /> : null}
+    </g>
+  );
+}
+
+export const Night = () => (
+  <Scene
+    label="A tidy bedroom at night, with an alarm clock and an exam slip on the table"
+    box="0 0 480 320"
+  >
+    <rect width="480" height="320" fill="#2a2560" />
+    <rect y="262" width="480" height="58" fill="#1d1848" />
+    <path d="M52 168V88a54 54 0 0 1 108 0v80Z" fill="#6f7bd0" />
+    <path d="M60 162V89a46 46 0 0 1 92 0v73Z" fill="#171340" />
+    <path d="M118 74a24 24 0 1 0 14 38 20 20 0 0 1-14-38Z" fill="#ffe3bf" />
+    <g fill="white">
+      <circle cx="78" cy="84" r="2.4" />
+      <circle cx="90" cy="142" r="2" />
+      <circle cx="140" cy="140" r="2.4" />
+      <circle cx="96" cy="62" r="1.8" />
+    </g>
+    {/* The bed */}
+    <rect x="186" y="150" width="16" height="122" rx="6" fill="#8a4b22" />
+    <rect x="440" y="184" width="14" height="88" rx="6" fill="#8a4b22" />
+    <rect x="196" y="222" width="250" height="34" rx="8" fill="white" />
+    <rect x="206" y="188" width="70" height="36" rx="14" fill="white" />
+    <circle cx="244" cy="188" r="20" fill="#7a4526" />
+    <path d="M222 190c-2-24 34-32 44-8-12-4-30-2-44 8Z" fill="#110e28" />
+    <path
+      d="M236 192q5 4 10 0"
+      stroke="#110e28"
+      strokeWidth="2.4"
+      fill="none"
+      strokeLinecap="round"
+    />
+    <path d="M262 206c30-20 120-22 184-2v36H262Z" fill="var(--cta)" />
+    <path d="M262 206c12-6 26-10 40-12v46h-40Z" fill="#ffd9a8" />
+    <g fill="#ffe3bf" fontWeight="700" fontFamily="inherit">
+      <text x="284" y="158" fontSize="20">
+        z
+      </text>
+      <text x="304" y="136" fontSize="27">
+        z
+      </text>
+      <text x="330" y="108" fontSize="35">
+        z
+      </text>
+    </g>
+    {/* The table */}
+    <rect x="38" y="226" width="124" height="10" rx="4" fill="#a8622f" />
+    <path d="M52 236v36M148 236v36" stroke="#8a4b22" strokeWidth="8" />
+    <circle cx="74" cy="206" r="19" fill="white" stroke="var(--cta)" strokeWidth="6" />
+    <path d="M74 196v10l7 5" stroke="#2a2560" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+    <path d="M60 186l-7-6m35 6 7-6" stroke="var(--cta)" strokeWidth="6" strokeLinecap="round" />
+    <g transform="rotate(-6 126 206)">
+      <rect x="106" y="186" width="42" height="40" rx="3" fill="white" />
+      <path
+        d="M113 195h28m-28 8h28m-28 8h16"
+        stroke="#4d6fd6"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </g>
+  </Scene>
+);
+
+/** An invented slip. It must never look like a real one. */
+export const Slip = () => (
+  <Scene label="A printed exam slip with a tick beside it" box="0 0 320 300">
+    <g transform="rotate(-5 160 150)">
+      <rect
+        x="64"
+        y="26"
+        width="186"
+        height="238"
+        rx="12"
+        fill="white"
+        stroke="var(--border)"
+        strokeWidth="3"
+      />
+      <path d="M64 38a12 12 0 0 1 12-12h162a12 12 0 0 1 12 12v30H64Z" fill="var(--primary)" />
+      <text
+        x="157"
+        y="54"
+        textAnchor="middle"
+        fontSize="17"
+        fontWeight="700"
+        fill="white"
+        fontFamily="inherit"
+      >
+        MY EXAM SLIP
+      </text>
+      <rect x="82" y="86" width="50" height="58" rx="6" fill="#cfe9fb" />
+      <circle cx="107" cy="107" r="11" fill="#7a4526" />
+      <path d="M88 144c2-16 9-22 19-22s17 6 19 22Z" fill="var(--cta)" />
+      <g fontSize="13" fontWeight="600" fill="#373070" fontFamily="inherit">
+        <text x="146" y="99">
+          Name
+        </text>
+        <text x="146" y="127">
+          Date
+        </text>
+        <text x="82" y="170">
+          Time
+        </text>
+        <text x="82" y="200">
+          Centre
+        </text>
+      </g>
+      <path
+        d="M146 108h84M146 136h84M126 166h104M136 196h94"
+        stroke="#c9d6ee"
+        strokeWidth="5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M84 222v24m6-24v24m5-24v24m8-24v24m5-24v24m9-24v24m5-24v24m7-24v24m6-24v24"
+        stroke="#373070"
+        strokeWidth="3"
+      />
+    </g>
+    <circle cx="246" cy="236" r="38" fill="#1f7a5a" stroke="white" strokeWidth="7" />
+    <path
+      d="m229 237 12 12 22-24"
+      stroke="white"
+      strokeWidth="8"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Scene>
+);
+
+/** An invented question, laid out as a computer test usually is. */
+export const Computer = () => (
+  <Scene
+    label="A computer screen showing an example question with options A to D"
+    box="0 0 480 340"
+  >
+    <path d="M196 268h88l10 38H186Z" fill="#9fb0d6" />
+    <rect x="150" y="302" width="180" height="14" rx="7" fill="#8093c2" />
+    <rect x="34" y="18" width="412" height="256" rx="18" fill="var(--deep)" />
+    <rect x="48" y="32" width="384" height="226" rx="8" fill="white" />
+    <path d="M48 40a8 8 0 0 1 8-8h368a8 8 0 0 1 8 8v24H48Z" fill="var(--primary)" />
+    <g fontFamily="inherit" fontWeight="700">
+      <text x="62" y="54" fontSize="14" fill="white">
+        Example question
+      </text>
+      <text x="418" y="54" fontSize="14" fill="white" textAnchor="end">
+        1:42:10 left
+      </text>
+      <text x="66" y="92" fontSize="17" fill="#373070">
+        Which gas do plants take in to
+      </text>
+      <text x="66" y="113" fontSize="17" fill="#373070">
+        make food?
+      </text>
+      {["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"].map((name, i) => (
+        <g key={name}>
+          <rect
+            x="66"
+            y={126 + i * 30}
+            width="236"
+            height="25"
+            rx="12.5"
+            fill={i === 1 ? "var(--cta)" : "#eaf4fd"}
+          />
+          <text x="82" y={143.5 + i * 30} fontSize="14" fill="#1c1838">
+            {"ABCD"[i]}. {name}
+          </text>
+        </g>
+      ))}
+    </g>
+    {Array.from({ length: 20 }, (_, i) => (
+      <rect
+        key={i}
+        x={322 + (i % 5) * 20}
+        y={128 + Math.floor(i / 5) * 21}
+        width="15"
+        height="15"
+        rx="4"
+        fill={i < 8 ? "#1f7a5a" : i === 8 ? "var(--cta)" : "#d5e2f4"}
+      />
+    ))}
+    <rect x="322" y="218" width="95" height="24" rx="12" fill="#373070" />
+    <text
+      x="369.5"
+      y="235"
+      fontSize="13"
+      fontWeight="700"
+      fill="white"
+      textAnchor="middle"
+      fontFamily="inherit"
+    >
+      Next
+    </text>
+  </Scene>
+);

@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
 import { supabase } from "@/integrations/supabase/client";
-import { friendly, jambSubjects, states } from "@/lib/account/details";
+import { friendly, states } from "@/lib/account/details";
 import { studentSchema } from "@/lib/account/validation";
 import { useRefreshAccount } from "@/lib/account/use-account";
 import { ENGLISH } from "@/lib/study/subjects";
@@ -11,6 +11,7 @@ import { ENGLISH } from "@/lib/study/subjects";
 import { thenPicture } from "@/lib/account/picture";
 
 import { Field, FormError, SelectField } from "./fields";
+import { JambSubjects } from "./JambSubjects";
 import { savePerson } from "@/lib/account/person";
 import { PersonFields, usePerson } from "./PersonFields";
 import { PictureField } from "./ProfilePicture";
@@ -122,28 +123,7 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
           ))}
         </SelectField>
       </div>
-      <fieldset className="grid gap-4 rounded-2xl bg-tint p-5">
-        <legend className="float-left font-semibold">Your JAMB subjects</legend>
-        <p className="clear-both">Use of English, and:</p>
-        {subjects.map((subject, index) => (
-          <SelectField
-            key={index}
-            label={`Subject ${index + 2}`}
-            required
-            value={subject}
-            onChange={(event) =>
-              setSubjects(subjects.map((old, i) => (i === index ? event.target.value : old)))
-            }
-          >
-            <option value="">Choose</option>
-            {jambSubjects.map((name) => (
-              <option key={name} disabled={name !== subject && subjects.includes(name)}>
-                {name}
-              </option>
-            ))}
-          </SelectField>
-        ))}
-      </fieldset>
+      <JambSubjects subjects={subjects} onChange={setSubjects} />
       {adult === false ? (
         <fieldset className="grid gap-6 rounded-2xl border-2 border-input p-5">
           <legend className="px-2 font-semibold">Your parent or guardian</legend>

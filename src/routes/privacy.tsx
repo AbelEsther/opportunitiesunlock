@@ -23,7 +23,7 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <TextPage title="Privacy" note="Last updated 23 December 2026.">
+    <TextPage title="Privacy" note="Last updated 24 December 2026.">
       <p>
         {site.name} is run by {site.owner}. This page explains what it saves about you, why, and
         what you can do about it.
@@ -75,7 +75,10 @@ function PrivacyPage() {
           your WhatsApp number and any social media links you add. Students can leave out the
           WhatsApp number, and social media is optional for everyone. Only you and our
           administrators can see these. Your mentor, your school and other students cannot. You can
-          change them on your details page.
+          change them on your details page. Students can also change their own name, state, subjects
+          and exam year. Our administrators can correct details for students and mentors, and a
+          school’s admins can correct them in their own school. We tell the person when someone else
+          changes their details, and we record that it happened.
         </li>
         <li>
           <strong>Support and results:</strong> our administrators can see who has not studied for a

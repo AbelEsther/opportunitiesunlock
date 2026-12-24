@@ -1,3 +1,5 @@
+import { EditProfile } from "@/components/account/EditProfile";
+import { useAdminAccess } from "@/lib/account/security";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -201,6 +203,7 @@ function Admins({
   school: AdminData["schools"][number];
   staff: NonNullable<ReturnType<typeof useSchoolStaff>["data"]>[number] | undefined;
 }) {
+  const access = useAdminAccess().data;
   const { busy, error, run } = useAction();
   const sender = useInviteEmail();
   const { send } = sender;
@@ -289,6 +292,11 @@ function Admins({
             Invite
           </button>
         </form>
+      ) : null}
+      {access?.super ? (
+        <div className="mt-4 border-t pt-4">
+          <EditProfile kind="school" id={school.id} label="Edit the group and its admins" />
+        </div>
       ) : null}
       <FormError>{error}</FormError>
     </Card>

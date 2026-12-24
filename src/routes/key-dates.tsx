@@ -1,10 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { format, parseISO } from "date-fns";
 import { useEffect, useState } from "react";
 
-import { OfficialLink } from "@/components/site/OfficialLink";
 import { TextPage } from "@/components/site/TextPage";
-import { countdown, datesSource, dateText, keyDates } from "@/lib/jamb/dates";
+import { countdown, dateText, keyDates } from "@/lib/jamb/dates";
 import { cn } from "@/lib/utils";
 import { site } from "@/lib/site";
 
@@ -57,11 +55,6 @@ function KeyDates() {
           );
         })}
       </ol>
-      <p>
-        Source: <OfficialLink href={datesSource.url}>{datesSource.name}</OfficialLink>. We last
-        checked it on {format(parseISO(datesSource.checked), "d MMMM yyyy")}. JAMB can change dates,
-        so always check its website too.
-      </p>
       <p>
         Confirmed dates also appear in the month view of your{" "}
         <Link to="/study-plan">study plan</Link>.

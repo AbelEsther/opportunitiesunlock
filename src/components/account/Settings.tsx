@@ -13,6 +13,7 @@ import { openDisplayPanel } from "@/lib/app/display";
 import { site } from "@/lib/site";
 
 import { FormError } from "./fields";
+import { EditProfile } from "./EditProfile";
 import { MyPerson } from "./PersonFields";
 import { PictureEditor } from "./ProfilePicture";
 
@@ -108,7 +109,15 @@ export function Settings({
               </div>
             ))}
           </dl>
-          {rows.length ? (
+          {account.status === "student" ? (
+            <div className="mt-5 grid gap-4">
+              <EditProfile kind="student" id={account.student.user_id} label="Edit my details" />
+              <p>
+                Your email, student number and type of account cannot be changed here. If one of
+                them is wrong, <MessageUs>send us a message</MessageUs>.
+              </p>
+            </div>
+          ) : rows.length ? (
             <p className="mt-4">
               Is something wrong? <MessageUs /> and we will change it.
             </p>

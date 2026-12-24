@@ -10,7 +10,7 @@ import { Wordmark } from "@/components/site/Logo";
 import { buttonClass } from "@/components/site/buttons";
 import { PlanMenu } from "@/components/site/PlanMenu";
 import { Notifications } from "@/components/site/Notifications";
-import { MenuButton, WithSideMenu } from "@/components/site/SideMenu";
+import { MenuButton, SidePanel } from "@/components/site/SideMenu";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { useSessionUser } from "@/lib/account/session";
 import { isStudentPage, useStaff, type Staff } from "@/lib/account/staff";
@@ -149,9 +149,23 @@ export function StudyPage({
           </p>
         )}
       </header>
-      <main className="flex-1">
-        <div className="bg-tint">
-          <div className={cn("mx-auto px-4 pb-10 pt-4 sm:px-6 md:pb-14 md:pt-6", width)}>
+      <main className="isolate flex-1 overflow-x-clip">
+        {/* The title and the page share one edge, with the side menu beside both. The page keeps its place
+            here with or without a menu, so nothing typed is lost when one appears. */}
+        <div
+          className={cn(
+            "mx-auto px-4 sm:px-6",
+            width,
+            menu &&
+              "lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10",
+          )}
+        >
+          {menu ? <SidePanel {...menu} /> : null}
+          {/* The colour behind the title runs across the whole screen, behind the side menu too. */}
+          <div
+            key="title"
+            className="relative min-w-0 pb-10 pt-4 before:absolute before:-inset-x-[100vw] before:inset-y-0 before:-z-10 before:bg-tint md:pb-14 md:pt-6"
+          >
             <div className="mb-3 flex flex-wrap items-center gap-x-5">
               {menu ? <MenuButton {...menu} /> : null}
               <BackArrow />
@@ -175,15 +189,13 @@ export function StudyPage({
               </nav>
             ) : null}
           </div>
-        </div>
-        <div className={cn("mx-auto px-4 py-10 sm:px-6 md:py-14", width)}>
-          {saved ? null : (
-            <p role="alert" className="mb-8 rounded-xl border-2 border-destructive px-4 py-3">
-              This browser is not letting us save your work. You can carry on, but it will be lost
-              when you close the page. Try leaving private browsing or freeing some space.
-            </p>
-          )}
-          <WithSideMenu menu={menu}>
+          <div key="page" className="min-w-0 py-10 md:py-14">
+            {saved ? null : (
+              <p role="alert" className="mb-8 rounded-xl border-2 border-destructive px-4 py-3">
+                This browser is not letting us save your work. You can carry on, but it will be lost
+                when you close the page. Try leaving private browsing or freeing some space.
+              </p>
+            )}
             {barred ? (
               <ForStudents staff={barred} tutor={tutor} game={game} />
             ) : visiting ? (
@@ -195,7 +207,7 @@ export function StudyPage({
             ) : (
               children
             )}
-          </WithSideMenu>
+          </div>
         </div>
       </main>
       <SiteFooter />

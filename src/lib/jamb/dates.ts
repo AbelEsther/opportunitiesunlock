@@ -1,7 +1,8 @@
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 
 /**
- * JAMB dates. Change them here when JAMB announces something new, and update "checked".
+ * JAMB dates, from its notice of 30 November 2026, last checked on 24 December 2026. Change them here when JAMB
+ * announces something new, and update this line. The page has no link to the notice, as the owner asked.
  * Never add an estimated date: leave start as null and it shows as "Not yet announced".
  */
 export type KeyDate = {
@@ -12,12 +13,6 @@ export type KeyDate = {
   end: string | null;
   note: string;
 };
-
-export const datesSource = {
-  name: "JAMB news page, 30 November 2026",
-  url: "https://www.jamb.gov.ng/News",
-  checked: "2026-12-22",
-} as const;
 
 export const keyDates: readonly KeyDate[] = [
   {

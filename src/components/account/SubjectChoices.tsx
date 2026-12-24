@@ -8,15 +8,17 @@ import { Field } from "./fields";
 export function SubjectChoices({
   chosen,
   onChange,
+  title = "Subjects you can help with",
 }: {
   chosen: readonly string[];
   onChange: (subjects: string[]) => void;
+  title?: string;
 }) {
   const other = otherText(chosen);
   const rest = chosen.filter((subject) => !isOther(subject));
   return (
     <fieldset>
-      <legend className="font-semibold">Subjects you can help with</legend>
+      <legend className="font-semibold">{title}</legend>
       <div className="mt-3 flex flex-wrap gap-2">
         {[ENGLISH, ...jambSubjects].map((subject) => (
           <Choice
