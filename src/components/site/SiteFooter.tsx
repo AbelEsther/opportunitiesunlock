@@ -29,18 +29,18 @@ export function SiteFooter({ beside = false, menu = false }: { beside?: boolean;
     >
       <div
         className={cn(
-          "mx-auto grid max-w-6xl gap-x-8 gap-y-6 pb-5 pt-10 sm:grid-cols-2 lg:items-start",
+          "mx-auto grid max-w-6xl gap-x-8 gap-y-6 pb-5 pt-10 max-sm:text-center sm:grid-cols-2 lg:items-start",
           beside
             ? "xl:grid-cols-[1.4fr_1fr_1fr_1fr]"
             : "px-4 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]",
         )}
       >
-        {/* The bigger letters stand on the same line as the headings beside them. */}
-        <div className="sm:-mt-2">
+        {/* On phones everything is centred, with the logo first. The bigger letters stand on the same line as the headings beside them. */}
+        <div className="max-sm:flex max-sm:flex-col max-sm:items-center sm:-mt-2">
           <Wordmark />
           <p className="mt-3 font-semibold">{site.tagline}</p>
           <p className="mt-4 max-w-md text-muted-foreground">{site.independence}</p>
-          <Logo className="mt-6 h-16 rounded-lg bg-white p-2 md:h-16" />
+          <Logo className="h-16 rounded-lg max-sm:order-first max-sm:mb-5 sm:mt-6 bg-white p-2 md:h-16" />
         </div>
         <nav aria-label="Explore">
           <h2 className={titleClass}>Explore</h2>

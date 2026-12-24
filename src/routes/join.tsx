@@ -41,7 +41,7 @@ export const Route = createFileRoute("/join")({
 const types = [
   { kind: "student", label: "Student", price: "Free" },
   { kind: "mentor", label: "Mentor", price: "Free" },
-  { kind: "school", label: "Admin", price: "For a school or organisation. Not free" },
+  { kind: "school", label: "Admin", note: "School or organisation", price: "Not free" },
 ] as const;
 
 const linkClass = "font-semibold text-primary underline underline-offset-4";
@@ -140,8 +140,13 @@ function JoinPage() {
                     : "border-input hover:bg-secondary",
                 )}
               >
-                <span className="text-lg font-bold">{type.label}</span>
-                <span>{type.price}</span>
+                <span>
+                  <span className="block text-lg font-bold">{type.label}</span>
+                  {"note" in type ? (
+                    <span className="block text-sm leading-snug">{type.note}</span>
+                  ) : null}
+                </span>
+                <span className="shrink-0">{type.price}</span>
               </Link>
             </li>
           ))}
