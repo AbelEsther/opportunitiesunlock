@@ -246,6 +246,34 @@
       "when": 1798075673872,
       "tag": "0034_game_room",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798078597430,
+      "tag": "0035_assign_and_logs",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798078613234,
+      "tag": "0036_question_checks",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798078653075,
+      "tag": "0037_live_duels",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798078692144,
+      "tag": "0038_mentor_asks",
+      "breakpoints": true
     }
   ]
 }
