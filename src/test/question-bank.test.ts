@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { BOOK_QUESTIONS, READING_TOPIC } from "@/lib/jamb/reading-text";
+import { bankSizes } from "@/lib/study/bank-sizes";
+import chemistry from "@/lib/study/bank/past/why/chemistry.json";
 import crs from "@/lib/study/bank/past/why/christian-religious-studies.json";
 import commerce from "@/lib/study/bank/past/why/commerce.json";
 import literature from "@/lib/study/bank/past/why/literature.json";
+import mathematics from "@/lib/study/bank/past/why/mathematics.json";
+import physics from "@/lib/study/bank/past/why/physics.json";
 import accounts from "@/lib/study/bank/past/why/principles-of-accounts.json";
 import { isBookOnly, markTest, startBookPractice, startTest } from "@/lib/study/session";
 import { ENGLISH, loadBank, subjects } from "@/lib/study/subjects";
@@ -16,7 +20,7 @@ describe("Question bank", async () => {
     (name, subject) => {
       const questions = bank[name] ?? [];
       expect(questions.length).toBeGreaterThanOrEqual(subject.questions);
-      expect(subject.inBank, "Update inBank in subjects.ts").toBe(questions.length);
+      expect(bankSizes[name], "Update bank-sizes.ts").toBe(questions.length);
       expect(new Set(questions.map((q) => q.id)).size).toBe(questions.length);
       expect(new Set(questions.map((q) => q.topic))).toEqual(new Set(subject.topics));
       for (const question of questions) {
@@ -40,6 +44,9 @@ describe("Question bank", async () => {
     const files = {
       "Principles of Accounts": accounts,
       Commerce: commerce,
+      Mathematics: mathematics,
+      Physics: physics,
+      Chemistry: chemistry,
       "Christian Religious Studies": crs,
       "Literature in English": literature,
     };

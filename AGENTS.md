@@ -243,3 +243,5 @@ Reasons for past answers are in `past/why/*.json`, by the last part of the id. A
 **Who a mentor works with** (`WithSchool.tsx`, `docs/database/independent-mentors.sql`): with us (`us`), with a school (`school`) or Other (`none`), for someone linked to no school or organisation. Other uses the same application and the same review by an administrator; the application is marked `independent`.
 
 **Account needed**: the mock exam needs a login, like the study plan (`isStudentPage`). Practice by subject and Wounds to Wings do not. The Install bar at the top was removed at the owner’s request; `/install` is still linked in the footer.
+
+**How many questions we have** (`src/lib/study/bank-sizes.ts`): only our administrators see the total for each subject, on the admin Overview. Never import that file, or write a subject's total, on any page that students, mentors or schools can open.

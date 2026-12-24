@@ -10,8 +10,6 @@ type Subject = {
   /** In JAMB, Use of English has 60 questions and every other subject has 40. */
   questions: number;
   minutes: number;
-  /** How many questions we have. A test checks it, so change it when you add questions. */
-  inBank: number;
   topics: readonly string[];
   load: () => Promise<{ questions: Question[] }>;
 };
@@ -22,7 +20,6 @@ export const subjects: readonly Subject[] = [
   {
     name: ENGLISH,
     slug: "use-of-english",
-    inBank: 2045,
     questions: 60,
     minutes: 40,
     topics: [
@@ -40,7 +37,6 @@ export const subjects: readonly Subject[] = [
   {
     name: "Mathematics",
     slug: "mathematics",
-    inBank: 653,
     ...other,
     topics: [
       "Number and numeration",
@@ -57,7 +53,6 @@ export const subjects: readonly Subject[] = [
   {
     name: "Physics",
     slug: "physics",
-    inBank: 618,
     ...other,
     topics: [
       "Motion",
@@ -72,7 +67,6 @@ export const subjects: readonly Subject[] = [
   {
     name: "Chemistry",
     slug: "chemistry",
-    inBank: 482,
     ...other,
     topics: [
       "Atomic structure",
@@ -91,7 +85,6 @@ export const subjects: readonly Subject[] = [
   {
     name: "Biology",
     slug: "biology",
-    inBank: 860,
     ...other,
     topics: [
       "Cells",
@@ -108,7 +101,6 @@ export const subjects: readonly Subject[] = [
   {
     name: "Economics",
     slug: "economics",
-    inBank: 770,
     ...other,
     topics: [
       "Basic concepts",
@@ -123,7 +115,6 @@ export const subjects: readonly Subject[] = [
   {
     name: "Government",
     slug: "government",
-    inBank: 1478,
     ...other,
     topics: [
       "Basic concepts",
@@ -138,7 +129,6 @@ export const subjects: readonly Subject[] = [
   {
     name: "Literature in English",
     slug: "literature-in-english",
-    inBank: 115,
     ...other,
     topics: ["Figures of speech", "Sound and rhythm", "Poetry", "Drama", "Prose", "Literary terms"],
     load: () => import("./bank/literature"),
@@ -146,7 +136,6 @@ export const subjects: readonly Subject[] = [
   {
     name: "Principles of Accounts",
     slug: "principles-of-accounts",
-    inBank: 200,
     ...other,
     topics: [
       "Books of accounts and basic concepts",
@@ -160,7 +149,6 @@ export const subjects: readonly Subject[] = [
   {
     name: "Commerce",
     slug: "commerce",
-    inBank: 269,
     ...other,
     topics: [
       "Introduction to commerce and production",
@@ -176,7 +164,6 @@ export const subjects: readonly Subject[] = [
   {
     name: "Christian Religious Studies",
     slug: "christian-religious-studies",
-    inBank: 579,
     ...other,
     topics: [
       "Creation, the patriarchs and the Exodus",

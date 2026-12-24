@@ -26,6 +26,8 @@ import { numberOf } from "@/lib/account/number";
 import { studentReview } from "@/lib/account/review";
 import { signUps } from "@/lib/account/sign-ups";
 import { site } from "@/lib/site";
+import { bankSizes } from "@/lib/study/bank-sizes";
+import { cn } from "@/lib/utils";
 
 const day = (date: string) => format(parseISO(date), "d MMM yyyy");
 const small = "min-h-11 px-5";
@@ -214,6 +216,40 @@ function Overview({ data, consent }: { data: AdminData; consent: number | undefi
           ),
         )}
       </ul>
+      <QuestionTotals />
+    </section>
+  );
+}
+
+/** Only administrators see these totals. */
+function QuestionTotals() {
+  const sizes = Object.entries(bankSizes);
+  const show = (count: number) => count.toLocaleString("en-GB");
+  return (
+    <section aria-labelledby="question-totals" className="mt-10 max-w-xl">
+      <h3 id="question-totals" className="text-2xl font-bold">
+        Questions in each subject
+      </h3>
+      <p className="mt-2 text-muted-foreground">
+        Practice, tests and quizzes pick from these. Only administrators see the totals.
+      </p>
+      <dl className="mt-4 divide-y border-y">
+        {[
+          ...sizes,
+          ["All subjects", sizes.reduce((sum, [, count]) => sum + count, 0)] as const,
+        ].map(([name, count], index) => (
+          <div
+            key={name}
+            className={cn(
+              "flex justify-between gap-4 py-2.5",
+              index === sizes.length && "font-bold",
+            )}
+          >
+            <dt>{name}</dt>
+            <dd className="font-semibold tabular-nums">{show(count)}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

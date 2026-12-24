@@ -145,8 +145,7 @@ function SubjectList({ study }: { study: StudyState }) {
                   ) : null}
                 </h3>
                 <p className="mt-1 text-muted-foreground">
-                  {subject.questions} questions, {subject.minutes} minutes, picked from{" "}
-                  {subject.inBank.toLocaleString("en-GB")} each time
+                  {subject.questions} questions, {subject.minutes} minutes
                   {last ? `. Last score: ${percent(last.right, last.total)}%` : ""}
                 </p>
               </div>
