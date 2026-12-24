@@ -34,11 +34,12 @@ export function FinishAccount({ chosen }: { chosen: readonly string[] }) {
       {meant === "mentor" || meant === "school" ? (
         <div className="mb-10 rounded-2xl bg-tint p-5 text-lg">
           <p>
-            You are joining as {meant === "mentor" ? "a mentor" : "a school or organisation"}. There
-            is one more form to fill in.
+            You are joining as{" "}
+            {meant === "mentor" ? "a mentor" : "an admin of a school or organisation"}. There is one
+            more form to fill in.
           </p>
           <Link
-            to={meant === "mentor" ? "/become-a-mentor" : "/register-school"}
+            to={meant === "mentor" ? "/become-a-mentor" : "/admin-registration"}
             className={buttonClass("cta", "mt-4")}
           >
             {meant === "mentor" ? "Go on with my application" : "Go on with my registration"}
@@ -60,8 +61,8 @@ export function FinishAccount({ chosen }: { chosen: readonly string[] }) {
           </Link>
         </li>
         <li>
-          <Link to="/register-school" className={itemClass}>
-            <strong>School or organisation</strong>I run one, and want to register it.
+          <Link to="/admin-registration" className={itemClass}>
+            <strong>Admin</strong>I run a school or organisation, and want to register it.
           </Link>
         </li>
       </ul>

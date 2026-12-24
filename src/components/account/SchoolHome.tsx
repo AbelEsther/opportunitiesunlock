@@ -3,6 +3,7 @@ import { Copy } from "lucide-react";
 import { useState } from "react";
 
 import { matches, SearchBox } from "@/components/admin/SearchBox";
+import { cancelAssignment, useWaitingFor } from "@/lib/account/links";
 import { Confirm } from "@/components/live/Confirm";
 import { RequestForm } from "@/components/live/Requests";
 import { buttonClass } from "@/components/site/buttons";
@@ -252,6 +253,7 @@ function Active({ school, part }: { school: Tables<"schools">; part: SchoolPart 
             states={paused}
             onPause={(id, on) => void run(() => groupPeople.pause(id, on))}
             onRemove={(id) => void run(() => groupPeople.removeStudent(id))}
+            onTakeBack={(student) => void run(() => cancelAssignment(student))}
             onAssign={(student, teacher) =>
               void run(() =>
                 supabase.rpc("school_assign_student", {
@@ -350,6 +352,7 @@ function SchoolStudents({
   onPause,
   onRemove,
   onAssign,
+  onTakeBack,
 }: {
   students: People["students"];
   teachers: People["teachers"];
@@ -361,9 +364,11 @@ function SchoolStudents({
   onPause: (student: string, on: boolean) => void;
   onRemove: (student: string) => void;
   onAssign: (student: string, teacher?: string) => void;
+  onTakeBack: (student: string) => void;
 }) {
   const [search, setSearch] = useState("");
   const [count, setCount] = useState(PAGE);
+  const asked = useWaitingFor("account").data;
   const found = students.filter((row) =>
     matches(search, [
       names(row.student_id) + row.full_name,
@@ -374,9 +379,9 @@ function SchoolStudents({
   return (
     <>
       <p className="mb-5 mt-2 max-w-2xl text-lg">
-        Choose a mentor for each student, or remove one. Your teachers are the mentors here.
-        Assignments wait for the mentor to accept or reject. Any current mentor stays until the new
-        mentor accepts.
+        Choose a mentor for each student, or remove one. Your teachers are the mentors here. Each
+        student has one mentor. A new mentor has to accept first, and any current mentor stays until
+        then.
       </p>
       {students.length > 5 ? (
         <SearchBox
@@ -407,10 +412,25 @@ function SchoolStudents({
                 <p className="mt-1">
                   Mentor: <strong>{student.teacher_name ?? "none"}</strong>
                 </p>
+                {asked?.[student.student_id] ? (
+                  <p>
+                    Waiting for <strong>{asked[student.student_id]}</strong> to accept or reject.
+                  </p>
+                ) : null}
                 <PausedNote state={states?.[student.student_id]} />
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                {waiting || !other.length || states?.[student.student_id] !== undefined ? null : (
+                {asked?.[student.student_id] ? (
+                  <Confirm
+                    label="Take it back"
+                    title={`Take back the request to ${asked[student.student_id]}?`}
+                    text="Then you can choose another mentor for this student. We tell both of them."
+                    yes="Take it back"
+                    onYes={() => onTakeBack(student.student_id)}
+                  />
+                ) : waiting ||
+                  !other.length ||
+                  states?.[student.student_id] !== undefined ? null : (
                   <select
                     aria-label={`${student.teacher_id ? "Change the mentor" : "Assign a mentor"} for ${student.full_name}`}
                     className="min-h-11 max-w-full rounded-full border-2 border-input bg-background px-3 font-medium disabled:opacity-60"

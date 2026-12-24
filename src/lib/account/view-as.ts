@@ -182,6 +182,8 @@ const answers: Record<string, (view: View) => unknown> = {
     name: view === "admin" ? "New administrator" : null,
   }),
   my_school_admin_invite: () => null,
+  my_person_details: () => null,
+  waiting_for_mentor: () => ({}),
   play_board: (view) => ({
     rows: [],
     enough: view !== "student",

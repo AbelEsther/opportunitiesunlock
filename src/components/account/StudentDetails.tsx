@@ -2,7 +2,6 @@ import { stateLabel } from "@/lib/account/places";
 import { useState, type FormEvent } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
-import { Choice } from "@/components/study/Choice";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly, jambSubjects, states } from "@/lib/account/details";
 import { studentSchema } from "@/lib/account/validation";
@@ -12,6 +11,8 @@ import { ENGLISH } from "@/lib/study/subjects";
 import { thenPicture } from "@/lib/account/picture";
 
 import { Field, FormError, SelectField } from "./fields";
+import { savePerson } from "@/lib/account/person";
+import { PersonFields, usePerson } from "./PersonFields";
 import { PictureField } from "./ProfilePicture";
 
 /** The second half of joining, after the student has confirmed their email. */
@@ -25,7 +26,10 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
     [0, 1, 2].map((i) => chosen.filter((name) => name !== ENGLISH)[i] ?? ""),
   );
   const [year, setYear] = useState(thisYear + 1);
-  const [adult, setAdult] = useState<boolean | null>(null);
+  const person = usePerson({ from: 10, whatsappOptional: true });
+  const age = Number(person.value.age);
+  // Under 18, a parent or guardian has to agree first.
+  const adult = age >= 10 && age <= 100 ? age >= 18 : null;
   const [guardianName, setGuardianName] = useState("");
   const [guardianEmail, setGuardianEmail] = useState("");
   const [picture, setPicture] = useState("");
@@ -35,7 +39,9 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError("");
-    if (adult === null) return setError("Tell us whether you are 18 or over.");
+    const about = person.read();
+    if (about.problem !== undefined) return setError(about.problem);
+    if (adult === null) return setError("Enter your age in years.");
     if (new Set(subjects).size !== 3 || subjects.includes(""))
       return setError("Choose three different subjects besides Use of English.");
     const parsed = studentSchema.safeParse({
@@ -50,6 +56,12 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check your details.");
     setBusy(true);
     const { p_guardian_name, p_guardian_email, ...details } = parsed.data;
+    try {
+      await savePerson(about.person);
+    } catch (problem) {
+      setBusy(false);
+      return setError(friendly(problem as Error));
+    }
     const result = await thenPicture(picture, () =>
       supabase.rpc("register_student", {
         ...details,
@@ -80,6 +92,7 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
         value={preferredName}
         onChange={(event) => setPreferredName(event.target.value)}
       />
+      <PersonFields {...person} />
       <PictureField
         value={picture}
         onChange={setPicture}
@@ -130,27 +143,6 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
             ))}
           </SelectField>
         ))}
-      </fieldset>
-      <fieldset>
-        <legend className="font-semibold">Are you 18 or over?</legend>
-        <div className="mt-2 grid grid-cols-2 gap-3">
-          <Choice
-            type="radio"
-            name="adult"
-            checked={adult === true}
-            onChange={() => setAdult(true)}
-          >
-            Yes
-          </Choice>
-          <Choice
-            type="radio"
-            name="adult"
-            checked={adult === false}
-            onChange={() => setAdult(false)}
-          >
-            No
-          </Choice>
-        </div>
       </fieldset>
       {adult === false ? (
         <fieldset className="grid gap-6 rounded-2xl border-2 border-input p-5">

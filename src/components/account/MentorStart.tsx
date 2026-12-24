@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { Tick } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
+import { withPerson } from "@/lib/account/person";
+import { PersonFields, usePerson } from "@/components/account/PersonFields";
 import { thenPicture } from "@/lib/account/picture";
 import { PictureField } from "@/components/account/ProfilePicture";
 import { teacherList, useAccountAction, type MyInvite } from "@/lib/account/school";
@@ -69,22 +71,28 @@ export function MentorStart({
 function AcceptInvite({ invite }: { invite: MyInvite }) {
   const { busy, error, run } = useAccountAction();
   const [picture, setPicture] = useState("");
+  const person = usePerson({ from: 18 });
   const [subjects, setSubjects] = useState<string[]>(invite.subjects);
   const [problem, setProblem] = useState("");
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const checked = readMentorSubjects(subjects);
     if (checked.problem !== undefined) return setProblem(checked.problem);
+    const about = person.read();
+    if (about.problem !== undefined) return setProblem(about.problem);
     setProblem("");
     const form = new FormData(event.currentTarget);
     return void run(
-      thenPicture(picture, () =>
-        teacherList.accept({
-          p_school_id: invite.school_id,
-          p_full_name: String(form.get("name")),
-          p_subjects: checked.subjects,
-          p_is_adult: form.has("adult"),
-        }),
+      withPerson(
+        about.person,
+        thenPicture(picture, () =>
+          teacherList.accept({
+            p_school_id: invite.school_id,
+            p_full_name: String(form.get("name")),
+            p_subjects: checked.subjects,
+            p_is_adult: form.has("adult"),
+          }),
+        ),
       ),
     );
   };
@@ -108,6 +116,7 @@ function AcceptInvite({ invite }: { invite: MyInvite }) {
         onChange={setPicture}
         hint="A clear photo of your face, on your own. Students in your group see it beside your name."
       />
+      <PersonFields {...person} />
       <SubjectChoices chosen={subjects} onChange={setSubjects} />
       <Tick
         name="adult"

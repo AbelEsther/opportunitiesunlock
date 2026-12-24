@@ -8,6 +8,8 @@ import { useAccountAction } from "@/lib/account/school";
 
 import { readMentorSubjects } from "@/lib/account/other-subject";
 
+import { withPerson } from "@/lib/account/person";
+import { PersonFields, usePerson } from "@/components/account/PersonFields";
 import { thenPicture } from "@/lib/account/picture";
 import { Field, FormError } from "./fields";
 import { PictureField } from "./ProfilePicture";
@@ -18,21 +20,27 @@ export function TeacherJoin() {
   const { busy, error, run } = useAccountAction();
   const [subjects, setSubjects] = useState<string[]>([]);
   const [picture, setPicture] = useState("");
+  const person = usePerson({ from: 18 });
   const [problem, setProblem] = useState("");
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const checked = readMentorSubjects(subjects);
     if (checked.problem !== undefined) return setProblem(checked.problem);
+    const about = person.read();
+    if (about.problem !== undefined) return setProblem(about.problem);
     setProblem("");
     const form = new FormData(event.currentTarget);
     return void run(
-      thenPicture(picture, () =>
-        supabase.rpc("join_school_as_teacher", {
-          p_code: String(form.get("code")),
-          p_full_name: String(form.get("name")),
-          p_subjects: checked.subjects,
-          p_is_adult: form.has("adult"),
-        }),
+      withPerson(
+        about.person,
+        thenPicture(picture, () =>
+          supabase.rpc("join_school_as_teacher", {
+            p_code: String(form.get("code")),
+            p_full_name: String(form.get("name")),
+            p_subjects: checked.subjects,
+            p_is_adult: form.has("adult"),
+          }),
+        ),
       ),
     );
   };
@@ -62,6 +70,7 @@ export function TeacherJoin() {
         onChange={setPicture}
         hint="A clear photo of your face, on your own. Students in your group see it beside your name."
       />
+      <PersonFields {...person} />
       <SubjectChoices chosen={subjects} onChange={setSubjects} />
       <Tick
         name="adult"

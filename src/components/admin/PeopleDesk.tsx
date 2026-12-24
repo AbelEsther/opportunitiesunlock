@@ -14,12 +14,14 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import type { AdminData } from "@/lib/account/admin";
 import { canHaveStudents, change, OURS, schoolOfMentor, toSchool } from "@/lib/account/groups";
+import { cancelAssignment, useWaitingFor } from "@/lib/account/links";
 import { numberOf } from "@/lib/account/number";
 import { studentReview } from "@/lib/account/review";
 import { site } from "@/lib/site";
 
 import { Ask } from "./Ask";
 import { plural } from "./board";
+import { PersonCard } from "./PersonCard";
 import { Card, Choose, Facts } from "./Choose";
 import { DeleteAccount } from "./DeleteAccount";
 import { MentorDetails } from "./MentorDetails";
@@ -173,6 +175,7 @@ function StudentPane({
   onBack: () => void;
 }) {
   const { busy, error, run } = useAction();
+  const waitingFor = useWaitingFor("admin").data?.[student.user_id];
   const review = studentReview(student);
   const guardian = data.guardians.get(student.user_id);
   const group = groupName(data, student.school_id);
@@ -243,8 +246,8 @@ function StudentPane({
         </Card>
         <Card title="Mentor">
           <p className="mb-3 text-muted-foreground">
-            Assignments wait for the mentor to accept or reject. Any current mentor stays until the
-            new mentor accepts.
+            A student has one mentor. A new mentor has to accept first, and any current mentor stays
+            until then.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <p className="min-w-0 break-words text-lg">{mentor?.full_name ?? "No mentor"}</p>
@@ -264,7 +267,21 @@ function StudentPane({
               </Ask>
             ) : null}
           </div>
-          {noMentor ? (
+          {waitingFor ? (
+            <div className="mt-3 flex flex-wrap items-center gap-3 border-t pt-3">
+              <p className="min-w-0 break-words">
+                Waiting for <strong>{waitingFor}</strong> to accept or reject.
+              </p>
+              <Ask
+                label="Take it back"
+                title={`Take back the request to ${waitingFor}?`}
+                busy={busy}
+                onYes={() => void run(() => cancelAssignment(student.user_id))}
+              >
+                Then you can choose another mentor for {student.full_name}. We tell both of them.
+              </Ask>
+            </div>
+          ) : noMentor ? (
             <p className="mt-2 text-muted-foreground">{noMentor}</p>
           ) : mentors.length ? (
             <Choose
@@ -310,6 +327,9 @@ function StudentPane({
                 : []),
             ]}
           />
+          <div className="mt-4 border-t pt-4">
+            <PersonCard id={student.user_id} adult={student.is_adult} />
+          </div>
         </Card>
       </PaneBody>
     </>
@@ -406,8 +426,10 @@ function MentorPane({
   const group = groupName(data, school);
   const ready = canHaveStudents(data, mentor);
   const students = data.students.filter(({ mentor_id }) => mentor_id === mentor.user_id);
+  const waiting = useWaitingFor("admin").data;
   const free = data.students.filter(
     (row) =>
+      !waiting?.[row.user_id] &&
       row.school_id === school &&
       row.mentor_id === null &&
       row.consent_status !== "pending" &&
@@ -432,6 +454,9 @@ function MentorPane({
       />
       <PaneBody label="Mentor">
         <FormError>{error}</FormError>
+        <Card title="Details">
+          <PersonCard id={mentor.user_id} />
+        </Card>
         <Card title="School or organisation">
           <p className="break-words text-lg">
             {group}
@@ -513,7 +538,8 @@ function MentorPane({
             />
           ) : ready ? (
             <p className="mt-2 text-muted-foreground">
-              Every student in {group} who can have a mentor has one.
+              Every student in {group} who can have a mentor has one, or is waiting for a mentor’s
+              answer.
             </p>
           ) : null}
         </Card>

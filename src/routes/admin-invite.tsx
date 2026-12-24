@@ -36,15 +36,14 @@ function Body() {
     return (
       <div className="max-w-2xl text-lg">
         <p>
-          Join or log in with the exact email that was invited. If you are new, choose Student on
-          the join page. You will not become a student: your invitation shows after you confirm your
-          email.
+          Join or log in with the exact email that was invited. If you are new, choose Admin on the
+          join page. Your invitation shows after you confirm your email.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/join" className={buttonClass("cta")}>
+          <Link to="/join" search={{ as: "school" }} className={buttonClass("cta")}>
             {site.joinLabel}
           </Link>
-          <Link to="/login" className={buttonClass("outline")}>
+          <Link to="/login" search={{ as: "school" }} className={buttonClass("outline")}>
             {site.loginLabel}
           </Link>
         </div>

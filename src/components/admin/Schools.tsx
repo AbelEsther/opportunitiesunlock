@@ -25,6 +25,7 @@ import { change } from "@/lib/account/groups";
 import { signUps } from "@/lib/account/sign-ups";
 import { wat } from "@/lib/live/time";
 
+import { PersonCard } from "./PersonCard";
 import { plural } from "./board";
 import { Confirm, useAction } from "./People";
 
@@ -244,6 +245,12 @@ export function SchoolFacts({ school, news }: { school: SchoolRow; news: SchoolN
           </div>
         ) : null}
       </dl>
+      {school.owner_id ? (
+        <div className="mt-4 border-t pt-4">
+          <h4 className="mb-3 font-bold">The main admin</h4>
+          <PersonCard id={school.owner_id} />
+        </div>
+      ) : null}
       <p className="mt-1">
         {plural(students, "student")} and {plural(teachers, "teacher")} joined.
       </p>

@@ -41,7 +41,7 @@ export const Route = createFileRoute("/join")({
 const types = [
   { kind: "student", label: "Student", price: "Free" },
   { kind: "mentor", label: "Mentor", price: "Free" },
-  { kind: "school", label: "School or organisation", price: "Not free" },
+  { kind: "school", label: "Admin", price: "For a school or organisation. Not free" },
 ] as const;
 
 const linkClass = "font-semibold text-primary underline underline-offset-4";
@@ -108,14 +108,18 @@ function JoinPage() {
     <AuthLayout
       above={<JoinOrLogIn page="join" kind={kind} />}
       title={
-        { student: site.studentLabel, mentor: site.mentorLabel, school: site.schoolLabel }[kind]
+        {
+          student: "Student registration",
+          mentor: "Mentor registration",
+          school: "Admin registration",
+        }[kind]
       }
       intro={
         {
           student: "Joining is free. Confirm your email, then tell us your subjects and goals.",
           mentor: "First, create an account. Then fill in the application, and we will review it.",
           school:
-            "First, create an account with your school’s email. Then tell us about your school.",
+            "For the people who run a school or organisation, and anyone we invited to be an administrator. First, create an account. Then tell us about you.",
         }[kind]
       }
     >

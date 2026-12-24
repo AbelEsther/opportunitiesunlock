@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { PersonCard } from "./PersonCard";
 import { FormError } from "@/components/account/fields";
 import type { AdminData } from "@/lib/account/admin";
 import { readCv, useFullApplication } from "@/lib/account/mentor-application";
@@ -25,7 +26,9 @@ export function MentorDetails({ mentor }: { mentor: AdminData["mentors"][number]
     ["Subjects", mentor.subjects.join(", ")],
     ["Bio", mentor.bio],
     ["Experience", mentor.experience],
-    ["Why they want to mentor", mentor.motivation],
+    ...(mentor.motivation
+      ? ([["Why they want to mentor", mentor.motivation]] satisfies [string, string][])
+      : []),
     ...(more
       ? ([
           ["Supporting a student who is falling behind", more.approach],
@@ -42,6 +45,9 @@ export function MentorDetails({ mentor }: { mentor: AdminData["mentors"][number]
           className="mb-4 size-28 rounded-full border object-cover"
         />
       ) : null}
+      <div className="mb-3 max-w-3xl">
+        <PersonCard id={mentor.user_id} />
+      </div>
       <dl className="grid max-w-3xl gap-3 [&_dd]:whitespace-pre-line [&_dd]:break-words [&_dt]:font-semibold">
         {rows.map(([name, value]) => (
           <div key={name}>

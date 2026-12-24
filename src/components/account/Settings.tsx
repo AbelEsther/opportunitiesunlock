@@ -12,6 +12,7 @@ import { openDisplayPanel } from "@/lib/app/display";
 import { site } from "@/lib/site";
 
 import { FormError } from "./fields";
+import { MyPerson } from "./PersonFields";
 import { PictureEditor } from "./ProfilePicture";
 
 const numberRow = (label: string, person: object): Rows => {
@@ -122,6 +123,10 @@ export function Settings({
             </p>
           ) : null}
         </section>
+
+        <MyPerson
+          rules={account.status === "student" ? { from: 10, whatsappOptional: true } : { from: 18 }}
+        />
 
         <Password email={account.email} />
 

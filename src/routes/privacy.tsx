@@ -46,9 +46,9 @@ function PrivacyPage() {
       <ul>
         <li>
           <strong>Students:</strong> name, email address, state, JAMB subjects, exam year and
-          whether you are 18 or over. We also count how many times you use the tutor each day, and
-          keep any accessibility choices you make. If you add a picture of yourself, only you see
-          it.
+          whether you are 18 or over, which we work out from your age. We also count how many times
+          you use the tutor each day, and keep any accessibility choices you make. If you add a
+          picture of yourself, only you see it.
         </li>
         <li>
           <strong>Students’ study progress:</strong> while you are logged in as a student, we save
@@ -64,11 +64,18 @@ function PrivacyPage() {
         </li>
         <li>
           <strong>Mentors:</strong> name, email address, country, state, time zone, photo, bio,
-          subjects, education, current role, experience, reasons for applying, availability, how you
-          would support a student, any CV or LinkedIn address you add, and when you agreed to our{" "}
+          subjects, education, current role, experience, availability, how you would support a
+          student, any CV you add, and when you agreed to our{" "}
           <Link to="/mentor-code">mentor code of conduct</Link>. If we approve you, students can see
           only your name, photo, subjects and bio. Only our administrators can see the rest. If you
           mentor with your school, it can see your name, email address and subjects.
+        </li>
+        <li>
+          <strong>Everyone who joins:</strong> your age, your gender (you can choose not to say),
+          your WhatsApp number and any social media links you add. Students can leave out the
+          WhatsApp number, and social media is optional for everyone. Only you and our
+          administrators can see these. Your mentor, your school and other students cannot. You can
+          change them on your details page.
         </li>
         <li>
           <strong>Finding each other:</strong> logged-in students can search for a school by name,

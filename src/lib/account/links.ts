@@ -127,3 +127,22 @@ export const useMentorRequests = (who: string, enabled = true) =>
   });
 export const toCheck = (rows: MentorRequest[] | null | undefined) =>
   rows?.filter(({ stage }) => stage === "check").length ?? 0;
+
+/** From docs/database/one-mentor.sql: each student a mentor has still to answer for, with that mentor's name. */
+export const useWaitingFor = (side: "admin" | "account", enabled = true) =>
+  useQuery({
+    queryKey: [side, "waiting-for-mentor"],
+    enabled,
+    retry: false,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      try {
+        return await read<Record<string, string>>("waiting_for_mentor");
+      } catch (error) {
+        if (isMissing(error as Error)) return {};
+        throw error;
+      }
+    },
+  });
+export const cancelAssignment = (p_student: string) =>
+  database.rpc("cancel_assignment", { p_student });

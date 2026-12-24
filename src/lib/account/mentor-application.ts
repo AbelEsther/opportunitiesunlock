@@ -96,7 +96,6 @@ export const applicationSchema = z.object({
   course: short("Enter the course you studied."),
   current_role: short("Enter your current role."),
   experience: words("Teaching or mentoring experience", LONG_WORDS),
-  motivation: words("Why would you like to mentor an UnlockJAMB student?", LONG_WORDS),
   days: z.array(z.enum(days)).min(1, "Choose the days you are available."),
   times: z
     .array(z.enum(["Morning", "Afternoon", "Evening"]))
@@ -107,16 +106,6 @@ export const applicationSchema = z.object({
     MAX_STUDENTS,
   ),
   approach: words("How would you support a student…", APPROACH_WORDS),
-  linkedin: z
-    .string()
-    .trim()
-    .max(200)
-    .refine(
-      (text) => !text || /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\/[^\s<>"]+$/i.test(text),
-      {
-        error: "Copy your whole LinkedIn address. It starts with https://www.linkedin.com/in/",
-      },
-    ),
   cv: z.string(),
 });
 export type MentorAnswers = z.infer<typeof applicationSchema>;
@@ -130,15 +119,14 @@ export const sendApplication = (
 /** For administrators. Null for someone who applied before the longer form. */
 export type FullApplication = Omit<
   MentorAnswers,
-  | "full_name"
-  | "bio"
-  | "subjects"
-  | "experience"
-  | "motivation"
-  | "current_role"
-  | "cv"
-  | "linkedin"
-> & { current_role_text: string; linkedin: string | null; has_cv: boolean; confirmed_at: string };
+  "full_name" | "bio" | "subjects" | "experience" | "current_role" | "cv"
+> & {
+  current_role_text: string;
+  /** From before December 2026. Now it is with their other details. */
+  linkedin: string | null;
+  has_cv: boolean;
+  confirmed_at: string;
+};
 export const useFullApplication = (id: string, enabled = true) =>
   useQuery({
     queryKey: ["admin", "mentor-application", id],

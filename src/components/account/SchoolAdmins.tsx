@@ -6,6 +6,9 @@ import { Confirm } from "@/components/live/Confirm";
 import { buttonClass } from "@/components/site/buttons";
 import { call } from "@/lib/study/sync";
 
+import { friendly } from "@/lib/account/details";
+import { savePerson } from "@/lib/account/person";
+import { PersonFields, usePerson } from "./PersonFields";
 import { Field, FormError } from "./fields";
 import { MentorToo } from "./StartMentoring";
 import { InviteEmail, useInviteEmail } from "./InviteEmail";
@@ -127,12 +130,25 @@ export const useSchoolInvite = (enabled: boolean) =>
 export function SchoolInvite({ school }: { school: string }) {
   const { busy, error, run } = useAccessChange();
   const [name, setName] = useState("");
+  const person = usePerson({ from: 18 });
+  const [problem, setProblem] = useState("");
+  const accept = async () => {
+    const about = person.read();
+    if (about.problem !== undefined) return setProblem(about.problem);
+    setProblem("");
+    try {
+      await savePerson(about.person);
+    } catch (caught) {
+      return setProblem(friendly(caught as Error));
+    }
+    return void run("accept_school_admin_invite", { p_full_name: name });
+  };
   return (
     <form
       className="mb-10 grid max-w-xl gap-5 text-lg"
       onSubmit={(event) => {
         event.preventDefault();
-        void run("accept_school_admin_invite", { p_full_name: name });
+        void accept();
       }}
     >
       <h2 className="break-words text-2xl font-bold">{school} has invited you to be an admin</h2>
@@ -147,7 +163,8 @@ export function SchoolInvite({ school }: { school: string }) {
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
-      <FormError>{error}</FormError>
+      <PersonFields {...person} />
+      <FormError>{problem || error}</FormError>
       <button type="submit" disabled={busy} className={buttonClass("cta", "justify-self-start")}>
         {busy ? "Saving…" : "Accept"}
       </button>

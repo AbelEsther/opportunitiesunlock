@@ -331,7 +331,10 @@ function Give({
       ) : !query.data ? (
         <Loading />
       ) : !query.data.length ? (
-        <p>Every student in your group who can have a mentor has one.</p>
+        <p>
+          Every student in your group who can have a mentor has one, or is waiting for a mentor’s
+          answer.
+        </p>
       ) : (
         <div className="grid gap-4">
           {query.data.length > 6 ? (

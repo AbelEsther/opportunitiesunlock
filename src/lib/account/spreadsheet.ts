@@ -141,7 +141,6 @@ export type MentorRow = {
   unknown: string[];
   bio: string;
   experience: string;
-  motivation: string;
 };
 
 const headings = {
@@ -152,7 +151,6 @@ const headings = {
   subjects: /subject/i,
   bio: /introduc|^about|^bio/i,
   experience: /experience/i,
-  motivation: /^why|reason|motivation/i,
 };
 
 /** Finds the columns by their headings, in any order. */
@@ -180,7 +178,6 @@ export function toMentors(rows: readonly string[][]): MentorRow[] {
     subjects: column("subjects"),
     bio: column("bio"),
     experience: column("experience"),
-    motivation: column("motivation"),
     name: top.findIndex(
       (cell) =>
         headings.name.test(cell) && !headings.email.test(cell) && !headings.subjects.test(cell),
@@ -203,7 +200,6 @@ export function toMentors(rows: readonly string[][]): MentorRow[] {
         unknown,
         bio: get("bio"),
         experience: get("experience"),
-        motivation: get("motivation"),
       },
     ];
   });

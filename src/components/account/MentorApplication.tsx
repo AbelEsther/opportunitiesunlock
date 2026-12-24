@@ -27,6 +27,8 @@ import { site } from "@/lib/site";
 
 import { Field, FormError, SelectField } from "./fields";
 import { CvField, LongAnswer, Part, PhotoField } from "./MentorFields";
+import { savePerson } from "@/lib/account/person";
+import { PersonFields, usePerson } from "./PersonFields";
 import { SheetUpload } from "./SheetUpload";
 import { SubjectChoices } from "./SubjectChoices";
 import { WhereYouLive } from "./WhereYouLive";
@@ -43,13 +45,11 @@ const empty = {
   course: "",
   current_role: "",
   experience: "",
-  motivation: "",
   days: [] as string[],
   times: [] as string[],
   hours_per_week: "",
   max_students: "",
   approach: "",
-  linkedin: "",
 };
 type Answers = typeof empty;
 
@@ -117,6 +117,7 @@ export function MentorApplication({
     const draft = readDraft(id);
     return draft.full_name ? draft : { ...draft, full_name: name };
   });
+  const about = usePerson({ from: 18 });
   const [photo, setPhoto] = useState("");
   const [cv, setCv] = useState({ data: "", name: "" });
   const [ticks, setTicks] = useState<Record<string, boolean>>({});
@@ -156,7 +157,6 @@ export function MentorApplication({
         : {}),
       ...(person.bio ? { bio: person.bio } : {}),
       ...(person.experience ? { experience: person.experience } : {}),
-      ...(person.motivation ? { motivation: person.motivation } : {}),
     });
     setFilled(
       person.unknown.length
@@ -170,6 +170,8 @@ export function MentorApplication({
     setError("");
     const checked = readMentorSubjects(answers.subjects);
     if (checked.problem !== undefined) return setError(checked.problem);
+    const me = about.read();
+    if (me.problem !== undefined) return setError(me.problem);
     const parsed = applicationSchema.safeParse({
       ...answers,
       subjects: checked.subjects,
@@ -181,6 +183,7 @@ export function MentorApplication({
       return setError("Tick every box under “Please confirm”.");
     setBusy(true);
     try {
+      await savePerson(me.person);
       await sendApplication(parsed.data, ticks);
     } catch (problem) {
       setBusy(false);
@@ -203,8 +206,8 @@ export function MentorApplication({
           Already have your answers in Excel?
         </summary>
         <p className="mb-4 mt-2">
-          Upload the file and we will fill in your name, subjects, bio, experience and reasons. You
-          can check and change everything before you send it.
+          Upload the file and we will fill in your name, subjects, bio and experience. You can check
+          and change everything before you send it.
         </p>
         <SheetUpload
           label="Fill in from an Excel file"
@@ -249,6 +252,7 @@ export function MentorApplication({
           <p className="font-semibold">Email</p>
           <p className="mt-1 break-all">{email}</p>
         </div>
+        <PersonFields {...about} />
         <WhereYouLive country={answers.country} state={answers.state} onChange={set} />
         <SelectField label="Time zone" required {...text("time_zone")}>
           {[...new Set([answers.time_zone, "Africa/Lagos", ...zones()])].map((zone) => (
@@ -313,16 +317,6 @@ export function MentorApplication({
           characters={LONG_CHARACTERS}
           value={answers.experience}
           onChange={(experience) => set({ experience })}
-        />
-      </Part>
-
-      <Part title="Motivation" who="Only our administrators see this.">
-        <LongAnswer
-          label={`Why would you like to mentor an ${site.name} student?`}
-          min={LONG_WORDS}
-          characters={LONG_CHARACTERS}
-          value={answers.motivation}
-          onChange={(motivation) => set({ motivation })}
         />
       </Part>
 
@@ -391,13 +385,6 @@ export function MentorApplication({
         who="This is optional, and only our administrators see it. We may ask you for a referee later."
       >
         <CvField name={cv.name} onChange={(data, file) => setCv({ data, name: file })} />
-        <Field
-          label="LinkedIn profile (optional)"
-          hint="For example, https://www.linkedin.com/in/your-name"
-          type="url"
-          maxLength={200}
-          {...text("linkedin")}
-        />
       </Part>
 
       <Part title="Please confirm">

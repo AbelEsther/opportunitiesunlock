@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 
 import { Ask } from "./Ask";
 import { DeleteAccount } from "./DeleteAccount";
+import { PersonCard } from "./PersonCard";
 import { MentorDetails } from "./MentorDetails";
 import { useAction } from "./People";
 import {
@@ -451,7 +452,7 @@ function StudentFacts({
     ["Subjects", student.subjects.join(", ")],
     ["Exam year", String(student.exam_year)],
     ["State", student.state],
-    ["Age", student.is_adult ? "18 or over" : "Under 18"],
+    ["Joined as", student.is_adult ? "18 or over" : "Under 18"],
     ...(guardian
       ? [["Parent or guardian", `${guardian.guardian_name}, ${guardian.guardian_email}`]]
       : []),
@@ -460,14 +461,19 @@ function StudentFacts({
       : []),
   ];
   return (
-    <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 [&_dd]:break-words [&_dt]:font-semibold">
-      {rows.map(([name, value]) => (
-        <div key={name}>
-          <dt>{name}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <>
+      <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 [&_dd]:break-words [&_dt]:font-semibold">
+        {rows.map(([name, value]) => (
+          <div key={name}>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-4 border-t pt-4">
+        <PersonCard id={student.user_id} adult={student.is_adult} />
+      </div>
+    </>
   );
 }
 

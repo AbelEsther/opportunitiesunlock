@@ -73,21 +73,17 @@ describe("mentor applications", () => {
     course: "Physics",
     current_role: "Teacher",
     experience: words(150),
-    motivation: words(150),
     days: ["Monday"],
     times: ["Evening"],
     hours_per_week: "3",
     max_students: "5",
     approach: words(50),
-    linkedin: "",
     cv: "",
   };
   const problem = (change: object) =>
     applicationSchema.safeParse({ ...mentor, ...change }).error?.issues[0]?.message;
-  it("accepts a full application, with or without a LinkedIn address", () => {
+  it("accepts a full application, with nothing extra", () => {
     expect(problem({})).toBeUndefined();
-    expect(problem({ linkedin: "https://www.linkedin.com/in/test-mentor" })).toBeUndefined();
-    expect(problem({ linkedin: "https://example.com/in/test" })).toMatch(/LinkedIn/);
   });
   it("keeps the bio short, and free of contact details", () => {
     expect(problem({ bio: words(19) })).toMatch(/20 to 100/);
@@ -100,9 +96,9 @@ describe("mentor applications", () => {
     expect(problem({ experience: words(50) })).toBeUndefined();
     expect(problem({ experience: words(49) })).toContain("You have 49.");
   });
-  it("accepts 50 words of motivation, but not 49", () => {
-    expect(problem({ motivation: words(50) })).toBeUndefined();
-    expect(problem({ motivation: words(49) })).toContain("You have 49.");
+  it("accepts 50 words of experience, but not 49", () => {
+    expect(problem({ experience: words(50) })).toBeUndefined();
+    expect(problem({ experience: words(49) })).toContain("You have 49.");
   });
   it("needs the longer answers, availability and photo", () => {
     expect(problem({ approach: words(49) })).toContain("You have 49.");

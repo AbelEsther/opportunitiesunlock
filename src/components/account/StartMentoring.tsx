@@ -12,6 +12,8 @@ import { call } from "@/lib/study/sync";
 
 import { savePicture } from "@/lib/account/picture";
 import { Field, FormError } from "./fields";
+import { savePerson } from "@/lib/account/person";
+import { PersonFields, usePerson } from "./PersonFields";
 import { PictureField } from "./ProfilePicture";
 import { LongAnswer } from "./MentorFields";
 import { SubjectChoices } from "./SubjectChoices";
@@ -45,6 +47,7 @@ export function StartMentoring({
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [picture, setPicture] = useState("");
+  const person = usePerson({ from: 18 });
   const [bio, setBio] = useState("");
   const [subjects, setSubjects] = useState<string[]>([]);
   const [ticked, setTicked] = useState({ adult: false, conduct: false });
@@ -68,9 +71,12 @@ export function StartMentoring({
     event.preventDefault();
     const read = readMentorSubjects(subjects);
     if (read.problem !== undefined) return setError(read.problem);
+    const about = person.read();
+    if (about.problem !== undefined) return setError(about.problem);
     setBusy(true);
     setError("");
     try {
+      await savePerson(about.person);
       await call<null>("start_mentoring", {
         p_full_name: name,
         p_subjects: read.subjects,
@@ -109,6 +115,7 @@ export function StartMentoring({
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
+      <PersonFields {...person} />
       {school ? null : (
         <PictureField
           value={picture}

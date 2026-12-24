@@ -37,7 +37,11 @@ export function wrongKind(wanted: Kind, actual: Kind | null) {
   return `This email has ${a(actual)} account, so it cannot log in as ${wanted === "school" || wanted === "admin" ? "an admin" : a(wanted)}. ${where}, or use a different email.`;
 }
 
-const startPage = { student: "/dashboard", mentor: "/become-a-mentor", school: "/register-school" };
+const startPage = {
+  student: "/dashboard",
+  mentor: "/become-a-mentor",
+  school: "/admin-registration",
+};
 
 /**
  * Runs straight after someone logs in. It logs them out again if they chose the wrong type.
