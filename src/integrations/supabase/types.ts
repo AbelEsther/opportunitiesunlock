@@ -610,29 +610,41 @@ export type Database = {
       }
       link_requests: {
         Row: {
+          check_note: string | null
+          checked_by: string | null
           created_at: string
           decided_at: string | null
           id: string
           mentor_id: string | null
+          passed_at: string | null
+          refused_at: string | null
           school_id: string | null
           status: string
           student_id: string
         }
         ComputedFields: never
         Insert: {
+          check_note?: string | null
+          checked_by?: string | null
           created_at?: string
           decided_at?: string | null
           id?: string
           mentor_id?: string | null
+          passed_at?: string | null
+          refused_at?: string | null
           school_id?: string | null
           status?: string
           student_id: string
         }
         Update: {
+          check_note?: string | null
+          checked_by?: string | null
           created_at?: string
           decided_at?: string | null
           id?: string
           mentor_id?: string | null
+          passed_at?: string | null
+          refused_at?: string | null
           school_id?: string | null
           status?: string
           student_id?: string
@@ -2110,6 +2122,10 @@ export type Database = {
         Args: { p_agree: boolean; p_student_id: string }
         Returns: undefined
       }
+      admin_set_pending: {
+        Args: { p_id: string; p_kind: string }
+        Returns: undefined
+      }
       admin_set_school: {
         Args: {
           p_school_id: string
@@ -2209,6 +2225,10 @@ export type Database = {
       }
       chat_stop: {
         Args: { p_chat: string; p_stop: boolean }
+        Returns: undefined
+      }
+      check_mentor_request: {
+        Args: { p_decision: string; p_id: string; p_note?: string }
         Returns: undefined
       }
       claim_super_admin: {
@@ -2587,6 +2607,7 @@ export type Database = {
           weeks: number
         }[]
       }
+      mentor_requests: { Args: Record<PropertyKey, never>; Returns: Json }
       mentor_school: { Args: { p_mentor: string }; Returns: string }
       my_chat_group: { Args: Record<PropertyKey, never>; Returns: string }
       my_link_requests: {
@@ -2596,6 +2617,8 @@ export type Database = {
           id: string
           kind: string
           name: string
+          note: string
+          stage: string
           status: string
         }[]
       }
@@ -2646,6 +2669,10 @@ export type Database = {
       reply_to_case: {
         Args: { p_body: string; p_id: string; p_source: string }
         Returns: undefined
+      }
+      request_checker: {
+        Args: Record<PropertyKey, never>
+        Returns: Record<string, unknown>
       }
       request_class_for_group: {
         Args: { p_subject: string; p_topic: string }
