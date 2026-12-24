@@ -27,6 +27,8 @@ const actions: Record<string, string> = {
   game_score: "Game score of",
   game_paused: "Game:",
   mentor_ask: "Answered a mentor:",
+  mentor_assignment: "Asked a mentor to take a student:",
+  mentor_assignment_decision: "A mentor answered:",
   mentor_request: "Checked a mentor request:",
   message: "Changed a message",
   live_report: "Changed a report from a class or quiz",
@@ -93,7 +95,11 @@ const detail = ([key, value]: [string, unknown]) =>
 export const lineText = ({ action, target, details }: LogLine) =>
   [
     [actions[action] ?? action, target].filter(Boolean).join(" "),
-    Object.entries(details).map(detail).join(", "),
+    // The target already names people, so an account's long id is left out.
+    Object.entries(details)
+      .filter(([, value]) => !/^[\da-f]{8}(-[\da-f]{4}){3}-/.test(String(value)))
+      .map(detail)
+      .join(", "),
   ]
     .filter(Boolean)
     .join(". ");

@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { Check } from "lucide-react";
 import { useState } from "react";
 
 import { FormError } from "@/components/account/fields";
@@ -83,9 +84,9 @@ export function RequestsDesk({ who, school = false }: { who: string; school?: bo
 }
 
 const states: Record<GroupAsk["status"], string> = {
-  pending: "To answer",
-  approved: "Approved",
-  declined: "Not approved",
+  pending: "Pending",
+  approved: "Accepted",
+  declined: "Rejected",
   cancelled: "Taken back",
   done: "Filled",
   over: "Ended",
@@ -117,7 +118,7 @@ function FromMentors({ who, query }: { who: string; query: ReturnType<typeof use
     <>
       <p className="mb-5 max-w-3xl">
         Mentors asking for a student they know, or offering to take more students. Nobody shows on a
-        mentor’s page until you approve.
+        mentor’s page until you accept.
       </p>
       <Mailbox
         label="Requests from mentors"
@@ -158,6 +159,15 @@ function FromMentors({ who, query }: { who: string; query: ReturnType<typeof use
   );
 }
 
+/** The answer the request has now, in the same row as the two it can change to. */
+const Now = ({ children }: { children: string }) => (
+  <span className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-foreground px-3 text-[0.9375rem] font-semibold text-background sm:px-4">
+    <Check className="size-4" aria-hidden="true" />
+    <span className="sr-only">Now: </span>
+    {children}
+  </span>
+);
+
 function Pane({ ask, who, onBack }: { ask: GroupAsk; who: string; onBack: () => void }) {
   const queries = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -178,7 +188,8 @@ function Pane({ ask, who, onBack }: { ask: GroupAsk; who: string; onBack: () => 
   const decide = (p_decision: string, note = "") =>
     void send("decide_mentor_ask", { p_decision, ...(note.trim() ? { p_note: note } : {}) });
   const { student } = ask;
-  const waiting = ask.status === "pending";
+  // A student who has been given, a filled offer and a request the mentor took back are final.
+  const canDecide = ask.status === "declined" || isOpen(ask);
   const now = student?.mentor;
   return (
     <>
@@ -187,41 +198,56 @@ function Pane({ ask, who, onBack }: { ask: GroupAsk; who: string; onBack: () => 
         about={ask.mentor_subjects.join(", ")}
         onBack={onBack}
         actions={
-          <>
-            {waiting ? (
-              <Ask
-                label="Reject"
-                title="Reject this request?"
-                busy={busy}
-                reason
-                onYes={(note) => decide("decline", note)}
-              >
-                {ask.mentor} will see that it was not approved.
-              </Ask>
-            ) : null}
-            {ask.status === "declined" ? (
-              <button
-                type="button"
-                disabled={busy}
-                className={smallButton()}
-                onClick={() => decide("pending")}
-              >
-                Move to pending
-              </button>
-            ) : null}
-            {(waiting || ask.status === "declined") && ask.kind === "student" ? (
-              <Ask
-                cta
-                label="Approve"
-                title={`Give ${student?.name} to ${ask.mentor}?`}
-                busy={busy}
-                onYes={() => decide("approve")}
-              >
-                {now ? `${now} will no longer be their mentor. ` : ""}
-                {ask.mentor} will see this student and their scores straight away.
-              </Ask>
-            ) : null}
-          </>
+          canDecide ? (
+            <>
+              {ask.status === "approved" ? (
+                <Now>Accepted</Now>
+              ) : (
+                <Ask
+                  label="Accept"
+                  title={
+                    ask.kind === "student"
+                      ? `Give ${student?.name} to ${ask.mentor}?`
+                      : `Accept this offer from ${ask.mentor}?`
+                  }
+                  busy={busy}
+                  onYes={() => decide("approve")}
+                >
+                  {ask.kind === "student"
+                    ? `${ask.mentor} is asked to confirm, and then sees this student and their scores.${
+                        now ? ` From then, ${now} is no longer their mentor.` : ""
+                      }`
+                    : `${ask.mentor} will be told. Then choose their students in the list below.`}
+                </Ask>
+              )}
+              {ask.status === "pending" ? (
+                <Now>Pending</Now>
+              ) : (
+                <button
+                  type="button"
+                  disabled={busy}
+                  className={smallButton("outline", "disabled:opacity-60")}
+                  onClick={() => decide("pending")}
+                >
+                  Pending
+                </button>
+              )}
+              {ask.status === "declined" ? (
+                <Now>Rejected</Now>
+              ) : (
+                <Ask
+                  label="Reject"
+                  title="Reject this request?"
+                  busy={busy}
+                  reason
+                  onYes={(note) => decide("decline", note)}
+                >
+                  {ask.mentor} will see that it was not approved.
+                  {ask.given.length ? " The students already given to them stay with them." : ""}
+                </Ask>
+              )}
+            </>
+          ) : null
         }
       />
       <PaneBody label="Request">
