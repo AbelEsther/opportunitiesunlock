@@ -211,7 +211,7 @@ export function StudyPage({
               )}
             </div>
           </main>
-          <SiteFooter beside />
+          <SiteFooter beside menu={menu !== null} />
         </div>
       </div>
     </div>

@@ -13,8 +13,8 @@ import { StaffLink } from "./PlanMenu";
 const linkClass = "rounded underline-offset-4 hover:underline";
 const titleClass = "mb-4 font-display text-lg font-bold";
 
-/** `beside` is for a page that keeps it next to the side menu. Its colour still runs across the whole screen. */
-export function SiteFooter({ beside = false }: { beside?: boolean }) {
+/** `beside` is for a page with a side menu, or one that may have. `menu`: it has one now, and the footer starts to the right of it. */
+export function SiteFooter({ beside = false, menu = false }: { beside?: boolean; menu?: boolean }) {
   const staff = useStaff();
   return (
     <footer
@@ -23,6 +23,7 @@ export function SiteFooter({ beside = false }: { beside?: boolean }) {
         beside
           ? "relative before:absolute before:-inset-x-[100vw] before:inset-y-0 before:-z-10 before:bg-deep"
           : "bg-deep",
+        menu && "lg:before:-left-5 lg:before:rounded-tl-3xl",
       )}
     >
       <div
