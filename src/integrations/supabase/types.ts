@@ -1473,6 +1473,7 @@ export type Database = {
           cv: string | null
           days: string[]
           hours_per_week: number
+          independent: boolean
           institution: string
           linkedin: string | null
           max_students: number
@@ -1494,6 +1495,7 @@ export type Database = {
           cv?: string | null
           days: string[]
           hours_per_week: number
+          independent?: boolean
           institution: string
           linkedin?: string | null
           max_students: number
@@ -1514,6 +1516,7 @@ export type Database = {
           cv?: string | null
           days?: string[]
           hours_per_week?: number
+          independent?: boolean
           institution?: string
           linkedin?: string | null
           max_students?: number
@@ -4477,6 +4480,7 @@ export type Database = {
         }[]
       }
       student_is_approved: { Args: { p_id: string }; Returns: boolean }
+      submit_independent_application: { Args: { p: Json }; Returns: undefined }
       submit_mentor_application: { Args: { p: Json }; Returns: undefined }
       submit_report: {
         Args: {
