@@ -1,15 +1,15 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { ImagePlus } from "lucide-react";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
 import { friendly } from "@/lib/account/details";
-import { savePicture, usePicture, whoIs } from "@/lib/account/picture";
+import { saveAdminName, savePicture, useWho } from "@/lib/account/picture";
 import type { Account } from "@/lib/account/use-account";
 import { PICTURE_TYPES, prepareLogo, prepareProfilePhoto } from "@/lib/pictures";
 import { cn } from "@/lib/utils";
 
-import { FormError } from "./fields";
+import { Field, FormError } from "./fields";
 import { pickClass, useFile } from "./MentorFields";
 
 const initials = (name: string) =>
@@ -56,8 +56,7 @@ export function Face({
 /** At the top of My details, in the middle, where the person can change it. */
 export function PictureEditor({ account }: { account: Extract<Account, { email: string }> }) {
   const queries = useQueryClient();
-  const who = whoIs(account);
-  const query = usePicture(who ? account.email : "");
+  const { who, picture, ready } = useWho();
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState("");
   const [done, setDone] = useState("");
@@ -78,14 +77,16 @@ export function PictureEditor({ account }: { account: Extract<Account, { email: 
     who?.logo ? prepareLogo : prepareProfilePhoto,
     (image) => void save(image),
   );
-  if (!who) return null;
+  if (!who || !ready) return null;
   const what = who.logo ? "logo" : "picture";
-  const image = query.data?.image;
+  const image = picture?.image;
   const sees =
     account.status === "student"
       ? "Only you see this picture."
       : who.logo
-        ? "You and your other admin see this logo."
+        ? account.status === "school"
+          ? "You and your other admin see this logo."
+          : "Only you see this logo."
         : "mentor" in account && account.mentor
           ? "Students in your group see this picture beside your name."
           : "Only you see this picture.";
@@ -99,7 +100,10 @@ export function PictureEditor({ account }: { account: Extract<Account, { email: 
         {who.name}
       </p>
       <p className="text-muted-foreground">{who.role}</p>
-      {query.data ? (
+      {picture?.name !== undefined && account.status === "new" ? (
+        <AdminName key={who.name} name={who.name} />
+      ) : null}
+      {picture ? (
         <>
           <div className="flex flex-wrap justify-center gap-3">
             <label className={pickClass}>
@@ -113,7 +117,7 @@ export function PictureEditor({ account }: { account: Extract<Account, { email: 
                 onChange={(event) => void pick(event)}
               />
             </label>
-            {query.data.own ? (
+            {picture.own ? (
               <button
                 type="button"
                 disabled={busy || saving}
@@ -132,6 +136,61 @@ export function PictureEditor({ account }: { account: Extract<Account, { email: 
         </>
       ) : null}
     </section>
+  );
+}
+
+/** Administrators have no form with their name on it, so they add it here. */
+function AdminName({ name }: { name: string }) {
+  const queries = useQueryClient();
+  const [open, setOpen] = useState(name === "");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const save = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const typed = String(new FormData(event.currentTarget).get("admin-name")).trim();
+    if (typed.length < 2 || typed.includes("@"))
+      return setProblem("Enter a name, not an email address.");
+    setBusy(true);
+    setProblem("");
+    try {
+      await saveAdminName(typed);
+      await queries.invalidateQueries({ queryKey: ["account", "picture"] });
+      setOpen(false);
+    } catch (error) {
+      setProblem(friendly(error as Error));
+    }
+    setBusy(false);
+  };
+  if (!open)
+    return (
+      <button
+        type="button"
+        className="min-h-11 font-semibold text-primary underline underline-offset-4"
+        onClick={() => setOpen(true)}
+      >
+        Change the name
+      </button>
+    );
+  return (
+    <form
+      className="mb-4 grid w-full max-w-sm gap-3 text-left"
+      onSubmit={(event) => void save(event)}
+    >
+      <Field
+        name="admin-name"
+        label="Your name"
+        hint="It shows under your picture, in place of your email."
+        required
+        minLength={2}
+        maxLength={60}
+        autoComplete="name"
+        defaultValue={name}
+      />
+      <FormError>{problem}</FormError>
+      <button type="submit" disabled={busy} className={buttonClass("cta", "disabled:opacity-60")}>
+        {busy ? "Saving…" : "Save the name"}
+      </button>
+    </form>
   );
 }
 

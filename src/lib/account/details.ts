@@ -109,6 +109,7 @@ const messages: [RegExp, string][] = [
   [/ASK_PERIOD/, "Check the dates. The last day must be today or later, and within two years."],
   [/ASK_WHEN/, "Choose at least one day and one time."],
   [/ASK_OPEN_ALREADY/, "You have an open request for students. Cancel it before you send another."],
+  [/admin_names_name/, "Enter a name of 2 to 60 letters, not an email address."],
   [/VIEW_ONLY/, "You are only viewing, so nothing was saved."],
   [/ASK_DECIDED/, "This request has been answered already."],
   [/ASK_TAKEN_BACK/, "The mentor took this request back."],

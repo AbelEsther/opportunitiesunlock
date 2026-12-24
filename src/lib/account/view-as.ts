@@ -176,7 +176,11 @@ const answers: Record<string, (view: View) => unknown> = {
   group_paused: () => ({}),
   school_numbers: () => ({}),
   load_progress: () => ({ data: null, version: 0 }),
-  my_picture: () => ({ own: false, image: null }),
+  my_picture: (view) => ({
+    own: false,
+    image: null,
+    name: view === "admin" ? "New administrator" : null,
+  }),
   my_school_admin_invite: () => null,
   play_board: (view) => ({
     rows: [],
