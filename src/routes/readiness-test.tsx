@@ -4,7 +4,6 @@ import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { TestPage } from "@/components/study/TestPage";
 import { startTest } from "@/lib/study/session";
-import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { useStudy } from "@/lib/study/store";
 import { site } from "@/lib/site";
 
@@ -31,7 +30,7 @@ const MINUTES = 30;
 
 function ReadinessTest() {
   const study = useStudy();
-  const minutes = withExtraTime(MINUTES, useDisplay());
+  const minutes = MINUTES;
   const setup = study?.setup;
   return (
     <StudyPage

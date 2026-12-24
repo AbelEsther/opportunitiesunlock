@@ -227,23 +227,6 @@ export function AccessibilityPanel() {
                 <p>This browser cannot read pages aloud. Try Chrome or Safari.</p>
               )}
             </Group>
-            <Group title="Extra time in practice and tests">
-              {([0, 25, 50, 100] as const).map((extraTime) => (
-                <Choice
-                  key={extraTime}
-                  type="radio"
-                  name="extra-time"
-                  checked={display.extraTime === extraTime}
-                  onChange={() => changeDisplay({ extraTime })}
-                >
-                  {extraTime === 0 ? "None" : `${extraTime}% more`}
-                </Choice>
-              ))}
-              <p className="w-full text-muted-foreground">
-                This applies to the next test you start on this website only. If you need extra time
-                or other support in the real exam, ask JAMB when you register.
-              </p>
-            </Group>
           </div>
         </DialogContent>
       </Dialog>

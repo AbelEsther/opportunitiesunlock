@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
 import { Field, FormError, SelectField } from "@/components/account/fields";
+import { ExtraTimeChoice } from "@/components/live/ExtraTime";
 import { Invites } from "@/components/live/Invites";
 import { ListState, Tick } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
@@ -65,6 +66,7 @@ function GameForm({ admin, people }: { admin: boolean; people: People }) {
   const navigate = useNavigate();
   const queries = useQueryClient();
   const [subject, setSubject] = useState("");
+  const [extra, setExtra] = useState(0);
   const [topics, setTopics] = useState<string[]>([]);
   const [audience, setAudience] = useState<Audience>(admin ? "all" : "mentees");
   const [students, setStudents] = useState<string[]>([]);
@@ -95,7 +97,7 @@ function GameForm({ admin, people }: { admin: boolean; people: People }) {
           subject,
           topics,
           questions,
-          minutes: minutesFor(questions.length),
+          minutes: minutesFor(questions.length) + extra,
           closes_at: fromBox(String(form.get("closes"))),
           audience,
           students,
@@ -155,6 +157,7 @@ function GameForm({ admin, people }: { admin: boolean; people: People }) {
           </option>
         ))}
       </SelectField>
+      <ExtraTimeChoice label="Extra time for everyone" value={extra} onChange={setExtra} />
       <Field
         name="closes"
         label="Students can play until"

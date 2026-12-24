@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { AddToPlan } from "@/components/live/AddToPlan";
+import { ExtraTimeChoice } from "@/components/live/ExtraTime";
 import { buttonClass } from "@/components/site/buttons";
 import { Stars } from "@/components/study/Stars";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { TestPage } from "@/components/study/TestPage";
-import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { site } from "@/lib/site";
 import { GAME_QUESTIONS, games, type Game } from "@/lib/study/games";
 import { percent, startQuickQuiz, weakTopics } from "@/lib/study/session";
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/game-room/play")({
 
 function Play() {
   const study = useStudy();
-  const display = useDisplay();
+  const [extra, setExtra] = useState(0);
   const search = Route.useSearch();
   const session = study?.sessions["quick"];
   // A game already under way keeps its own subject.
@@ -54,7 +55,7 @@ function Play() {
   const game = games.find(({ id }) => id === search.game) ?? games[1];
   const topics = subject?.topics.filter((topic) => search.topics?.includes(topic)) ?? [];
   const chosen = topics.length ? topics : (subject?.topics ?? []);
-  const minutes = withExtraTime(game.minutes, display);
+  const minutes = game.minutes + extra;
   const last = study?.results.filter(({ kind }) => kind === "quick").at(-1);
   const weak = last ? weakTopics(last).map(({ subject, topic }) => ({ subject, topic })) : [];
   const score = last ? percent(last.right, last.total) : 0;
@@ -96,6 +97,7 @@ function Play() {
               `You have ${minutes} minutes. The clock stops if you leave the page.`,
               "The questions change each time, and new ones come first.",
             ]}
+            choice={<ExtraTimeChoice value={extra} onChange={setExtra} />}
             startLabel="Start the game"
             create={(bank) =>
               startQuickQuiz(bank, subject.name, chosen, GAME_QUESTIONS, minutes, study.seen)

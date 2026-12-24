@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { Field, FormError, SelectField } from "@/components/account/fields";
+import { ExtraTimeChoice } from "@/components/live/ExtraTime";
 import { buttonClass } from "@/components/site/buttons";
 import { friendly } from "@/lib/account/details";
 import { isApproved } from "@/lib/account/review";
@@ -108,6 +109,7 @@ function StartOne({ slug: first, name }: { slug: string; name: string }) {
   const navigate = useNavigate();
   const queries = useQueryClient();
   const [slug, setSlug] = useState(first);
+  const [extra, setExtra] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -129,7 +131,7 @@ function StartOne({ slug: first, name }: { slug: string; name: string }) {
         p: {
           subject: subject.name,
           questions,
-          minutes: minutesFor(questions.length),
+          minutes: minutesFor(questions.length) + extra,
           name: String(form.get("name")),
         },
       });
@@ -158,6 +160,7 @@ function StartOne({ slug: first, name }: { slug: string; name: string }) {
           </option>
         ))}
       </SelectField>
+      <ExtraTimeChoice label="Extra time for everyone" value={extra} onChange={setExtra} />
       <GameName defaultValue={/^[\p{L}][\p{L} '’-]{1,19}$/u.test(name) ? name : ""} />
       <FormError>{error}</FormError>
       <button

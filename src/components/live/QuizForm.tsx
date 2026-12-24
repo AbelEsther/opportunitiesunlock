@@ -158,7 +158,7 @@ export function QuizForm({
           name="minutes"
           type="number"
           label="Time for each student, in minutes"
-          hint="It starts when they do. Students who need extra time get what they set in their display choices."
+          hint="It starts when they do. You can add time for everyone while the quiz is open."
           required
           readOnly={locked}
           min={1}

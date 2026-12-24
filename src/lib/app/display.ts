@@ -8,8 +8,6 @@ export type Display = {
   background: "white" | "cream" | "blue" | "dark";
   easy: boolean;
   lowData: boolean;
-  /** Extra time in practice and tests, as a percentage. */
-  extraTime: 0 | 25 | 50 | 100;
 };
 
 const KEY = "opportunities-unlock-display";
@@ -18,7 +16,6 @@ const standard: Display = {
   background: "white",
   easy: false,
   lowData: false,
-  extraTime: 0,
 };
 
 const pick = <T>(value: unknown, allowed: readonly T[], otherwise: T) =>
@@ -31,7 +28,6 @@ function clean(value: unknown): Display {
     background: pick(from.background, ["white", "cream", "blue", "dark"], "white"),
     easy: from.easy === true,
     lowData: from.lowData === true,
-    extraTime: pick(from.extraTime, [0, 25, 50, 100], 0),
   };
 }
 
@@ -100,9 +96,6 @@ export function useDisplayFromAccount() {
     return () => data.subscription.unsubscribe();
   }, []);
 }
-
-export const withExtraTime = (minutes: number, { extraTime }: Display) =>
-  Math.ceil(minutes * (1 + extraTime / 100));
 
 const OPEN = "open-display-panel";
 /** Opens the display panel from somewhere else on the page, such as Settings. */

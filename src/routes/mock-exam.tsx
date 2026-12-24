@@ -5,7 +5,6 @@ import { buttonClass } from "@/components/site/buttons";
 import { Choice } from "@/components/study/Choice";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { TestPage } from "@/components/study/TestPage";
-import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { MOCK_MINUTES, startTest } from "@/lib/study/session";
 import { removeSession, useStudy, type StudyState } from "@/lib/study/store";
 import { ENGLISH, findSubject, subjects } from "@/lib/study/subjects";
@@ -48,8 +47,7 @@ const spoken = (minutes: number) => {
 };
 
 function Mock({ study }: { study: StudyState }) {
-  const display = useDisplay();
-  const minutes = withExtraTime(MOCK_MINUTES, display);
+  const minutes = MOCK_MINUTES;
   const [chosen, setChosen] = useState(
     () => study.setup?.subjects.filter((name) => name !== ENGLISH && findSubject(name)) ?? [],
   );
@@ -98,9 +96,7 @@ function Mock({ study }: { study: StudyState }) {
           subjects={[ENGLISH, ...chosen]}
           facts={[
             "There are 180 questions: 60 in Use of English and 40 in each of your other subjects.",
-            display.extraTime
-              ? `You have ${spoken(minutes)}, with your ${display.extraTime}% extra time.`
-              : `You have ${spoken(minutes)} for everything. You decide how long to spend on each subject.`,
+            `You have ${spoken(minutes)} for everything. You decide how long to spend on each subject.`,
             "You can move between subjects at any time, and flag a question to check again later.",
             "Your answers are marked when the time ends, even if you have not finished.",
             "In the real exam the clock never stops. Here it stops if you leave the page, in case your power or network fails.",

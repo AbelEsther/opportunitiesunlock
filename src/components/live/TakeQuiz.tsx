@@ -5,7 +5,6 @@ import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import { LETTERS } from "@/components/study/TestRunner";
 import { friendly } from "@/lib/account/details";
-import { useDisplay } from "@/lib/app/display";
 import { call, useAction } from "@/lib/live/api";
 import { wat } from "@/lib/live/time";
 import type { LiveQuiz, Paper } from "@/lib/live/types";
@@ -15,7 +14,6 @@ import { Confirm } from "./Confirm";
 import { Tick } from "./parts";
 
 export function TakeQuiz({ quiz }: { quiz: LiveQuiz }) {
-  const { extraTime } = useDisplay();
   const { run, busy, error } = useAction();
   const [paper, setPaper] = useState<{ data: Paper; endsAt: number } | null>(null);
   const [shown, setShown] = useState(true);
@@ -26,7 +24,6 @@ export function TakeQuiz({ quiz }: { quiz: LiveQuiz }) {
       call<Paper>("start_quiz", {
         p_id: quiz.id,
         p_nickname: shown ? name : "",
-        p_extra: extraTime,
       }),
     );
     if (!got) return;
@@ -37,7 +34,6 @@ export function TakeQuiz({ quiz }: { quiz: LiveQuiz }) {
   if (paper && !paper.data.finished) {
     return <Runner id={quiz.id} paper={paper.data} endsAt={paper.endsAt} />;
   }
-  const minutes = Math.ceil(quiz.minutes * (1 + extraTime / 100));
   return (
     <div className="max-w-2xl">
       <h2 className="text-2xl font-bold">
@@ -47,7 +43,7 @@ export function TakeQuiz({ quiz }: { quiz: LiveQuiz }) {
         {(quiz.started
           ? ["The clock has not stopped. Your saved answers are waiting."]
           : [
-              `There are ${quiz.count} questions, and you have ${minutes} minutes.`,
+              `There are ${quiz.count} questions, and you have ${quiz.minutes} minutes.`,
               "You get one try. The clock keeps going, even if you leave the page or lose connection.",
               "Each answer is saved as you choose it. If your connection drops, come back and carry on.",
               `Everyone’s time ends when the quiz closes, on ${wat(quiz.closes_at)}. You see your score when you finish. The answers appear when the quiz closes.`,
@@ -169,7 +165,9 @@ function useAnswers(id: string, saved: (number | null)[]) {
   return { answers, answer, left, problem, send, clear: () => keepWaiting(id, {}) };
 }
 
-function Runner({ id, paper, endsAt }: { id: string; paper: Paper; endsAt: number }) {
+function Runner({ id, paper, endsAt: first }: { id: string; paper: Paper; endsAt: number }) {
+  const [endsAt, setEndsAt] = useState(first);
+  const [added, setAdded] = useState(0);
   const { answers, answer, left, problem, send, clear } = useAnswers(id, paper.answers);
   const { run, busy, error } = useAction();
   const [current, setCurrent] = useState(0);
@@ -189,6 +187,23 @@ function Runner({ id, paper, endsAt }: { id: string; paper: Paper; endsAt: numbe
   const finish = useRef(submit);
   finish.current = submit;
 
+  // The host can add time while students work.
+  const checkTime = useCallback(async () => {
+    const left = await call<number | null>("quiz_time", { p_id: id }).catch(() => null);
+    const more = left ? Date.now() + left * 1000 - endsAt : 0;
+    if (more < 30_000) return false;
+    setEndsAt(endsAt + more);
+    setSeconds(Math.ceil((endsAt + more - Date.now()) / 1000));
+    setAdded((old) => old + Math.round(more / 60_000));
+    return true;
+  }, [id, endsAt]);
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void checkTime();
+    }, 20_000);
+    return () => window.clearInterval(timer);
+  }, [checkTime]);
+
   useEffect(() => {
     let ended = false;
     const timer = window.setInterval(() => {
@@ -196,11 +211,12 @@ function Runner({ id, paper, endsAt }: { id: string; paper: Paper; endsAt: numbe
       setSeconds(now);
       if (now === 0 && !ended) {
         ended = true;
-        void finish.current();
+        // One last look, in case time was added in the last few seconds.
+        void checkTime().then((more) => (more ? undefined : finish.current()));
       }
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [endsAt]);
+  }, [endsAt, checkTime]);
 
   const goTo = (index: number) => {
     setCurrent(index);
@@ -230,6 +246,9 @@ function Runner({ id, paper, endsAt }: { id: string; paper: Paper; endsAt: numbe
             {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
           </p>
         </div>
+        <p role="status" className="mt-4 font-semibold empty:hidden">
+          {added ? `${added} minutes were added for everyone.` : ""}
+        </p>
         {over ? (
           <p role="alert" className="mt-6 rounded-xl border-2 border-foreground px-4 py-3 text-lg">
             {problem || "Your time is up."}{" "}

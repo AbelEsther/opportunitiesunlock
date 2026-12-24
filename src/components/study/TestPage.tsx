@@ -19,6 +19,7 @@ export function TestPage({
   startLabel,
   create,
   after,
+  choice,
 }: {
   study: StudyState;
   testKey: string;
@@ -27,6 +28,8 @@ export function TestPage({
   startLabel: string;
   create: (bank: Bank) => Session;
   after: ReactNode;
+  /** Something to choose before starting, such as extra time. */
+  choice?: ReactNode;
 }) {
   const session = study.sessions[testKey];
   // A saved test keeps its own subjects, even if the student has since changed theirs.
@@ -64,6 +67,7 @@ export function TestPage({
             </li>
           ))}
         </ul>
+        {choice ? <div className="mt-6 max-w-xs">{choice}</div> : null}
         <button
           type="button"
           className={buttonClass("cta", "mt-8 min-h-14 px-7 text-lg")}

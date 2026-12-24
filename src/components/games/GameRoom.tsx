@@ -4,6 +4,8 @@ import { Copy } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 import { FormError } from "@/components/account/fields";
+import { plural } from "@/components/admin/board";
+import { AddTime } from "@/components/live/ExtraTime";
 import { Confirm } from "@/components/live/Confirm";
 import { ReportConcern } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
@@ -14,7 +16,6 @@ import { TestRunner } from "@/components/study/TestRunner";
 import { useBank } from "@/components/study/use-bank";
 import { friendly } from "@/lib/account/details";
 import { useAccount } from "@/lib/account/use-account";
-import { useDisplay } from "@/lib/app/display";
 import { wat } from "@/lib/live/time";
 import { site } from "@/lib/site";
 import {
@@ -91,7 +92,6 @@ function Inside({ room }: { room: Room }) {
   const refresh = () => queries.invalidateQueries({ queryKey: GAMES_KEY });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const extra = useDisplay().extraTime;
   const act = async (work: () => Promise<unknown>) => {
     setBusy(true);
     setError("");
@@ -104,7 +104,24 @@ function Inside({ room }: { room: Room }) {
     setBusy(false);
   };
   const { me } = room;
-  if (me?.started && !me.done && !room.staff) return <Play room={room} onDone={refresh} />;
+  const addTime =
+    room.over || !(room.mine || room.staff) ? null : (
+      <AddTime
+        choices={[1, 2, 5, 10]}
+        note="Everyone who has not finished gets it, up to 60 minutes in all."
+        onAdd={async (p_minutes) => {
+          await callGame("add_time", { p_code: room.code, p_minutes });
+          await refresh();
+        }}
+      />
+    );
+  if (me?.started && !me.done && !room.staff)
+    return (
+      <div className="grid gap-8">
+        {addTime}
+        <Play room={room} onDone={refresh} />
+      </div>
+    );
 
   const join = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -137,9 +154,7 @@ function Inside({ room }: { room: Room }) {
               type="button"
               disabled={busy}
               className={buttonClass("cta", "mt-4 min-h-14 px-7 text-lg")}
-              onClick={() =>
-                void act(() => callGame("start", { p_code: room.code, p_extra: extra }))
-              }
+              onClick={() => void act(() => callGame("start", { p_code: room.code }))}
             >
               Start playing
             </button>
@@ -159,6 +174,7 @@ function Inside({ room }: { room: Room }) {
         <FormError>{error}</FormError>
       </div>
 
+      {addTime}
       {room.over || (!me && !room.staff) ? null : <Share room={room} />}
 
       <section aria-labelledby="board">
@@ -280,7 +296,16 @@ function Play({ room, onDone }: { room: Room; onDone: () => Promise<unknown> }) 
   const { bank, failed, retry } = useBank([room.subject]);
   const left = room.me?.left ?? 0;
   // Worked out once from the server's clock, so a wrong clock on the phone does not matter.
-  const [endsAt] = useState(() => Date.now() + left * 1000);
+  const [endsAt, setEndsAt] = useState(() => Date.now() + left * 1000);
+  const [added, setAdded] = useState(0);
+  useEffect(() => {
+    // Every look at the room is a few seconds out. Half a minute or more means that time was added.
+    const more = Date.now() + left * 1000 - endsAt;
+    if (more < 30_000) return;
+    setEndsAt(endsAt + more);
+    setAdded((old) => old + Math.round(more / 60_000));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room]);
 
   useEffect(() => {
     if (study && !session) setSession(key, roomSession(room));
@@ -326,7 +351,14 @@ function Play({ room, onDone }: { room: Room; onDone: () => Promise<unknown> }) 
         Sending your answers. If this takes long, check your connection.
       </p>
     );
-  return <TestRunner testKey={key} session={session} bank={bank} endsAt={endsAt} />;
+  return (
+    <div className="grid gap-4">
+      <p role="status" className="font-semibold empty:hidden">
+        {added && !room.mine ? `${room.host} added ${plural(added, "minute")} for everyone.` : ""}
+      </p>
+      <TestRunner testKey={key} session={session} bank={bank} endsAt={endsAt} />
+    </div>
+  );
 }
 
 function Review({ room }: { room: Room }) {

@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
@@ -5,10 +6,11 @@ import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
 import { call, useAction, useLive } from "@/lib/live/api";
-import { classPhase, useNow } from "@/lib/live/time";
+import { classPhase, endOf, useNow, watClock } from "@/lib/live/time";
 import type { HostClass, LiveClass } from "@/lib/live/types";
 
 import { Confirm } from "./Confirm";
+import { AddTime } from "./ExtraTime";
 import { Section, TextArea, Tick } from "./parts";
 
 const understoodText = { yes: "Understood", partly: "Partly understood", no: "Did not understand" };
@@ -17,6 +19,7 @@ const understoodText = { yes: "Understood", partly: "Partly understood", no: "Di
 export function ClassHost({ item, who }: { item: LiveClass; who: string }) {
   const query = useLive<HostClass>("class_for_host", { p_id: item.id }, { who, often: true });
   const { run, busy, error } = useAction();
+  const queries = useQueryClient();
   const [saved, setSaved] = useState(false);
   const phase = classPhase(item, useNow());
   if (query.isError) return <p className="text-lg">We could not load the class details.</p>;
@@ -68,6 +71,16 @@ export function ClassHost({ item, who }: { item: LiveClass; who: string }) {
             />
           </div>
           <FormError>{error}</FormError>
+          <div className="mt-6">
+            <AddTime
+              choices={[5, 10, 15, 30]}
+              note={`This class ends at ${watClock(endOf(item))} (Nigerian time). Invited students see the new time on the site. Google Meet and Zoom have their own time limits, which this does not change.`}
+              onAdd={async (p_minutes) => {
+                await call("add_class_time", { p_id: item.id, p_minutes });
+                await queries.invalidateQueries({ queryKey: ["live"] });
+              }}
+            />
+          </div>
           <div className="mt-8 max-w-3xl rounded-2xl bg-tint px-5 py-5">
             <h2 className="text-xl font-bold">Keep the class safe</h2>
             <ul className="mt-2 grid list-disc gap-1.5 pl-6">

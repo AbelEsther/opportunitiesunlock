@@ -1,11 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useState } from "react";
 
+import { ExtraTimeChoice } from "@/components/live/ExtraTime";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { TestPage } from "@/components/study/TestPage";
 import { readingText } from "@/lib/jamb/reading-text";
 import { startTest } from "@/lib/study/session";
-import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { useStudy } from "@/lib/study/store";
 import { ENGLISH, findBySlug } from "@/lib/study/subjects";
 import { site } from "@/lib/site";
@@ -36,10 +37,10 @@ export const Route = createFileRoute("/practice/$subject")({
 
 function PracticeSubject() {
   const study = useStudy();
-  const display = useDisplay();
+  const [extra, setExtra] = useState(0);
   const subject = findBySlug(Route.useParams().subject);
   if (!subject) return null;
-  const minutes = withExtraTime(subject.minutes, display);
+  const minutes = subject.minutes + extra;
   return (
     <StudyPage title={`${subject.name} practice`}>
       {study ? (
@@ -50,12 +51,13 @@ function PracticeSubject() {
           subjects={[subject.name]}
           facts={[
             `There are ${subject.questions} questions, the same number as in JAMB, from all topics.`,
-            display.extraTime
-              ? `You have ${minutes} minutes, with your ${display.extraTime}% extra time.`
+            extra
+              ? `You have ${minutes} minutes, with your ${extra} extra minutes. The real exam does not have these.`
               : `You have ${minutes} minutes, which is about 40 seconds a question, as in the real exam.`,
             "The clock stops if you leave the page, and your answers are saved on this device.",
             "The questions change each time, and new ones come first.",
           ]}
+          choice={<ExtraTimeChoice value={extra} onChange={setExtra} />}
           startLabel="Start practising"
           create={(bank) =>
             startTest(

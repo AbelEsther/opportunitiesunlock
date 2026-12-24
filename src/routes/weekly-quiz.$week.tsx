@@ -5,7 +5,6 @@ import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { TestPage } from "@/components/study/TestPage";
 import { currentWeek, sessionsLeft, weekTopics } from "@/lib/study/plan";
 import { startQuiz } from "@/lib/study/session";
-import { useDisplay, withExtraTime } from "@/lib/app/display";
 import { useStudy } from "@/lib/study/store";
 import { site } from "@/lib/site";
 
@@ -31,7 +30,7 @@ const MINUTES = 15;
 
 function WeeklyQuiz() {
   const study = useStudy();
-  const minutes = withExtraTime(MINUTES, useDisplay());
+  const minutes = MINUTES;
   const week = Number(Route.useParams().week);
   const plan = study?.plan;
   const topics = plan ? weekTopics(plan, week) : [];

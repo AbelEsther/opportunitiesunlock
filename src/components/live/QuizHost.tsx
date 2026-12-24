@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
@@ -10,6 +11,7 @@ import type { HostQuiz, LiveQuiz, Report } from "@/lib/live/types";
 import { percent } from "@/lib/study/session";
 
 import { Confirm } from "./Confirm";
+import { AddTime } from "./ExtraTime";
 import { QuestionList } from "./QuestionList";
 import { Section, TextArea } from "./parts";
 
@@ -17,6 +19,8 @@ export function QuizHost({ quiz, who }: { quiz: LiveQuiz; who: string }) {
   const query = useLive<HostQuiz>("quiz_for_host", { p_id: quiz.id }, { who, often: true });
   const reports = useLive<Report[]>("list_reports", { p_quiz: quiz.id }, { who });
   const { run, busy, error } = useAction();
+  const queries = useQueryClient();
+  const refresh = () => queries.invalidateQueries({ queryKey: ["live"] });
   const phase = quizPhase(quiz, useNow());
   if (query.isError) return <p className="text-lg">We could not load this quiz. Try again.</p>;
   if (!query.data) return <Loading />;
@@ -113,6 +117,18 @@ export function QuizHost({ quiz, who }: { quiz: LiveQuiz; who: string }) {
           ) : null}
         </div>
         <FormError>{error}</FormError>
+        {(data.status === "published" || data.status === "paused") && phase !== "closed" ? (
+          <div className="mt-6">
+            <AddTime
+              choices={[5, 10, 15, 30]}
+              note="Everyone who has not finished gets it, and the quiz closes that much later."
+              onAdd={async (p_minutes) => {
+                await call("add_quiz_time", { p_id: quiz.id, p_minutes });
+                await refresh();
+              }}
+            />
+          </div>
+        ) : null}
       </div>
 
       {data.status !== "draft" ? (
