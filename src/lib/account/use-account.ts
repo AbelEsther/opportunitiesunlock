@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSessionUser } from "./session";
+import { useViewing, viewedAccount } from "./view-as";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -48,10 +49,11 @@ const KEY = "account";
 export function useAccount(): Account {
   const user = useSessionUser();
 
+  const view = useViewing();
   const id = user?.id;
   const query = useQuery({
     queryKey: [KEY, id],
-    enabled: id !== undefined,
+    enabled: id !== undefined && !view,
     networkMode: "always",
     retry: 1,
     // The menu on every page needs this, so it is not asked for again each time.
@@ -85,6 +87,8 @@ export function useAccount(): Account {
 
   if (user === undefined) return { status: "loading" };
   if (user === null) return { status: "signed-out" };
+  const viewed = view ? viewedAccount() : null;
+  if (viewed) return viewed;
   if (query.isError) return { status: "unreachable", retry: () => void query.refetch() };
   if (!query.data) return { status: "loading" };
   const { student, mentor, school, suspended, admin } = query.data;

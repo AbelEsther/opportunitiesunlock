@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { CircleUser } from "lucide-react";
 
 import { useAccount, type Account } from "@/lib/account/use-account";
+import { useAdminAccess } from "@/lib/account/security";
 import { useLogOut } from "@/lib/account/use-log-out";
 import { site } from "@/lib/site";
 
@@ -63,6 +64,7 @@ export function AccountItems({
 }) {
   const account = useAccount();
   const logOut = useLogOut();
+  const owner = useAdminAccess("admin" in account && account.admin).data?.super === true;
   if (account.status === "loading") return <li className="px-3 py-2.5">Loading</li>;
   if (account.status === "signed-out") return null;
   const { name, pages } = pagesFor(account);
@@ -81,6 +83,13 @@ export function AccountItems({
           </Link>
         </li>
       ))}
+      {owner ? (
+        <li>
+          <Link to="/admin" search={{ section: "view" }} onClick={onChoose} className={className}>
+            View as
+          </Link>
+        </li>
+      ) : null}
       <li>
         {/* Students and mentors have these on their dashboard. */}
         {account.status === "student" || account.status === "mentor" ? (

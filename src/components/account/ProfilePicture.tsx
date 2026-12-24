@@ -92,10 +92,12 @@ export function PictureEditor({ account }: { account: Extract<Account, { email: 
   return (
     <section
       aria-label={`Your ${what}`}
-      className="mb-12 grid justify-items-center gap-3 text-center"
+      className="mb-12 grid grid-cols-1 justify-items-center gap-3 text-center"
     >
       <Face image={image} name={who.name} logo={who.logo} className="size-32 text-4xl" />
-      <p className="max-w-full break-words font-display text-2xl font-bold">{who.name}</p>
+      <p className="max-w-full [overflow-wrap:anywhere] font-display text-2xl font-bold">
+        {who.name}
+      </p>
       <p className="text-muted-foreground">{who.role}</p>
       {query.data ? (
         <>

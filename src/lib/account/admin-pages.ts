@@ -61,6 +61,7 @@ export const adminPages: { label: string; parts: [AdminPart, ...AdminPart[]] }[]
     parts: [
       { section: "team", label: "Administrators" },
       { section: "activity", label: "Activity log" },
+      { section: "view", label: "View as", owner: true },
     ],
   },
 ];

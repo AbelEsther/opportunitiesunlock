@@ -9,6 +9,7 @@ import { Loading } from "@/components/study/StudyPage";
 import { supabase } from "@/integrations/supabase/client";
 import type { AdminData } from "@/lib/account/admin";
 import { listMenteeTutorUse, listTutorUse } from "@/lib/account/admin.functions";
+import { viewing } from "@/lib/account/view-as";
 import { numberOf } from "@/lib/account/number";
 import { wat } from "@/lib/live/time";
 import { site } from "@/lib/site";
@@ -54,7 +55,8 @@ function UseList({ students, everyone = false }: { students: Row[]; everyone?: b
   const query = useQuery({
     queryKey: [everyone ? "admin" : "account", "tutor-use"],
     refetchInterval: 60_000,
-    queryFn: () => (everyone ? listTutorUse() : listMenteeTutorUse()),
+    // A made-up account has nobody to list.
+    queryFn: async () => (viewing() ? [] : everyone ? listTutorUse() : listMenteeTutorUse()),
   });
   const ids = students.map(({ id }) => id);
   const quizzes = useQuery({

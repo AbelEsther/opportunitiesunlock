@@ -17,7 +17,7 @@ export function WhoseMenu() {
   const body = (
     <>
       <Face image={data?.image} name={who.name} logo={who.logo} />
-      <span className="max-w-full break-words font-display text-lg font-bold leading-tight">
+      <span className="max-w-full [overflow-wrap:anywhere] font-display text-lg font-bold leading-tight">
         {who.name}
       </span>
       <span className="text-sm text-muted-foreground">{who.role}</span>
@@ -25,7 +25,7 @@ export function WhoseMenu() {
     </>
   );
   const look =
-    "mb-5 grid justify-items-center gap-1.5 rounded-xl px-2 py-2 text-center hover:bg-secondary";
+    "mb-5 grid grid-cols-1 justify-items-center gap-1.5 rounded-xl px-2 py-2 text-center hover:bg-secondary";
   return inside ? (
     <Link to="/dashboard" search={{ section: inside }} activeProps={{}} className={look}>
       {body}

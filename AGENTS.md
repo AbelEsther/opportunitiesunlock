@@ -196,3 +196,5 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 - A check such as `live_can_run_class()` must always give yes or no. `if not <unknown>` lets people through, so wrap it in `coalesce(…, false)`.
 
 **Pictures and logos** (`docs/database/profile-pictures.sql`, `src/lib/account/picture.ts`): `my_picture()` and `set_my_picture()` only ever touch the caller’s own picture, or the logo of the school they are an admin of. Never send a student’s picture to anyone else: many are under 18. A mentor’s is on `mentor_cards()`.
+
+**View as** (`src/lib/account/view-as.ts`): the Super Admin can look at the site as each type of account. It is a made-up new account. `window.fetch` answers or stops every request to the database, login service and server functions, so nothing is read or saved. When you add a database function that a page reads on opening, add what it says to a new account to `answers`; anything not listed counts as a change and is stopped.

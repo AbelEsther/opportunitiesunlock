@@ -155,7 +155,9 @@ describe("one email, one type of account", () => {
     for (const wanted of kinds) {
       for (const actual of kinds) {
         const problem = wrongKind(wanted, actual);
-        if (wanted === actual) expect(problem).toBeNull();
+        // Schools and administrators share the Admin log in.
+        if (wanted === actual || (wanted === "school" && actual === "admin"))
+          expect(problem).toBeNull();
         else expect(problem).toContain("cannot log in as");
       }
     }

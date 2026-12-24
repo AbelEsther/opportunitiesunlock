@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { AccessibilityPanel } from "@/components/site/AccessibilityPanel";
+import { ViewBar } from "@/components/site/ViewBar";
 import { InstallBar } from "@/components/site/InstallBar";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { displayScript } from "@/lib/app/display";
@@ -155,6 +156,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <StudySync />
+        <ViewBar />
         <InstallBar />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />

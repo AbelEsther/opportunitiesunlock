@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { call } from "@/lib/study/sync";
 import type { Enums } from "@/integrations/supabase/types";
 
 /**
@@ -22,15 +23,17 @@ export const mainKind = (roles: readonly Kind[]): Kind | null =>
 /** Why this account cannot log in here, or null if it can. A new account has no type yet. */
 export function wrongKind(wanted: Kind, actual: Kind | null) {
   if (actual === wanted) return null;
+  // They share one log in, called Admin.
+  if (wanted === "school" && actual === "admin") return null;
   if (actual === null) {
     return wanted === "admin" ? "This email does not have an administrator account." : null;
   }
   const a = (kind: Kind) => `${kind === "admin" ? "an" : "a"} ${kindName[kind]}`;
   const where =
-    actual === "admin"
-      ? "Use the administrator log in"
+    actual === "admin" || actual === "school"
+      ? "Choose Admin to log in"
       : `Choose ${kindName[actual].replace(/^./, (letter) => letter.toUpperCase())} to log in`;
-  return `This email has ${a(actual)} account, so it cannot log in as ${a(wanted)}. ${where}, or use a different email.`;
+  return `This email has ${a(actual)} account, so it cannot log in as ${wanted === "school" || wanted === "admin" ? "an admin" : a(wanted)}. ${where}, or use a different email.`;
 }
 
 const startPage = { student: "/dashboard", mentor: "/become-a-mentor", school: "/register-school" };
@@ -63,5 +66,13 @@ export async function enterAs(
     return { error: problem };
   }
   if (actual === "admin") return { to: "/admin" };
+  if (!actual && wanted === "school") {
+    // Someone who was invited to be an admin has no school of their own to register.
+    const [ours, theirs] = await Promise.all([
+      call<{ invited_by: string | null } | null>("admin_access").catch(() => null),
+      call<unknown>("my_school_admin_invite").catch(() => null),
+    ]);
+    if (ours?.invited_by || theirs) return { to: "/dashboard" };
+  }
   return { to: actual || !wanted || wanted === "admin" ? "/dashboard" : startPage[wanted] };
 }

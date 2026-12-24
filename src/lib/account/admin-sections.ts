@@ -19,6 +19,7 @@ export const adminSections = [
   "questions",
   "team",
   "activity",
+  "view",
 ] as const;
 export type AdminSection = (typeof adminSections)[number];
 export type PeopleSection = Extract<AdminSection, "overview" | "consent" | "students" | "mentors">;

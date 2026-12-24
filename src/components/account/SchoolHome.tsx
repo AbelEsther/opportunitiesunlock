@@ -19,6 +19,7 @@ import {
   useSchoolNumbers,
   useSchoolPeople,
 } from "@/lib/account/school";
+import { useViewing } from "@/lib/account/view-as";
 import { useSessionUser } from "@/lib/account/session";
 import { site } from "@/lib/site";
 
@@ -65,13 +66,18 @@ export function SchoolHome({ school, part }: { school: Tables<"schools">; part: 
   return <Active school={school} part={part} />;
 }
 
+function useIsMain(owner: string | null) {
+  const user = useSessionUser()?.id;
+  return useViewing() !== null || user === owner;
+}
+
 function Active({ school, part }: { school: Tables<"schools">; part: SchoolPart }) {
   const query = useSchoolPeople(school.id);
   const { busy, error, run } = useAccountAction();
   const numbers = useSchoolNumbers(school.id).data;
   const paused = usePausedPeople(school.id).data;
   // Pausing and removing people is for the main admin only. The database checks it too.
-  const main = useSessionUser()?.id === school.owner_id;
+  const main = useIsMain(school.owner_id);
   const names = (id: string) => (numbers?.[id] ? `${showNumber(numbers[id])}. ` : "");
   if (query.isError) {
     return (

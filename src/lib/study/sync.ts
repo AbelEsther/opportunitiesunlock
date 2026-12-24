@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { viewing } from "@/lib/account/view-as";
 import type { Json } from "@/integrations/supabase/types";
 
 import { hasWork, mergeWork, savedParts, type SavedWork } from "./merge";
@@ -72,7 +73,8 @@ export const useSyncStatus = () =>
       watchers.add(watcher);
       return () => watchers.delete(watcher);
     },
-    () => status,
+    // The Super Admin who is viewing reads the same words as a student.
+    () => (viewing() ? "saved" : status),
     () => "device" as const,
   );
 

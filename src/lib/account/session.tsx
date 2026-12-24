@@ -3,6 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
+import { dropView } from "./view-as";
+
 type User = { id: string; email: string };
 const RecoveryContext = createContext<boolean | undefined>(undefined);
 /** They came from an invitation email and have still to choose a password. */
@@ -27,6 +29,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const waiting = window.sessionStorage.getItem(INVITED) === "yes";
     setInvited(waiting);
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      dropView(session?.user.id ?? null);
       if (event === "PASSWORD_RECOVERY") setRecovery(true);
       if (event === "SIGNED_OUT") {
         setRecovery(false);

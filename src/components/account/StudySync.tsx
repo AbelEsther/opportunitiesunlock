@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { useSessionUser } from "@/lib/account/session";
+import { useViewing } from "@/lib/account/view-as";
 import { useAccount } from "@/lib/account/use-account";
 import { currentOwner, rollPlanOver, switchOwner, useStudy } from "@/lib/study/store";
 import { startSync, useSyncStatus } from "@/lib/study/sync";
@@ -9,7 +10,11 @@ import { startSync, useSyncStatus } from "@/lib/study/sync";
 export function StudySync() {
   const user = useSessionUser();
   const { status, ...account } = useAccount();
-  const id = user?.id;
+  const view = useViewing();
+  // While viewing, work is kept apart and never sent.
+  const pretend =
+    view && status === "student" && "student" in account ? account.student.user_id : null;
+  const id = view ? undefined : user?.id;
   const sync = useSyncStatus();
   const plan = useStudy()?.plan;
   const student = status === "student" && !("suspended" in account && account.suspended);
@@ -17,15 +22,17 @@ export function StudySync() {
 
   useEffect(() => {
     if (user === undefined) return;
+    if (view) return switchOwner(pretend);
     // Without a connection we cannot ask who they are, but their own copy here is still theirs.
     if (!id) switchOwner(null);
     else if (id !== currentOwner() && (known || currentOwner())) switchOwner(null);
-  }, [user, id, known]);
+  }, [user, id, known, view, pretend]);
 
   useEffect(() => (id && student ? startSync(id) : undefined), [id, student]);
   // Not while the account's own copy is still on its way, which may have a newer plan.
   const ready =
     user === null ||
+    view !== null ||
     (known && !student) ||
     (id !== undefined && sync !== "device" && sync !== "saving");
   useEffect(() => {

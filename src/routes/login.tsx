@@ -37,7 +37,7 @@ export const Route = createFileRoute("/login")({
 const tabs = [
   { label: "Student", search: {} },
   { label: "Mentor", search: { as: "mentor" } },
-  { label: "School or organisation", search: { as: "school" } },
+  { label: "Admin", search: { as: "school" } },
 ] as const;
 
 const linkClass = "font-semibold text-primary underline underline-offset-4";
@@ -45,7 +45,8 @@ const linkClass = "font-semibold text-primary underline underline-offset-4";
 function LoginPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
-  const kind = search.as ?? "student";
+  // One log in for everyone who runs something: a school, an organisation or this site.
+  const kind = search.as === "admin" ? "school" : (search.as ?? "student");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -68,24 +69,26 @@ function LoginPage() {
 
   return (
     <AuthLayout
-      above={kind === "admin" || search.apply ? null : <JoinOrLogIn page="login" kind={kind} />}
-      title={kind === "admin" ? "Administrator log in" : site.loginLabel}
+      above={search.apply ? null : <JoinOrLogIn page="login" kind={kind} />}
+      title={site.loginLabel}
       {...(search.apply
         ? { intro: "Log in with the account you already have, then fill in the application." }
         : {})}
     >
       <nav
         aria-label="Type of account"
-        hidden={kind === "admin" || search.apply === true}
-        className="mb-8 flex flex-wrap gap-2 [&[hidden]]:hidden"
+        hidden={search.apply === true}
+        className="mb-6 flex flex-wrap gap-2 [&[hidden]]:hidden"
       >
         {tabs.map((tab) => {
-          const current = ("as" in tab.search ? tab.search.as : undefined) === search.as;
+          const current = ("as" in tab.search ? tab.search.as : "student") === kind;
           return (
             <Link
               key={tab.label}
               to="/login"
               search={tab.search}
+              activeProps={{}}
+              activeOptions={{ exact: true, includeSearch: true }}
               aria-current={current ? "page" : undefined}
               onClick={() => setError("")}
               className={`inline-flex min-h-11 items-center rounded-full border-2 px-5 font-semibold ${
@@ -97,6 +100,11 @@ function LoginPage() {
           );
         })}
       </nav>
+      {kind === "school" && !search.apply ? (
+        <p className="mb-6 max-w-md">
+          For the admins of a school or organisation, and for {site.name} administrators.
+        </p>
+      ) : null}
       <form method="post" className="grid max-w-md gap-6" onSubmit={(event) => void submit(event)}>
         <GoogleButton kind={kind} apply={search.apply === true} />
         <Field
@@ -124,32 +132,23 @@ function LoginPage() {
             I forgot my password
           </Link>
         </p>
-        {kind === "admin" ? (
-          <p>
-            <Link to="/login" className={linkClass}>
-              Student, mentor or school log in
-            </Link>
-          </p>
-        ) : (
-          <>
-            <p>
-              New here?{" "}
-              <Link
-                to="/join"
-                search={search.apply ? { as: "mentor" } : kind === "student" ? {} : { as: kind }}
-                className={linkClass}
-              >
-                {search.apply ? "Create an account" : `Create a ${kind} account`}
-              </Link>
-            </p>
-            <p className="text-muted-foreground">
-              Each email works for one type of account. Administrators can be mentors too.{" "}
-              <Link to="/login" search={{ as: "admin" }} className={linkClass}>
-                Administrator log in
-              </Link>
-            </p>
-          </>
-        )}
+        <p>
+          New here?{" "}
+          <Link
+            to="/join"
+            search={search.apply ? { as: "mentor" } : kind === "student" ? {} : { as: kind }}
+            className={linkClass}
+          >
+            {search.apply
+              ? "Create an account"
+              : kind === "school"
+                ? "Set up a school or organisation"
+                : `Create a ${kind} account`}
+          </Link>
+        </p>
+        <p className="text-muted-foreground">
+          Each email works for one type of account. Admins can be mentors too.
+        </p>
       </form>
     </AuthLayout>
   );

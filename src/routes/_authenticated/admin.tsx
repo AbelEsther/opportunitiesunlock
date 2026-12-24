@@ -9,6 +9,7 @@ import { Impact } from "@/components/admin/Impact";
 import { Activity } from "@/components/admin/Activity";
 import { AdminOffers } from "@/components/admin/AdminOffers";
 import { TwoFactorGate } from "@/components/account/TwoFactor";
+import { ViewAs } from "@/components/admin/ViewAs";
 import { Team } from "@/components/admin/Team";
 import { useAdminAccess } from "@/lib/account/security";
 import { Applications } from "@/components/admin/Applications";
@@ -179,6 +180,8 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
         <Oversight />
       ) : section === "team" ? (
         <Team />
+      ) : section === "view" ? (
+        <ViewAs />
       ) : section === "activity" ? (
         <Activity tab={logTabs.find((name) => name === wanted) ?? "log"} who={who} />
       ) : section === "impact" ? (

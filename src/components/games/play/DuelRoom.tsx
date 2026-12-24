@@ -202,7 +202,7 @@ export function Room({ duel }: { duel: Duel }) {
 function Code({ duel }: { duel: Duel }) {
   const [copied, setCopied] = useState(false);
   const link = `${window.location.origin}/game-room/duel/${duel.id}`;
-  const text = `Play me in a JAMB Duel in ${duel.subject} on ${site.name}! My code is ${duel.code}. Or open ${link}`;
+  const text = `Play with me in a JAMB Duel in ${duel.subject} on ${site.name}! My code is ${duel.code}. Or open ${link}`;
   return (
     <>
       <p className="mt-4 w-fit rounded-2xl bg-white px-6 py-3 font-mono text-5xl font-bold tracking-[0.2em] text-deep">
