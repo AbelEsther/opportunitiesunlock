@@ -40,7 +40,7 @@ export function SchoolHome({ school }: { school: Tables<"schools"> }) {
           {rejected_at
             ? (review_note ?? "Contact us if you think this is a mistake.")
             : school.status === "pending"
-              ? `We will contact ${school.contact_name} on ${school.phone} to agree how we work together. Then we will switch the account on, and your codes for teachers and students will appear here.`
+              ? `We will contact ${school.contact_name} on ${school.phone} to agree how we work together. Then we will switch the account on, and your codes for teachers and students will appear here. ${school.contact_name} is the main admin, and can then invite one more.`
               : "You and your teachers cannot see your students right now. Contact us to open it again."}
         </p>
         <p className="mt-3">

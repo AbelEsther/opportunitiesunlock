@@ -225,7 +225,14 @@ function SchoolFields({ kind, busy, error }: { kind: GroupKind; busy: boolean; e
         label="Government approval or registration number (optional)"
         maxLength={60}
       />
-      <Field name="name" label="Your name" required maxLength={100} autoComplete="name" />
+      <Field
+        name="name"
+        label="Your name"
+        hint={`You will be the main admin of this ${kind}. You can invite one more admin after we approve it.`}
+        required
+        maxLength={100}
+        autoComplete="name"
+      />
       <Field
         name="phone"
         type="tel"
