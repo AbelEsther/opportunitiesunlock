@@ -2250,6 +2250,10 @@ export type Database = {
           town: string
         }[]
       }
+      game_add_time: {
+        Args: { p_code: string; p_minutes: number }
+        Returns: undefined
+      }
       game_close: { Args: { p_code: string }; Returns: undefined }
       game_create: { Args: { p: Json }; Returns: string }
       game_find: {
@@ -2362,6 +2366,14 @@ export type Database = {
         Returns: undefined
       }
       link_pattern: { Args: { p: string }; Returns: string }
+      live_add_class_time: {
+        Args: { p_id: string; p_minutes: number }
+        Returns: undefined
+      }
+      live_add_quiz_time: {
+        Args: { p_id: string; p_minutes: number }
+        Returns: undefined
+      }
       live_answer_quiz: {
         Args: { p_choice: number; p_id: string; p_place: number }
         Returns: undefined
@@ -2517,6 +2529,7 @@ export type Database = {
         Returns: number
       }
       live_quiz_standing: { Args: { p_id: string }; Returns: Json }
+      live_quiz_time: { Args: { p_id: string }; Returns: number }
       live_rate_class: {
         Args: { p_id: string; p_stars: number; p_understood: string }
         Returns: undefined
