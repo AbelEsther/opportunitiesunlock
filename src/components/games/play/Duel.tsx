@@ -313,7 +313,7 @@ function Waiting({ duel }: { duel: Duel }) {
       <p className="mt-3 text-lg">
         {duel.them
           ? `${duel.them.nickname} is playing now. The result will appear here.`
-          : `We show the result once your opponent has played${duel.expires_at ? `, or on ${wat(duel.expires_at)} if nobody does` : ""}. You will see it under Reminders and news.`}
+          : `We show the result once your opponent has played${duel.expires_at ? `, or on ${wat(duel.expires_at)} if nobody does` : ""}. You will see it under the bell at the top.`}
       </p>
       {duel.them ? null : (
         <>
