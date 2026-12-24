@@ -203,8 +203,10 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 
 **One mentor** (`docs/database/one-mentor.sql`): a student has one mentor, and one unanswered offer at a time.
 
-**Notifications** (`src/components/site/Notifications.tsx`): news, reminders and study-week notes are in the bell in both headers, never in a box on a page.
+**Notifications** (`src/components/site/Notifications.tsx`): news, reminders and study-week notes are in the bell in both headers, never in a box on a page. Opening one clears it (`docs/database/read-one-notification.sql`).
 
 **A class without a link** (`docs/database/class-link-and-quiz.sql`): `meeting_url` may be empty. `live_list_classes` only says `has_link`; it never sends the link. `/live-quizzes/host?for=<class>` makes a quiz for a class.
 
 **Support and reports** (`docs/database/support-and-reports.sql`, `src/lib/account/support.ts`): `student_activity()` is the one place that works out activity, attendance, quizzes and scores. Attendance nobody marked is “Not marked”, never absent or zero. Contact columns, like the full export, are for the Super Admin only. Every download goes through `admin_report` or `programme_results`, which write `report_downloads`. The partner report hides numbers from 1 to 4.
+
+**A mentor who is an admin too** (`src/components/admin/MakeAdmin.tsx`): the button on a mentor’s page uses the same invitations as the Administrators page (`invite_admin`) and the school’s page (`admin_invite_school_admin`). The mentor always accepts it themselves.

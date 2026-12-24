@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 type Item = { id: string; text: string; href: string | null; at?: string };
 
-/** Reminders are worked out on the page, so the ones someone clears are remembered on this device. */
+/** Reminders are worked out on the page, so the ones someone opens or clears are remembered on this device. */
 const KEY = "unlockjamb:cleared-reminders";
 const readCleared = (user: string): string[] => {
   try {
@@ -113,10 +113,11 @@ function TheBell() {
           href: `/live-classes/${item.id}`,
         }))
     : [];
-  const soon = [...links, ...due, ...study].filter(({ id }) => !cleared.includes(id));
+  const isNew = ({ id }: { id: string }) => !cleared.includes(id);
+  const soon = [...links, ...due, ...study].filter(isNew);
   const items: Item[] = [
     ...soon,
-    ...(known ? (query.data ?? []) : []).map(({ id, body, link, created_at }) => ({
+    ...(known ? (query.data ?? []) : []).filter(isNew).map(({ id, body, link, created_at }) => ({
       id,
       text: body,
       href: link,
@@ -124,16 +125,31 @@ function TheBell() {
     })),
   ];
 
-  const clear = async () => {
-    setBusy(true);
-    setError("");
-    const next = [...cleared, ...soon.map(({ id }) => id)].slice(-100);
+  const remember = (ids: string[]) => {
+    const next = [...cleared, ...ids].slice(-100);
     setCleared(next);
     try {
       window.localStorage.setItem(`${KEY}:${user}`, JSON.stringify(next));
     } catch {
       // They come back on the next page.
     }
+  };
+
+  /** Opening one takes it off the list and the count at once. News is marked as read on the account too. */
+  const read = ({ id, at }: Item) => {
+    remember([id]);
+    if (at)
+      void call("read_notice", { p_id: id }).then(
+        () => query.refetch(),
+        // It stays cleared on this device.
+        () => undefined,
+      );
+  };
+
+  const clear = async () => {
+    setBusy(true);
+    setError("");
+    remember(soon.map(({ id }) => id));
     try {
       if (query.data?.length) {
         await call("read_notices");
@@ -187,7 +203,8 @@ function TheBell() {
         ) : null}
         {items.length ? (
           <ul className="max-h-[min(26rem,60dvh)] divide-y overflow-y-auto">
-            {items.map(({ id, text, href, at }) => {
+            {items.map((item) => {
+              const { id, text, href, at } = item;
               const body = (
                 <>
                   <span className="block break-words">{text}</span>
@@ -207,6 +224,7 @@ function TheBell() {
                       )}
                       onClick={(event) => {
                         event.preventDefault();
+                        read(item);
                         setOpen(false);
                         void navigate({ href });
                       }}
@@ -214,7 +232,13 @@ function TheBell() {
                       {body}
                     </a>
                   ) : (
-                    <div className="px-4 py-3">{body}</div>
+                    <button
+                      type="button"
+                      className="block w-full px-4 py-3 text-left hover:bg-secondary"
+                      onClick={() => read(item)}
+                    >
+                      {body}
+                    </button>
                   )}
                 </li>
               );

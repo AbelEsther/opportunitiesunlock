@@ -26,6 +26,7 @@ import { Card, Choose, Facts } from "./Choose";
 import { DeleteAccount } from "./DeleteAccount";
 import { StartFollowUp } from "./FollowUpForm";
 import { OutcomeCard } from "./OutcomeCard";
+import { MakeAdmin } from "./MakeAdmin";
 import { MentorDetails } from "./MentorDetails";
 import { useAction } from "./People";
 import { matches } from "./SearchBox";
@@ -366,7 +367,8 @@ export function Mentors({ data }: { data: AdminData }) {
         Mentors ({all.length})
       </h2>
       <p className="mb-5 mt-2 max-w-3xl">
-        Open a mentor to choose their school or organisation, and their students.
+        Open a mentor to choose their school or organisation and their students, or to make them an
+        admin too.
       </p>
       <Mailbox
         label="Mentors"
@@ -547,6 +549,7 @@ function MentorPane({
             </p>
           ) : null}
         </Card>
+        <MakeAdmin data={data} mentor={mentor} />
         <StartFollowUp person={mentor.user_id} />
         <Card title="Application">
           <MentorDetails mentor={mentor} />
