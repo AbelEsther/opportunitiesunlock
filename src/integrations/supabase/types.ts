@@ -2007,6 +2007,7 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
+          linked_at: string | null
           message: string
           status: Database["public"]["Enums"]["report_status"]
           type: Database["public"]["Enums"]["report_type"]
@@ -2019,6 +2020,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          linked_at?: string | null
           message: string
           status?: Database["public"]["Enums"]["report_status"]
           type: Database["public"]["Enums"]["report_type"]
@@ -2030,6 +2032,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          linked_at?: string | null
           message?: string
           status?: Database["public"]["Enums"]["report_status"]
           type?: Database["public"]["Enums"]["report_type"]
@@ -2660,6 +2663,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      account_for_email: { Args: { p_email: string }; Returns: string }
       account_is_active: { Args: { _user_id: string }; Returns: boolean }
       acts_as_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       add_teachers_to: {
