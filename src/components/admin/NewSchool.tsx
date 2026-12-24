@@ -5,7 +5,7 @@ import { Tick } from "@/components/live/parts";
 import { PaneBody, PlainHead, smallButton } from "@/components/site/Mailbox";
 import { change } from "@/lib/account/groups";
 import { states } from "@/lib/account/details";
-import { stateLabel } from "@/lib/account/places";
+import { OTHER, stateLabel } from "@/lib/account/places";
 import { organisationRoles, schoolRoles, type GroupKind } from "@/lib/account/school";
 
 import { useAction } from "./People";
@@ -20,6 +20,7 @@ export function NewSchool({
 }) {
   const { busy, error, run } = useAction();
   const [kind, setKind] = useState<GroupKind>("school");
+  const [role, setRole] = useState("");
   const [checked, setChecked] = useState(false);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -41,7 +42,11 @@ export function NewSchool({
           <SelectField
             label="What are you adding?"
             value={kind}
-            onChange={(event) => setKind(event.target.value as GroupKind)}
+            onChange={(event) => {
+              setKind(event.target.value as GroupKind);
+              // Schools and organisations have different roles.
+              setRole("");
+            }}
           >
             <option value="school">A school</option>
             <option value="organisation">An organisation</option>
@@ -60,14 +65,34 @@ export function NewSchool({
               ))}
             </SelectField>
             <Field name="contact_name" label="Main contact" required maxLength={100} />
-            <SelectField key={kind} name="contact_role" label="Their role" required defaultValue="">
-              <option value="" disabled>
-                Choose
-              </option>
-              {(kind === "school" ? schoolRoles : organisationRoles).map((role) => (
-                <option key={role}>{role}</option>
-              ))}
-            </SelectField>
+            <div className="grid content-start gap-4">
+              <SelectField
+                // When it is Other, the box below is what we save.
+                {...(role === OTHER ? {} : { name: "contact_role" })}
+                label="Their role"
+                required
+                value={role}
+                onChange={(event) => setRole(event.target.value)}
+              >
+                <option value="" disabled>
+                  Choose
+                </option>
+                {(kind === "school" ? schoolRoles : organisationRoles).map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+                <option>{OTHER}</option>
+              </SelectField>
+              {role === OTHER ? (
+                <Field
+                  name="contact_role"
+                  label="Type their role"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  autoComplete="off"
+                />
+              ) : null}
+            </div>
             <Field name="phone" label="Their phone number" type="tel" required maxLength={20} />
             <Field
               name="admin_email"
