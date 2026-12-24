@@ -104,7 +104,7 @@ use the editor.
 - New passwords follow `src/lib/account/password.ts` and are typed twice (`NewPassword.tsx`), on `/join` and `/reset-password`.
   Never check them at login: older accounts may have shorter ones.
 - The side bar comes from `src/components/account/use-side-menu.ts`, and `StudyPage` shows it on the dashboards and on every
-  page it opens. Mentors, schools and administrators keep it on every page of the top menu that a student does (`keepsMenu`), with the matching button marked (`staffPart`). Everyone’s side bar ends with Resources, and it stays on those pages and on Contact: `TextPage` and `StudyPage` share `PageHeader` and `PageFrame`, so the page keeps its place (and anything typed) when the menu appears. Contact in the menus opens Messages for people who are logged in (`ContactLink`). It never shows while a student is taking a test. The two headers use the same menu text size.
+  page it opens. Mentors, schools and administrators keep it on every page of the top menu that a student does (`keepsMenu`), with the matching button marked (`staffPart`). The picture and name at the top stay in place, and only the list (`.side-list`) scrolls. Everyone’s side bar ends with Resources, and it stays on those pages and on Contact: `TextPage` and `StudyPage` share `PageHeader` and `PageFrame`, so the page keeps its place (and anything typed) when the menu appears. Contact in the menus opens Messages for people who are logged in (`ContactLink`). It never shows while a student is taking a test. The two headers use the same menu text size.
 
 - As the owner asked, visitors see one Join button in the menu, which leads to both joining and logging in. The Account
   menu shows only to people who are logged in.

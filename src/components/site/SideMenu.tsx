@@ -138,13 +138,19 @@ export function MenuButton(menu: SideMenuProps) {
           Menu
           <Count>{total}</Count>
         </SheetTrigger>
-        <SheetContent side="left" className="w-[85%] overflow-y-auto">
-          <SheetHeader className="mb-5 text-left">
+        <SheetContent side="left" className="flex w-[85%] flex-col gap-0 overflow-hidden p-0">
+          <SheetHeader className={menu.person ? "sr-only" : "px-6 pt-6 text-left"}>
             <SheetTitle className={menu.person ? "sr-only" : "text-2xl"}>{menu.title}</SheetTitle>
             <SheetDescription className="sr-only">Choose what to open.</SheetDescription>
           </SheetHeader>
-          {menu.person ? <div onClickCapture={() => setOpen(false)}>{menu.person}</div> : null}
-          <Items {...menu} onChoose={() => setOpen(false)} />
+          {menu.person ? (
+            <div className="shrink-0 border-b px-6 pb-2 pt-6" onClickCapture={() => setOpen(false)}>
+              {menu.person}
+            </div>
+          ) : null}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-20 pt-4">
+            <Items {...menu} onChoose={() => setOpen(false)} />
+          </div>
         </SheetContent>
       </Sheet>
     </div>
@@ -183,13 +189,16 @@ export function SidePanel(menu: SideMenuProps) {
   }, [address, size]);
   return (
     <aside className="row-span-2 hidden py-6 lg:block print:hidden">
-      <div
-        ref={box}
-        onScroll={(event) => (scrolled = event.currentTarget.scrollTop)}
-        className="side-panel overflow-y-auto overscroll-contain rounded-2xl border bg-background p-3 pb-16 pt-5"
-      >
-        {menu.person}
-        <Items {...menu} />
+      <div className="side-panel flex flex-col overflow-hidden rounded-2xl border bg-background">
+        {/* Their picture and name stay in place, and only the list below moves. */}
+        {menu.person ? <div className="shrink-0 border-b px-3 pb-2 pt-4">{menu.person}</div> : null}
+        <div
+          ref={box}
+          onScroll={(event) => (scrolled = event.currentTarget.scrollTop)}
+          className="side-list min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 pb-16 pt-4"
+        >
+          <Items {...menu} />
+        </div>
       </div>
     </aside>
   );

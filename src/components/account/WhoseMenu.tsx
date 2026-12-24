@@ -23,7 +23,7 @@ export function WhoseMenu() {
     </>
   );
   const look =
-    "mb-5 grid grid-cols-1 justify-items-center gap-1.5 rounded-xl px-2 py-2 text-center hover:bg-secondary";
+    "grid grid-cols-1 justify-items-center gap-1.5 rounded-xl px-2 py-2 text-center hover:bg-secondary";
   return inside ? (
     <Link to="/dashboard" search={{ section: inside }} activeProps={{}} className={look}>
       {body}

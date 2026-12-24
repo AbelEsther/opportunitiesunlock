@@ -478,12 +478,14 @@ html[data-low-data="true"] .game-confetti {
  */
 @media (min-width: 64rem) {
   .side-panel {
-    /* A slim bar with no grey track, which would cut off the rounded corners. */
-    scrollbar-width: thin;
-    scrollbar-color: var(--tint-strong) transparent;
     position: sticky;
     top: 1.5rem;
     max-height: calc(100dvh - 3rem);
+  }
+  .side-list {
+    /* A slim bar with no grey track. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--tint-strong) transparent;
   }
 }
 @media (min-width: 64rem) and (min-height: 36rem) {
