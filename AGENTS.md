@@ -194,3 +194,5 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
   laid out like the administrators' (`teachingParts`, `ClassDesk`, `Finished` with `group`). `school_id` on the class or quiz says whose it
   is, and `live_invited()` keeps it inside the group. Their lists never hold emails. A request is answered for one group at a time.
 - A check such as `live_can_run_class()` must always give yes or no. `if not <unknown>` lets people through, so wrap it in `coalesce(…, false)`.
+
+**Pictures and logos** (`docs/database/profile-pictures.sql`, `src/lib/account/picture.ts`): `my_picture()` and `set_my_picture()` only ever touch the caller’s own picture, or the logo of the school they are an admin of. Never send a student’s picture to anyone else: many are under 18. A mentor’s is on `mentor_cards()`.

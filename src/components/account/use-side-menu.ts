@@ -209,7 +209,7 @@ export function useSideMenu(): SideMenuProps | null {
   if (beside && path === "/dashboard") {
     const parts = ["students", "plans", "tutor"];
     return {
-      title: "Mentoring menu",
+      title: "Menu for my mentoring",
       base: "/dashboard",
       current: parts.find((name) => name === section) ?? "overview",
       groups: mentoringGroups(behind),
@@ -219,7 +219,7 @@ export function useSideMenu(): SideMenuProps | null {
     if (path !== "/admin" && path !== "/settings" && !onLive) return null;
     const current = adminSections.find((name) => name === section) ?? "overview";
     return {
-      title: "Admin menu",
+      title: "Administrator menu",
       base: "/admin",
       current: path === "/admin" ? current : null,
       groups: [
@@ -256,8 +256,8 @@ export function useSideMenu(): SideMenuProps | null {
       ? "Student menu"
       : run
         ? run.kind === "organisation"
-          ? "Organisation menu"
-          : "School menu"
+          ? "Organisation admin menu"
+          : "School admin menu"
         : "Mentor menu",
     base: "/dashboard",
     current:

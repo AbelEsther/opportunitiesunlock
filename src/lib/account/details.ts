@@ -268,7 +268,10 @@ const messages: [RegExp, string][] = [
     "Copy your whole LinkedIn address. It starts with https://www.linkedin.com/in/",
   ],
   [/BIO_HAS_CONTACT/, "Take your email, phone number and links out of your bio."],
-  [/mentor_applications_photo/, "We could not use this photo. Choose another one."],
+  [
+    /mentor_applications_photo|_pictures_photo|_logos_photo/,
+    "We could not use this picture. Choose another one.",
+  ],
   [/mentor_applications_cv/, "We could not use this CV. Choose a PDF of up to 2 MB."],
   [/INVALID_BIO/, "Write your bio in 20 to 100 words."],
   [/INVALID_EXPERIENCE/, "Your experience must be at least 50 words and under 4,000 characters."],

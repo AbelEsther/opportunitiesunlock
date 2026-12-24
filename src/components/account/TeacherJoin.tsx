@@ -8,13 +8,16 @@ import { useAccountAction } from "@/lib/account/school";
 
 import { readMentorSubjects } from "@/lib/account/other-subject";
 
+import { thenPicture } from "@/lib/account/picture";
 import { Field, FormError } from "./fields";
+import { PictureField } from "./ProfilePicture";
 import { SubjectChoices } from "./SubjectChoices";
 
 /** For a teacher whose school has an account. The school approves them, not us. */
 export function TeacherJoin() {
   const { busy, error, run } = useAccountAction();
   const [subjects, setSubjects] = useState<string[]>([]);
+  const [picture, setPicture] = useState("");
   const [problem, setProblem] = useState("");
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -22,13 +25,15 @@ export function TeacherJoin() {
     if (checked.problem !== undefined) return setProblem(checked.problem);
     setProblem("");
     const form = new FormData(event.currentTarget);
-    return void run(() =>
-      supabase.rpc("join_school_as_teacher", {
-        p_code: String(form.get("code")),
-        p_full_name: String(form.get("name")),
-        p_subjects: checked.subjects,
-        p_is_adult: form.has("adult"),
-      }),
+    return void run(
+      thenPicture(picture, () =>
+        supabase.rpc("join_school_as_teacher", {
+          p_code: String(form.get("code")),
+          p_full_name: String(form.get("name")),
+          p_subjects: checked.subjects,
+          p_is_adult: form.has("adult"),
+        }),
+      ),
     );
   };
   return (
@@ -51,6 +56,11 @@ export function TeacherJoin() {
         minLength={2}
         maxLength={100}
         autoComplete="name"
+      />
+      <PictureField
+        value={picture}
+        onChange={setPicture}
+        hint="A clear photo of your face, on your own. Students in your group see it beside your name."
       />
       <SubjectChoices chosen={subjects} onChange={setSubjects} />
       <Tick

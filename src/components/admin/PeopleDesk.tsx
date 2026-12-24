@@ -243,7 +243,8 @@ function StudentPane({
         </Card>
         <Card title="Mentor">
           <p className="mb-3 text-muted-foreground">
-            Assignments wait for the mentor to accept or reject. Any current mentor stays until the new mentor accepts.
+            Assignments wait for the mentor to accept or reject. Any current mentor stays until the
+            new mentor accepts.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <p className="min-w-0 break-words text-lg">{mentor?.full_name ?? "No mentor"}</p>

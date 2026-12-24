@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { Tick } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
+import { thenPicture } from "@/lib/account/picture";
+import { PictureField } from "@/components/account/ProfilePicture";
 import { teacherList, useAccountAction, type MyInvite } from "@/lib/account/school";
 
 import { readMentorSubjects } from "@/lib/account/other-subject";
@@ -66,6 +68,7 @@ export function MentorStart({
 /** Their school put their email on its list, so it has already approved them. */
 function AcceptInvite({ invite }: { invite: MyInvite }) {
   const { busy, error, run } = useAccountAction();
+  const [picture, setPicture] = useState("");
   const [subjects, setSubjects] = useState<string[]>(invite.subjects);
   const [problem, setProblem] = useState("");
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -74,13 +77,15 @@ function AcceptInvite({ invite }: { invite: MyInvite }) {
     if (checked.problem !== undefined) return setProblem(checked.problem);
     setProblem("");
     const form = new FormData(event.currentTarget);
-    return void run(() =>
-      teacherList.accept({
-        p_school_id: invite.school_id,
-        p_full_name: String(form.get("name")),
-        p_subjects: checked.subjects,
-        p_is_adult: form.has("adult"),
-      }),
+    return void run(
+      thenPicture(picture, () =>
+        teacherList.accept({
+          p_school_id: invite.school_id,
+          p_full_name: String(form.get("name")),
+          p_subjects: checked.subjects,
+          p_is_adult: form.has("adult"),
+        }),
+      ),
     );
   };
   return (
@@ -97,6 +102,11 @@ function AcceptInvite({ invite }: { invite: MyInvite }) {
         maxLength={100}
         autoComplete="name"
         defaultValue={invite.full_name}
+      />
+      <PictureField
+        value={picture}
+        onChange={setPicture}
+        hint="A clear photo of your face, on your own. Students in your group see it beside your name."
       />
       <SubjectChoices chosen={subjects} onChange={setSubjects} />
       <Tick

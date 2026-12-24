@@ -2,6 +2,7 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import { useSideMenu } from "@/components/account/use-side-menu";
+import { WhoseMenu } from "@/components/account/WhoseMenu";
 import { BackArrow } from "@/components/site/BackArrow";
 import { AccountMenu, JoinButton } from "@/components/site/AccountMenu";
 import { DropMenu } from "@/components/site/DropMenu";
@@ -61,7 +62,8 @@ export function StudyPage({
   const inPlan = under(planLinks) || path.startsWith("/weekly-quiz");
   // Only on the pages themselves, so nothing pulls a student out of a quiz they are taking.
   const beside = planLinks.some(({ to }) => to === path.replace(/\/$/, "")) ? planLinks : null;
-  const menu = useSideMenu();
+  const bar = useSideMenu();
+  const menu = bar ? { ...bar, person: <WhoseMenu /> } : null;
   const staff = useStaff();
   const student = isStudentPage(path);
   // The tutor has its own note for visitors.

@@ -10,7 +10,9 @@ import { useAccount, useRefreshAccount } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 import { call } from "@/lib/study/sync";
 
+import { savePicture } from "@/lib/account/picture";
 import { Field, FormError } from "./fields";
+import { PictureField } from "./ProfilePicture";
 import { LongAnswer } from "./MentorFields";
 import { SubjectChoices } from "./SubjectChoices";
 
@@ -42,6 +44,7 @@ export function StartMentoring({
   const refresh = useRefreshAccount();
   const navigate = useNavigate();
   const [name, setName] = useState("");
+  const [picture, setPicture] = useState("");
   const [bio, setBio] = useState("");
   const [subjects, setSubjects] = useState<string[]>([]);
   const [ticked, setTicked] = useState({ adult: false, conduct: false });
@@ -75,6 +78,7 @@ export function StartMentoring({
         p_adult: ticked.adult,
         p_conduct: ticked.conduct,
       });
+      if (picture) await savePicture(picture).catch(() => undefined);
       await refresh();
       return await navigate({ to: "/dashboard", search: school ? { section: "students" } : {} });
     } catch (problem) {
@@ -105,6 +109,13 @@ export function StartMentoring({
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
+      {school ? null : (
+        <PictureField
+          value={picture}
+          onChange={setPicture}
+          hint="A clear photo of your face, on your own. Students in your group see it beside your name."
+        />
+      )}
       <SubjectChoices chosen={subjects} onChange={setSubjects} />
       <LongAnswer
         label="Short bio"

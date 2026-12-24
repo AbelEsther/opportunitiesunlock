@@ -89,13 +89,13 @@ export function LongAnswer({
   );
 }
 
-const pickClass = buttonClass(
+export const pickClass = buttonClass(
   "outline",
   "cursor-pointer has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
 );
 
 /** Reads one chosen file, and says in plain words what is wrong with it. */
-function useFile(
+export function useFile(
   read: (file: File) => Promise<string>,
   onRead: (data: string, name: string) => void,
 ) {

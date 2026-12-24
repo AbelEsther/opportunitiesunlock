@@ -18,8 +18,8 @@ export function Incoming({ id, kind }: { id: string; kind: "mentor" | "school" }
   return (
     <section aria-labelledby="asking" className="mb-10 rounded-2xl border-2 border-foreground p-5">
       <h2 id="asking" className="text-2xl font-bold">
-        {kind === "mentor" ? "Students waiting for your decision" : "Students asking to join"} ({asking.length}
-        )
+        {kind === "mentor" ? "Students waiting for your decision" : "Students asking to join"} (
+        {asking.length})
       </h2>
       <p className="mt-1 max-w-2xl">
         {kind === "mentor"

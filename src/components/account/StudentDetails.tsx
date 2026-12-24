@@ -9,7 +9,10 @@ import { studentSchema } from "@/lib/account/validation";
 import { useRefreshAccount } from "@/lib/account/use-account";
 import { ENGLISH } from "@/lib/study/subjects";
 
+import { thenPicture } from "@/lib/account/picture";
+
 import { Field, FormError, SelectField } from "./fields";
+import { PictureField } from "./ProfilePicture";
 
 /** The second half of joining, after the student has confirmed their email. */
 export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
@@ -25,6 +28,7 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
   const [adult, setAdult] = useState<boolean | null>(null);
   const [guardianName, setGuardianName] = useState("");
   const [guardianEmail, setGuardianEmail] = useState("");
+  const [picture, setPicture] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -46,11 +50,13 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Check your details.");
     setBusy(true);
     const { p_guardian_name, p_guardian_email, ...details } = parsed.data;
-    const result = await supabase.rpc("register_student", {
-      ...details,
-      ...(p_guardian_name !== undefined ? { p_guardian_name } : {}),
-      ...(p_guardian_email !== undefined ? { p_guardian_email } : {}),
-    });
+    const result = await thenPicture(picture, () =>
+      supabase.rpc("register_student", {
+        ...details,
+        ...(p_guardian_name !== undefined ? { p_guardian_name } : {}),
+        ...(p_guardian_email !== undefined ? { p_guardian_email } : {}),
+      }),
+    )();
     setBusy(false);
     if (result.error) return setError(friendly(result.error));
     return refresh();
@@ -73,6 +79,11 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
         maxLength={50}
         value={preferredName}
         onChange={(event) => setPreferredName(event.target.value)}
+      />
+      <PictureField
+        value={picture}
+        onChange={setPicture}
+        hint="It shows at the top of your own menu. Only you see it."
       />
       <div className="grid gap-6 sm:grid-cols-2">
         <SelectField

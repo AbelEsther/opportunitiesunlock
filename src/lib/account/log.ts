@@ -31,6 +31,7 @@ const actions: Record<string, string> = {
   message: "Changed a message",
   live_report: "Changed a report from a class or quiz",
   reply: "Answered a message",
+  picture: "Changed the picture or logo of",
   student: "Changed",
   mentor: "Changed",
   teacher: "Place in a group of",

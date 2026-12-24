@@ -12,6 +12,7 @@ import { openDisplayPanel } from "@/lib/app/display";
 import { site } from "@/lib/site";
 
 import { FormError } from "./fields";
+import { PictureEditor } from "./ProfilePicture";
 
 const numberRow = (label: string, person: object): Rows => {
   const number = numberOf(person);
@@ -85,88 +86,95 @@ export function Settings({
   const logOut = useLogOut();
   const { type, rows } = detailsOf(account);
   return (
-    <div className="grid max-w-2xl gap-12 text-lg">
-      <section aria-labelledby="details">
-        <h2
-          id="details"
-          className={title === "Your details" ? "text-2xl font-bold" : "text-3xl font-bold"}
-        >
-          {title}
-        </h2>
-        <dl className="mt-4 divide-y border-y">
-          {[
-            ["Type of account", type.replace(/^./, (letter) => letter.toUpperCase())],
-            ["Email", account.email],
-            ...rows,
-            ...more,
-          ].map(([label, value]) => (
-            <div key={label} className="grid gap-1 py-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
-              <dt className="font-semibold">{label}</dt>
-              <dd className="whitespace-pre-line break-words">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        {rows.length ? (
-          <p className="mt-4">
-            Is something wrong?{" "}
-            <a
-              href={mail("Please change my account details")}
-              className="font-semibold text-primary underline underline-offset-4"
-            >
-              Email us
-            </a>{" "}
-            and we will change it.
-          </p>
-        ) : null}
-      </section>
+    <>
+      <PictureEditor account={account} />
+      <div className="grid max-w-2xl gap-12 text-lg">
+        <section aria-labelledby="details">
+          <h2
+            id="details"
+            className={title === "Your details" ? "text-2xl font-bold" : "text-3xl font-bold"}
+          >
+            {title}
+          </h2>
+          <dl className="mt-4 divide-y border-y">
+            {[
+              ["Type of account", type.replace(/^./, (letter) => letter.toUpperCase())],
+              ["Email", account.email],
+              ...rows,
+              ...more,
+            ].map(([label, value]) => (
+              <div key={label} className="grid gap-1 py-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
+                <dt className="font-semibold">{label}</dt>
+                <dd className="whitespace-pre-line break-words">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {rows.length ? (
+            <p className="mt-4">
+              Is something wrong?{" "}
+              <a
+                href={mail("Please change my account details")}
+                className="font-semibold text-primary underline underline-offset-4"
+              >
+                Email us
+              </a>{" "}
+              and we will change it.
+            </p>
+          ) : null}
+        </section>
 
-      <Password email={account.email} />
+        <Password email={account.email} />
 
-      <section aria-labelledby="display">
-        <h2 id="display" className="text-2xl font-bold">
-          Display and reading
-        </h2>
-        <p className="mt-2">
-          Change the text size, font, spacing and colours, or have pages read aloud. These are saved
-          on your account too.
-        </p>
-        <button type="button" className={buttonClass("outline", "mt-4")} onClick={openDisplayPanel}>
-          Open display choices
-        </button>
-      </section>
-
-      {/* Students log out from the Account menu. Privacy says how to close an account or get a copy. */}
-      {account.status === "student" ? null : (
-        <section aria-labelledby="leave">
-          <h2 id="leave" className="text-2xl font-bold">
-            Leaving
+        <section aria-labelledby="display">
+          <h2 id="display" className="text-2xl font-bold">
+            Display and reading
           </h2>
           <p className="mt-2">
-            Log out if you share this phone or computer.
-            {account.status === "new" && account.admin ? null : (
-              <>
-                {" "}
-                To close your account, or get a copy of your information,{" "}
-                <a
-                  href={mail("My account and information")}
-                  className="font-semibold text-primary underline underline-offset-4"
-                >
-                  email us
-                </a>
-                .
-              </>
-            )}
+            Change the text size, font, spacing and colours, or have pages read aloud. These are
+            saved on your account too.
           </p>
           <button
             type="button"
             className={buttonClass("outline", "mt-4")}
-            onClick={() => void logOut()}
+            onClick={openDisplayPanel}
           >
-            {site.logoutLabel}
+            Open display choices
           </button>
         </section>
-      )}
-    </div>
+
+        {/* Students log out from the Account menu. Privacy says how to close an account or get a copy. */}
+        {account.status === "student" ? null : (
+          <section aria-labelledby="leave">
+            <h2 id="leave" className="text-2xl font-bold">
+              Leaving
+            </h2>
+            <p className="mt-2">
+              Log out if you share this phone or computer.
+              {account.status === "new" && account.admin ? null : (
+                <>
+                  {" "}
+                  To close your account, or get a copy of your information,{" "}
+                  <a
+                    href={mail("My account and information")}
+                    className="font-semibold text-primary underline underline-offset-4"
+                  >
+                    email us
+                  </a>
+                  .
+                </>
+              )}
+            </p>
+            <button
+              type="button"
+              className={buttonClass("outline", "mt-4")}
+              onClick={() => void logOut()}
+            >
+              {site.logoutLabel}
+            </button>
+          </section>
+        )}
+      </div>
+    </>
   );
 }
 

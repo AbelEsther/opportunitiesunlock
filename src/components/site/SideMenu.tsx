@@ -41,6 +41,8 @@ export type SideGroup = { name?: string; items: SideItem[] };
 
 export type SideMenuProps = {
   title: string;
+  /** Whose menu it is: their picture and name are at the top. */
+  person?: ReactNode;
   base: "/admin" | "/dashboard";
   /** The part of the dashboard that is open, or null on another page. */
   current: string | null;
@@ -131,20 +133,22 @@ function SideMenu(menu: SideMenuProps) {
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger className={buttonClass("outline")}>
             <Menu className="size-5" aria-hidden="true" />
-            {menu.title}
+            Menu
             <Count>{total}</Count>
           </SheetTrigger>
           <SheetContent side="left" className="w-[85%] overflow-y-auto">
             <SheetHeader className="mb-5 text-left">
-              <SheetTitle className="text-2xl">{menu.title}</SheetTitle>
+              <SheetTitle className={menu.person ? "sr-only" : "text-2xl"}>{menu.title}</SheetTitle>
               <SheetDescription className="sr-only">Choose what to open.</SheetDescription>
             </SheetHeader>
+            {menu.person ? <div onClickCapture={() => setOpen(false)}>{menu.person}</div> : null}
             <Items {...menu} onChoose={() => setOpen(false)} />
           </SheetContent>
         </Sheet>
       </div>
       <aside className="hidden lg:block print:hidden">
         <div className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-2xl border p-3 py-5">
+          {menu.person}
           <Items {...menu} />
         </div>
       </aside>

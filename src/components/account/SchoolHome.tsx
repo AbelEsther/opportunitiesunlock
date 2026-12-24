@@ -369,7 +369,8 @@ function SchoolStudents({
     <>
       <p className="mb-5 mt-2 max-w-2xl text-lg">
         Choose a mentor for each student, or remove one. Your teachers are the mentors here.
-        Assignments wait for the mentor to accept or reject. Any current mentor stays until the new mentor accepts.
+        Assignments wait for the mentor to accept or reject. Any current mentor stays until the new
+        mentor accepts.
       </p>
       {students.length > 5 ? (
         <SearchBox

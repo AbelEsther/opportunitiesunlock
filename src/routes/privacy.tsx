@@ -47,7 +47,8 @@ function PrivacyPage() {
         <li>
           <strong>Students:</strong> name, email address, state, JAMB subjects, exam year and
           whether you are 18 or over. We also count how many times you use the tutor each day, and
-          keep any accessibility choices you make.
+          keep any accessibility choices you make. If you add a picture of yourself, only you see
+          it.
         </li>
         <li>
           <strong>Students’ study progress:</strong> while you are logged in as a student, we save

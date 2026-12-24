@@ -76,6 +76,24 @@ export async function prepareProfilePhoto(file: File): Promise<string> {
   throw new PictureProblem("We could not use this photo. Choose another one.");
 }
 
+/** A whole logo on a white square, with nothing cut off. */
+export async function prepareLogo(file: File): Promise<string> {
+  const picture = await openPicture(file);
+  const longest = Math.max(picture.width, picture.height);
+  if (longest < 100) throw new PictureProblem("This logo is too small. Choose a bigger one.");
+  for (const quality of [0.9, 0.75, 0.55]) {
+    const result = drawJpeg(
+      picture,
+      [400, 400],
+      // Starts outside the picture where it is not square, so the space around it stays white.
+      [(picture.width - longest) / 2, (picture.height - longest) / 2, longest, longest],
+      quality,
+    );
+    if (result && result.length <= 240_000) return result;
+  }
+  throw new PictureProblem("We could not use this logo. Choose another one.");
+}
+
 const CV_MB = 2;
 /** A mentor's CV, as a data address. Only a real PDF is taken. */
 export async function readCvFile(file: File): Promise<string> {

@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 
 import { Field, FormError, SelectField } from "@/components/account/fields";
 import { Tick } from "@/components/live/parts";
+import { PictureField } from "@/components/account/ProfilePicture";
+import { thenPicture } from "@/lib/account/picture";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { states } from "@/lib/account/details";
@@ -100,25 +102,28 @@ function Form() {
   const { busy, error, run } = useAccountAction();
   const [role, setRole] = useState("");
   const [kind, setKind] = useState<GroupKind>("school");
+  const [logo, setLogo] = useState("");
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const get = (name: string) => String(form.get(name) ?? "");
-    void run(() =>
-      registerSchool({
-        name: get("school"),
-        town: get("town"),
-        state: get("state"),
-        contact_name: get("name"),
-        contact_role: role,
-        phone: get("phone"),
-        address: get("address"),
-        school_phone: get("school_phone"),
-        website: get("website"),
-        approval_number: get("approval"),
-        declared: form.has("declared"),
-        kind,
-      }),
+    void run(
+      thenPicture(logo, () =>
+        registerSchool({
+          name: get("school"),
+          town: get("town"),
+          state: get("state"),
+          contact_name: get("name"),
+          contact_role: role,
+          phone: get("phone"),
+          address: get("address"),
+          school_phone: get("school_phone"),
+          website: get("website"),
+          approval_number: get("approval"),
+          declared: form.has("declared"),
+          kind,
+        }),
+      ),
     );
   };
   return (
@@ -151,7 +156,7 @@ function Form() {
       {role === "teacher" || role === "student" || role === "other" ? (
         <NotForYou role={role} kind={kind} />
       ) : (
-        <SchoolFields kind={kind} busy={busy} error={error} />
+        <SchoolFields kind={kind} busy={busy} error={error} logo={logo} onLogo={setLogo} />
       )}
     </form>
   );
@@ -185,7 +190,19 @@ function NotForYou({ role, kind }: { role: "teacher" | "student" | "other"; kind
   );
 }
 
-function SchoolFields({ kind, busy, error }: { kind: GroupKind; busy: boolean; error: string }) {
+function SchoolFields({
+  kind,
+  busy,
+  error,
+  logo,
+  onLogo,
+}: {
+  kind: GroupKind;
+  busy: boolean;
+  error: string;
+  logo: string;
+  onLogo: (image: string) => void;
+}) {
   const school = kind === "school";
   const Word = school ? "School" : "Organisation";
   return (
@@ -196,6 +213,12 @@ function SchoolFields({ kind, busy, error }: { kind: GroupKind; busy: boolean; e
         required
         maxLength={120}
         autoComplete="organization"
+      />
+      <PictureField
+        logo
+        value={logo}
+        onChange={onLogo}
+        hint={`The ${kind}’s logo. It shows at the top of your menu.`}
       />
       <Field name="address" label={`${Word} address`} required minLength={5} maxLength={200} />
       <Field name="town" label="Town" required maxLength={80} />
