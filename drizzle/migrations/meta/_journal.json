@@ -211,6 +211,13 @@
       "when": 1798070720196,
       "tag": "0029_school_chats",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798071625126,
+      "tag": "0030_mentor_50_word_answers",
+      "breakpoints": true
     }
   ]
 }

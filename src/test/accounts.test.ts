@@ -96,9 +96,15 @@ describe("mentor applications", () => {
     for (const contact of ["0803 123 4567", "me@example.com", "www.example.com"])
       expect(problem({ bio: words(30) + contact })).toMatch(/Take your email/);
   });
+  it("accepts 50 words of teaching or mentoring experience, but not 49", () => {
+    expect(problem({ experience: words(50) })).toBeUndefined();
+    expect(problem({ experience: words(49) })).toContain("You have 49.");
+  });
+  it("accepts 50 words of motivation, but not 49", () => {
+    expect(problem({ motivation: words(50) })).toBeUndefined();
+    expect(problem({ motivation: words(49) })).toContain("You have 49.");
+  });
   it("needs the longer answers, availability and photo", () => {
-    expect(problem({ experience: words(149) })).toContain("You have 149.");
-    expect(problem({ motivation: words(149) })).toContain("You have 149.");
     expect(problem({ approach: words(49) })).toContain("You have 49.");
     expect(problem({ days: [] })).toMatch(/days/);
     expect(problem({ hours_per_week: "" })).toMatch(/hours/);
