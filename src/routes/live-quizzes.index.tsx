@@ -78,7 +78,7 @@ function Live() {
       <p className="max-w-2xl text-lg">
         {host
           ? "Your students take the same questions in a different order. They see their score when they finish, and the answers when the quiz closes."
-          : "Your mentor or Opportunities Unlock sets these. You get one try. You see your score and how you compare when you finish, and the answers when the quiz closes."}
+          : "Your mentor, your school or Opportunities Unlock sets these. You get one try. You see your score and how you compare when you finish, and the answers when the quiz closes."}
       </p>
       {host ? (
         <Link to="/live-quizzes/host" className={buttonClass("cta", "mt-5")}>

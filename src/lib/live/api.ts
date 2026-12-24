@@ -29,7 +29,8 @@ export const isMissing = (error: unknown) => codeOf(error) === "PGRST202";
 /** Visitors who are not logged in may not call anything. */
 const isRefused = (error: unknown) => codeOf(error) === "42501" || codeOf(error) === "PGRST301";
 
-export type Role = "visitor" | "student" | "waiting" | "review" | "mentor" | "admin" | "none";
+export type Role =
+  "visitor" | "student" | "waiting" | "review" | "mentor" | "school" | "admin" | "none";
 
 /** What this person may do here. The database checks it again on every call. */
 export function roleOf(account: Account): Role | "loading" | "unreachable" {
@@ -41,14 +42,14 @@ export function roleOf(account: Account): Role | "loading" | "unreachable" {
     if (!isApproved(account.student)) return "review";
     return account.student.consent_status === "pending" ? "waiting" : "student";
   }
-  // A school’s admin can be a mentor too.
-  return (account.status === "mentor" || account.status === "school") &&
-    account.mentor?.status === "approved"
-    ? "mentor"
-    : "none";
+  // The admins of a school or organisation run things for the whole group, even if they mentor in it too.
+  if (account.status === "school") return account.school.status === "active" ? "school" : "none";
+  return account.status === "mentor" && account.mentor.status === "approved" ? "mentor" : "none";
 }
 
-export const isHost = (role: string) => role === "mentor" || role === "admin";
+export const isHost = (role: string) => role === "mentor" || role === "school" || role === "admin";
+/** They can invite anyone in the list they get, and choose a teacher. */
+export const isWide = (role: string) => role === "school" || role === "admin";
 
 export function useLive<T>(
   name: string,

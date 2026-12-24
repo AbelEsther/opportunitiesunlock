@@ -78,11 +78,12 @@ export function Tabs<T extends string>({
 }
 
 export const audienceText = (
-  item: { audience: Audience; subject: string; host_name: string },
+  item: { audience: Audience; subject: string; host_name: string; by_ou?: boolean },
   own = false,
 ) =>
   ({
-    all: "All students",
+    // Only we can invite everyone. For a school or organisation, it is everyone in the group.
+    all: item.by_ou === false ? `All students at ${item.host_name}` : "All students",
     subject: `Students taking ${item.subject}`,
     mentees: own ? "All your linked students" : `Students linked with ${item.host_name}`,
     chosen: "Chosen students",

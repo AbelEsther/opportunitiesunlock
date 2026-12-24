@@ -31,6 +31,8 @@ export type Understood = "yes" | "partly" | "no";
 /** Only the people who run the class get this. It holds the meeting link. */
 export type HostClass = Omit<LiveClass, "mine" | "attended" | "stars" | "understood"> & {
   teacher_id: string | null;
+  /** Set when a school or organisation runs it. Missing until docs/database/group-classes.sql is applied. */
+  school_id?: string | null;
   meeting_url: string;
   students: string[];
   questions: { name: string; body: string }[];

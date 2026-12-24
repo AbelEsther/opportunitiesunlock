@@ -8,7 +8,8 @@ import { call } from "@/lib/study/sync";
 export type Asker = {
   kind: "student" | "mentor" | "school";
   name: string;
-  email: string;
+  /** Only our own administrators get emails. */
+  email: string | null;
   school: string | null;
   at: string | null;
 };
@@ -23,9 +24,11 @@ export type BoardRequest = {
 };
 type Host = {
   host: string;
-  host_kind: "admin" | "mentor";
+  host_kind: "admin" | "mentor" | "school";
   host_email: string | null;
   school: string | null;
+  /** False for a teacher’s own class or quiz, which their school can see but not open. */
+  open?: boolean;
 };
 export type BoardClass = Host & {
   id: string;
@@ -85,6 +88,10 @@ const useBoard = <T>(name: string) =>
     retry: (count, error) => count < 1 && !isMissing(error),
     queryFn: () => call<T>(name),
   });
-export const useClassBoard = () =>
-  useBoard<{ requests: BoardRequest[]; classes: BoardClass[] }>("admin_class_board");
-export const useQuizBoard = () => useBoard<BoardQuiz[]>("admin_quiz_board");
+/** `group` is for the admins of a school or organisation: only their own. */
+export const useClassBoard = (group = false) =>
+  useBoard<{ requests: BoardRequest[]; classes: BoardClass[] }>(
+    group ? "group_class_board" : "admin_class_board",
+  );
+export const useQuizBoard = (group = false) =>
+  useBoard<BoardQuiz[]>(group ? "group_quiz_board" : "admin_quiz_board");

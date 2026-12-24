@@ -13,6 +13,7 @@ export const dashboardSections = [
   "teachers",
   "members",
   "class",
+  "reports",
   "details",
   "profile",
   "messages",
@@ -21,3 +22,11 @@ export const dashboardSections = [
   "activity",
 ] as const;
 export type DashboardSection = (typeof dashboardSections)[number];
+
+/** One page for a school or organisation, with these as its tabs. The first three are as administrators have them. */
+export const teachingParts = [
+  { section: "schedule", label: "Schedule a class" },
+  { section: "quiz", label: "Create a live quiz" },
+  { section: "reports", label: "Class and quiz reports" },
+  { section: "class", label: "Ask us for a class" },
+] as const;

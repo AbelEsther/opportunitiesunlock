@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
-import { isHost, useLive, useLiveLists } from "@/lib/live/api";
+import { isHost, isWide, useLive, useLiveLists } from "@/lib/live/api";
 import type { HostClass, People } from "@/lib/live/types";
 
 import { ClassForm } from "./ClassForm";
@@ -26,6 +26,7 @@ export function ScheduleClass({
 }) {
   const lists = useLiveLists();
   const host = lists.status === "ready" && isHost(lists.role);
+  const school = lists.account.status === "school" ? lists.account.school.name : undefined;
   const people = useLive<People>("people", {}, { who: lists.who, enabled: host });
   const old = useLive<HostClass>(
     "class_for_host",
@@ -41,7 +42,7 @@ export function ScheduleClass({
           <p className="text-lg">
             {host
               ? "We could not open this class. Check your connection, then try again."
-              : "Only approved mentors and administrators can schedule a class."}
+              : "Only approved mentors, schools and administrators can schedule a class."}
           </p>
           <Link to="/live-classes" className={buttonClass("cta", "mt-6")}>
             Go to live classes
@@ -52,7 +53,8 @@ export function ScheduleClass({
       ) : (
         <ClassForm
           key={search.id ?? "new"}
-          admin={lists.role === "admin"}
+          admin={isWide(lists.role)}
+          {...(school ? { school } : {})}
           people={people.data}
           quizzes={lists.quizzes.filter((quiz) => quiz.mine && quiz.status !== "cancelled")}
           old={old.data ?? null}

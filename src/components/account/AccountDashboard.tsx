@@ -7,6 +7,11 @@ import { MentorStudents } from "@/components/account/MentorStudents";
 import { TwoFactorGate } from "@/components/account/TwoFactor";
 import type { Tables } from "@/integrations/supabase/types";
 import { MentorHome } from "@/components/account/MentorHome";
+import { ClassDesk } from "@/components/admin/ClassDesk";
+import { Finished } from "@/components/admin/Finished";
+import { CreateQuizHere } from "@/components/live/HostTools";
+import { PageTabs } from "@/components/site/PageTabs";
+import { classTabs, finishedTabs } from "@/lib/account/admin-sections";
 import { SetUpGame } from "@/components/games/SetUpGame";
 import { MenteeTutorUse } from "@/components/admin/TutorUse";
 import { Oversight } from "@/components/admin/Inbox";
@@ -23,7 +28,7 @@ import { LiveNotices } from "@/components/live/parts";
 import { StudentHome } from "@/components/account/StudentHome";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
-import type { DashboardSection } from "@/lib/account/dashboard-sections";
+import { teachingParts, type DashboardSection } from "@/lib/account/dashboard-sections";
 import { useAdminAccess } from "@/lib/account/security";
 import { unreadChats, useChats } from "@/lib/account/chats";
 import { unreadIn, useMyMessages } from "@/lib/account/messages";
@@ -222,13 +227,42 @@ function SchoolPages({
       return <SchoolLog who={who} />;
     case "chats":
       return <Oversight by="school" />;
+    case "schedule":
+    case "quiz":
+    case "reports":
+    case "class":
+      return <Teaching school={school} section={section} />;
     case "teachers":
     case "members":
-    case "class":
       return <SchoolHome school={school} part={section} />;
     default:
       return <SchoolHome school={school} part="overview" />;
   }
+}
+
+/** Classes and quizzes for a school or organisation, laid out as administrators have them. */
+function Teaching({
+  school,
+  section,
+}: {
+  school: Tables<"schools">;
+  section: (typeof teachingParts)[number]["section"];
+}) {
+  const { show } = useSearch({ strict: false }) as { show?: string };
+  return (
+    <>
+      <PageTabs base="/dashboard" section={section} parts={teachingParts} />
+      {section === "schedule" ? (
+        <ClassDesk group tab={classTabs.find((name) => name === show) ?? "form"} />
+      ) : section === "quiz" ? (
+        <CreateQuizHere />
+      ) : section === "reports" ? (
+        <Finished group tab={finishedTabs.find((name) => name === show) ?? "quizzes"} />
+      ) : (
+        <SchoolHome school={school} part="class" />
+      )}
+    </>
+  );
 }
 
 function LogOut({ email }: { email: string }) {

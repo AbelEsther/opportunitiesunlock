@@ -4,7 +4,7 @@ import type { SideGroup, SideMenuProps } from "@/components/site/SideMenu";
 import { adminPages } from "@/lib/account/admin-pages";
 import { adminSections } from "@/lib/account/admin-sections";
 import { useWaiting, type Waiting } from "@/lib/account/admin-waiting";
-import { dashboardSections } from "@/lib/account/dashboard-sections";
+import { dashboardSections, teachingParts } from "@/lib/account/dashboard-sections";
 import { toCheck, useIncoming, useMentorRequests } from "@/lib/account/links";
 import { useGroupAsks } from "@/lib/account/mentor-asks";
 import { canTeach, isBehind, usePlans } from "@/lib/account/mentor-plans";
@@ -104,7 +104,11 @@ const schoolGroups = (
             { section: "teachers", label: "Teachers", count: waiting.teachers },
             { section: "members", label: "Students" },
             { section: "requests", label: "Mentor requests", count: waiting.requests },
-            { section: "class", label: "Request a class" },
+            {
+              section: "schedule",
+              holds: teachingParts.map(({ section }) => section),
+              label: "Classes and quizzes",
+            },
             { section: "game", label: site.gamesLabel },
           ]
         : []),
@@ -118,7 +122,6 @@ const schoolGroups = (
             { section: "students", label: "Students I mentor", count: waiting.mine },
             { section: "plans", label: site.studentPlansLabel },
             { section: "tutor", label: site.tutorUseLabel },
-            { to: "/live-classes/host", label: "Schedule a class" },
           ],
         } satisfies SideGroup,
       ]
@@ -242,7 +245,11 @@ export function useSideMenu(): SideMenuProps | null {
   const asked = dashboardSections.find((name) => name === section);
   // An address for a part this person does not have opens the overview.
   const known = groups.some(({ items }) =>
-    items.some((item) => "section" in item && item.section === asked),
+    items.some(
+      (item) =>
+        "section" in item &&
+        (item.section === asked || (asked !== undefined && item.holds?.includes(asked))),
+    ),
   );
   return {
     title: student

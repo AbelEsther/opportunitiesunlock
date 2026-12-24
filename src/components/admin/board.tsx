@@ -12,8 +12,11 @@ export function Tabs({
   section,
   tab,
   tabs,
+  group = false,
 }: {
   section: AdminSection;
+  /** On the dashboard of a school or organisation, not on the admin pages. */
+  group?: boolean;
   tab: string;
   tabs: readonly (readonly [name: string, label: string])[];
 }) {
@@ -22,8 +25,8 @@ export function Tabs({
       {tabs.map(([name, label], index) => (
         <Link
           key={name}
-          to="/admin"
-          search={{ section, ...(index ? { show: name } : {}) }}
+          to={group ? "/dashboard" : "/admin"}
+          search={{ section, ...(index ? { show: name } : {}) } as never}
           resetScroll={false}
           aria-current={tab === name ? "page" : undefined}
           className={cn(
@@ -57,7 +60,7 @@ export function BoardState({ query }: { query: { isError: boolean; error: unknow
   return (
     <p className="mt-6 text-lg">
       {isMissing(query.error)
-        ? "This list is not switched on yet. Ask Lovable to apply docs/database/class-tracking.sql, and it will appear here."
+        ? "This list is not switched on yet. It will appear here soon."
         : "We could not load this. Check your connection."}
     </p>
   );
@@ -66,13 +69,16 @@ export function BoardState({ query }: { query: { isError: boolean; error: unknow
 export const plural = (count: number, one: string) => `${count} ${count === 1 ? one : `${one}s`}`;
 
 /** For example "Mrs Obi, mentor at Bright Future College, ada@example.com". */
-export const hostLine = (item: Pick<BoardClass, "host" | "host_kind" | "host_email" | "school">) =>
+export const hostLine = (item: Pick<BoardClass, "host" | "host_kind" | "host_email" | "school" | "open">) =>
   [
     item.host,
     item.host_kind === "admin"
       ? "administrator"
-      : item.school
-        ? `mentor at ${item.school}`
-        : "mentor",
-    item.host_email ?? "account deleted",
+      : item.host_kind === "school"
+        ? "school or organisation"
+        : item.school
+          ? `mentor at ${item.school}`
+          : "mentor",
+    // A school’s own lists have no emails.
+    ...(item.open === undefined ? [item.host_email ?? "account deleted"] : []),
   ].join(", ");

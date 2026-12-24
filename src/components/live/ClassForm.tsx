@@ -6,6 +6,7 @@ import { buttonClass } from "@/components/site/buttons";
 import { call, useAction } from "@/lib/live/api";
 import { fromBox, toBox } from "@/lib/live/time";
 import type { Audience, HostClass, LiveQuiz, People } from "@/lib/live/types";
+import { site } from "@/lib/site";
 import { findSubject, subjects } from "@/lib/study/subjects";
 
 import { Invites } from "./Invites";
@@ -13,13 +14,17 @@ import { TextArea, Tick } from "./parts";
 
 export function ClassForm({
   admin,
+  school,
   people,
   quizzes,
   old,
   start,
   onSaved,
 }: {
+  /** They choose who is invited and who teaches. */
   admin: boolean;
+  /** The name of the school or organisation it is for. */
+  school?: string;
   people: People;
   quizzes: readonly LiveQuiz[];
   old: HostClass | null;
@@ -35,8 +40,8 @@ export function ClassForm({
   const [subject, setSubject] = useState(old?.subject ?? start.subject ?? "");
   const [audience, setAudience] = useState<Audience>(old?.audience ?? (admin ? "all" : "mentees"));
   const [students, setStudents] = useState<string[]>(old?.students ?? []);
-  // A mentor teaching for Opportunities Unlock can change the class, but not who is invited.
-  const setsInvites = admin || !old?.by_ou;
+  // A mentor teaching for Opportunities Unlock or for their school can change the class, but not who is invited.
+  const setsInvites = admin || !(old?.by_ou || old?.school_id);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -151,6 +156,7 @@ export function ClassForm({
           admin={admin}
           people={people}
           subject={subject}
+          {...(school ? { everyone: "All students in your group" } : {})}
           audience={audience}
           students={students}
           onChange={(next, chosen) => {
@@ -159,9 +165,9 @@ export function ClassForm({
           }}
         />
       ) : null}
-      {admin && (!old || old.by_ou) ? (
+      {admin && (!old || old.by_ou || old.school_id) ? (
         <SelectField name="teacher" label="Teacher" defaultValue={old?.teacher_id ?? ""}>
-          <option value="">Opportunities Unlock</option>
+          <option value="">{school ?? site.owner}</option>
           {people.mentors.map((mentor) => (
             <option key={mentor.id} value={mentor.id}>
               {mentor.name} ({mentor.subjects.join(", ")})

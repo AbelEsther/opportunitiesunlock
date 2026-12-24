@@ -98,9 +98,11 @@ function Active({ school, part }: { school: Tables<"schools">; part: SchoolPart 
     return (
       <section aria-labelledby="request-class" className="max-w-xl">
         <h2 id="request-class" className="text-3xl font-bold">
-          Request a class
+          Ask us for a class
         </h2>
-        <p className="mb-6 mt-2 text-lg">Ask us for a live class on a topic your students need.</p>
+        <p className="mb-6 mt-2 text-lg">
+          Would you like Opportunities Unlock to teach a topic? Tell us which one.
+        </p>
         <RequestForm group />
       </section>
     );

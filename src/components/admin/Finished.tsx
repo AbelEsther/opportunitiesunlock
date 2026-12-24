@@ -11,10 +11,10 @@ import { ClassRow } from "./ClassDesk";
 import { matches, SearchBox } from "./SearchBox";
 
 /** Quizzes and classes that are over: who made them, when they were, and how many took part. */
-export function Finished({ tab }: { tab: FinishedTab }) {
+export function Finished({ tab, group = false }: { tab: FinishedTab; group?: boolean }) {
   const now = useNow();
-  const quizzes = useQuizBoard();
-  const board = useClassBoard();
+  const quizzes = useQuizBoard(group);
+  const board = useClassBoard(group);
   const [search, setSearch] = useState("");
   const classes = board.data?.classes.filter((item) => classState(item, now) === "completed");
   const query = tab === "quizzes" ? quizzes : board;
@@ -30,10 +30,14 @@ export function Finished({ tab }: { tab: FinishedTab }) {
         Class and quiz reports
       </h2>
       <p className="mb-6 mt-2 max-w-2xl text-lg">
-        Live quizzes and classes that are over. Times are Nigerian time.
+        {group
+          ? "Your group’s live quizzes and classes that are over, and your teachers’ own."
+          : "Live quizzes and classes that are over."}{" "}
+        Times are Nigerian time.
       </p>
       <Tabs
         section="reports"
+        group={group}
         tab={tab}
         tabs={[
           ["quizzes", `Completed quizzes${quizzes.data ? ` (${quizzes.data.length})` : ""}`],
@@ -46,7 +50,7 @@ export function Finished({ tab }: { tab: FinishedTab }) {
         <div className="mt-6">
           <SearchBox
             label={`Search completed ${tab}`}
-            placeholder="Title, subject, mentor or school"
+            placeholder={group ? "Title, subject or teacher" : "Title, subject, mentor or school"}
             value={search}
             onChange={setSearch}
           />
@@ -93,14 +97,16 @@ function QuizRow({ item }: { item: BoardQuiz }) {
           </div>
         ))}
       </dl>
-      <Link
-        to="/live-quizzes/$id"
-        params={{ id: item.id }}
-        aria-label={`Open the results of ${item.title}`}
-        className={buttonClass("outline", "min-h-11 justify-self-start")}
-      >
-        Open the results
-      </Link>
+      {item.open === false ? null : (
+        <Link
+          to="/live-quizzes/$id"
+          params={{ id: item.id }}
+          aria-label={`Open the results of ${item.title}`}
+          className={buttonClass("outline", "min-h-11 justify-self-start")}
+        >
+          Open the results
+        </Link>
+      )}
     </li>
   );
 }

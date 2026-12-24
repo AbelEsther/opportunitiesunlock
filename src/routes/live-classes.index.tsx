@@ -74,7 +74,7 @@ function LiveClasses() {
             <h2 className="text-2xl font-bold">There are no classes yet</h2>
             <p className="mt-2 text-lg">
               {isHost(role)
-                ? "Schedule the first one, or look at the topics students have asked for."
+                ? "Schedule the first one."
                 : "Tell us which topic you need. When a class is scheduled for you, it will appear here and in your study plan."}
             </p>
             {role === "student" ? (
@@ -153,7 +153,7 @@ function LiveClasses() {
             ) : null}
           </>
         )}
-        {ready ? (
+        {ready && role !== "school" ? (
           <Section
             id="requests"
             title={

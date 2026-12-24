@@ -190,3 +190,7 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 - The Game room has two faces. Students play. Mentors, administrators and a school's admins set up competitions (`SetUpGame.tsx`), and
   never see Play. A group's competition has `play_competitions.school_id` (`docs/database/group-competitions.sql`), so always ask
   `play_invited()` who it is for, not `live_invited()`.
+- A school's admins schedule classes and create live quizzes for their own students (`docs/database/group-classes.sql`), on one page
+  laid out like the administrators' (`teachingParts`, `ClassDesk`, `Finished` with `group`). `school_id` on the class or quiz says whose it
+  is, and `live_invited()` keeps it inside the group. Their lists never hold emails. A request is answered for one group at a time.
+- A check such as `live_can_run_class()` must always give yes or no. `if not <unknown>` lets people through, so wrap it in `coalesce(…, false)`.

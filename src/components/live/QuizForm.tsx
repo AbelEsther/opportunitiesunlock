@@ -47,12 +47,15 @@ function pick(
 
 export function QuizForm({
   admin,
+  school,
   people,
   old,
   mode,
   onSaved,
 }: {
   admin: boolean;
+  /** The name of the school or organisation it is for. */
+  school?: string;
   people: People;
   old: HostQuiz | null;
   mode: "new" | "edit" | "copy" | "week";
@@ -169,6 +172,7 @@ export function QuizForm({
           <Invites
             admin={admin}
             people={people}
+            {...(school ? { everyone: "All students in your group" } : {})}
             subject={subject}
             audience={audience}
             students={students}

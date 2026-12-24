@@ -18,14 +18,15 @@ import {
 } from "@/lib/account/class-board";
 import { call, useAction } from "@/lib/live/api";
 import { endOf, lasts, useNow, wat, watClock } from "@/lib/live/time";
+import { call as ask } from "@/lib/study/sync";
 import { cn } from "@/lib/utils";
 
 import { BoardState, hostLine, Pill, plural, Tabs } from "./board";
 import { matches, SearchBox } from "./SearchBox";
 
 /** Schedule a class, and see every request and every class with its history. */
-export function ClassDesk({ tab }: { tab: ClassTab }) {
-  const query = useClassBoard();
+export function ClassDesk({ tab, group = false }: { tab: ClassTab; group?: boolean }) {
+  const query = useClassBoard(group);
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [start, setStart] = useState<ClassSearch>();
@@ -36,6 +37,7 @@ export function ClassDesk({ tab }: { tab: ClassTab }) {
     <div className="grid gap-8">
       <Tabs
         section="schedule"
+        group={group}
         tab={tab}
         tabs={[
           ["form", "Schedule a class"],
@@ -52,8 +54,12 @@ export function ClassDesk({ tab }: { tab: ClassTab }) {
           </h2>
           <p className="mt-2 max-w-2xl text-lg">
             {tab === "requested"
-              ? "Topics that students, mentors and schools have asked for."
-              : "Every class, with who set it up and each change. Classes are cancelled, never erased, so they stay here."}{" "}
+              ? group
+                ? "Topics that your students and teachers have asked for."
+                : "Topics that students, mentors and schools have asked for."
+              : group
+                ? "Your group’s classes, and your teachers’ own, with each change. Classes are cancelled, never erased, so they stay here."
+                : "Every class, with who set it up and each change. Classes are cancelled, never erased, so they stay here."}{" "}
             Times are Nigerian time.
           </p>
           {!query.data ? (
@@ -62,7 +68,7 @@ export function ClassDesk({ tab }: { tab: ClassTab }) {
             <div className="mt-6">
               <SearchBox
                 label={`Search ${tab === "requested" ? "requests" : "classes"}`}
-                placeholder="Topic, name, email or school"
+                placeholder={group ? "Topic or name" : "Topic, name, email or school"}
                 value={search}
                 onChange={setSearch}
               />
@@ -72,9 +78,13 @@ export function ClassDesk({ tab }: { tab: ClassTab }) {
                     matches(search, [item.subject, item.topic, ...item.askers.map(askerWords)]),
                   )}
                   classes={classes}
+                  removes={group ? "group" : "team"}
                   onSchedule={(item) => {
                     setStart({ request: item.id, subject: item.subject, topic: item.topic });
-                    void navigate({ to: "/admin", search: { section: "schedule" } });
+                    void navigate({
+                      to: group ? "/dashboard" : "/admin",
+                      search: { section: "schedule" } as never,
+                    });
                   }}
                 />
               ) : (
@@ -107,14 +117,22 @@ function Askers({ askers }: { askers: Asker[] }) {
   const list = (
     <ul className="mt-2 grid gap-3">
       {askers.map((asker) => (
-        <li key={asker.kind + asker.email} className="break-words">
+        <li key={asker.kind + asker.name + (asker.email ?? "")} className="break-words">
           <span className="font-semibold">{askerKind[asker.kind]}:</span> {asker.name}
           {asker.kind !== "school" && asker.school ? `, ${asker.school}` : ""}
           <span className="block text-muted-foreground">
-            <a href={`mailto:${asker.email}`} className="break-all underline underline-offset-4">
-              {asker.email}
-            </a>
-            {asker.at ? `, asked ${wat(asker.at)}` : ", date not kept"}
+            {asker.email ? (
+              <>
+                <a
+                  href={`mailto:${asker.email}`}
+                  className="break-all underline underline-offset-4"
+                >
+                  {asker.email}
+                </a>
+                ,{" "}
+              </>
+            ) : null}
+            {asker.at ? `asked ${wat(asker.at)}` : "date not kept"}
           </span>
         </li>
       ))}
@@ -139,10 +157,13 @@ function Askers({ askers }: { askers: Asker[] }) {
 function Requested({
   requests,
   classes,
+  removes,
   onSchedule,
 }: {
   requests: BoardRequest[];
   classes: BoardClass[];
+  /** A group removes a request only from its own list. */
+  removes: "team" | "group";
   onSchedule: (item: BoardRequest) => void;
 }) {
   const { run, busy, error } = useAction();
@@ -168,13 +189,17 @@ function Requested({
               <Askers askers={item.askers} />
               {made ? (
                 <p>
-                  <Link
-                    to="/live-classes/$id"
-                    params={{ id: made.id }}
-                    className="font-semibold text-primary underline underline-offset-4"
-                  >
-                    {made.title}
-                  </Link>
+                  {made.open === false ? (
+                    <strong>{made.title}</strong>
+                  ) : (
+                    <Link
+                      to="/live-classes/$id"
+                      params={{ id: made.id }}
+                      className="font-semibold text-primary underline underline-offset-4"
+                    >
+                      {made.title}
+                    </Link>
+                  )}
                   , {wat(made.starts_at)} ({stateName[classState(made, now)].toLowerCase()})
                 </p>
               ) : null}
@@ -192,7 +217,13 @@ function Requested({
                     className={buttonClass("outline", "min-h-11")}
                     aria-label={`Remove the request for ${item.topic}`}
                     disabled={busy}
-                    onClick={() => void run(() => call("close_request", { p_id: item.id }))}
+                    onClick={() =>
+                      void run(() =>
+                        removes === "group"
+                          ? ask<void>("group_remove_request", { p_id: item.id })
+                          : call("close_request", { p_id: item.id }),
+                      )
+                    }
                   >
                     Remove
                   </button>
@@ -275,7 +306,7 @@ export function ClassRow({ item, now }: { item: BoardClass; now: number }) {
         {item.teacher !== item.host ? (
           <p>
             Taught by {item.teacher}
-            {item.host_kind === "admin" && item.school ? `, ${item.school}` : ""}
+            {item.host_kind !== "mentor" && item.school ? `, ${item.school}` : ""}
           </p>
         ) : null}
         <p>
@@ -303,14 +334,16 @@ export function ClassRow({ item, now }: { item: BoardClass; now: number }) {
           {state === "completed" ? <li>Ended {wat(new Date(endOf(item)).toISOString())}</li> : null}
         </ol>
       </div>
-      <Link
-        to="/live-classes/$id"
-        params={{ id: item.id }}
-        aria-label={`Open the class ${item.title}`}
-        className={buttonClass("outline", "min-h-11 justify-self-start")}
-      >
-        Open the class
-      </Link>
+      {item.open === false ? null : (
+        <Link
+          to="/live-classes/$id"
+          params={{ id: item.id }}
+          aria-label={`Open the class ${item.title}`}
+          className={buttonClass("outline", "min-h-11 justify-self-start")}
+        >
+          Open the class
+        </Link>
+      )}
     </li>
   );
 }

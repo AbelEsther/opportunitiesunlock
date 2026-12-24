@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
-import { isHost, useLive, useLiveLists } from "@/lib/live/api";
+import { isHost, isWide, useLive, useLiveLists } from "@/lib/live/api";
 import type { HostQuiz, People } from "@/lib/live/types";
 
 import { ListState, RoleNote } from "./parts";
@@ -26,6 +26,7 @@ export function CreateQuiz({
 }) {
   const lists = useLiveLists();
   const host = lists.status === "ready" && isHost(lists.role);
+  const school = lists.account.status === "school" ? lists.account.school.name : undefined;
   const people = useLive<People>("people", {}, { who: lists.who, enabled: host });
   const from = search.id ?? search.copy ?? search.week;
   const old = useLive<HostQuiz>(
@@ -44,7 +45,7 @@ export function CreateQuiz({
           <p className="text-lg">
             {host
               ? "We could not open this quiz. Check your connection, then try again."
-              : "Only approved mentors and administrators can create a live quiz."}
+              : "Only approved mentors, schools and administrators can create a live quiz."}
           </p>
           <Link to="/live-quizzes" className={buttonClass("cta", "mt-6")}>
             Go to live quizzes
@@ -55,7 +56,8 @@ export function CreateQuiz({
       ) : (
         <QuizForm
           key={JSON.stringify(search)}
-          admin={lists.role === "admin"}
+          admin={isWide(lists.role)}
+          {...(school ? { school } : {})}
           people={people.data}
           old={old.data ?? null}
           onSaved={onSaved}

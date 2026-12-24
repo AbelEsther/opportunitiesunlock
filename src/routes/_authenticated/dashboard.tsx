@@ -1,15 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AccountDashboard } from "@/components/account/AccountDashboard";
 import { openIn } from "@/components/site/Mailbox";
+import { tabIn } from "@/lib/account/admin-sections";
 import { dashboardSections, type DashboardSection } from "@/lib/account/dashboard-sections";
 import { site } from "@/lib/site";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { section?: DashboardSection; open?: string } => {
+  ): { section?: DashboardSection; open?: string; show?: string } => {
     const open = openIn(search["open"]);
     const section = dashboardSections.find((name) => name === search["section"]);
+    const show =
+      section === "schedule" || section === "reports" ? tabIn(section, search["show"]) : undefined;
     return {
+      ...(show ? { show } : {}),
       ...(section && section !== "overview" ? { section } : {}),
       ...(open ? { open } : {}),
     };
