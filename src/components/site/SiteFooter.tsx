@@ -5,17 +5,34 @@ import { site } from "@/lib/site";
 
 import { useStaff } from "@/lib/account/staff";
 
+import { cn } from "@/lib/utils";
+
 import { Logo, Wordmark } from "./Logo";
 import { StaffLink } from "./PlanMenu";
 
 const linkClass = "rounded underline-offset-4 hover:underline";
 const titleClass = "mb-4 font-display text-lg font-bold";
 
-export function SiteFooter() {
+/** `beside` is for a page that keeps it next to the side menu. Its colour still runs across the whole screen. */
+export function SiteFooter({ beside = false }: { beside?: boolean }) {
   const staff = useStaff();
   return (
-    <footer className="on-colour bg-deep text-deep-foreground [--border:oklch(1_0_0/0.3)] [--muted-foreground:oklch(0.9_0.025_255)] [--primary:oklch(0.84_0.09_235)] print:hidden">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-24 pt-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:items-start">
+    <footer
+      className={cn(
+        "on-colour text-deep-foreground [--border:oklch(1_0_0/0.3)] [--muted-foreground:oklch(0.9_0.025_255)] [--primary:oklch(0.84_0.09_235)] print:hidden",
+        beside
+          ? "relative before:absolute before:-inset-x-[100vw] before:inset-y-0 before:-z-10 before:bg-deep"
+          : "bg-deep",
+      )}
+    >
+      <div
+        className={cn(
+          "mx-auto grid max-w-6xl gap-8 pb-24 pt-12 sm:grid-cols-2 lg:items-start",
+          beside
+            ? "xl:grid-cols-[1.4fr_1fr_1fr_1fr]"
+            : "px-4 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]",
+        )}
+      >
         {/* The bigger letters stand on the same line as the headings beside them. */}
         <div className="sm:-mt-2">
           <Wordmark />

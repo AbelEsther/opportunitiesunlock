@@ -470,3 +470,36 @@ html[data-low-data="true"] {
 html[data-low-data="true"] .game-confetti {
   display: none;
 }
+
+/*
+ * Pages with a side menu, on wide screens: the bars, the header and the menu stay still while the page moves.
+ * SidePanel in SideMenu.tsx sets the attribute and the two heights. A very short window needs the room, so
+ * there only the menu stays.
+ */
+@media (min-width: 64rem) {
+  .side-panel {
+    position: sticky;
+    top: 1.5rem;
+    max-height: calc(100dvh - 3rem);
+  }
+}
+@media (min-width: 64rem) and (min-height: 36rem) {
+  html[data-side-menu] {
+    scroll-padding-top: calc(var(--bars) + var(--page-header) + 1rem);
+  }
+  html[data-side-menu] #top-bars {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  html[data-side-menu] #page-header {
+    position: sticky;
+    top: var(--bars);
+    z-index: 40;
+  }
+  html[data-side-menu] .side-panel {
+    top: calc(var(--bars) + var(--page-header) + 1.5rem);
+    max-height: calc(100dvh - var(--bars) - var(--page-header) - 3rem);
+  }
+}

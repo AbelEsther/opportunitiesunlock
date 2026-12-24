@@ -217,6 +217,6 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 
 **Editing profiles** (`docs/database/edit-profiles.sql`, `src/components/account/EditProfile.tsx`): `profile_editor()` is the one place that says who may change whom. Students change their own; administrators change students and mentors; a school’s admins change those in their school; only the Super Admin changes administrators and schools. Numbers, emails, account types, consent and approval are never in the form. The log names the fields, never the answers.
 
-**Page layout** (`StudyPage.tsx`): the side menu starts at the top, beside the title, and the title and the page share one left edge.
+**Page layout** (`StudyPage.tsx`): the side menu starts at the top, beside the title, and the title and the page share one left edge. On wide screens the bars, header and side menu stay still while the page scrolls: `SidePanel` measures them and `styles.css` places them. The footer sits beside the menu so that it never pushes it.
 
 **Exam-day guide** (`src/routes/exam-day.tsx`, `src/components/exam/Scenes.tsx`): the drawings are our own. Never draw a real JAMB slip or logo.

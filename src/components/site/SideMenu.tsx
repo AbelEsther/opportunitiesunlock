@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Menu } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
 import {
@@ -148,14 +148,49 @@ export function MenuButton(menu: SideMenuProps) {
   );
 }
 
-/** The same list in a side panel on wide screens. It starts at the top of the page, beside the title. */
+/** How far down the list they were, so that it is in the same place on the next page. */
+let scrolled = 0;
+
+/** The same list in a side panel on wide screens. It stays where it is while the page moves. */
 export function SidePanel(menu: SideMenuProps) {
+  const box = useRef<HTMLDivElement>(null);
+  useStillTop();
+  useLayoutEffect(() => {
+    if (box.current) box.current.scrollTop = scrolled;
+  }, []);
   return (
-    <aside className="row-span-2 hidden pb-14 pt-6 lg:block print:hidden">
-      <div className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-2xl border bg-background p-3 py-5">
+    <aside className="row-span-2 hidden py-6 lg:block print:hidden">
+      <div
+        ref={box}
+        onScroll={(event) => (scrolled = event.currentTarget.scrollTop)}
+        className="side-panel overflow-y-auto overscroll-contain rounded-2xl border bg-background p-3 pb-16 pt-5"
+      >
         {menu.person}
         <Items {...menu} />
       </div>
     </aside>
   );
+}
+
+/** Tells styles.css how tall the bars and the header are, so that they and the side menu stay still. */
+function useStillTop() {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const bars = document.getElementById("top-bars");
+    const header = document.getElementById("page-header");
+    if (!header || typeof ResizeObserver === "undefined") return;
+    root.dataset["sideMenu"] = "on";
+    const measure = () => {
+      root.style.setProperty("--bars", `${bars?.offsetHeight ?? 0}px`);
+      root.style.setProperty("--page-header", `${header.offsetHeight}px`);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    if (bars) watch.observe(bars);
+    watch.observe(header);
+    return () => {
+      watch.disconnect();
+      delete root.dataset["sideMenu"];
+    };
+  }, []);
 }

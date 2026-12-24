@@ -78,7 +78,7 @@ export function StudyPage({
   useFreshOfflineCopy(online);
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b bg-background print:hidden">
+      <header id="page-header" className="border-b bg-background print:hidden">
         <div className="mx-auto flex max-w-[84rem] flex-wrap items-center justify-between gap-x-4 px-4 py-2 sm:px-6 xl:h-20 xl:flex-nowrap xl:py-0">
           <Link
             to="/"
@@ -149,70 +149,71 @@ export function StudyPage({
           </p>
         )}
       </header>
-      <main className="isolate flex-1 overflow-x-clip">
-        {/* The title and the page share one edge, with the side menu beside both. The page keeps its place
-            here with or without a menu, so nothing typed is lost when one appears. */}
+      {/* The title and the page share one edge, with the side menu beside them and the footer. */}
+      <div className="isolate grid flex-1 overflow-x-clip">
         <div
           className={cn(
-            "mx-auto px-4 sm:px-6",
+            "mx-auto grid w-full grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto] px-4 sm:px-6",
             width,
-            menu &&
-              "lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10",
+            menu && "lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-x-10",
           )}
         >
           {menu ? <SidePanel {...menu} /> : null}
-          {/* The colour behind the title runs across the whole screen, behind the side menu too. */}
-          <div
-            key="title"
-            className="relative min-w-0 pb-10 pt-4 before:absolute before:-inset-x-[100vw] before:inset-y-0 before:-z-10 before:bg-tint md:pb-14 md:pt-6"
-          >
-            <div className="mb-3 flex flex-wrap items-center gap-x-5">
-              {menu ? <MenuButton {...menu} /> : null}
-              <BackArrow />
+          {/* The page keeps its place here with or without a menu, so nothing typed is lost when one appears. */}
+          <main key="page" className="min-w-0">
+            {/* The colour behind the title runs across the whole screen, behind the side menu too. */}
+            <div className="relative min-w-0 pb-10 pt-4 before:absolute before:-inset-x-[100vw] before:inset-y-0 before:-z-10 before:bg-tint md:pb-14 md:pt-6">
+              <div className="mb-3 flex flex-wrap items-center gap-x-5">
+                {menu ? <MenuButton {...menu} /> : null}
+                <BackArrow />
+              </div>
+              <h1 className="text-4xl font-bold md:text-5xl">{title}</h1>
+              {intro && !barred ? (
+                <div className="mt-4 max-w-2xl text-lg text-muted-foreground">{intro}</div>
+              ) : null}
+              {beside && !menu && !staff ? (
+                <nav
+                  aria-label="In this section"
+                  className="mt-6 flex flex-wrap gap-2 print:hidden"
+                >
+                  {beside.map(({ label, to }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      className="inline-flex min-h-11 items-center rounded-full border-2 border-foreground px-5 font-semibold hover:bg-secondary"
+                      activeProps={{
+                        className: "bg-foreground! text-background hover:bg-foreground!",
+                      }}
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </nav>
+              ) : null}
             </div>
-            <h1 className="text-4xl font-bold md:text-5xl">{title}</h1>
-            {intro && !barred ? (
-              <div className="mt-4 max-w-2xl text-lg text-muted-foreground">{intro}</div>
-            ) : null}
-            {beside && !menu && !staff ? (
-              <nav aria-label="In this section" className="mt-6 flex flex-wrap gap-2 print:hidden">
-                {beside.map(({ label, to }) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    className="inline-flex min-h-11 items-center rounded-full border-2 border-foreground px-5 font-semibold hover:bg-secondary"
-                    activeProps={{
-                      className: "bg-foreground! text-background hover:bg-foreground!",
-                    }}
-                  >
-                    {label}
-                  </Link>
-                ))}
-              </nav>
-            ) : null}
-          </div>
-          <div key="page" className="min-w-0 py-10 md:py-14">
-            {saved ? null : (
-              <p role="alert" className="mb-8 rounded-xl border-2 border-destructive px-4 py-3">
-                This browser is not letting us save your work. You can carry on, but it will be lost
-                when you close the page. Try leaving private browsing or freeing some space.
-              </p>
-            )}
-            {barred ? (
-              <ForStudents staff={barred} tutor={tutor} game={game} />
-            ) : visiting ? (
-              user === null ? (
-                <JoinFirst />
+            <div className="py-10 md:py-14">
+              {saved ? null : (
+                <p role="alert" className="mb-8 rounded-xl border-2 border-destructive px-4 py-3">
+                  This browser is not letting us save your work. You can carry on, but it will be
+                  lost when you close the page. Try leaving private browsing or freeing some space.
+                </p>
+              )}
+              {barred ? (
+                <ForStudents staff={barred} tutor={tutor} game={game} />
+              ) : visiting ? (
+                user === null ? (
+                  <JoinFirst />
+                ) : (
+                  <Loading />
+                )
               ) : (
-                <Loading />
-              )
-            ) : (
-              children
-            )}
-          </div>
+                children
+              )}
+            </div>
+          </main>
+          <SiteFooter beside />
         </div>
-      </main>
-      <SiteFooter />
+      </div>
     </div>
   );
 }

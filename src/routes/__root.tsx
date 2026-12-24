@@ -156,8 +156,11 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <StudySync />
-        <ViewBar />
-        <InstallBar />
+        {/* One box on pages with a side menu, where it stays at the top. See styles.css. */}
+        <div id="top-bars" className="contents">
+          <ViewBar />
+          <InstallBar />
+        </div>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         <AccessibilityPanel />
