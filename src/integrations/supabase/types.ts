@@ -615,6 +615,50 @@ export type Database = {
           },
         ]
       }
+      group_requests_done: {
+        Row: {
+          at: string
+          class_id: string | null
+          request_id: string
+          school_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          class_id?: string | null
+          request_id: string
+          school_id: string
+        }
+        Update: {
+          at?: string
+          class_id?: string | null
+          request_id?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_requests_done_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "live_classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_requests_done_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "live_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_requests_done_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       key_dates: {
         Row: {
           approved: boolean
@@ -832,6 +876,7 @@ export type Database = {
           quiz_id: string | null
           recorded: boolean
           replay_url: string | null
+          school_id: string | null
           starts_at: string
           subject: string
           summary: string | null
@@ -858,6 +903,7 @@ export type Database = {
           quiz_id?: string | null
           recorded?: boolean
           replay_url?: string | null
+          school_id?: string | null
           starts_at: string
           subject: string
           summary?: string | null
@@ -882,6 +928,7 @@ export type Database = {
           quiz_id?: string | null
           recorded?: boolean
           replay_url?: string | null
+          school_id?: string | null
           starts_at?: string
           subject?: string
           summary?: string | null
@@ -896,6 +943,13 @@ export type Database = {
             columns: ["quiz_id"]
             isOneToOne: false
             referencedRelation: "live_quizzes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_classes_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
             referencedColumns: ["id"]
           },
           {
@@ -1080,6 +1134,7 @@ export type Database = {
           minutes: number
           opens_at: string
           questions: NonNullable<Json>
+          school_id: string | null
           status: string
           subject: string
           title: string
@@ -1099,6 +1154,7 @@ export type Database = {
           minutes: number
           opens_at: string
           questions: NonNullable<Json>
+          school_id?: string | null
           status?: string
           subject: string
           title: string
@@ -1116,11 +1172,20 @@ export type Database = {
           minutes?: number
           opens_at?: string
           questions?: NonNullable<Json>
+          school_id?: string | null
           status?: string
           subject?: string
           title?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "live_quizzes_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       live_request_votes: {
         Row: {
@@ -3130,10 +3195,21 @@ export type Database = {
         Args: { p_id: string; p_students: string[] }
         Returns: undefined
       }
+      group_answer_request: {
+        Args: { p_class: string; p_request: string; p_school: string }
+        Returns: undefined
+      }
+      group_askers: {
+        Args: { p_request: string; p_school: string }
+        Returns: Json
+      }
+      group_class_board: { Args: Record<PropertyKey, never>; Returns: Json }
       group_free_students: { Args: Record<PropertyKey, never>; Returns: Json }
       group_mentor_asks: { Args: Record<PropertyKey, never>; Returns: Json }
       group_of: { Args: { p_id: string }; Returns: string }
       group_paused: { Args: Record<PropertyKey, never>; Returns: Json }
+      group_quiz_board: { Args: Record<PropertyKey, never>; Returns: Json }
+      group_remove_request: { Args: { p_id: string }; Returns: undefined }
       group_remove_student: { Args: { p_student: string }; Returns: undefined }
       group_set_paused: {
         Args: { p_paused: boolean; p_user: string }
@@ -3278,6 +3354,7 @@ export type Database = {
           quiz_id: string | null
           recorded: boolean
           replay_url: string | null
+          school_id: string | null
           starts_at: string
           subject: string
           summary: string | null
@@ -3308,6 +3385,7 @@ export type Database = {
           minutes: number
           opens_at: string
           questions: NonNullable<Json>
+          school_id: string | null
           status: string
           subject: string
           title: string
@@ -3324,6 +3402,7 @@ export type Database = {
         Args: { p_correct: number; p_id: string; p_question: number }
         Returns: number
       }
+      live_group_of: { Args: { p_item: string }; Returns: string }
       live_group_people: { Args: Record<PropertyKey, never>; Returns: Json }
       live_invited: {
         Args: {
