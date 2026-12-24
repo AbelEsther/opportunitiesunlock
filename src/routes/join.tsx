@@ -5,11 +5,13 @@ import { z } from "zod";
 import { GoogleButton } from "@/components/account/GoogleButton";
 import { JoinOrLogIn } from "@/components/account/JoinOrLogIn";
 import { NewPassword } from "@/components/account/NewPassword";
+import { MentorTimeField } from "@/components/account/MentorTimeField";
 import { mentorWith, WithSchool } from "@/components/account/WithSchool";
 import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import { AuthLayout } from "@/components/account/AuthLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { mentorTimes } from "@/lib/account/mentor-time";
 import { credentialsSchema } from "@/lib/account/validation";
 import { friendly } from "@/lib/account/details";
 import { passwordProblem } from "@/lib/account/password";
@@ -24,6 +26,7 @@ export const Route = createFileRoute("/join")({
   validateSearch: z.object({
     as: z.enum(["mentor", "school"]).optional().catch(undefined),
     with: z.enum(mentorWith).optional().catch(undefined),
+    time: z.enum(mentorTimes).optional().catch(undefined),
   }),
   head: () => ({
     meta: [
@@ -52,13 +55,23 @@ function JoinPage() {
   const kind = search.as ?? "student";
   const mentor = kind === "mentor";
   const loginSearch = kind === "student" ? {} : { as: kind };
-  const school = kind === "mentor" ? search.with : undefined;
+  const school = mentor ? search.with : undefined;
+  const time = mentor ? search.time : undefined;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  /** Kept in the address, so that the next form already has it, even when it opens from the email. */
+  const remember = (answers: Pick<typeof search, "with" | "time">) =>
+    void navigate({
+      to: "/join",
+      search: { as: "mentor", ...answers },
+      replace: true,
+      resetScroll: false,
+    });
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -74,12 +87,12 @@ function JoinPage() {
       password,
       options: {
         data: { joining_as: kind },
-        emailRedirectTo: `${window.location.origin}/auth?as=${kind}${school ? `&with=${school}` : ""}`,
+        emailRedirectTo: `${window.location.origin}/auth?as=${kind}${school ? `&with=${school}` : ""}${time ? `&time=${time}` : ""}`,
       },
     });
     setBusy(false);
     if (problem) return setError(friendly(problem));
-    if (data.session) return navigate({ to: "/auth", search: { as: kind, with: school } });
+    if (data.session) return navigate({ to: "/auth", search: { as: kind, with: school, time } });
     return setSent(true);
   };
 
@@ -175,19 +188,16 @@ function JoinPage() {
       ) : null}
       <form method="post" className="grid max-w-md gap-6" onSubmit={(event) => void submit(event)}>
         {mentor ? (
-          <WithSchool
-            chosen={school}
-            onChange={(chosen) =>
-              void navigate({
-                to: "/join",
-                search: { as: "mentor", with: chosen },
-                replace: true,
-                resetScroll: false,
-              })
-            }
-          />
+          <>
+            <WithSchool chosen={school} onChange={(chosen) => remember({ with: chosen, time })} />
+            <MentorTimeField
+              chosen={school}
+              value={time}
+              onChange={(value) => remember({ with: school, time: value })}
+            />
+          </>
         ) : null}
-        <GoogleButton kind={kind} school={school} />
+        <GoogleButton kind={kind} school={school} time={time} />
         <Field
           label="Email"
           type="email"

@@ -6,17 +6,20 @@ import { buttonClass } from "@/components/site/buttons";
 import { supabase } from "@/integrations/supabase/client";
 import { useAccountAction } from "@/lib/account/school";
 
+import { saveMentorTime, type MentorTime } from "@/lib/account/mentor-time";
 import { readMentorSubjects } from "@/lib/account/other-subject";
 
 import { withPerson } from "@/lib/account/person";
 import { PersonFields, usePerson } from "@/components/account/PersonFields";
 import { thenPicture } from "@/lib/account/picture";
 import { Field, FormError } from "./fields";
+import { MentorTimeField } from "./MentorTimeField";
 import { PictureField } from "./ProfilePicture";
 import { SubjectChoices } from "./SubjectChoices";
 
 /** For a teacher whose school has an account. The school approves them, not us. */
-export function TeacherJoin() {
+export function TeacherJoin({ startTime }: { startTime: MentorTime | undefined }) {
+  const [time, setTime] = useState(startTime);
   const { busy, error, run } = useAccountAction();
   const [subjects, setSubjects] = useState<string[]>([]);
   const [picture, setPicture] = useState("");
@@ -33,14 +36,15 @@ export function TeacherJoin() {
     return void run(
       withPerson(
         about.person,
-        thenPicture(picture, () =>
-          supabase.rpc("join_school_as_teacher", {
+        thenPicture(picture, async () => {
+          await saveMentorTime(time);
+          return supabase.rpc("join_school_as_teacher", {
             p_code: String(form.get("code")),
             p_full_name: String(form.get("name")),
             p_subjects: checked.subjects,
             p_is_adult: form.has("adult"),
-          }),
-        ),
+          });
+        }),
       ),
     );
   };
@@ -71,6 +75,7 @@ export function TeacherJoin() {
         hint="A clear photo of your face, on your own. Students in your group see it beside your name."
       />
       <PersonFields {...person} />
+      <MentorTimeField chosen="school" value={time} onChange={setTime} />
       <SubjectChoices chosen={subjects} onChange={setSubjects} />
       <Tick
         name="adult"

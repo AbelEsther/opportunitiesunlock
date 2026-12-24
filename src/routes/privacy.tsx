@@ -64,11 +64,12 @@ function PrivacyPage() {
         </li>
         <li>
           <strong>Mentors:</strong> name, email address, country, state, time zone, photo, bio,
-          subjects, education, current role, experience, availability, how you would support a
-          student, any CV you add, and when you agreed to our{" "}
+          subjects, education, current role, experience, availability, how long you would like to
+          mentor, how you would support a student, any CV you add, and when you agreed to our{" "}
           <Link to="/mentor-code">mentor code of conduct</Link>. If we approve you, students can see
           only your name, photo, subjects and bio. Only our administrators can see the rest. If you
-          mentor with your school, it can see your name, email address and subjects.
+          mentor with your school, it can see your name, email address, subjects and how long you
+          would like to mentor.
         </li>
         <li>
           <strong>Everyone who joins:</strong> your age, your gender (you can choose not to say),

@@ -4,6 +4,7 @@ import { PersonCard } from "./PersonCard";
 import { FormError } from "@/components/account/fields";
 import type { AdminData } from "@/lib/account/admin";
 import { readCv, useFullApplication } from "@/lib/account/mentor-application";
+import { timeName, useMentorTimes } from "@/lib/account/mentor-time";
 import { wat } from "@/lib/live/time";
 
 const linkClass = "min-h-11 break-all font-semibold text-primary underline underline-offset-4";
@@ -11,6 +12,7 @@ const linkClass = "min-h-11 break-all font-semibold text-primary underline under
 /** Everything in an application. The longer answers are missing for someone who applied before December 2026. */
 export function MentorDetails({ mentor }: { mentor: AdminData["mentors"][number] }) {
   const { data: more, isError, isPending } = useFullApplication(mentor.user_id);
+  const time = useMentorTimes().data?.[mentor.user_id];
   const rows: [string, string][] = [
     ...(more?.independent
       ? ([["Mentoring with", "Other: not linked to any school or organisation"]] satisfies [
@@ -29,6 +31,7 @@ export function MentorDetails({ mentor }: { mentor: AdminData["mentors"][number]
           ],
         ] satisfies [string, string][])
       : []),
+    ...(time ? ([["Would like to mentor for", timeName(time)]] satisfies [string, string][]) : []),
     ["Subjects", mentor.subjects.join(", ")],
     ["Bio", mentor.bio],
     ["Experience", mentor.experience],

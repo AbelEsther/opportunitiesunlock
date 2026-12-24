@@ -19,6 +19,7 @@ import {
   sendApplication,
   times,
 } from "@/lib/account/mentor-application";
+import { saveMentorTime, type MentorTime } from "@/lib/account/mentor-time";
 import { makeOther, OTHER_LENGTH, readMentorSubjects } from "@/lib/account/other-subject";
 import type { MentorRow } from "@/lib/account/spreadsheet";
 import { useRefreshAccount } from "@/lib/account/use-account";
@@ -28,6 +29,7 @@ import { site } from "@/lib/site";
 import { Field, FormError, SelectField } from "./fields";
 import { CvField, LongAnswer, Part, PhotoField } from "./MentorFields";
 import { savePerson } from "@/lib/account/person";
+import { MentorTimeField } from "./MentorTimeField";
 import { PersonFields, usePerson } from "./PersonFields";
 import { SheetUpload } from "./SheetUpload";
 import { SubjectChoices } from "./SubjectChoices";
@@ -107,6 +109,7 @@ export function MentorApplication({
   name = "",
   student = false,
   independent = false,
+  startTime,
 }: {
   id: string;
   email: string;
@@ -114,6 +117,7 @@ export function MentorApplication({
   student?: boolean;
   /** Not linked to any school or organisation. */
   independent?: boolean;
+  startTime?: MentorTime | undefined;
 }) {
   const refresh = useRefreshAccount();
   const [answers, setAnswers] = useState(() => {
@@ -121,6 +125,7 @@ export function MentorApplication({
     return draft.full_name ? draft : { ...draft, full_name: name };
   });
   const about = usePerson({ from: 18 });
+  const [time, setTime] = useState(startTime);
   const [photo, setPhoto] = useState("");
   const [cv, setCv] = useState({ data: "", name: "" });
   const [ticks, setTicks] = useState<Record<string, boolean>>({});
@@ -187,6 +192,7 @@ export function MentorApplication({
     setBusy(true);
     try {
       await savePerson(me.person);
+      await saveMentorTime(time);
       await sendApplication(parsed.data, ticks, independent);
     } catch (problem) {
       setBusy(false);
@@ -371,6 +377,14 @@ export function MentorApplication({
             {...text("max_students")}
           />
         </div>
+        <MentorTimeField
+          chosen={independent ? "none" : "us"}
+          value={time}
+          onChange={(value) => {
+            setError("");
+            setTime(value);
+          }}
+        />
       </Part>
 
       <Part title="Mentoring approach" who="Only our administrators see this.">

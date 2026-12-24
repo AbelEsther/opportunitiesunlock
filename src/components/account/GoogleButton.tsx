@@ -4,16 +4,20 @@ import { lovable } from "@/integrations/lovable";
 import { FormError } from "./fields";
 import type { MentorWith } from "./WithSchool";
 import { friendly } from "@/lib/account/details";
+import type { MentorTime } from "@/lib/account/mentor-time";
 import type { Kind } from "@/lib/account/kind";
 import { site } from "@/lib/site";
 export function GoogleButton({
   kind,
   school,
+  time,
   apply = false,
 }: {
   kind: Kind;
   /** For a new mentor: who they will mentor with. */
   school?: MentorWith | undefined;
+  /** For a new mentor: how long they would like to mentor. */
+  time?: MentorTime | undefined;
   /** Goes on to the mentor application, with any type of account. */
   apply?: boolean;
 }) {
@@ -25,11 +29,14 @@ export function GoogleButton({
     setBusy(true);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: `${window.location.origin}/auth?${apply ? "apply=true" : `as=${kind}`}${school ? `&with=${school}` : ""}`,
+        redirect_uri: `${window.location.origin}/auth?${apply ? "apply=true" : `as=${kind}`}${school ? `&with=${school}` : ""}${time ? `&time=${time}` : ""}`,
       });
       if (result.error) setError(friendly(result.error));
       else if (!result.redirected)
-        await navigate({ to: "/auth", search: apply ? { apply } : { as: kind, with: school } });
+        await navigate({
+          to: "/auth",
+          search: apply ? { apply } : { as: kind, with: school, time },
+        });
     } catch {
       setError("We could not connect to Google. Try again, or use email instead.");
     } finally {

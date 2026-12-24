@@ -10,9 +10,11 @@ import { thenPicture } from "@/lib/account/picture";
 import { PictureField } from "@/components/account/ProfilePicture";
 import { teacherList, useAccountAction, type MyInvite } from "@/lib/account/school";
 
+import { saveMentorTime, type MentorTime } from "@/lib/account/mentor-time";
 import { readMentorSubjects } from "@/lib/account/other-subject";
 
 import { Field, FormError } from "./fields";
+import { MentorTimeField } from "./MentorTimeField";
 import { MentorApplication } from "./MentorApplication";
 import { SubjectChoices } from "./SubjectChoices";
 import { TeacherJoin } from "./TeacherJoin";
@@ -23,10 +25,12 @@ export function MentorStart({
   id,
   email,
   startWith,
+  startTime,
 }: {
   id: string;
   email: string;
   startWith: MentorWith | undefined;
+  startTime: MentorTime | undefined;
 }) {
   const [chosen, setChosen] = useState(startWith);
   const invites = useQuery({
@@ -40,7 +44,7 @@ export function MentorStart({
   if (invite && (chosen === undefined || chosen === "school")) {
     return (
       <>
-        <AcceptInvite invite={invite} />
+        <AcceptInvite invite={invite} startTime={startTime} />
         <p className="mt-8">
           <button
             type="button"
@@ -59,16 +63,28 @@ export function MentorStart({
         <WithSchool chosen={chosen} onChange={setChosen} />
       </div>
       {chosen === undefined ? null : chosen === "school" ? (
-        <TeacherJoin />
+        <TeacherJoin startTime={startTime} />
       ) : (
-        <MentorApplication id={id} email={email} independent={chosen === "none"} />
+        <MentorApplication
+          id={id}
+          email={email}
+          independent={chosen === "none"}
+          startTime={startTime}
+        />
       )}
     </>
   );
 }
 
 /** Their school put their email on its list, so it has already approved them. */
-function AcceptInvite({ invite }: { invite: MyInvite }) {
+function AcceptInvite({
+  invite,
+  startTime,
+}: {
+  invite: MyInvite;
+  startTime: MentorTime | undefined;
+}) {
+  const [time, setTime] = useState(startTime);
   const { busy, error, run } = useAccountAction();
   const [picture, setPicture] = useState("");
   const person = usePerson({ from: 18 });
@@ -85,14 +101,15 @@ function AcceptInvite({ invite }: { invite: MyInvite }) {
     return void run(
       withPerson(
         about.person,
-        thenPicture(picture, () =>
-          teacherList.accept({
+        thenPicture(picture, async () => {
+          await saveMentorTime(time);
+          return teacherList.accept({
             p_school_id: invite.school_id,
             p_full_name: String(form.get("name")),
             p_subjects: checked.subjects,
             p_is_adult: form.has("adult"),
-          }),
-        ),
+          });
+        }),
       ),
     );
   };
@@ -117,6 +134,7 @@ function AcceptInvite({ invite }: { invite: MyInvite }) {
         hint="A clear photo of your face, on your own. Students in your group see it beside your name."
       />
       <PersonFields {...person} />
+      <MentorTimeField chosen="school" value={time} onChange={setTime} />
       <SubjectChoices chosen={subjects} onChange={setSubjects} />
       <Tick
         name="adult"

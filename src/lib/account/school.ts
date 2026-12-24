@@ -135,7 +135,12 @@ export function useAccountAction() {
   const run = async (action: () => PromiseLike<{ error: { message: string } | null }>) => {
     setBusy(true);
     setError("");
-    const result = await action();
+    // Something saved on the way, such as their age, can fail too, and then it throws.
+    const result = await Promise.resolve()
+      .then(action)
+      .catch((problem: unknown) => ({
+        error: { message: problem instanceof Error ? problem.message : "" },
+      }));
     if (result.error) setError(friendly(result.error));
     else await queries.invalidateQueries({ queryKey: ["account"] });
     setBusy(false);

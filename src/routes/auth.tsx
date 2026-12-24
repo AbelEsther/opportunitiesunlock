@@ -7,12 +7,14 @@ import { Loading } from "@/components/study/StudyPage";
 import { buttonClass } from "@/components/site/buttons";
 import { useSessionUser } from "@/lib/account/session";
 import { enterAs, kinds } from "@/lib/account/kind";
+import { mentorTimes } from "@/lib/account/mentor-time";
 import { site } from "@/lib/site";
 export const Route = createFileRoute("/auth")({
   validateSearch: z.object({
     as: z.enum(kinds).optional().catch(undefined),
     apply: z.literal(true).optional().catch(undefined),
     with: z.enum(mentorWith).optional().catch(undefined),
+    time: z.enum(mentorTimes).optional().catch(undefined),
   }),
   head: () => ({
     meta: [
@@ -28,7 +30,7 @@ export const Route = createFileRoute("/auth")({
 });
 function Callback() {
   const user = useSessionUser();
-  const { as, with: school, apply } = Route.useSearch();
+  const { as, with: school, time, apply } = Route.useSearch();
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const checking = useRef(false);
@@ -40,11 +42,11 @@ function Callback() {
       const to = apply ? "/become-a-mentor" : entry.to;
       return navigate({
         to,
-        search: to === "/become-a-mentor" && school ? { with: school } : {},
+        search: to === "/become-a-mentor" ? { with: school, time } : {},
         replace: true,
       });
     });
-  }, [user, navigate, as, school, apply]);
+  }, [user, navigate, as, school, time, apply]);
   return (
     <AuthLayout title="Continue to your account">
       {!error && (user === undefined || user || checking.current) ? (

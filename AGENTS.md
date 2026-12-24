@@ -245,3 +245,5 @@ Reasons for past answers are in `past/why/*.json`, by the last part of the id. A
 **Account needed**: the mock exam needs a login, like the study plan (`isStudentPage`). Practice by subject and Wounds to Wings do not. The Install bar at the top was removed at the owner’s request; `/install` is still linked in the footer.
 
 **How many questions we have** (`src/lib/study/bank-sizes.ts`): only our administrators see the total for each subject, on the admin Overview. Never import that file, or write a subject's total, on any page that students, mentors or schools can open.
+
+**How long a mentor would like to mentor** (`docs/database/mentoring-time.sql`, `mentor-time.ts`, `MentorTimeField.tsx`): asked on `/join?as=mentor`, carried in the address (`time`), and saved from the form after it, just before the application or joining a school. Administrators see every answer; a school’s admins see those of its own mentors.

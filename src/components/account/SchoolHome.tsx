@@ -23,6 +23,7 @@ import {
   useSchoolPeople,
 } from "@/lib/account/school";
 import { useViewing } from "@/lib/account/view-as";
+import { timeName, useMentorTimes } from "@/lib/account/mentor-time";
 import { useSessionUser } from "@/lib/account/session";
 import { site } from "@/lib/site";
 
@@ -72,6 +73,7 @@ function Active({ school, part }: { school: Tables<"schools">; part: SchoolPart 
   const { busy, error, run } = useAccountAction();
   const numbers = useSchoolNumbers(school.id).data;
   const paused = usePausedPeople(school.id).data;
+  const times = useMentorTimes().data;
   // Pausing and removing people is for the main admin only. The database checks it too.
   const main = useIsMain(school.owner_id);
   const names = (id: string) => (numbers?.[id] ? `${showNumber(numbers[id])}. ` : "");
@@ -185,6 +187,11 @@ function Active({ school, part }: { school: Tables<"schools">; part: SchoolPart 
                     {teacher.status === "pending" ? "Waiting for you to approve them. " : ""}
                     {teacher.subjects.join(", ")}
                   </p>
+                  {times?.[teacher.mentor_id] ? (
+                    <p className="text-muted-foreground">
+                      Would like to mentor for: {timeName(times[teacher.mentor_id]!)}
+                    </p>
+                  ) : null}
                   <PausedNote state={paused?.[teacher.mentor_id]} />
                   {teacher.status === "approved" ? (
                     <div className="mt-3">

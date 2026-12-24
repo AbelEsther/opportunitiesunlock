@@ -175,6 +175,7 @@ const answers: Record<string, (view: View) => unknown> = {
   live_people: () => ({ mentors: [], students: [] }),
   group_paused: () => ({}),
   school_numbers: () => ({}),
+  mentor_times: () => ({}),
   load_progress: () => ({ data: null, version: 0 }),
   my_picture: (view) => ({
     own: false,

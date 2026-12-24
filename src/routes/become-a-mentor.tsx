@@ -8,6 +8,7 @@ import { StartMentoring } from "@/components/account/StartMentoring";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAccount, type Account } from "@/lib/account/use-account";
+import { mentorTimes } from "@/lib/account/mentor-time";
 import { site } from "@/lib/site";
 
 const heading = `Become an ${site.name} Mentor`;
@@ -15,7 +16,10 @@ const title = `${heading} | ${site.name}`;
 const description = "Help a student in Nigeria prepare for JAMB. Apply to be a mentor.";
 
 export const Route = createFileRoute("/become-a-mentor")({
-  validateSearch: z.object({ with: z.enum(mentorWith).optional().catch(undefined) }),
+  validateSearch: z.object({
+    with: z.enum(mentorWith).optional().catch(undefined),
+    time: z.enum(mentorTimes).optional().catch(undefined),
+  }),
   head: () => ({
     meta: [
       { title },
@@ -42,7 +46,7 @@ function MentorPage() {
 
 function Body() {
   const account = useAccount();
-  const { with: school } = Route.useSearch();
+  const { with: school, time } = Route.useSearch();
   switch (account.status) {
     case "loading":
       return <Loading />;
@@ -93,7 +97,7 @@ function Body() {
       return account.admin ? (
         <StartMentoring mentor={account.mentor} />
       ) : (
-        <MentorStart id={account.email} email={account.email} startWith={school} />
+        <MentorStart id={account.email} email={account.email} startWith={school} startTime={time} />
       );
   }
 }
