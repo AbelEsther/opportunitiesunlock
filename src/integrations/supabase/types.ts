@@ -3399,6 +3399,10 @@ export type Database = {
       duel_rooms: { Args: Record<PropertyKey, never>; Returns: Json }
       duel_start: { Args: { p_duel: string }; Returns: undefined }
       duel_started: { Args: { p_duel: string }; Returns: boolean }
+      edit_profile: {
+        Args: { p: Json; p_id: string; p_kind: string }
+        Returns: undefined
+      }
       email_of: { Args: { p_id: string }; Returns: string }
       find_mentors: {
         Args: { p_school?: string; p_search?: string }
@@ -4045,6 +4049,11 @@ export type Database = {
       play_today: { Args: Record<PropertyKey, never>; Returns: string }
       play_week: { Args: Record<PropertyKey, never>; Returns: string }
       play_words: { Args: { p_kind: string }; Returns: string[] }
+      profile_editor: {
+        Args: { p_id: string; p_kind: string }
+        Returns: string
+      }
+      profile_to_edit: { Args: { p_id: string; p_kind: string }; Returns: Json }
       programme_results: {
         Args: { p_filters?: Json; p_format?: string; p_public?: boolean }
         Returns: Json
@@ -4274,6 +4283,10 @@ export type Database = {
           p_label?: string
           p_target?: string
         }
+        Returns: undefined
+      }
+      write_person_details: {
+        Args: { p: Json; p_user: string }
         Returns: undefined
       }
     }

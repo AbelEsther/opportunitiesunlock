@@ -393,6 +393,13 @@
       "when": 1798096244585,
       "tag": "0055_read_one_notification",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1798099574640,
+      "tag": "0056_edit_profiles",
+      "breakpoints": true
     }
   ]
 }
