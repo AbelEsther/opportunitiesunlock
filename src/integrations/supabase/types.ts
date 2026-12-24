@@ -1562,13 +1562,18 @@ export type Database = {
           minutes: number
           opens_at: string
           questions: string[] | null
+          school_id: string | null
           style: string
           subject: string
           title: string
           topics: string[]
+          play_invited: {
+            preferred_name: string
+            student_id: string
+          } | null
           play_runs: boolean | null
         }
-        ComputedFields: "play_runs"
+        ComputedFields: "play_invited" | "play_runs"
         Insert: {
           audience: string
           by_ou: boolean
@@ -1581,6 +1586,7 @@ export type Database = {
           minutes: number
           opens_at: string
           questions?: string[] | null
+          school_id?: string | null
           style?: string
           subject: string
           title: string
@@ -1598,12 +1604,21 @@ export type Database = {
           minutes?: number
           opens_at?: string
           questions?: string[] | null
+          school_id?: string | null
           style?: string
           subject?: string
           title?: string
           topics?: string[]
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "play_competitions_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       play_days: {
         Row: {
@@ -3303,6 +3318,7 @@ export type Database = {
         Args: { p_correct: number; p_id: string; p_question: number }
         Returns: number
       }
+      live_group_people: { Args: Record<PropertyKey, never>; Returns: Json }
       live_invited: {
         Args: {
           p_audience: string
@@ -3533,6 +3549,18 @@ export type Database = {
           p_student: string
         }
         Returns: undefined
+      }
+      play_invited: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["play_competitions"]["Row"],
+            Database["public"]["Tables"]["play_competitions"]["ComputedFields"]
+          >
+        }
+        Returns: {
+          preferred_name: string
+          student_id: string
+        }[]
       }
       play_items_for: { Args: { p_keys: string[] }; Returns: Json }
       play_join_duel: {
