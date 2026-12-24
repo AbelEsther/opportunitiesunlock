@@ -8,7 +8,8 @@ import { fromBox, toBox } from "@/lib/live/time";
 import type { Audience, HostClass, LiveQuiz, People } from "@/lib/live/types";
 import { site } from "@/lib/site";
 import { TopicField } from "./TopicField";
-import { findSubject, subjects } from "@/lib/study/subjects";
+import { findSubject } from "@/lib/study/subjects";
+import { SubjectField } from "./SubjectField";
 
 import { Invites } from "./Invites";
 import { TextArea, Tick } from "./parts";
@@ -91,17 +92,10 @@ export function ClassForm({
         maxLength={120}
         defaultValue={old?.title ?? start.topic}
       />
-      <SelectField
-        label="Subject"
-        required
+      <SubjectField
         value={subject}
-        onChange={(event) => setSubject(event.target.value)}
-      >
-        <option value="">Choose a subject</option>
-        {subjects.map(({ name }) => (
-          <option key={name}>{name}</option>
-        ))}
-      </SelectField>
+        onChange={setSubject}
+      />
       <div>
         <TopicField
           key={subject}

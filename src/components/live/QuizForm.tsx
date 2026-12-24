@@ -9,12 +9,14 @@ import { call, useAction } from "@/lib/live/api";
 import { fromBox, toBox } from "@/lib/live/time";
 import type { Audience, HostQuiz, People, QuizQuestion } from "@/lib/live/types";
 import { startQuickQuiz } from "@/lib/study/session";
-import { findSubject, subjects } from "@/lib/study/subjects";
+import { findSubject } from "@/lib/study/subjects";
 import type { Question } from "@/lib/study/types";
 
 import { Invites } from "./Invites";
 import { QuestionList } from "./QuestionList";
 import { TextArea, Tick } from "./parts";
+import { SubjectField } from "./SubjectField";
+import { TopicField } from "./TopicField";
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 const MOST = 60;
@@ -123,21 +125,14 @@ export function QuizForm({
           maxLength={120}
           defaultValue={old?.title}
         />
-        <SelectField
-          label="Subject"
+        <SubjectField
           disabled={locked}
-          required
           value={subject}
-          onChange={(event) => {
-            setSubject(event.target.value);
+          onChange={(next) => {
+            setSubject(next);
             setQuestions([]);
           }}
-        >
-          <option value="">Choose a subject</option>
-          {subjects.map(({ name }) => (
-            <option key={name}>{name}</option>
-          ))}
-        </SelectField>
+        />
         <div className="grid gap-7 sm:grid-cols-2">
           <Field
             name="opens"
@@ -445,11 +440,7 @@ function OwnQuestion({
   return (
     <form className="grid gap-4" onSubmit={submit}>
       <h3 className="text-xl font-bold">Write my own question</h3>
-      <SelectField label="Topic" name="topic" required>
-        {topics.map((topic) => (
-          <option key={topic}>{topic}</option>
-        ))}
-      </SelectField>
+      <TopicField topics={topics} />
       <TextArea label="Question" name="prompt" required minLength={3} maxLength={2000} />
       <Field label="Correct answer" name="correct" required maxLength={500} />
       {["b", "c", "d"].map((name, index) => (
