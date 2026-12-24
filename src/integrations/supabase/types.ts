@@ -133,6 +133,48 @@ export type Database = {
           },
         ]
       }
+      admission_outcomes: {
+        Row: {
+          course: string
+          institution: string
+          proof: string | null
+          student_id: string
+          updated_at: string
+          verified_at: string | null
+          verified_by: string | null
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          course: string
+          institution: string
+          proof?: string | null
+          student_id: string
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          year: number
+        }
+        Update: {
+          course?: string
+          institution?: string
+          proof?: string | null
+          student_id?: string
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admission_outcomes_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       case_events: {
         Row: {
           by_email: string | null
@@ -500,6 +542,76 @@ export type Database = {
         }
         Relationships: []
       }
+      follow_up_notes: {
+        Row: {
+          body: string
+          by_id: string | null
+          created_at: string
+          follow_up_id: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          by_id?: string | null
+          created_at?: string
+          follow_up_id: string
+          id?: never
+        }
+        Update: {
+          body?: string
+          by_id?: string | null
+          created_at?: string
+          follow_up_id?: string
+          id?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_up_notes_follow_up_id_fkey"
+            columns: ["follow_up_id"]
+            isOneToOne: false
+            referencedRelation: "follow_ups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      follow_ups: {
+        Row: {
+          assigned_to: string | null
+          created_at: string
+          created_by: string | null
+          due: string
+          id: string
+          person_id: string
+          reason: string
+          resolved_at: string | null
+          resolved_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          created_at?: string
+          created_by?: string | null
+          due: string
+          id?: string
+          person_id: string
+          reason: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          created_at?: string
+          created_by?: string | null
+          due?: string
+          id?: string
+          person_id?: string
+          reason?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+        }
+        Relationships: []
+      }
       game_players: {
         Row: {
           answers: number[]
@@ -807,7 +919,10 @@ export type Database = {
         Row: {
           attended: boolean
           class_id: string
+          excused: boolean
           joined_at: string | null
+          marked_at: string | null
+          marked_by: string | null
           stars: number | null
           student_id: string
           understood: string | null
@@ -816,7 +931,10 @@ export type Database = {
         Insert: {
           attended?: boolean
           class_id: string
+          excused?: boolean
           joined_at?: string | null
+          marked_at?: string | null
+          marked_by?: string | null
           stars?: number | null
           student_id: string
           understood?: string | null
@@ -824,7 +942,10 @@ export type Database = {
         Update: {
           attended?: boolean
           class_id?: string
+          excused?: boolean
           joined_at?: string | null
+          marked_at?: string | null
+          marked_by?: string | null
           stars?: number | null
           student_id?: string
           understood?: string | null
@@ -2165,6 +2286,46 @@ export type Database = {
         }
         Relationships: []
       }
+      report_downloads: {
+        Row: {
+          at: string
+          by_email: string
+          by_id: string | null
+          columns: string[]
+          contact: boolean
+          filters: NonNullable<Json>
+          format: string
+          id: number
+          kind: string
+          rows: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          by_email: string
+          by_id?: string | null
+          columns: string[]
+          contact?: boolean
+          filters?: NonNullable<Json>
+          format: string
+          id?: never
+          kind: string
+          rows?: number | null
+        }
+        Update: {
+          at?: string
+          by_email?: string
+          by_id?: string | null
+          columns?: string[]
+          contact?: boolean
+          filters?: NonNullable<Json>
+          format?: string
+          id?: never
+          kind?: string
+          rows?: number | null
+        }
+        Relationships: []
+      }
       report_pictures: {
         Row: {
           id: string
@@ -2908,6 +3069,10 @@ export type Database = {
       account_for_email: { Args: { p_email: string }; Returns: string }
       account_is_active: { Args: { _user_id: string }; Returns: boolean }
       acts_as_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      add_follow_up_note: {
+        Args: { p_body: string; p_id: string }
+        Returns: undefined
+      }
       add_teachers_to: {
         Args: { p_school: string; p_teachers: Json }
         Returns: number
@@ -2931,6 +3096,8 @@ export type Database = {
         Returns: undefined
       }
       admin_delete_failed: { Args: { p_user: string }; Returns: undefined }
+      admin_downloads: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_follow_ups: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_full_cases: {
         Args: { p_id: string; p_source: string }
         Returns: Json
@@ -2943,6 +3110,7 @@ export type Database = {
         Args: { p_email: string; p_school: string }
         Returns: undefined
       }
+      admin_label: { Args: { p_id: string }; Returns: string }
       admin_link_student: {
         Args: { p_mentor_id?: string; p_student_id: string }
         Returns: undefined
@@ -2950,6 +3118,7 @@ export type Database = {
       admin_list_cases: { Args: { p_source: string }; Returns: Json }
       admin_mentor_application: { Args: { p_id: string }; Returns: Json }
       admin_mentor_cv: { Args: { p_id: string }; Returns: string }
+      admin_mentor_limits: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_move_mentor: {
         Args: { p_mentor: string; p_school?: string }
         Returns: undefined
@@ -2962,6 +3131,7 @@ export type Database = {
         Args: { p_id: string; p_source: string }
         Returns: Json
       }
+      admin_outcome: { Args: { p_student: string }; Returns: Json }
       admin_pause_game: {
         Args: { p_game: string; p_paused: boolean }
         Returns: undefined
@@ -2994,6 +3164,15 @@ export type Database = {
       admin_reply_case: {
         Args: { p_body: string; p_id: string; p_source: string }
         Returns: undefined
+      }
+      admin_report: {
+        Args: {
+          p_columns: string[]
+          p_filters?: Json
+          p_format?: string
+          p_kind: string
+        }
+        Returns: Json
       }
       admin_review_mentor: {
         Args: {
@@ -3039,6 +3218,7 @@ export type Database = {
           total_students: number
         }[]
       }
+      admin_support: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_team: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_track_case: {
         Args: {
@@ -3150,6 +3330,7 @@ export type Database = {
         Returns: undefined
       }
       class_askers: { Args: { p_request: string }; Returns: Json }
+      contact_columns: { Args: Record<PropertyKey, never>; Returns: string[] }
       dashboard_counts: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -3599,6 +3780,10 @@ export type Database = {
         Returns: string
       }
       live_save_quiz: { Args: { p: Json; p_id: string }; Returns: string }
+      live_set_attendance: {
+        Args: { p_id: string; p_status: string; p_student: string }
+        Returns: undefined
+      }
       live_set_invites: {
         Args: { p: Json; p_by_ou: boolean; p_host: string; p_item: string }
         Returns: undefined
@@ -3698,6 +3883,7 @@ export type Database = {
       need_admin: { Args: { p_super: boolean }; Returns: undefined }
       new_mentor_code: { Args: Record<PropertyKey, never>; Returns: string }
       new_school_code: { Args: { p_prefix: string }; Returns: string }
+      person_label: { Args: { p_id: string }; Returns: string }
       play_attempts: {
         Args: { p_game: string; p_student: string }
         Returns: number
@@ -3858,6 +4044,10 @@ export type Database = {
       play_today: { Args: Record<PropertyKey, never>; Returns: string }
       play_week: { Args: Record<PropertyKey, never>; Returns: string }
       play_words: { Args: { p_kind: string }; Returns: string[] }
+      programme_results: {
+        Args: { p_filters?: Json; p_format?: string; p_public?: boolean }
+        Returns: Json
+      }
       queue_mentor_assignment: {
         Args: { p_mentor: string; p_student: string }
         Returns: undefined
@@ -3892,6 +4082,11 @@ export type Database = {
         Args: { p_body: string; p_id: string; p_source: string }
         Returns: undefined
       }
+      report_columns: { Args: { p_kind: string }; Returns: string[] }
+      report_rows: {
+        Args: { p_filters: Json; p_kind: string }
+        Returns: Json[]
+      }
       request_checker: {
         Args: Record<PropertyKey, never>
         Returns: Record<string, unknown>
@@ -3902,7 +4097,9 @@ export type Database = {
       }
       request_mentor: { Args: { p_mentor: string }; Returns: undefined }
       request_school: { Args: { p_school: string }; Returns: undefined }
+      save_follow_up: { Args: { p: Json }; Returns: string }
       save_my_details: { Args: { p: Json }; Returns: undefined }
+      save_outcome: { Args: { p: Json; p_student: string }; Returns: undefined }
       save_progress: {
         Args: { p_data: Json; p_version: number }
         Returns: number
@@ -3981,6 +4178,10 @@ export type Database = {
         Args: { p_id: string; p_quiz: string }
         Returns: undefined
       }
+      set_follow_up: {
+        Args: { p_id: string; p_note?: string; p_resolved: boolean }
+        Returns: undefined
+      }
       set_my_parent_updates: { Args: { p_agree: boolean }; Returns: undefined }
       set_my_picture: { Args: { p_image: string }; Returns: undefined }
       start_mentoring: {
@@ -3994,6 +4195,30 @@ export type Database = {
         Returns: undefined
       }
       story_permission_ok: { Args: { _story_id: string }; Returns: boolean }
+      student_activity: {
+        Args: { p_from?: string; p_to?: string }
+        Returns: {
+          absent: number
+          drop_from: number
+          drop_kind: string
+          drop_to: number
+          excused: number
+          first_score: number
+          invited: number
+          last_active: string
+          latest_score: number
+          present: number
+          quiz_average: number
+          quizzes: number
+          quizzes_missed: number
+          quizzes_taken: number
+          sessions_done: number
+          sessions_total: number
+          student_id: string
+          tests: number
+          unmarked: number
+        }[]
+      }
       student_is_approved: { Args: { p_id: string }; Returns: boolean }
       submit_mentor_application: { Args: { p: Json }; Returns: undefined }
       submit_report: {
