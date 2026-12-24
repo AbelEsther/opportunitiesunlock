@@ -77,3 +77,28 @@ export async function tutorUse(asker: Asker): Promise<({ id: string } & TutorUse
     if (data.users.length < 1000) return rows;
   }
 }
+
+/** The same for a mentor, about the students linked with them. The database decides which students they may read. */
+export async function menteeTutorUse({
+  userId,
+  supabase,
+}: Asker): Promise<({ id: string } & TutorUse)[]> {
+  const active = await supabase.rpc("is_active_mentor", { _user_id: userId });
+  if (active.error) throw active.error;
+  if (!active.data) return [];
+  const students = await supabase
+    .from("students")
+    .select("user_id")
+    .eq("mentor_id", userId)
+    .limit(200);
+  if (students.error) throw students.error;
+  const rows = await Promise.all(
+    students.data.map(async ({ user_id }) => {
+      const { data, error } = await supabaseAdmin.auth.admin.getUserById(user_id);
+      if (error) throw error;
+      const use = readUse(data.user.app_metadata["tutor"]);
+      return use ? [{ id: user_id, ...use }] : [];
+    }),
+  );
+  return rows.flat();
+}

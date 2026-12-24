@@ -116,18 +116,12 @@ function Tutor({ study, subject, topic, onStarted }: Asked & { study: StudyState
         </Gate>
       );
     case "new":
-      if (account.admin) {
-        if (account.suspended) return <TroubleNote trouble="suspended" />;
+      if (account.admin)
         return (
-          <>
-            <p className="mb-8 max-w-2xl rounded-2xl bg-tint px-5 py-4">
-              You are logged in as an administrator. This is what students see, with the same limit
-              of {DAILY_LIMIT} questions a day.
-            </p>
-            {tutor}
-          </>
+          <Gate title="The tutor is for students">
+            <p>You are logged in as an administrator.</p>
+          </Gate>
         );
-      }
       return (
         <Gate title="Finish your account">
           <p>Tell us your subjects and exam year, and then you can start.</p>

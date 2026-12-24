@@ -20,7 +20,7 @@ type Account = { userId: string; supabase: SupabaseClient<Database> };
 
 /**
  * Under-18s need recorded consent from a parent or guardian before using the tutor.
- * Administrators can use it too, to check what students see. They have the same daily limit.
+ * Only students can use it, as the owner asked. Staff see how much it is used, not the tutor itself.
  */
 async function checkAccess({ userId, supabase }: Account): Promise<Problem | null> {
   const [student, profile] = await Promise.all([
@@ -31,9 +31,6 @@ async function checkAccess({ userId, supabase }: Account): Promise<Problem | nul
   if (student.error || profile.error) throw student.error ?? profile.error;
   if (!profile.data) return "no_account";
   if (profile.data.suspended) return "suspended";
-  const admin = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-  if (admin.error) throw admin.error;
-  if (admin.data) return null;
   if (!student.data) return "no_account";
   if (!isApproved(student.data)) return "review";
   return student.data.consent_status === "pending" ? "consent" : null;

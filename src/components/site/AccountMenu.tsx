@@ -39,10 +39,7 @@ function pagesFor(account: Account) {
   if (account.status === "new" && account.admin) {
     return {
       name: "Administrator account",
-      pages: [
-        { to: "/admin", label: "Admin dashboard" },
-        { to: "/study-tutor", label: site.tutorLabel },
-      ],
+      pages: [{ to: "/admin", label: "Admin dashboard" }],
     } as const;
   }
   return {

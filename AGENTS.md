@@ -175,7 +175,7 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 - `BackArrow` is at the top of every `StudyPage` and `TextPage`.
 - A message sent without logging in moves into the account with the same verified email (`docs/database/link-messages.sql`), except a
   concern about a person, which stays with email replies for safety.
-- Mentors, schools and administrators have no Practice in the menus, and no study plan, progress page or readiness test (`src/lib/account/staff.ts` lists those pages, and
+- Mentors, schools and administrators have no Practice or AI study tutor in the menus (they get AI tutor use instead), and no study plan, progress page or readiness test (`src/lib/account/staff.ts` lists those pages, and
   `StudyPage` swaps them for a note). A mentor sees each linked student's plan and calendar under Students’ plans, through
   `mentor_student_plan()` (`docs/database/mentor-sees-plan.sql`). It is for looking only: `PlanView` without `study` changes nothing.
 - The admin side menu is `src/lib/account/admin-pages.ts`: one button for each page, with its parts as tabs. Every part keeps its own

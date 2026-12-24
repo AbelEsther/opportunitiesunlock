@@ -35,6 +35,8 @@ export const site = {
   /** What a mentor sees where a student has the study plan. */
   studentPlansLabel: "Students’ plans",
   tutorLabel: "AI study tutor",
+  /** What staff see instead: how much students use it, never what they ask. */
+  tutorUseLabel: "AI tutor use",
   installLabel: "Install the app",
   readinessLabel: "Take the readiness test",
   /** Shown on the Contact and Privacy pages. Leave empty until there is an address to publish. */

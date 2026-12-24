@@ -64,7 +64,9 @@ export function StudyPage({
   const menu = useSideMenu();
   const staff = useStaff();
   const student = isStudentPage(path);
-  const barred = student ? staff : null;
+  // The tutor has its own note for visitors.
+  const tutor = path.startsWith("/study-tutor");
+  const barred = student || tutor ? staff : null;
   // Practice is the only studying that anyone can do without an account, as the owner asked.
   const visiting = student && !user;
   const width = menu ? "max-w-[84rem]" : "max-w-6xl";
@@ -115,9 +117,11 @@ export function StudyPage({
             <Link to="/live-quizzes" className={navClass} activeProps={activeProps}>
               {site.liveQuizzesLabel}
             </Link>
-            <Link to="/study-tutor" className={navClass} activeProps={activeProps}>
-              {site.tutorLabel}
-            </Link>
+            {staff ? null : (
+              <Link to="/study-tutor" className={navClass} activeProps={activeProps}>
+                {site.tutorLabel}
+              </Link>
+            )}
             <DropMenu
               label={site.resourcesLabel}
               links={resourceLinks}
@@ -171,7 +175,7 @@ export function StudyPage({
           )}
           <WithSideMenu menu={menu}>
             {barred ? (
-              <ForStudents staff={barred} />
+              <ForStudents staff={barred} tutor={tutor} />
             ) : visiting ? (
               user === null ? (
                 <JoinFirst />
@@ -195,8 +199,8 @@ function JoinFirst() {
     <div className="max-w-xl">
       <h2 className="text-2xl font-bold">You need a free account for this</h2>
       <p className="mt-2 text-lg">
-        Join as a student to take the readiness test and get your own study plan. Anything you have
-        done on this device can be added to your account when you log in.
+        Join as a student to take the readiness test, get your own study plan and more. Anything you
+        have done on this device can be added to your account when you log in.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link to="/join" className={buttonClass("cta")}>
@@ -217,23 +221,42 @@ function JoinFirst() {
   );
 }
 
-/** In place of a study plan or readiness test, for anyone who is not a student. */
-function ForStudents({ staff }: { staff: Staff }) {
+/** In place of a page for studying, for anyone who is not a student. */
+function ForStudents({ staff, tutor }: { staff: Staff; tutor: boolean }) {
+  const section = tutor ? "tutor" : "plans";
   return (
     <div className="max-w-xl">
       <h2 className="text-2xl font-bold">This page is for students</h2>
       <p className="mt-2 text-lg">
-        {staff === "mentor"
-          ? "You can see your students’ study plans and calendars on your dashboard."
-          : `You can see ${staff === "school" ? "your " : ""}students on your dashboard.`}
+        {staff === "school"
+          ? "You can see your students on your dashboard."
+          : tutor
+            ? "You can see how much students use the tutor, but not what they ask it."
+            : staff === "mentor"
+              ? "You can see your students’ study plans and calendars on your dashboard."
+              : "You can see students on the admin pages."}
       </p>
-      <Link
-        to="/dashboard"
-        search={staff === "mentor" ? { section: "plans" } : {}}
-        className={buttonClass("cta", "mt-6")}
-      >
-        {staff === "mentor" ? "See my students’ plans" : "Open your dashboard"}
-      </Link>
+      {staff === "admin" ? (
+        <Link
+          to="/admin"
+          search={{ section: tutor ? "tutor" : "students" }}
+          className={buttonClass("cta", "mt-6")}
+        >
+          {tutor ? `See ${site.tutorUseLabel}` : "See students"}
+        </Link>
+      ) : (
+        <Link
+          to="/dashboard"
+          search={staff === "mentor" ? { section } : {}}
+          className={buttonClass("cta", "mt-6")}
+        >
+          {staff === "school"
+            ? "Open your dashboard"
+            : tutor
+              ? `See ${site.tutorUseLabel}`
+              : "See my students’ plans"}
+        </Link>
+      )}
     </div>
   );
 }

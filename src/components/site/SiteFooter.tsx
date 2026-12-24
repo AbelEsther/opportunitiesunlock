@@ -16,8 +16,8 @@ export function SiteFooter() {
   return (
     <footer className="on-colour bg-deep text-deep-foreground [--border:oklch(1_0_0/0.3)] [--muted-foreground:oklch(0.9_0.025_255)] [--primary:oklch(0.84_0.09_235)] print:hidden">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-24 pt-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:items-start">
-        <div>
-          <h2 className={titleClass}>About {site.name}</h2>
+        {/* The bigger letters stand on the same line as the headings beside them. */}
+        <div className="sm:-mt-2">
           <Wordmark />
           <p className="mt-3 font-semibold">{site.tagline}</p>
           <p className="mt-4 max-w-md text-muted-foreground">{site.independence}</p>
@@ -57,11 +57,13 @@ export function SiteFooter() {
                 {site.liveQuizzesLabel}
               </Link>
             </li>
-            <li>
-              <Link to="/study-tutor" className={linkClass}>
-                {site.tutorLabel}
-              </Link>
-            </li>
+            {staff ? null : (
+              <li>
+                <Link to="/study-tutor" className={linkClass}>
+                  {site.tutorLabel}
+                </Link>
+              </li>
+            )}
           </ul>
         </nav>
         <nav aria-label={site.resourcesLabel}>

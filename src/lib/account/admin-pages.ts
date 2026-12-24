@@ -53,7 +53,7 @@ export const adminPages: { label: string; parts: [AdminPart, ...AdminPart[]] }[]
     label: "Impact and tutor use",
     parts: [
       { section: "impact", label: "Impact" },
-      { section: "tutor", label: "AI tutor use" },
+      { section: "tutor", label: site.tutorUseLabel },
     ],
   },
   {

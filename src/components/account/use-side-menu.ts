@@ -53,6 +53,7 @@ const mentorGroups = (teaches: boolean, waiting: number, unread: number): SideGr
       { section: "overview", label: "Overview" },
       ...(teaches ? [{ section: "students", label: "My students", count: waiting }] : []),
       ...(teaches ? [{ section: "plans", label: site.studentPlansLabel }] : []),
+      ...(teaches ? [{ section: "tutor", label: site.tutorUseLabel }] : []),
       ...(teaches ? [{ section: "ask", label: "Ask for students" }] : []),
       { section: "messages", label: "Messages", count: unread },
       { section: "details", label: "My details" },
@@ -115,6 +116,7 @@ const schoolGroups = (
           items: [
             { section: "students", label: "Students I mentor", count: waiting.mine },
             { section: "plans", label: site.studentPlansLabel },
+            { section: "tutor", label: site.tutorUseLabel },
             { to: "/live-classes/host", label: "Schedule a class" },
           ],
         } satisfies SideGroup,
@@ -143,6 +145,7 @@ const mentoringGroups = (waiting: number): SideGroup[] => [
       { section: "overview", label: "Overview" },
       { section: "students", label: "My students", count: waiting },
       { section: "plans", label: site.studentPlansLabel },
+      { section: "tutor", label: site.tutorUseLabel },
     ],
   },
   { name: "Administrator", items: [{ to: "/admin", label: "Back to the admin pages" }] },
@@ -200,7 +203,7 @@ export function useSideMenu(): SideMenuProps | null {
   const onLive = isLiveItem(path, account.status === "student");
 
   if (beside && path === "/dashboard") {
-    const parts = ["students", "plans"];
+    const parts = ["students", "plans", "tutor"];
     return {
       title: "Mentoring menu",
       base: "/dashboard",

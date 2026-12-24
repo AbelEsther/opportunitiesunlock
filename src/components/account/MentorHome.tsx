@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Bell } from "lucide-react";
 
+import { MenteeTutorUse } from "@/components/admin/TutorUse";
 import { buttonClass } from "@/components/site/buttons";
 import { SetUpGame } from "@/components/games/SetUpGame";
 import { CreateQuizHere, ScheduleClassHere } from "@/components/live/HostTools";
@@ -58,6 +59,8 @@ export function MentorHome({
         <SetUpGame />
       ) : section === "ask" ? (
         <MentorAsks id={mentor.user_id} />
+      ) : section === "tutor" ? (
+        <MenteeTutorUse id={mentor.user_id} />
       ) : section === "plans" ? (
         <MentorStudents id={mentor.user_id} grouped={teaches !== null} view="plan" />
       ) : section === "students" ? (

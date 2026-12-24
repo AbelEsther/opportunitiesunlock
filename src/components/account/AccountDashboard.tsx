@@ -7,6 +7,7 @@ import { MentorStudents } from "@/components/account/MentorStudents";
 import { TwoFactorGate } from "@/components/account/TwoFactor";
 import type { Tables } from "@/integrations/supabase/types";
 import { MentorHome } from "@/components/account/MentorHome";
+import { MenteeTutorUse } from "@/components/admin/TutorUse";
 import { Oversight } from "@/components/admin/Inbox";
 import { RequestsDesk } from "@/components/admin/RequestsDesk";
 import { toCheck, useMentorRequests } from "@/lib/account/links";
@@ -203,6 +204,7 @@ function SchoolPages({
   if (section === "messages") return <MyMessages who={who} side="school" grouped />;
   if (school.status !== "active") return <SchoolHome school={school} part="overview" />;
   // A main or second admin who mentors in this school too.
+  if (mentor && section === "tutor") return <MenteeTutorUse id={mentor.user_id} />;
   if (mentor && (section === "students" || section === "plans"))
     return (
       <>

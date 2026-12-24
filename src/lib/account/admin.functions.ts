@@ -19,3 +19,11 @@ export const listTutorUse = createServerFn({ method: "GET" })
     const { tutorUse } = await import("./admin.server");
     return tutorUse(context);
   });
+
+/** A mentor sees the same about their own students. */
+export const listMenteeTutorUse = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { menteeTutorUse } = await import("./admin.server");
+    return menteeTutorUse(context);
+  });
