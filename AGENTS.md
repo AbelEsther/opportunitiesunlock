@@ -126,7 +126,7 @@ use the editor.
 - All message pages use `src/components/site/Mailbox.tsx`: a short list on the left, what is open beside it, one at a time on phones. What is
   open is in the address (`?open=`), so the back button works. Countries and states are chosen from `src/lib/account/places.ts`.
 - A student’s request for a mentor goes to an administrator of their group, then to the mentor (`docs/database/mentor-requests.sql`). Nobody
-  skips the administrator, not even with a mentor’s code. An administrator or school linking someone themselves needs no request.
+  skips the administrator, not even with a mentor’s code. Direct assignments also wait for mentor acceptance.
 - The Game room needs a login (`NeedsLogin`). Practice, the mock and the tests do not. Mentors have no Settings: it is all in My details.
 - Ranked games: `docs/database/game-room.sql`, `src/lib/games` and `src/components/games/play`. Questions are picked and marked in
   `play.server.ts` with the service key. The `play_start_*` and `play_finish` functions are for the server only: never grant them to

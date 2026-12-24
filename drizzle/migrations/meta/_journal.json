@@ -309,6 +309,13 @@
       "when": 1798084359140,
       "tag": "0043_group_competitions",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798085209865,
+      "tag": "0044_mentor_assignment_decisions",
+      "breakpoints": true
     }
   ]
 }

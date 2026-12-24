@@ -5,7 +5,7 @@ import { useAccountAction } from "@/lib/account/school";
 
 import { FormError } from "./fields";
 
-/** Students who have asked this mentor or school. Nothing shows when nobody is waiting. */
+/** Student requests and assignments waiting for this mentor or school. */
 export function Incoming({ id, kind }: { id: string; kind: "mentor" | "school" }) {
   const query = useIncoming(id);
   const { busy, error, run } = useAccountAction();
@@ -18,12 +18,12 @@ export function Incoming({ id, kind }: { id: string; kind: "mentor" | "school" }
   return (
     <section aria-labelledby="asking" className="mb-10 rounded-2xl border-2 border-foreground p-5">
       <h2 id="asking" className="text-2xl font-bold">
-        {kind === "mentor" ? "Students asking for you" : "Students asking to join"} ({asking.length}
+        {kind === "mentor" ? "Students waiting for your decision" : "Students asking to join"} ({asking.length}
         )
       </h2>
       <p className="mt-1 max-w-2xl">
         {kind === "mentor"
-          ? "An administrator has checked these. You decide: say yes only if you have time to help them."
+          ? "These students have asked for you or been assigned by an administrator. Accept only if you have time to help. They become your students only when you accept."
           : "Say yes only to students of your school. Each one uses a student place."}
       </p>
       <ul className="mt-4 divide-y border-y">
@@ -47,10 +47,10 @@ export function Incoming({ id, kind }: { id: string; kind: "mentor" | "school" }
                 <span className="sr-only"> {student.name}</span>
               </button>
               <Confirm
-                label="Decline"
-                title={`Decline ${student.name}?`}
+                label={kind === "mentor" ? "Reject" : "Decline"}
+                title={`${kind === "mentor" ? "Reject" : "Decline"} ${student.name}?`}
                 text="We will tell them you could not accept. They can ask someone else."
-                yes="Decline"
+                yes={kind === "mentor" ? "Reject" : "Decline"}
                 onYes={() => void run(() => links.answer(student.id, false))}
               />
             </span>

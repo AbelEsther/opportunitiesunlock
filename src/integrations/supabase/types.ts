@@ -668,9 +668,11 @@ export type Database = {
           created_at: string
           decided_at: string | null
           id: string
+          is_assignment: boolean
           mentor_id: string | null
           passed_at: string | null
           refused_at: string | null
+          replaces_mentor_id: string | null
           school_id: string | null
           status: string
           student_id: string
@@ -682,9 +684,11 @@ export type Database = {
           created_at?: string
           decided_at?: string | null
           id?: string
+          is_assignment?: boolean
           mentor_id?: string | null
           passed_at?: string | null
           refused_at?: string | null
+          replaces_mentor_id?: string | null
           school_id?: string | null
           status?: string
           student_id: string
@@ -695,9 +699,11 @@ export type Database = {
           created_at?: string
           decided_at?: string | null
           id?: string
+          is_assignment?: boolean
           mentor_id?: string | null
           passed_at?: string | null
           refused_at?: string | null
+          replaces_mentor_id?: string | null
           school_id?: string | null
           status?: string
           student_id?: string
@@ -3656,6 +3662,10 @@ export type Database = {
       play_today: { Args: Record<PropertyKey, never>; Returns: string }
       play_week: { Args: Record<PropertyKey, never>; Returns: string }
       play_words: { Args: { p_kind: string }; Returns: string[] }
+      queue_mentor_assignment: {
+        Args: { p_mentor: string; p_student: string }
+        Returns: undefined
+      }
       read_my_messages: { Args: Record<PropertyKey, never>; Returns: undefined }
       register_checked_school: { Args: { p: Json }; Returns: undefined }
       register_school: {

@@ -1,4 +1,5 @@
 # Account setup
+- [x] Make administrator and school assignments wait for mentor acceptance, with safe rejection and tests.
 - [x] Finish matching sign-in pages, Google sign-in and recovery flow.
 - [x] Protect dashboards, suspension and account data; add validation and tests.
 - [x] Check public flows, mocked role views and real anonymous permission denials.

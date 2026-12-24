@@ -242,6 +242,9 @@ function StudentPane({
           )}
         </Card>
         <Card title="Mentor">
+          <p className="mb-3 text-muted-foreground">
+            Assignments wait for the mentor to accept or reject. Any current mentor stays until the new mentor accepts.
+          </p>
           <div className="flex flex-wrap items-center gap-3">
             <p className="min-w-0 break-words text-lg">{mentor?.full_name ?? "No mentor"}</p>
             {student.mentor_id ? (
@@ -495,7 +498,7 @@ function MentorPane({
           {ready && free.length ? (
             <Choose
               label="Choose a student without a mentor"
-              button="Assign student"
+              button="Send assignment"
               options={free.map((row) => ({ id: row.user_id, name: withNumber(row) }))}
               busy={busy}
               onChoose={(id) =>
