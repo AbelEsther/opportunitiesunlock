@@ -1,5 +1,6 @@
 import { past, written } from "./make";
 import pastPapers from "./past/english.json";
+import { readingTextQuestions } from "./reading-text";
 
 const market = `Mama Ngozi had sold vegetables at the junction for eleven years, and in all that time she had never written anything down. She carried every debt in her head. When her daughter Adaeze came home from school with an exercise book and offered to record the day's sales, she laughed. "Will the book remember better than me?" she asked. Still, she let the girl try. At the end of the month, Adaeze read out the figures. Tomatoes brought in the most money, but so many of them rotted that they earned the least profit. Dried pepper, which Mama Ngozi had almost stopped buying, earned the most. She was silent for a while. The next morning she bought two bags of pepper and only half her usual tomatoes, and she put the exercise book in the bag where she kept her money.`;
 
@@ -1067,5 +1068,6 @@ export const questions = [
       "The idiom means failing to act in time to benefit from an opportunity.",
     ],
   ]),
+  ...readingTextQuestions,
   ...past("eng", pastPapers),
 ];

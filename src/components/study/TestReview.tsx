@@ -1,3 +1,4 @@
+import { READING_TOPIC } from "@/lib/jamb/reading-text";
 import { Link } from "@tanstack/react-router";
 import { Check, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -180,7 +181,8 @@ export function TestReview({
                     {question.why ? (
                       <p className="mt-2 text-muted-foreground">{question.why}</p>
                     ) : null}
-                    {right ? null : (
+                    {/* The tutor has not read the book, and the answer names the chapter. */}
+                    {right || question.topic === READING_TOPIC ? null : (
                       <Link
                         to="/study-tutor"
                         search={{ subject: item.subject, topic: question.topic }}

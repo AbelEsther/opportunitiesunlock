@@ -56,6 +56,7 @@ export async function saveForOffline(router: AnyRouter, study: StudyState) {
     "/install",
     "/key-dates",
     "/reading-text",
+    "/practice/wounds-to-wings",
     "/exam-day",
     "/after-jamb",
     ...slugs.map((slug) => `/practice/${slug}`),

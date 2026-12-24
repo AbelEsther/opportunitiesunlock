@@ -1,3 +1,4 @@
+import { READING_TOPIC } from "../jamb/reading-text";
 import type { Question } from "./types";
 
 /** Names match the student records in the database, so results can be saved to accounts later. */
@@ -21,7 +22,7 @@ export const subjects: readonly Subject[] = [
   {
     name: ENGLISH,
     slug: "use-of-english",
-    inBank: 1945,
+    inBank: 2045,
     questions: 60,
     minutes: 40,
     topics: [
@@ -32,6 +33,7 @@ export const subjects: readonly Subject[] = [
       "Sentence structure",
       "Idioms and meaning",
       "Oral English",
+      READING_TOPIC,
     ],
     load: () => import("./bank/english"),
   },

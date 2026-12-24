@@ -1,3 +1,4 @@
+import { READING_TOPIC } from "../jamb/reading-text";
 import type { Bank } from "./subjects";
 import type { Question } from "./types";
 
@@ -117,10 +118,36 @@ export function startTest(
   random: () => number = Math.random,
 ) {
   const entries = asks.flatMap(({ subject, count }) =>
-    choose(entriesFor(bank, subject), count, seen, random),
+    choose(
+      // Someone taking the readiness test may not have the book yet.
+      entriesFor(bank, subject).filter(
+        ({ question }) => kind !== "readiness" || question.topic !== READING_TOPIC,
+      ),
+      count,
+      seen,
+      random,
+    ),
   );
   return newSession(kind, null, entries, minutes, random);
 }
+
+/** Only the JAMB reading text, as many questions as they like. */
+export function startBookPractice(
+  bank: Bank,
+  subject: string,
+  count: number,
+  minutes: number,
+  seen: Seen,
+  random: () => number = Math.random,
+) {
+  const entries = entriesFor(bank, subject).filter(
+    ({ question }) => question.topic === READING_TOPIC,
+  );
+  return newSession("practice", null, choose(entries, count, seen, random), minutes, random);
+}
+/** Practice on the book alone, which should not stand for the whole of Use of English. */
+export const isBookOnly = ({ topics }: Pick<Result, "topics">) =>
+  topics.length > 0 && topics.every(({ topic }) => topic === READING_TOPIC);
 
 /** A short quiz on topics the student picks, apart from the study plan. */
 export function startQuickQuiz(

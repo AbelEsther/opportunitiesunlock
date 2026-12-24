@@ -220,3 +220,5 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 **Page layout** (`StudyPage.tsx`): the side menu starts at the top, beside the title, and the title and the page share one left edge. On wide screens the bars, header and side menu stay still while the page scrolls: `SidePanel` measures them and `styles.css` places them. The footer sits beside the menu so that it never pushes it.
 
 **Exam-day guide** (`src/routes/exam-day.tsx`, `src/components/exam/Scenes.tsx`): the drawings are our own. Never draw a real JAMB slip or logo.
+
+**Reading text** (`src/lib/jamb/reading-text.ts`, `src/lib/study/bank/reading-text.ts`, `/practice/wounds-to-wings`): 100 questions in our own words, as the Use of English topic `READING_TOPIC`, so practice, mocks, games, competitions and new study plans use them. The readiness test leaves them out. JAMB owns the book with all rights reserved: never add a copy, a download or passages without its written permission.

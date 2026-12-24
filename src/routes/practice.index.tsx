@@ -9,7 +9,8 @@ import { useSessionUser } from "@/lib/account/session";
 import { useStaff } from "@/lib/account/staff";
 import { site } from "@/lib/site";
 import { nameOf } from "@/lib/study/progress";
-import { percent } from "@/lib/study/session";
+import { isBookOnly, percent } from "@/lib/study/session";
+import { BOOK_QUESTIONS, BOOK_SHORT, BOOK_TEST, readingText } from "@/lib/jamb/reading-text";
 import { latestReadiness, useStudy, type StudyState } from "@/lib/study/store";
 import { subjects } from "@/lib/study/subjects";
 
@@ -44,6 +45,7 @@ function Practice() {
         <div className="grid gap-16">
           {staff ? null : <NextStep study={study} visitor={visitor} />}
           <SubjectList study={study} />
+          <BookPractice study={study} />
           <MockExam study={study} />
           {staff ? null : <Progress study={study} visitor={visitor} />}
         </div>
@@ -122,7 +124,12 @@ function SubjectList({ study }: { study: StudyState }) {
         {shown.map((subject) => {
           const session = study.sessions[`practice:${subject.slug}`];
           const last = study.results
-            .filter((result) => result.kind === "practice" && result.subjects[0] === subject.name)
+            .filter(
+              (result) =>
+                result.kind === "practice" &&
+                result.subjects[0] === subject.name &&
+                !isBookOnly(result),
+            )
             .at(-1);
           const label = session ? (session.finished ? "See answers" : "Continue") : "Start";
           return (
@@ -157,6 +164,36 @@ function SubjectList({ study }: { study: StudyState }) {
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+/** 100 questions on the book that every candidate reads. */
+function BookPractice({ study }: { study: StudyState }) {
+  const session = study.sessions[BOOK_TEST];
+  const last = study.results
+    .filter((result) => result.kind === "practice" && isBookOnly(result))
+    .at(-1);
+  return (
+    <section
+      aria-labelledby="book"
+      className="on-colour flex flex-col gap-6 rounded-2xl bg-deep px-6 py-8 text-deep-foreground sm:px-8 md:flex-row md:items-center md:justify-between"
+    >
+      <div>
+        <p className="font-semibold">JAMB {readingText.year} reading text</p>
+        <h2 id="book" className="mt-1 text-3xl font-bold">
+          {readingText.title}
+        </h2>
+        <p className="mt-2 max-w-xl text-lg">
+          {BOOK_QUESTIONS} questions on the whole book. Take {BOOK_SHORT} at a time, or all of them.
+          {last ? ` Last score: ${percent(last.right, last.total)}%.` : ""}
+        </p>
+      </div>
+      <Link to="/practice/wounds-to-wings" className={buttonClass("cta", "shrink-0")}>
+        {session ? (session.finished ? "See answers" : "Continue") : "Start"}
+        <span className="sr-only">: {readingText.title}</span>
+        <ArrowRight className="size-5" aria-hidden="true" />
+      </Link>
     </section>
   );
 }

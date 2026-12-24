@@ -15,11 +15,12 @@ import { useAccount } from "@/lib/account/use-account";
 import { useSessionUser } from "@/lib/account/session";
 import { useCompetitions, useMe } from "@/lib/games/data";
 import { DUEL_QUESTIONS } from "@/lib/games/rules";
+import { READING_TOPIC, readingText } from "@/lib/jamb/reading-text";
 import { isMissing } from "@/lib/live/api";
 import { site } from "@/lib/site";
 import { bestGame, toughTopics, type Game } from "@/lib/study/games";
 import { removeSession, useStudy, type StudyState } from "@/lib/study/store";
-import { findBySlug, findSubject, subjects } from "@/lib/study/subjects";
+import { ENGLISH, findBySlug, findSubject, subjects } from "@/lib/study/subjects";
 
 const title = `${site.gamesLabel} | ${site.name}`;
 const description =
@@ -46,6 +47,7 @@ const about = {
   mistake: "Four lines, and one is wrong. Find the mistake and put it right.",
   topic: "Pick one topic and go for three stars.",
   rematch: "Face the topics that beat you before, and win this time.",
+  book: `Ten questions on the JAMB ${readingText.year} reading text. How well do you know the story?`,
   friends: "Start a game, send the code, and see who comes top.",
   competitions: "Your mentor or school sets it up, with a closing time. Everyone gets one try.",
 };
@@ -227,6 +229,13 @@ function Games({ study }: { study: StudyState }) {
       },
     });
   };
+  const playBook = () => {
+    removeSession("quick");
+    void navigate({
+      to: "/game-room/play",
+      search: { subject: findSubject(ENGLISH)?.slug, game: "topic", topics: [READING_TOPIC] },
+    });
+  };
   const button = buttonClass("cta", "bg-deep text-white hover:bg-deep/90 disabled:opacity-50");
 
   return (
@@ -323,6 +332,11 @@ function Games({ study }: { study: StudyState }) {
             </SelectField>
             <button type="button" className={button} onClick={() => play("topic")}>
               Just practise<span className="sr-only"> Topic challenge</span>
+            </button>
+          </GameCard>
+          <GameCard index={4} colour="orange" face="📖" name={readingText.title} about={about.book}>
+            <button type="button" className={button} onClick={playBook}>
+              Play<span className="sr-only"> {readingText.title}</span>
             </button>
           </GameCard>
           <GameCard index={3} colour="pink" face="🥊" name="Rematch" about={about.rematch}>

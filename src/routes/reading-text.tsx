@@ -3,7 +3,7 @@ import { Printer } from "lucide-react";
 
 import { buttonClass } from "@/components/site/buttons";
 import { TextPage } from "@/components/site/TextPage";
-import { readingText } from "@/lib/jamb/reading-text";
+import { BOOK_QUESTIONS, readingText } from "@/lib/jamb/reading-text";
 import { site } from "@/lib/site";
 
 const title = `${readingText.title}: JAMB ${readingText.year} reading text | ${site.name}`;
@@ -56,8 +56,36 @@ function ReadingText() {
             Check that you have the book itself. Some booklets with a similar cover contain only
             notes and questions.
           </li>
-          <li>Avoid “free PDF” downloads. They may be illegal copies, incomplete or unsafe.</li>
+          <li>
+            JAMB owns this book, and it may not be copied or shared without permission. That is why
+            you cannot download it here. Other “free PDF” downloads may be illegal copies,
+            incomplete or unsafe.
+          </li>
         </ul>
+
+        <h2>Test yourself</h2>
+        <p>
+          Read the book first, then see how much you remember. We wrote {BOOK_QUESTIONS} questions
+          on the whole story, and each answer tells you which chapter to go back to.
+        </p>
+        <div className="flex flex-wrap gap-3 [&_a]:!no-underline">
+          <Link
+            to="/practice/wounds-to-wings"
+            className={buttonClass("cta", "text-base !text-cta-foreground")}
+          >
+            Start the quiz
+          </Link>
+          <Link to="/game-room" className={buttonClass("outline", "text-base !text-foreground")}>
+            Play it in the {site.gamesLabel}
+          </Link>
+        </div>
+
+        <h2>The {readingText.chapters.length} chapters</h2>
+        <ol className="grid list-decimal gap-2 pl-7">
+          {readingText.chapters.map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ol>
 
         <h2>Reading it well</h2>
         <ul>

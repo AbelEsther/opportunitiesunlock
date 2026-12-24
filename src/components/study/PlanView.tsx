@@ -1,3 +1,4 @@
+import { READING_TOPIC } from "@/lib/jamb/reading-text";
 import { Link } from "@tanstack/react-router";
 import {
   addDays,
@@ -296,22 +297,42 @@ function DayRow({
                     </option>
                   ))}
                 </select>
-                <Link
-                  to="/practice/$subject"
-                  params={{ subject: findSubject(slot.subject)?.slug ?? "" }}
-                  aria-label={`Practise ${slot.subject}`}
-                  className="inline-flex min-h-11 items-center px-2 font-semibold text-primary underline underline-offset-4"
-                >
-                  Practise
-                </Link>
-                <Link
-                  to="/study-tutor"
-                  search={{ subject: slot.subject, topic: slot.topic }}
-                  aria-label={`Explain this topic: ${slot.topic}`}
-                  className="inline-flex min-h-11 items-center px-2 font-semibold text-primary underline underline-offset-4"
-                >
-                  Explain
-                </Link>
+                {slot.topic === READING_TOPIC ? (
+                  <>
+                    <Link
+                      to="/practice/wounds-to-wings"
+                      aria-label="Practise the reading text"
+                      className="inline-flex min-h-11 items-center px-2 font-semibold text-primary underline underline-offset-4"
+                    >
+                      Practise
+                    </Link>
+                    <Link
+                      to="/reading-text"
+                      className="inline-flex min-h-11 items-center px-2 font-semibold text-primary underline underline-offset-4"
+                    >
+                      About the book
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/practice/$subject"
+                      params={{ subject: findSubject(slot.subject)?.slug ?? "" }}
+                      aria-label={`Practise ${slot.subject}`}
+                      className="inline-flex min-h-11 items-center px-2 font-semibold text-primary underline underline-offset-4"
+                    >
+                      Practise
+                    </Link>
+                    <Link
+                      to="/study-tutor"
+                      search={{ subject: slot.subject, topic: slot.topic }}
+                      aria-label={`Explain this topic: ${slot.topic}`}
+                      className="inline-flex min-h-11 items-center px-2 font-semibold text-primary underline underline-offset-4"
+                    >
+                      Explain
+                    </Link>
+                  </>
+                )}
               </div>
             ) : null}
           </li>

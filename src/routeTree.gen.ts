@@ -57,6 +57,7 @@ import { Route as LiveQuizzesIdRouteImport } from './routes/live-quizzes.$id'
 import { Route as LiveQuizzesHostRouteImport } from './routes/live-quizzes.host'
 import { Route as PracticeIndexRouteImport } from './routes/practice.index'
 import { Route as PracticeSubjectRouteImport } from './routes/practice.$subject'
+import { Route as PracticeWoundsToWingsRouteImport } from './routes/practice.wounds-to-wings'
 import { Route as QuizzesIndexRouteImport } from './routes/quizzes.index'
 import { Route as QuizzesQuickRouteImport } from './routes/quizzes.quick'
 import { Route as WeeklyQuizWeekRouteImport } from './routes/weekly-quiz.$week'
@@ -304,6 +305,11 @@ const PracticeSubjectRoute = PracticeSubjectRouteImport.update({
   path: '/practice/$subject',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PracticeWoundsToWingsRoute = PracticeWoundsToWingsRouteImport.update({
+  id: '/practice/wounds-to-wings',
+  path: '/practice/wounds-to-wings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QuizzesIndexRoute = QuizzesIndexRouteImport.update({
   id: '/quizzes/',
   path: '/quizzes/',
@@ -384,6 +390,7 @@ export interface FileRoutesByFullPath {
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
   '/live-quizzes/host': typeof LiveQuizzesHostRoute
   '/practice/$subject': typeof PracticeSubjectRoute
+  '/practice/wounds-to-wings': typeof PracticeWoundsToWingsRoute
   '/quizzes/quick': typeof QuizzesQuickRoute
   '/weekly-quiz/$week': typeof WeeklyQuizWeekRoute
   '/game-room/': typeof GameRoomIndexRoute
@@ -440,6 +447,7 @@ export interface FileRoutesByTo {
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
   '/live-quizzes/host': typeof LiveQuizzesHostRoute
   '/practice/$subject': typeof PracticeSubjectRoute
+  '/practice/wounds-to-wings': typeof PracticeWoundsToWingsRoute
   '/quizzes/quick': typeof QuizzesQuickRoute
   '/weekly-quiz/$week': typeof WeeklyQuizWeekRoute
   '/game-room': typeof GameRoomIndexRoute
@@ -498,6 +506,7 @@ export interface FileRoutesById {
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
   '/live-quizzes/host': typeof LiveQuizzesHostRoute
   '/practice/$subject': typeof PracticeSubjectRoute
+  '/practice/wounds-to-wings': typeof PracticeWoundsToWingsRoute
   '/quizzes/quick': typeof QuizzesQuickRoute
   '/weekly-quiz/$week': typeof WeeklyQuizWeekRoute
   '/game-room/': typeof GameRoomIndexRoute
@@ -556,6 +565,7 @@ export interface FileRouteTypes {
     | '/live-quizzes/$id'
     | '/live-quizzes/host'
     | '/practice/$subject'
+    | '/practice/wounds-to-wings'
     | '/quizzes/quick'
     | '/weekly-quiz/$week'
     | '/game-room/'
@@ -612,6 +622,7 @@ export interface FileRouteTypes {
     | '/live-quizzes/$id'
     | '/live-quizzes/host'
     | '/practice/$subject'
+    | '/practice/wounds-to-wings'
     | '/quizzes/quick'
     | '/weekly-quiz/$week'
     | '/game-room'
@@ -669,6 +680,7 @@ export interface FileRouteTypes {
     | '/live-quizzes/$id'
     | '/live-quizzes/host'
     | '/practice/$subject'
+    | '/practice/wounds-to-wings'
     | '/quizzes/quick'
     | '/weekly-quiz/$week'
     | '/game-room/'
@@ -724,6 +736,7 @@ export interface RootRouteChildren {
   LiveQuizzesIdRoute: typeof LiveQuizzesIdRoute
   LiveQuizzesHostRoute: typeof LiveQuizzesHostRoute
   PracticeSubjectRoute: typeof PracticeSubjectRoute
+  PracticeWoundsToWingsRoute: typeof PracticeWoundsToWingsRoute
   QuizzesQuickRoute: typeof QuizzesQuickRoute
   WeeklyQuizWeekRoute: typeof WeeklyQuizWeekRoute
   GameRoomIndexRoute: typeof GameRoomIndexRoute
@@ -1075,6 +1088,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PracticeSubjectRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/practice/wounds-to-wings': {
+      id: '/practice/wounds-to-wings'
+      path: '/practice/wounds-to-wings'
+      fullPath: '/practice/wounds-to-wings'
+      preLoaderRoute: typeof PracticeWoundsToWingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/quizzes/': {
       id: '/quizzes/'
       path: '/quizzes'
@@ -1184,6 +1204,7 @@ const rootRouteChildren: RootRouteChildren = {
   LiveQuizzesIdRoute: LiveQuizzesIdRoute,
   LiveQuizzesHostRoute: LiveQuizzesHostRoute,
   PracticeSubjectRoute: PracticeSubjectRoute,
+  PracticeWoundsToWingsRoute: PracticeWoundsToWingsRoute,
   QuizzesQuickRoute: QuizzesQuickRoute,
   WeeklyQuizWeekRoute: WeeklyQuizWeekRoute,
   GameRoomIndexRoute: GameRoomIndexRoute,
