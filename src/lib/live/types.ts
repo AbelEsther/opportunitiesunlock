@@ -43,6 +43,9 @@ export type HostClass = Omit<LiveClass, "mine" | "attended" | "stars" | "underst
     name: string;
     joined_at: string | null;
     attended: boolean;
+    /** Missing until docs/database/support-and-reports.sql is applied. */
+    excused?: boolean;
+    marked?: boolean;
     stars: number | null;
     understood: Understood | null;
   }[];

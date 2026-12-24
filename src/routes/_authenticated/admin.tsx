@@ -5,6 +5,9 @@ import { Inbox, Oversight } from "@/components/admin/Inbox";
 import { RequestsDesk } from "@/components/admin/RequestsDesk";
 import { Questions } from "@/components/admin/Questions";
 import { Players } from "@/components/admin/Players";
+import { Downloads } from "@/components/admin/Downloads";
+import { FollowUps } from "@/components/admin/FollowUps";
+import { NeedsSupport, Workload } from "@/components/admin/Support";
 import { Impact } from "@/components/admin/Impact";
 import { Activity } from "@/components/admin/Activity";
 import { AdminOffers } from "@/components/admin/AdminOffers";
@@ -184,8 +187,16 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
         <ViewAs />
       ) : section === "activity" ? (
         <Activity tab={logTabs.find((name) => name === wanted) ?? "log"} who={who} />
-      ) : section === "impact" ? (
-        <Impact data={data} />
+      ) : section === "support" ? (
+        <NeedsSupport />
+      ) : section === "workload" ? (
+        <Workload data={data} />
+      ) : section === "followups" ? (
+        <FollowUps data={data} />
+      ) : section === "downloads" ? (
+        <Downloads data={data} />
+      ) : section === "impact" || section === "partner" ? (
+        <Impact key={section} data={data} partner={section === "partner"} />
       ) : (
         <People key={section} data={data} section={section} consent={waiting.consent} />
       )}

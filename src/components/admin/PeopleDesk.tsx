@@ -24,6 +24,8 @@ import { plural } from "./board";
 import { PersonCard } from "./PersonCard";
 import { Card, Choose, Facts } from "./Choose";
 import { DeleteAccount } from "./DeleteAccount";
+import { StartFollowUp } from "./FollowUpForm";
+import { OutcomeCard } from "./OutcomeCard";
 import { MentorDetails } from "./MentorDetails";
 import { useAction } from "./People";
 import { matches } from "./SearchBox";
@@ -331,6 +333,8 @@ function StudentPane({
             <PersonCard id={student.user_id} adult={student.is_adult} />
           </div>
         </Card>
+        <OutcomeCard id={student.user_id} name={student.full_name} />
+        <StartFollowUp person={student.user_id} />
       </PaneBody>
     </>
   );
@@ -543,6 +547,7 @@ function MentorPane({
             </p>
           ) : null}
         </Card>
+        <StartFollowUp person={mentor.user_id} />
         <Card title="Application">
           <MentorDetails mentor={mentor} />
         </Card>

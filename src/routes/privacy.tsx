@@ -78,6 +78,13 @@ function PrivacyPage() {
           change them on your details page.
         </li>
         <li>
+          <strong>Support and results:</strong> our administrators can see who has not studied for a
+          week, missed a class or live quiz, or scored lower than before, so that they can offer
+          help. They keep notes of when they contacted someone. If you tell us you were admitted, we
+          record the university, course and year. Reports we give to partners have totals only, and
+          never your name or contact details.
+        </li>
+        <li>
           <strong>Finding each other:</strong> logged-in students can search for a school by name,
           and for an approved mentor in their own group. They see the mentor’s name, photo, subjects
           and bio. If a student asks for a mentor, an administrator of their group checks it first.

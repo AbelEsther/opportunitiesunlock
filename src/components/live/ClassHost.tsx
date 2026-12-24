@@ -9,6 +9,7 @@ import { call, useAction, useLive } from "@/lib/live/api";
 import { classPhase, endOf, useNow, watClock } from "@/lib/live/time";
 import type { HostClass, LiveClass } from "@/lib/live/types";
 
+import { cn } from "@/lib/utils";
 import { call as callAny } from "@/lib/study/sync";
 
 import { Confirm } from "./Confirm";
@@ -16,6 +17,15 @@ import { AddTime } from "./ExtraTime";
 import { Section, TextArea, Tick } from "./parts";
 
 const understoodText = { yes: "Understood", partly: "Partly understood", no: "Did not understand" };
+
+const statuses = [
+  ["present", "Present"],
+  ["absent", "Absent"],
+  ["excused", "Excused"],
+] as const;
+type Status = (typeof statuses)[number][0];
+const statusOf = (one: HostClass["attendance"][number]): Status | null =>
+  one.attended ? "present" : one.excused ? "excused" : one.marked ? "absent" : null;
 
 /** What the teacher or an administrator sees on a class page. */
 export function ClassHost({ item, who }: { item: LiveClass; who: string }) {
@@ -28,6 +38,11 @@ export function ClassHost({ item, who }: { item: LiveClass; who: string }) {
   if (!query.data) return <Loading />;
   const data = query.data;
   const came = data.attendance.filter(({ attended }) => attended).length;
+  const excused = data.attendance.filter((one) => one.excused).length;
+  const missing = data.attendance.filter(({ marked }) => marked === false);
+  const unmarked = missing.length;
+  const mark = (p_student: string, p_status: Status) =>
+    call("set_attendance", { p_id: item.id, p_student, p_status });
 
   const finish = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -190,12 +205,28 @@ export function ClassHost({ item, who }: { item: LiveClass; who: string }) {
       >
         {phase === "later" ? null : (
           <p className="mb-4 max-w-3xl text-lg">
-            {came} of {data.attendance.length} joined. We tick a student when they press Join class.
-            Correct the list if someone did not stay, or came another way.
+            {came} of {data.attendance.length} present
+            {excused ? `, ${excused} excused` : ""}
+            {unmarked ? `, ${unmarked} not marked` : ""}. A student is marked present when they
+            press Join class. Correct the list if someone did not stay, or came another way. “Not
+            marked” never counts as absent.
           </p>
         )}
         {data.attendance.length === 0 ? <p className="text-lg">Nobody is invited yet.</p> : null}
-        <ul className="grid max-w-3xl gap-x-8 divide-y border-y empty:hidden">
+        {phase === "over" && missing.length ? (
+          <Confirm
+            label={`Mark the ${missing.length === 1 ? "last one" : `other ${missing.length}`} absent`}
+            title={`Mark ${missing.length === 1 ? "1 student" : `${missing.length} students`} absent?`}
+            text={`${missing.map(({ name }) => name).join(", ")}. You can still change each one afterwards.`}
+            yes="Mark absent"
+            onYes={() =>
+              void run(async () => {
+                for (const { id } of missing) await mark(id, "absent");
+              })
+            }
+          />
+        ) : null}
+        <ul className="mt-4 grid max-w-3xl gap-x-8 divide-y border-y empty:hidden">
           {data.attendance.map((student) => (
             <li
               key={student.id}
@@ -203,6 +234,38 @@ export function ClassHost({ item, who }: { item: LiveClass; who: string }) {
             >
               {phase === "later" ? (
                 <span className="font-semibold">{student.name}</span>
+              ) : student.marked !== undefined ? (
+                <>
+                  <span className="min-w-0 flex-1 basis-40 break-words font-semibold">
+                    {student.name}
+                  </span>
+                  <span
+                    role="group"
+                    aria-label={`Attendance for ${student.name}`}
+                    className="flex flex-wrap gap-2"
+                  >
+                    {statuses.map(([status, label]) => {
+                      const on = statusOf(student) === status;
+                      return (
+                        <button
+                          key={status}
+                          type="button"
+                          aria-pressed={on}
+                          disabled={busy}
+                          className={cn(
+                            "min-h-11 rounded-full border-2 px-4 font-semibold",
+                            on
+                              ? "border-foreground bg-foreground text-background"
+                              : "border-input hover:bg-secondary",
+                          )}
+                          onClick={() => void run(() => mark(student.id, status))}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </span>
+                </>
               ) : (
                 <Tick
                   label={student.name}

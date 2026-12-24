@@ -66,7 +66,8 @@ export function BoardState({ query }: { query: { isError: boolean; error: unknow
   );
 }
 
-export const plural = (count: number, one: string) => `${count} ${count === 1 ? one : `${one}s`}`;
+export const plural = (count: number, one: string, many = `${one}s`) =>
+  `${count} ${count === 1 ? one : many}`;
 
 /** For example "Mrs Obi, mentor at Bright Future College, ada@example.com". */
 export const hostLine = (

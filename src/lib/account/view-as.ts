@@ -184,6 +184,14 @@ const answers: Record<string, (view: View) => unknown> = {
   my_school_admin_invite: () => null,
   my_person_details: () => null,
   waiting_for_mentor: () => ({}),
+  admin_mentor_limits: () => ({}),
+  admin_outcome: () => null,
+  admin_follow_ups: () => ({ admins: [], items: [] }),
+  admin_report: () => ({ total: 0, rows: [] }),
+  programme_results: () => ({
+    numbers: { enrolled: 0, with_mentor: 0, mentors: 0, admitted: 0 },
+    by: { gender: {}, state: {}, subject: {} },
+  }),
   play_board: (view) => ({
     rows: [],
     enough: view !== "student",
@@ -210,6 +218,8 @@ const answers: Record<string, (view: View) => unknown> = {
 };
 for (const name of [
   "admin_activity",
+  "admin_support",
+  "admin_downloads",
   "admin_chats",
   "admin_list_cases",
   "admin_quiz_board",

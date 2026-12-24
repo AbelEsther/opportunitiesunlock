@@ -13,6 +13,7 @@ import { toCheck, useMentorRequests } from "./links";
 import { useAdminAccess, useTeam } from "./security";
 import { studentReview } from "./review";
 import { signUps } from "./sign-ups";
+import { isDue, useFollowUps } from "./support";
 import type { AdminSection } from "./admin-sections";
 
 /** How many people or messages are waiting in each section, where we know it. */
@@ -43,10 +44,12 @@ export function useWaiting(admin: boolean, who: string): Waiting {
   const requests = useMentorRequests(who, enabled).data;
   const asks = useGroupAsks(who, enabled).data;
   const logs = useLogRequests(who, enabled).data;
+  const follow = useFollowUps(enabled).data;
   if (!data) return {};
   const waiting = signUps(data);
   return {
     inbox: unreadChats(inbox),
+    followups: follow?.items.filter(isDue).length ?? 0,
     requests: toCheck(requests) + (asks?.filter(({ status }) => status === "pending").length ?? 0),
     questions: items?.filter(({ status }) => status === "pending").length ?? 0,
     activity: logs?.filter(({ decided_at }) => !decided_at).length ?? 0,

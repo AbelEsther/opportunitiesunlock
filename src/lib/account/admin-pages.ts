@@ -50,9 +50,19 @@ export const adminPages: { label: string; parts: [AdminPart, ...AdminPart[]] }[]
     ],
   },
   {
-    label: "Impact and tutor use",
+    label: "Student support",
+    parts: [
+      { section: "support", label: "Needs support" },
+      { section: "workload", label: "Mentor workload" },
+      { section: "followups", label: "Follow-ups" },
+    ],
+  },
+  {
+    label: "Reports and impact",
     parts: [
       { section: "impact", label: "Impact" },
+      { section: "partner", label: "Partner report" },
+      { section: "downloads", label: "Downloads and history" },
       { section: "tutor", label: site.tutorUseLabel },
     ],
   },
