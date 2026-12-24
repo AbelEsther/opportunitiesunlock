@@ -106,6 +106,33 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_names: {
+        Row: {
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_names_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       case_events: {
         Row: {
           by_email: string | null
@@ -3910,6 +3937,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_admin_name: { Args: { p_name: string }; Returns: undefined }
       set_my_parent_updates: { Args: { p_agree: boolean }; Returns: undefined }
       set_my_picture: { Args: { p_image: string }; Returns: undefined }
       start_mentoring: {
