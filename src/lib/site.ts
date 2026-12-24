@@ -39,6 +39,8 @@ export const site = {
   installLabel: "Install the app",
   readinessLabel: "Take the readiness test",
   /** Shown on the Contact and Privacy pages. Leave empty until there is an address to publish. */
+  /** Named at the foot of every page, as she asked. */
+  builder: { name: "Esther Abel", url: "https://www.linkedin.com/in/abelesther/" },
   contactEmail: "opportunitiesunlock@gmail.com",
   independence:
     "UnlockJAMB is run by Opportunities Unlock. We are independent and are not part of JAMB.",

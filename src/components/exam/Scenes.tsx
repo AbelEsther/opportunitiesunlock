@@ -329,3 +329,215 @@ export const Computer = () => (
     </text>
   </Scene>
 );
+
+/** The gate of a university that we made up, with two new students arriving. */
+export const Campus = ({ className }: { className?: string }) => (
+  <Scene
+    label="Two students arrive at a university gate, with a clock tower behind it"
+    box="0 0 640 400"
+    {...(className ? { className } : {})}
+  >
+    <rect width="640" height="400" fill="#cfe9fb" />
+    <circle cx="520" cy="92" r="58" fill="#ffd9a8" />
+    <circle cx="520" cy="92" r="36" fill="var(--cta)" />
+    <Cloud x={60} y={50} />
+    <Cloud x={360} y={30} size={0.8} />
+    <path d="M0 262c120-44 260-34 360-8s190 20 280-6v152H0Z" fill="#a9dcc4" />
+    {/* Clock tower and halls */}
+    <rect x="86" y="180" width="468" height="104" fill="white" />
+    <path d="M74 184h492l-22-30H96Z" fill="var(--primary)" />
+    <rect x="286" y="78" width="68" height="206" fill="white" />
+    <path d="M276 82 320 36l44 46Z" fill="var(--deep)" />
+    <circle cx="320" cy="116" r="21" fill="white" stroke="var(--cta)" strokeWidth="6" />
+    <path
+      d="M320 104v12l9 6"
+      stroke="var(--deep)"
+      strokeWidth="4"
+      fill="none"
+      strokeLinecap="round"
+    />
+    {[112, 170, 228, 376, 434, 492].map((x) => (
+      <path key={x} d={`M${x} 262v-32a18 18 0 0 1 36 0v32Z`} fill="var(--sky)" />
+    ))}
+    <path d="M0 296c160-30 420-26 640-4v108H0Z" fill="#7cc6a4" />
+    <path d="M262 290h116l96 110H166Z" fill="#f6dfc0" />
+    {/* The gate */}
+    <rect x="176" y="222" width="34" height="112" rx="4" fill="var(--deep)" />
+    <rect x="430" y="222" width="34" height="112" rx="4" fill="var(--deep)" />
+    <path d="M176 238c70-62 218-62 288 0v-22c-70-60-218-60-288 0Z" fill="var(--deep)" />
+    <rect x="246" y="176" width="148" height="30" rx="15" fill="var(--cta)" />
+    <text
+      x="320"
+      y="197"
+      textAnchor="middle"
+      fontSize="17"
+      fontWeight="700"
+      fill="#1c1838"
+      fontFamily="inherit"
+    >
+      UNIVERSITY
+    </text>
+    <Palm x={92} y={330} size={1.25} />
+    <Palm x={556} y={332} size={1.15} />
+    <Walker x={286} y={388} />
+    <Walker x={372} y={392} dress />
+  </Scene>
+);
+
+/** The message that candidates sent in 2026. The reply is left blank, because results differ. */
+export const TextMessage = () => (
+  <Scene label="A phone showing the message UTMERESULT sent to 55019" box="0 0 260 330">
+    <rect x="42" y="10" width="176" height="310" rx="28" fill="var(--deep)" />
+    <rect x="52" y="24" width="156" height="282" rx="16" fill="white" />
+    <path d="M52 40a16 16 0 0 1 16-16h124a16 16 0 0 1 16 16v28H52Z" fill="var(--primary)" />
+    <text
+      x="130"
+      y="54"
+      textAnchor="middle"
+      fontSize="17"
+      fontWeight="700"
+      fill="white"
+      fontFamily="inherit"
+    >
+      To: 55019
+    </text>
+    <path
+      d="M78 92h104a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14h-6l8 12-24-12H78a14 14 0 0 1-14-14v-26a14 14 0 0 1 14-14Z"
+      fill="var(--cta)"
+    />
+    <text
+      x="130"
+      y="124"
+      textAnchor="middle"
+      fontSize="14"
+      fontWeight="700"
+      fill="#1c1838"
+      fontFamily="inherit"
+    >
+      UTMERESULT
+    </text>
+    <path
+      d="M78 178h96a14 14 0 0 1 14 14v62a14 14 0 0 1-14 14H98l-22 12 6-12h-4a14 14 0 0 1-14-14v-62a14 14 0 0 1 14-14Z"
+      fill="#e3effb"
+    />
+    <path
+      d="M80 198h88M80 214h88M80 230h70M80 246h44"
+      stroke="#9db7e8"
+      strokeWidth="6"
+      strokeLinecap="round"
+    />
+    <rect x="106" y="292" width="48" height="5" rx="2.5" fill="#b9cdec" />
+  </Scene>
+);
+
+/** An invented letter. It must never look like a real one. */
+export const OfferLetter = () => (
+  <Scene label="An open envelope with an offer letter and a tick" box="0 0 340 290">
+    <path d="M40 130 170 44l130 86v132H40Z" fill="#ffd9a8" />
+    <rect x="74" y="26" width="192" height="190" rx="10" fill="white" />
+    <text
+      x="170"
+      y="62"
+      textAnchor="middle"
+      fontSize="19"
+      fontWeight="700"
+      fill="#373070"
+      fontFamily="inherit"
+    >
+      MY OFFER
+    </text>
+    <path
+      d="M98 84h144M98 104h144M98 124h96"
+      stroke="#c9d6ee"
+      strokeWidth="7"
+      strokeLinecap="round"
+    />
+    <path
+      d="M40 130 170 212 300 130v122a14 14 0 0 1-14 14H54a14 14 0 0 1-14-14Z"
+      fill="var(--cta)"
+    />
+    <path d="M42 262l98-70m60 0 98 70" stroke="#c96a16" strokeWidth="4" strokeLinecap="round" />
+    <circle cx="272" cy="70" r="36" fill="#1f7a5a" stroke="white" strokeWidth="7" />
+    <path
+      d="m256 71 11 11 21-23"
+      stroke="white"
+      strokeWidth="8"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Scene>
+);
+
+export const Signpost = () => (
+  <Scene label="A signpost pointing to several different roads" box="0 0 320 300">
+    <path d="M0 236c70-30 130-26 190-12s90 10 130-4v80H0Z" fill="#a9dcc4" />
+    <path
+      d="M150 300c-6-40-60-46-150-52v-14c100 4 160 8 172 34 14-30 70-40 148-50v14c-76 12-118 26-116 68Z"
+      fill="#f6dfc0"
+    />
+    <rect x="154" y="40" width="14" height="216" rx="5" fill="#8a4b22" />
+    <g fontFamily="inherit" fontWeight="700" fontSize="16">
+      <path d="M150 60h118l24 21-24 21H150Z" fill="var(--primary)" />
+      <text x="214" y="87" textAnchor="middle" fill="white">
+        University
+      </text>
+      <path d="M172 116H54L30 137l24 21h118Z" fill="var(--cta)" />
+      <text x="108" y="143" textAnchor="middle" fill="#1c1838">
+        Polytechnic
+      </text>
+      <path d="M150 172h112l24 21-24 21H150Z" fill="var(--deep)" />
+      <text x="212" y="199" textAnchor="middle" fill="white">
+        Diploma
+      </text>
+    </g>
+  </Scene>
+);
+
+/** Four subject books on the way through a door marked with a tick. */
+export const RightSubjects = ({ className }: { className?: string }) => (
+  <Scene
+    label="A stack of four subject books beside an open door with a tick above it"
+    box="0 0 440 260"
+    {...(className ? { className } : {})}
+  >
+    <ellipse cx="220" cy="240" rx="200" ry="12" fill="black" opacity="0.18" />
+    <path d="M272 238v-96a58 58 0 0 1 116 0v96Z" fill="var(--cta)" />
+    <path d="M282 238v-95a48 48 0 0 1 96 0v95Z" fill="#ffe3bf" />
+    <path d="M282 238v-95a48 48 0 0 1 26-43v138Z" fill="var(--primary)" />
+    <circle cx="299" cy="176" r="4" fill="var(--cta)" />
+    <circle cx="330" cy="50" r="30" fill="#1f7a5a" stroke="white" strokeWidth="6" />
+    <path
+      d="m317 51 9 9 18-20"
+      stroke="white"
+      strokeWidth="7"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M226 160h28m0 0-11-11m11 11-11 11"
+      stroke="white"
+      strokeWidth="6"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    {(
+      [
+        ["Use of English", "var(--primary)", "white", 44, 198],
+        ["Subject 2", "var(--cta)", "#1c1838", 58, 158],
+        ["Subject 3", "#a9dcc4", "#1c1838", 40, 118],
+        ["Subject 4", "#cfe9fb", "#1c1838", 54, 78],
+      ] as const
+    ).map(([name, fill, ink, x, y]) => (
+      <g key={name}>
+        <rect x={x} y={y} width="158" height="38" rx="7" fill={fill} />
+        <path d={`M${x + 12} ${y + 31}h142`} stroke="white" strokeWidth="5" opacity="0.75" />
+        <text x={x + 14} y={y + 20} fontSize="15" fontWeight="700" fill={ink} fontFamily="inherit">
+          {name}
+        </text>
+      </g>
+    ))}
+  </Scene>
+);

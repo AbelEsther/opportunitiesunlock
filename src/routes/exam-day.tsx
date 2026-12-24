@@ -21,11 +21,11 @@ import {
   Watch,
   Wind,
   X,
-  type LucideIcon,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 import studentImage from "@/assets/student-girl.webp";
+import { Badge, JumpTo, linkClass, Part, Todo } from "@/components/exam/parts";
 import { Computer, Morning, Night, Slip } from "@/components/exam/Scenes";
 import { ArchFrame } from "@/components/site/Door";
 import { buttonClass } from "@/components/site/buttons";
@@ -63,7 +63,6 @@ const checklist = [
   "I have eaten and slept well",
 ] as const;
 
-const linkClass = "font-semibold text-primary underline underline-offset-4";
 const steps = [
   ["week", "The week before"],
   ["night", "The night before"],
@@ -73,53 +72,6 @@ const steps = [
   ["calm", "Staying calm"],
   ["checklist", "Your checklist"],
 ] as const;
-
-function Part({
-  id,
-  title,
-  className,
-  children,
-}: {
-  id: string;
-  title: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cn("scroll-mt-6", className)}>
-      <h2 id={`${id}-title`} className="text-3xl font-bold md:text-4xl">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
-const Badge = ({ icon: Icon, className }: { icon: LucideIcon; className?: string }) => (
-  <span
-    aria-hidden="true"
-    className={cn(
-      "arch grid h-14 w-11 shrink-0 place-content-center bg-primary pt-1 text-primary-foreground",
-      className,
-    )}
-  >
-    <Icon className="size-6" />
-  </span>
-);
-
-/** Things to do, each with its own small door. */
-function Todo({ items }: { items: readonly (readonly [LucideIcon, ReactNode])[] }) {
-  return (
-    <ul className="mt-6 grid gap-5">
-      {items.map(([icon, text], index) => (
-        <li key={index} className="flex items-center gap-4">
-          <Badge icon={icon} />
-          <span className="min-w-0">{text}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 const leaveAtHome = [
   [Watch, "Wristwatch"],
@@ -184,17 +136,7 @@ function ExamDay() {
               A calm day starts before the day itself. Use this guide in the last week, and print
               the checklist at the end.
             </p>
-            <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-2">
-              {steps.map(([id, name]) => (
-                <a
-                  key={id}
-                  href={`#${id}`}
-                  className="inline-flex min-h-11 items-center rounded-full border-2 border-foreground px-4 text-base font-semibold hover:bg-secondary"
-                >
-                  {name}
-                </a>
-              ))}
-            </nav>
+            <JumpTo parts={steps} />
           </div>
           <Morning className="rounded-3xl shadow-lift" />
         </div>

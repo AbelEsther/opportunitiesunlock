@@ -156,6 +156,18 @@ export function SiteFooter({ beside = false, menu = false }: { beside?: boolean;
             </li>
           </ul>
         </nav>
+        <p className="col-span-full border-t pt-6 text-muted-foreground">
+          Built by{" "}
+          <a
+            href={site.builder.url}
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-deep-foreground underline underline-offset-4"
+          >
+            {site.builder.name}
+            <span className="sr-only"> on LinkedIn (opens in a new tab)</span>
+          </a>
+        </p>
       </div>
     </footer>
   );
