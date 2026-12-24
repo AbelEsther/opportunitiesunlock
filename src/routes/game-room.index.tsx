@@ -49,7 +49,7 @@ const about = {
   topic: "Pick one topic and go for three stars.",
   rematch: "Face the topics that beat you before, and win this time.",
   friends: "Start a game, send the code, and see who comes top.",
-  competitions: "Your mentor sets the questions and the closing time. Everyone gets one try.",
+  competitions: "Your mentor or school sets it up, with a closing time. Everyone gets one try.",
 };
 
 function GameRoom() {
@@ -60,9 +60,16 @@ function GameRoom() {
   const staff =
     account.status === "mentor" ||
     ("admin" in account && account.admin) ||
-    (account.status === "school" && account.mentor !== null);
+    account.status === "school";
   return (
-    <StudyPage title={site.gamesLabel} intro="Play, learn from every mistake, and climb the board.">
+    <StudyPage
+      title={site.gamesLabel}
+      intro={
+        staff
+          ? "Set up games for your students, and see how they do."
+          : "Play, learn from every mistake, and climb the board."
+      }
+    >
       {user === undefined ? (
         <Loading />
       ) : user === null ? (

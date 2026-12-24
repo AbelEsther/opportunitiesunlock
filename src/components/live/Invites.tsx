@@ -10,9 +10,12 @@ export function Invites({
   subject,
   audience,
   students,
+  everyone = "All students",
   onChange,
 }: {
+  /** They can invite anyone in `people`, not only students they mentor. */
   admin: boolean;
+  everyone?: string;
   people: People;
   subject: string;
   audience: Audience;
@@ -21,7 +24,7 @@ export function Invites({
 }) {
   const options: [Audience, string][] = admin
     ? [
-        ["all", "All students"],
+        ["all", everyone],
         ["subject", `Students taking ${subject || "the subject"}`],
         ["chosen", "Students I choose"],
       ]

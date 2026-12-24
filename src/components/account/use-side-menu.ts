@@ -105,6 +105,7 @@ const schoolGroups = (
             { section: "members", label: "Students" },
             { section: "requests", label: "Mentor requests", count: waiting.requests },
             { section: "class", label: "Request a class" },
+            { section: "game", label: site.gamesLabel },
           ]
         : []),
     ],

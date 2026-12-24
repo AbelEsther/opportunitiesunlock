@@ -187,3 +187,6 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
   Students can never be anything else. Their chats with their own students are personal ones that other administrators can read.
 - A group's main admin can pause and remove its mentors and students (`docs/database/group-pauses.sql`); the second admin cannot. A row
   in `group_pauses` means the group paused them, and deleting it restores them. A pause without a row is ours, and a group cannot end it.
+- The Game room has two faces. Students play. Mentors, administrators and a school's admins set up competitions (`SetUpGame.tsx`), and
+  never see Play. A group's competition has `play_competitions.school_id` (`docs/database/group-competitions.sql`), so always ask
+  `play_invited()` who it is for, not `live_invited()`.

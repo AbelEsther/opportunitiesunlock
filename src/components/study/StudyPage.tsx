@@ -66,7 +66,9 @@ export function StudyPage({
   const student = isStudentPage(path);
   // The tutor has its own note for visitors.
   const tutor = path.startsWith("/study-tutor");
-  const barred = student || tutor ? staff : null;
+  // Staff set games up. They do not play them.
+  const game = /^\/game-room\/(best|duel|mistake|play|teaser)(\/|$)/.test(path);
+  const barred = student || tutor || game ? staff : null;
   // Practice is the only studying that anyone can do without an account, as the owner asked.
   const visiting = student && !user;
   const width = menu ? "max-w-[84rem]" : "max-w-6xl";
@@ -175,7 +177,7 @@ export function StudyPage({
           )}
           <WithSideMenu menu={menu}>
             {barred ? (
-              <ForStudents staff={barred} tutor={tutor} />
+              <ForStudents staff={barred} tutor={tutor} game={game} />
             ) : visiting ? (
               user === null ? (
                 <JoinFirst />
@@ -222,7 +224,19 @@ function JoinFirst() {
 }
 
 /** In place of a page for studying, for anyone who is not a student. */
-function ForStudents({ staff, tutor }: { staff: Staff; tutor: boolean }) {
+function ForStudents({ staff, tutor, game }: { staff: Staff; tutor: boolean; game: boolean }) {
+  if (game)
+    return (
+      <div className="max-w-xl">
+        <h2 className="text-2xl font-bold">Students play this game</h2>
+        <p className="mt-2 text-lg">
+          You can set it up as a competition for your students in the {site.gamesLabel}.
+        </p>
+        <Link to="/game-room" className={buttonClass("cta", "mt-6")}>
+          Open the {site.gamesLabel}
+        </Link>
+      </div>
+    );
   const section = tutor ? "tutor" : "plans";
   return (
     <div className="max-w-xl">

@@ -70,8 +70,16 @@ const own = [
 /** The Game room for mentors and administrators. They set up each game as a competition for their students. */
 export function SetUpGame({ title = true }: { title?: boolean }) {
   const lists = useLiveLists();
-  const host = lists.status === "ready" && isHost(lists.role);
-  const people = useLive<People>("people", {}, { who: lists.who, enabled: host });
+  const { account } = lists;
+  // The admins of a school or organisation set games up for the whole group, even if they mentor in it too.
+  const school = account.status === "school" && !account.suspended ? account.school : null;
+  const group = school?.status === "active" ? school : null;
+  const host = lists.status === "ready" && (group !== null || (!school && isHost(lists.role)));
+  const people = useLive<People>(
+    group ? "group_people" : "people",
+    {},
+    { who: lists.who, enabled: host },
+  );
   const rows = useCompetitions(host);
   const rooms = useRooms(host, lists.who);
   const mistakes = useMistakeSubjects(host).data ?? [];
@@ -88,12 +96,14 @@ export function SetUpGame({ title = true }: { title?: boolean }) {
         {title ? <h2 className="text-3xl font-bold">{site.gamesLabel}</h2> : null}
         <p className="mb-8 mt-2 max-w-2xl text-lg">
           Set up any of these games as a competition for your students. They play under nicknames,
-          and only you and our administrators see the real names.
+          and only you{group ? ", your other admin" : ""} and our administrators see the real names.
         </p>
       </div>
       {lists.status !== "ready" ? (
         <ListState lists={lists} what="Games" />
-      ) : isMissing(rows.error) ? (
+      ) : school && !group ? (
+        <p className="text-lg">You can set up games once your account is active.</p>
+      ) : isMissing(rows.error) || isMissing(people.error) ? (
         <p className="text-lg">Competitions will open soon.</p>
       ) : people.isError ? (
         <p className="text-lg">We could not load your students. Check your connection.</p>
@@ -122,7 +132,7 @@ export function SetUpGame({ title = true }: { title?: boolean }) {
             key={kind}
             kind={kind}
             mistakes={mistakes}
-            admin={lists.role === "admin"}
+            wide={lists.role === "admin" ? "team" : group ? "group" : null}
             people={people.data}
           />
         </div>
@@ -176,20 +186,21 @@ export function SetUpGame({ title = true }: { title?: boolean }) {
 function CompetitionForm({
   kind,
   mistakes,
-  admin,
+  wide,
   people,
 }: {
   kind: Kind;
   /** The subjects that have enough checked questions for Spot the Mistake. */
   mistakes: string[];
-  admin: boolean;
+  /** Set for someone who can invite every student, or every student in their group. */
+  wide: "team" | "group" | null;
   people: People;
 }) {
   const navigate = useNavigate();
   const queries = useQueryClient();
   const [subject, setSubject] = useState("");
   const [topics, setTopics] = useState<string[]>([]);
-  const [audience, setAudience] = useState<Audience>(admin ? "all" : "mentees");
+  const [audience, setAudience] = useState<Audience>(wide ? "all" : "mentees");
   const [students, setStudents] = useState<string[]>([]);
   const { run, busy, error } = usePlay();
   const all = kind === "topic" ? (findSubject(subject)?.topics ?? []) : [];
@@ -298,7 +309,8 @@ function CompetitionForm({
         />
       </div>
       <Invites
-        admin={admin}
+        admin={wide !== null}
+        everyone={wide === "group" ? "All students in your group" : "All students"}
         people={people}
         subject={subject}
         audience={audience}

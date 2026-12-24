@@ -7,6 +7,7 @@ import { MentorStudents } from "@/components/account/MentorStudents";
 import { TwoFactorGate } from "@/components/account/TwoFactor";
 import type { Tables } from "@/integrations/supabase/types";
 import { MentorHome } from "@/components/account/MentorHome";
+import { SetUpGame } from "@/components/games/SetUpGame";
 import { MenteeTutorUse } from "@/components/admin/TutorUse";
 import { Oversight } from "@/components/admin/Inbox";
 import { RequestsDesk } from "@/components/admin/RequestsDesk";
@@ -213,6 +214,8 @@ function SchoolPages({
       </>
     );
   switch (section) {
+    case "game":
+      return <SetUpGame />;
     case "requests":
       return <RequestsDesk who={who} school />;
     case "activity":
