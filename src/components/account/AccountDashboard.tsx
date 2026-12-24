@@ -67,11 +67,9 @@ export function AccountDashboard({ section }: { section: DashboardSection }) {
       ) : (
         <Body account={account} section={section} />
       )}
-      {/* The owner asked for no log out on a student’s Profile, and mentors’ My details has its own. */}
-      {"email" in account &&
-      section !== "profile" &&
-      section !== "game" &&
-      !(account.status === "mentor" && section === "details") ? (
+      {/* The owner asked for no log out on a student’s Profile or on a mentor’s pages. It is in the Account menu,
+          and at the end of a mentor’s My details. */}
+      {"email" in account && section !== "profile" && account.status !== "mentor" ? (
         <LogOut email={account.email} />
       ) : null}
     </StudyPage>

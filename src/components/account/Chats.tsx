@@ -47,7 +47,7 @@ const kindText = {
 const LENGTH = 2000;
 
 /** Shown wherever someone writes, so that nobody thinks a chat is private. */
-const rules = (side: ChatSide, grouped: boolean) =>
+export const rules = (side: ChatSide, grouped: boolean) =>
   side === "admin"
     ? undefined
     : `${
