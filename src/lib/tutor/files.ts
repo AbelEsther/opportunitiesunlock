@@ -1,13 +1,28 @@
+import type { PDFDocumentProxy } from "pdfjs-dist";
+
 import { MAX_MATERIAL, type Section } from "./schema";
 
-export const MAX_FILE_MB = 10;
+export const MAX_FILE_MB = 50;
 export const FILE_TYPES_TEXT = "PDF, Word (.docx), PowerPoint (.pptx), a text file or a photo";
 
 /** The message is written for the student. */
 export class FileProblem extends Error {}
 
+/** A PDF whose pages are pictures, such as a scan. The tutor can read a few pages of it, as it reads photos. */
+export class ScannedPdf extends Error {
+  constructor(
+    readonly pages: number,
+    /** Page numbers start at 1. */
+    readonly picture: (page: number) => Promise<string>,
+  ) {
+    super("SCANNED_PDF");
+  }
+}
+/** Each page is one request to the tutor. */
+export const MAX_SCAN_PAGES = 5;
+
 const UNREADABLE =
-  "We could not read any text in this file. If it is a scan, take a clear photo of the page instead.";
+  "We could not read any text in this file. If its pages are pictures, save it as a PDF and add that, or take a clear photo of the page.";
 
 const tidy = (text: string) =>
   text
@@ -21,8 +36,23 @@ function checked(sections: Section[]) {
   const kept = sections
     .map(({ label, text }) => ({ label, text: tidy(text) }))
     .filter(({ text }) => text.length > 0);
-  if (kept.reduce((sum, { text }) => sum + text.length, 0) < 40) throw new FileProblem(UNREADABLE);
+  if (letters(kept) < 40) throw new FileProblem(UNREADABLE);
   return kept;
+}
+const letters = (sections: Section[]) =>
+  sections.reduce((sum, { text }) => sum + tidy(text).length, 0);
+
+/** Draws one page as a photo. */
+async function drawPage(file: PDFDocumentProxy, number: number) {
+  const page = await file.getPage(number);
+  const { width, height } = page.getViewport({ scale: 1 });
+  const viewport = page.getViewport({ scale: 1800 / Math.max(width, height) });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(viewport.width);
+  canvas.height = Math.round(viewport.height);
+  await page.render({ canvas, viewport }).promise;
+  page.cleanup();
+  return canvas.toDataURL("image/jpeg", 0.82);
 }
 
 async function readPdf(data: Uint8Array) {
@@ -32,7 +62,8 @@ async function readPdf(data: Uint8Array) {
     import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url"),
   ]);
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-  const file = await pdfjs.getDocument({ data }).promise;
+  // Some scanners save pictures in ways that need the small programs in public/pdf.
+  const file = await pdfjs.getDocument({ data, wasmUrl: `${window.location.origin}/pdf/` }).promise;
   const sections: Section[] = [];
   for (let number = 1; number <= Math.min(file.numPages, 200); number += 1) {
     const { items } = await (await file.getPage(number)).getTextContent();
@@ -41,6 +72,9 @@ async function readPdf(data: Uint8Array) {
       .join("");
     sections.push({ label: `Page ${number}`, text });
   }
+  // Scanned pages often have a stray page number or an app’s name on them, and nothing else.
+  if (letters(sections) < Math.max(40, sections.length * 25))
+    throw new ScannedPdf(file.numPages, (number) => drawPage(file, number));
   return sections;
 }
 
@@ -164,7 +198,7 @@ export async function readDocument(file: File): Promise<Section[]> {
           : await readOffice(data, kind),
     );
   } catch (error) {
-    if (error instanceof FileProblem) throw error;
+    if (error instanceof FileProblem || error instanceof ScannedPdf) throw error;
     throw new FileProblem(
       "We could not open this file. It may be damaged or locked with a password.",
     );

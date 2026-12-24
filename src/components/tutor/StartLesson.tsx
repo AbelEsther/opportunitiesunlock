@@ -12,11 +12,13 @@ import {
   FileProblem,
   isPhoto,
   MAX_FILE_MB,
+  MAX_SCAN_PAGES,
   pickSections,
   preparePhoto,
   readDocument,
+  ScannedPdf,
 } from "@/lib/tutor/files";
-import { EXAMPLES, STYLES, type Section } from "@/lib/tutor/schema";
+import { DAILY_LIMIT, EXAMPLES, STYLES, type Section } from "@/lib/tutor/schema";
 import { tutorSubjects, tutorTopics } from "@/lib/tutor/topics";
 import { explainTopic, readPhoto } from "@/lib/tutor/tutor.functions";
 
@@ -260,8 +262,46 @@ function MaterialPicker({
   const [problem, setProblem] = useState("");
   const [trouble, setTrouble] = useState<Trouble | null>(null);
 
+  const [scan, setScan] = useState<{ name: string; pdf: ScannedPdf } | null>(null);
+
+  const readScan = async (name: string, pdf: ScannedPdf, from: number, to: number) => {
+    setProblem("");
+    setTrouble(null);
+    const sections: Section[] = [];
+    const missed: number[] = [];
+    let stopped: Trouble | null = null;
+    try {
+      for (let page = from; page <= to; page += 1) {
+        setStatus(`Reading page ${page} of ${pdf.pages}. This can take up to a minute…`);
+        const image = await pdf.picture(page);
+        const result = await attempt(() => readPhoto({ data: { image } }));
+        if ("trouble" in result) {
+          stopped = result.trouble;
+          break;
+        }
+        const text = result.data.text.trim();
+        if (result.data.readable && text.length >= 20)
+          sections.push({ label: `Page ${page}`, text });
+        else missed.push(page);
+      }
+    } catch {
+      setProblem("We could not open a page of this file. Take a photo of the page instead.");
+    }
+    setStatus("");
+    setTrouble(stopped);
+    if (missed.length)
+      setProblem(
+        `We could not read ${missed.length === 1 ? "page" : "pages"} ${missed.join(", ")}. ${sections.length ? "We read the others." : "Try other pages, or a clearer copy."}`,
+      );
+    if (sections.length) {
+      setScan(null);
+      onChange({ name, sections });
+    }
+  };
+
   const read = async (file: File) => {
     setProblem("");
+    setScan(null);
     setTrouble(null);
     setStatus(`Reading ${file.name}…`);
     try {
@@ -280,6 +320,7 @@ function MaterialPicker({
         onChange({ name: file.name, sections: await readDocument(file) });
       }
     } catch (error) {
+      if (error instanceof ScannedPdf) return setScan({ name: file.name, pdf: error });
       setProblem(
         error instanceof FileProblem ? error.message : "We could not read this file. Try another.",
       );
@@ -356,6 +397,15 @@ function MaterialPicker({
           />
         </label>
       )}
+      {scan && !material ? (
+        <ScanPages
+          key={scan.name}
+          name={scan.name}
+          pages={scan.pdf.pages}
+          busy={status !== ""}
+          onRead={(from, to) => void readScan(scan.name, scan.pdf, from, to)}
+        />
+      ) : null}
       <p role="status" className="mt-2 font-medium empty:hidden">
         {status}
       </p>
@@ -366,8 +416,83 @@ function MaterialPicker({
       <p className="mt-3 text-muted-foreground">
         Add study material only. Do not add personal documents, such as an ID card, a result slip or
         anything with a password or PIN. Only the text is sent to the tutor, and it is kept on this
-        device until you remove it. Reading a photo counts as one request.
+        device until you remove it. Reading a photo, or one page of a scan, sends that picture once
+        and counts as one request.
       </p>
+    </div>
+  );
+}
+
+/** Reading every page of a scan would use up the day’s requests, so they choose a few. */
+function ScanPages({
+  name,
+  pages,
+  busy,
+  onRead,
+}: {
+  name: string;
+  pages: number;
+  busy: boolean;
+  onRead: (from: number, to: number) => void;
+}) {
+  const [from, setFrom] = useState("1");
+  const [to, setTo] = useState(String(Math.min(pages, MAX_SCAN_PAGES)));
+  const first = Number(from);
+  const last = Number(to);
+  const fits = Number.isInteger(first) && Number.isInteger(last) && first >= 1 && last <= pages;
+  const count = fits && last >= first ? last - first + 1 : 0;
+  const wrong = !fits
+    ? `Choose pages from 1 to ${pages}.`
+    : count === 0
+      ? "The last page must come after the first page."
+      : count > MAX_SCAN_PAGES
+        ? `Choose ${MAX_SCAN_PAGES} pages or fewer.`
+        : "";
+  const box = "mt-1 block min-h-12 w-28 rounded-xl border-2 border-input bg-background px-4";
+  return (
+    <div className="mt-3 grid justify-items-start gap-3 rounded-xl border-2 border-primary px-4 py-4">
+      <p className="break-words font-semibold">{name}</p>
+      <p>
+        {pages === 1 ? "This page is a picture" : `These ${pages} pages are pictures`}, so the tutor
+        has to read {pages === 1 ? "it" : "them"} like a photo.{" "}
+        {pages > 1 ? `Choose up to ${MAX_SCAN_PAGES} pages at a time. ` : ""}Each page uses one of
+        your {DAILY_LIMIT} requests for today.
+      </p>
+      {pages > 1 ? (
+        <div className="flex flex-wrap gap-4">
+          <label className="font-semibold">
+            First page
+            <input
+              inputMode="numeric"
+              className={box}
+              value={from}
+              disabled={busy}
+              onChange={(event) => setFrom(event.target.value)}
+            />
+          </label>
+          <label className="font-semibold">
+            Last page
+            <input
+              inputMode="numeric"
+              className={box}
+              value={to}
+              disabled={busy}
+              onChange={(event) => setTo(event.target.value)}
+            />
+          </label>
+        </div>
+      ) : null}
+      <p role="alert" className="font-semibold text-destructive empty:hidden">
+        {wrong}
+      </p>
+      <button
+        type="button"
+        disabled={busy || wrong !== ""}
+        className={buttonClass("cta", "disabled:opacity-60")}
+        onClick={() => onRead(first, last)}
+      >
+        {busy ? "Reading…" : count > 1 ? `Read these ${count} pages` : "Read this page"}
+      </button>
     </div>
   );
 }

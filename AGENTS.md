@@ -210,3 +210,5 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 **Support and reports** (`docs/database/support-and-reports.sql`, `src/lib/account/support.ts`): `student_activity()` is the one place that works out activity, attendance, quizzes and scores. Attendance nobody marked is “Not marked”, never absent or zero. Contact columns, like the full export, are for the Super Admin only. Every download goes through `admin_report` or `programme_results`, which write `report_downloads`. The partner report hides numbers from 1 to 4.
 
 **A mentor who is an admin too** (`src/components/admin/MakeAdmin.tsx`): the button on a mentor’s page uses the same invitations as the Administrators page (`invite_admin`) and the school’s page (`admin_invite_school_admin`). The mentor always accepts it themselves.
+
+**Material for the tutor** (`src/lib/tutor/files.ts`): files are read in the browser, up to 50 MB. A PDF whose pages are pictures throws `ScannedPdf`; the student picks up to 5 pages, and each goes through `readPhoto` as one request. `public/pdf/` holds the picture decoders from `pdfjs-dist/wasm`: copy them again when that package is updated.

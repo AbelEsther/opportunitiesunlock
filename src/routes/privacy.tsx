@@ -119,7 +119,8 @@ function PrivacyPage() {
           We do not keep your files or your conversations with the tutor. Our administrators, and
           your linked mentor, can see how often and when you used it, and your scores in tutor
           quizzes, but not what you asked. PDF, Word and PowerPoint files are read on your device,
-          and only their text is sent. A photo is sent once so that it can be read.
+          and only their text is sent. A photo, or a page of a scanned file that you choose, is sent
+          once so that it can be read.
         </li>
         <li>
           OpenAI and Lovable may keep what is sent for a short time under their own rules, for
