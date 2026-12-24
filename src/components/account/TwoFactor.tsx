@@ -1,3 +1,4 @@
+import { MessageUs } from "@/components/account/MessageUs";
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 
@@ -187,8 +188,8 @@ export function TwoFactorGate({
       )}
       {first ? (
         <p className="mt-6 text-base text-muted-foreground">
-          Lost your phone? The Super Admin can ask for your two-factor to be reset, by email to{" "}
-          {site.contactEmail}.
+          Lost your phone? <MessageUs />, and the Super Admin can ask for your two-factor to be
+          reset.
         </p>
       ) : null}
     </section>

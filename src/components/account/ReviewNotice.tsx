@@ -1,3 +1,4 @@
+import { MessageUs } from "@/components/account/MessageUs";
 import { reviewOf, studentReview } from "@/lib/account/review";
 import { site } from "@/lib/site";
 
@@ -21,14 +22,7 @@ export function ReviewNotice({ student }: { student: object }) {
       </p>
       {status === "rejected" ? (
         <p className="mt-2">
-          If you think this is a mistake, email{" "}
-          <a
-            href={`mailto:${site.contactEmail}`}
-            className="break-words font-semibold text-primary underline underline-offset-4"
-          >
-            {site.contactEmail}
-          </a>
-          .
+          If you think this is a mistake, <MessageUs>send us a message</MessageUs>.
         </p>
       ) : null}
     </div>

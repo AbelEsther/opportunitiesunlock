@@ -1,3 +1,4 @@
+import { MessageUs } from "@/components/account/MessageUs";
 import { Link } from "@tanstack/react-router";
 import { Check, Cloud, CloudOff } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -113,11 +114,8 @@ export function DeleteWork() {
   if (status !== "device")
     return (
       <p className="mt-2 max-w-2xl text-muted-foreground">
-        Your scores stay in your account and cannot be changed.{" "}
-        <Link to="/contact" className="font-semibold text-primary underline underline-offset-4">
-          Contact us
-        </Link>{" "}
-        if you want your information deleted.
+        Your scores stay in your account and cannot be changed. <MessageUs /> if you want your
+        information deleted.
       </p>
     );
   const remove = async () => {

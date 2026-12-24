@@ -1,3 +1,4 @@
+import { MessageUs } from "@/components/account/MessageUs";
 import { Link, Navigate, useSearch } from "@tanstack/react-router";
 
 import { AdminOffers } from "@/components/admin/AdminOffers";
@@ -129,8 +130,8 @@ function Mentoring({
 
 const Paused = () => (
   <p className="text-lg">
-    Your account is paused. If you belong to a school or organisation, ask its main admin. If not,
-    contact us.
+    Your account is paused. If you belong to a school or organisation, ask its main admin. If not,{" "}
+    <MessageUs>send us a message</MessageUs>.
   </p>
 );
 

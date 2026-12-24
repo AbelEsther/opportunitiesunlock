@@ -212,3 +212,5 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 **A mentor who is an admin too** (`src/components/admin/MakeAdmin.tsx`): the button on a mentor’s page uses the same invitations as the Administrators page (`invite_admin`) and the school’s page (`admin_invite_school_admin`). The mentor always accepts it themselves.
 
 **Material for the tutor** (`src/lib/tutor/files.ts`): files are read in the browser, up to 50 MB. A PDF whose pages are pictures throws `ScannedPdf`; the student picks up to 5 pages, and each goes through `readPhoto` as one request. `public/pdf/` holds the picture decoders from `pdfjs-dist/wasm`: copy them again when that package is updated.
+
+**Contacting us**: use `<MessageUs>` (`src/components/account/MessageUs.tsx`), never an email link. It opens a new message in Messages for people with a dashboard, and the Contact page for anyone else. Only the contact form shows an email link, and only when a message could not be sent.

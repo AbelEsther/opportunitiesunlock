@@ -321,7 +321,7 @@ const messages: [RegExp, string][] = [
   [/TOO_MANY_REQUESTS/, "You have asked for 20 topics already. Wait for one to be scheduled."],
   [
     /TOO_MANY_REPORTS/,
-    "Too many messages came from this connection. Wait an hour, or email us instead.",
+    "Too many messages came from this connection. Wait an hour, then try again.",
   ],
   [/CLASS_NOT_OPEN/, "The class is not open yet. You can join 10 minutes before it starts."],
   [/CLASS_STARTED/, "The class has started, so ask your question there."],

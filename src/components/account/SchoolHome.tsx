@@ -1,3 +1,4 @@
+import { MessageUs } from "@/components/account/MessageUs";
 import { Link } from "@tanstack/react-router";
 import { Copy } from "lucide-react";
 import { useState } from "react";
@@ -52,14 +53,7 @@ export function SchoolHome({ school, part }: { school: Tables<"schools">; part: 
               : "You and your teachers cannot see your students right now. Contact us to open it again."}
         </p>
         <p className="mt-3">
-          Questions? Email{" "}
-          <a
-            href={`mailto:${site.contactEmail}`}
-            className="break-words font-semibold text-primary underline underline-offset-4"
-          >
-            {site.contactEmail}
-          </a>
-          .
+          Questions? <MessageUs />.
         </p>
       </div>
     );

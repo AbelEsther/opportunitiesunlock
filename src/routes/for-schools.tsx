@@ -1,3 +1,4 @@
+import { MessageUs } from "@/components/account/MessageUs";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { buttonClass } from "@/components/site/buttons";
@@ -61,14 +62,7 @@ function ForSchools() {
             </Link>
           </div>
           <p className="mt-6 max-w-xl text-lg">
-            Have a question first? Email{" "}
-            <a
-              href={`mailto:${site.contactEmail}?subject=${encodeURIComponent("School account")}`}
-              className="break-words font-semibold text-primary underline underline-offset-4"
-            >
-              {site.contactEmail}
-            </a>
-            .
+            Have a question first? <MessageUs />.
           </p>
         </section>
         <section>

@@ -1,3 +1,4 @@
+import { MessageUs } from "@/components/account/MessageUs";
 import { useState } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
@@ -70,9 +71,6 @@ function detailsOf(account: Account): { type: string; rows: Rows } {
   }
 }
 
-const mail = (subject: string) =>
-  `mailto:${site.contactEmail}?subject=${encodeURIComponent(subject)}`;
-
 /** Details, password and display choices. Students see it as Profile inside their dashboard, and mentors as My details. */
 export function Settings({
   account,
@@ -112,14 +110,7 @@ export function Settings({
           </dl>
           {rows.length ? (
             <p className="mt-4">
-              Is something wrong?{" "}
-              <a
-                href={mail("Please change my account details")}
-                className="font-semibold text-primary underline underline-offset-4"
-              >
-                Email us
-              </a>{" "}
-              and we will change it.
+              Is something wrong? <MessageUs /> and we will change it.
             </p>
           ) : null}
         </section>
@@ -159,13 +150,7 @@ export function Settings({
                 <>
                   {" "}
                   To close your account, or get a copy of your information,{" "}
-                  <a
-                    href={mail("My account and information")}
-                    className="font-semibold text-primary underline underline-offset-4"
-                  >
-                    email us
-                  </a>
-                  .
+                  <MessageUs>send us a message</MessageUs>.
                 </>
               )}
             </p>

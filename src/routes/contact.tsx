@@ -26,9 +26,6 @@ function ContactPage() {
   return (
     <TextPage title="Contact" foot={<JoinBanner />}>
       <ContactForm />
-      <p>
-        You can also email us at <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
-      </p>
     </TextPage>
   );
 }
