@@ -571,6 +571,50 @@ export type Database = {
         }
         Relationships: []
       }
+      group_pauses: {
+        Row: {
+          paused_at: string
+          paused_by: string | null
+          school_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          paused_at?: string
+          paused_by?: string | null
+          school_id: string
+          user_id: string
+        }
+        Update: {
+          paused_at?: string
+          paused_by?: string | null
+          school_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_pauses_paused_by_fkey"
+            columns: ["paused_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "group_pauses_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_pauses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       key_dates: {
         Row: {
           approved: boolean
@@ -3068,6 +3112,12 @@ export type Database = {
       group_free_students: { Args: Record<PropertyKey, never>; Returns: Json }
       group_mentor_asks: { Args: Record<PropertyKey, never>; Returns: Json }
       group_of: { Args: { p_id: string }; Returns: string }
+      group_paused: { Args: Record<PropertyKey, never>; Returns: Json }
+      group_remove_student: { Args: { p_student: string }; Returns: undefined }
+      group_set_paused: {
+        Args: { p_paused: boolean; p_user: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -3409,6 +3459,7 @@ export type Database = {
           status: string
         }[]
       }
+      my_main_school: { Args: Record<PropertyKey, never>; Returns: string }
       my_mentor_asks: { Args: Record<PropertyKey, never>; Returns: Json }
       my_messages: { Args: Record<PropertyKey, never>; Returns: Json }
       my_open_school: { Args: Record<PropertyKey, never>; Returns: string }

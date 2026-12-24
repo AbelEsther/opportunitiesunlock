@@ -295,6 +295,13 @@
       "when": 1798082267179,
       "tag": "0041_admin_mentors",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798082949016,
+      "tag": "0042_group_pauses",
+      "breakpoints": true
     }
   ]
 }
