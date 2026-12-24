@@ -64,6 +64,11 @@ export function SiteFooter() {
                 </Link>
               </li>
             )}
+            <li>
+              <Link to="/contact" className={linkClass}>
+                {site.contactLabel}
+              </Link>
+            </li>
           </ul>
         </nav>
         <nav aria-label={site.resourcesLabel}>
