@@ -96,9 +96,11 @@ export function SiteHeader() {
           <Link to="/" className={wideLink}>
             {site.homeLabel}
           </Link>
-          <Link to="/practice" className={wideLink}>
-            {site.practiceLabel}
-          </Link>
+          {staff ? null : (
+            <Link to="/practice" className={wideLink}>
+              {site.practiceLabel}
+            </Link>
+          )}
           <PlanMenu className={wideLink} />
           <Link to="/live-classes" className={wideLink}>
             {site.classesLabel}
@@ -156,11 +158,13 @@ export function SiteHeader() {
                 {site.homeLabel}
               </Link>
             </li>
-            <li>
-              <Link to="/practice" onClick={close} className={phoneLink}>
-                {site.practiceLabel}
-              </Link>
-            </li>
+            {staff ? null : (
+              <li>
+                <Link to="/practice" onClick={close} className={phoneLink}>
+                  {site.practiceLabel}
+                </Link>
+              </li>
+            )}
             {staff ? (
               <li>
                 <StaffLink staff={staff} onClick={close} className={phoneLink} />

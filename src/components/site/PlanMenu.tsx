@@ -1,11 +1,11 @@
 import { Link } from "@tanstack/react-router";
 
-import { useStaff } from "@/lib/account/staff";
+import { useStaff, type Staff } from "@/lib/account/staff";
 import { planLinks, site } from "@/lib/site";
 
 import { DropMenu } from "./DropMenu";
 
-/** "Study plan" in the menu. A mentor gets their students’ plans there, and a school the Game room. */
+/** "Study plan" in the menu. A mentor gets their students’ plans there, and other staff the Game room. */
 export function PlanMenu({ className, open }: { className: string; open?: string }) {
   const staff = useStaff();
   return staff ? (
@@ -20,7 +20,7 @@ export function StaffLink({
   className,
   onClick,
 }: {
-  staff: "mentor" | "school";
+  staff: Staff;
   className: string;
   onClick?: () => void;
 }) {

@@ -31,11 +31,13 @@ export function SiteFooter() {
                 {site.homeLabel}
               </Link>
             </li>
-            <li>
-              <Link to="/practice" className={linkClass}>
-                {site.practiceLabel}
-              </Link>
-            </li>
+            {staff ? null : (
+              <li>
+                <Link to="/practice" className={linkClass}>
+                  {site.practiceLabel}
+                </Link>
+              </li>
+            )}
             <li>
               {staff ? (
                 <StaffLink staff={staff} className={linkClass} />

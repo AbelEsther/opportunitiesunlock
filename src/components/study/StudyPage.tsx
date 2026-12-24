@@ -11,7 +11,7 @@ import { PlanMenu } from "@/components/site/PlanMenu";
 import { WithSideMenu } from "@/components/site/SideMenu";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { useSessionUser } from "@/lib/account/session";
-import { isStudentPage, useStaff } from "@/lib/account/staff";
+import { isStudentPage, useStaff, type Staff } from "@/lib/account/staff";
 import { offlineIsOld, saveForOffline } from "@/lib/app/offline";
 import { useOnline } from "@/lib/app/use-app";
 import { planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
@@ -97,9 +97,11 @@ export function StudyPage({
             <Link to="/" className={navClass}>
               {site.homeLabel}
             </Link>
-            <Link to="/practice" className={navClass} activeProps={activeProps}>
-              {site.practiceLabel}
-            </Link>
+            {staff ? null : (
+              <Link to="/practice" className={navClass} activeProps={activeProps}>
+                {site.practiceLabel}
+              </Link>
+            )}
             <PlanMenu
               className={navClass}
               open={cn(navClass, "w-full", inPlan && activeProps.className)}
@@ -174,15 +176,15 @@ export function StudyPage({
   );
 }
 
-/** In place of a study plan or readiness test, for a mentor or a school. */
-function ForStudents({ staff }: { staff: "mentor" | "school" }) {
+/** In place of a study plan or readiness test, for anyone who is not a student. */
+function ForStudents({ staff }: { staff: Staff }) {
   return (
     <div className="max-w-xl">
       <h2 className="text-2xl font-bold">This page is for students</h2>
       <p className="mt-2 text-lg">
         {staff === "mentor"
           ? "You can see your students’ study plans and calendars on your dashboard."
-          : "You can see your students on your dashboard."}
+          : `You can see ${staff === "school" ? "your " : ""}students on your dashboard.`}
       </p>
       <Link
         to="/dashboard"
