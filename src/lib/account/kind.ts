@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { joiningAs } from "@/lib/account/joining";
 import { call } from "@/lib/study/sync";
 import type { Enums } from "@/integrations/supabase/types";
 
@@ -47,6 +48,7 @@ export async function enterAs(
 ): Promise<{ to: string; error?: never } | { to?: never; error: string }> {
   const { data } = await supabase.auth.getSession();
   const id = data.session?.user.id;
+  const meant = joiningAs(data.session?.user.user_metadata);
   if (!id) return { error: "Log in to continue." };
   const roles = await supabase.from("user_roles").select("role").eq("user_id", id);
   const actual = mainKind(roles.data?.map(({ role }) => role) ?? []);
@@ -66,6 +68,8 @@ export async function enterAs(
     return { error: problem };
   }
   if (actual === "admin") return { to: "/admin" };
+  // Student is the first choice on the log in page, so what they said when they joined counts for more.
+  if (!actual && meant && (!wanted || wanted === "student")) return { to: startPage[meant] };
   if (!actual && wanted === "school") {
     // Someone who was invited to be an admin has no school of their own to register.
     const [ours, theirs] = await Promise.all([

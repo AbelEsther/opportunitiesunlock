@@ -73,6 +73,7 @@ function JoinPage() {
       email: email.trim(),
       password,
       options: {
+        data: { joining_as: kind },
         emailRedirectTo: `${window.location.origin}/auth?as=${kind}${school ? `&with=${school}` : ""}`,
       },
     });

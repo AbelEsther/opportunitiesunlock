@@ -3,9 +3,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
+import { joiningAs, type Joining } from "./joining";
 import { dropView } from "./view-as";
 
-type User = { id: string; email: string };
+type User = {
+  id: string;
+  email: string;
+  /** What they said on the Join page. It only decides which form they see. */
+  joining: Joining | undefined;
+};
 const RecoveryContext = createContext<boolean | undefined>(undefined);
 /** They came from an invitation email and have still to choose a password. */
 const InvitedContext = createContext<{ invited: boolean | undefined; done: () => void }>({
@@ -39,7 +45,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       // The login service may send them to another page. Only once they are logged in, or the link would be lost.
       if (link && session && window.location.pathname !== "/welcome")
         void router.navigate({ to: "/welcome", replace: true });
-      setUser(session ? { id: session.user.id, email: session.user.email ?? "" } : null);
+      setUser(
+        session
+          ? {
+              id: session.user.id,
+              email: session.user.email ?? "",
+              joining: joiningAs(session.user.user_metadata),
+            }
+          : null,
+      );
       if (event === "SIGNED_OUT") {
         void queries.cancelQueries();
         queries.clear();

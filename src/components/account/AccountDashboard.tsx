@@ -23,7 +23,7 @@ import { SchoolInvite, useSchoolInvite } from "@/components/account/SchoolAdmins
 import { MyMessages } from "@/components/account/MyMessages";
 import { SchoolLog } from "@/components/account/SchoolLog";
 import { SchoolHome } from "@/components/account/SchoolHome";
-import { StudentDetails } from "@/components/account/StudentDetails";
+import { FinishAccount } from "@/components/account/FinishAccount";
 import { LiveNotices } from "@/components/live/parts";
 import { StudentHome } from "@/components/account/StudentHome";
 import { buttonClass } from "@/components/site/buttons";
@@ -156,30 +156,7 @@ function Body({ account, section }: { account: Account; section: DashboardSectio
       if (account.suspended) return <Paused />;
       // Everything an administrator needs is there.
       if (account.admin) return <Navigate to="/admin" replace />;
-      return study ? (
-        <>
-          <p className="mb-8 max-w-xl text-lg">
-            Are you applying to be a mentor?{" "}
-            <Link
-              to="/become-a-mentor"
-              className="font-semibold text-primary underline underline-offset-4"
-            >
-              Go to the mentor application
-            </Link>
-            . Joining for your school?{" "}
-            <Link
-              to="/register-school"
-              className="font-semibold text-primary underline underline-offset-4"
-            >
-              Go to school accounts
-            </Link>
-            .
-          </p>
-          <StudentDetails chosen={study.setup?.subjects ?? []} />
-        </>
-      ) : (
-        <Loading />
-      );
+      return study ? <FinishAccount chosen={study.setup?.subjects ?? []} /> : <Loading />;
     case "school":
       return account.suspended ? (
         <Paused />
