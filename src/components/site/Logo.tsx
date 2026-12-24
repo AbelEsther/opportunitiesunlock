@@ -7,7 +7,7 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn("block leading-none", className)}>
       <span className="block font-display text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">
-        Unlock<span className="text-primary">JAMB</span>
+        Unlock<span className="text-cta">JAMB</span>
       </span>
       <span className="mt-1 block whitespace-nowrap text-xs font-semibold text-muted-foreground sm:text-sm">
         {site.byline}
