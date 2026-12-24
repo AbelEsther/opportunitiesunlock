@@ -23,7 +23,9 @@ export function TextPage({
       <main id="main" className="flex-1">
         <div className="bg-tint">
           <div className="mx-auto max-w-6xl px-4 pb-12 pt-4 sm:px-6 md:pb-16 md:pt-6">
-            <BackArrow />
+            <div className="mb-3">
+              <BackArrow />
+            </div>
             <h1 className="text-4xl font-bold md:text-5xl">{title}</h1>
             {note ? <p className="mt-4 text-muted-foreground">{note}</p> : null}
           </div>

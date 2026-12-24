@@ -19,7 +19,7 @@ export function BackArrow() {
   return (
     <button
       type="button"
-      className="-ml-3 mb-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold hover:bg-secondary print:hidden"
+      className="-ml-3 inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-semibold hover:bg-secondary print:hidden"
       onClick={() => {
         if (canGoBack) router.history.back();
         else void navigate({ to: above(path, Boolean(user)) });

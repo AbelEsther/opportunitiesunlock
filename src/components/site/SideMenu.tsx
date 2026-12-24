@@ -121,38 +121,42 @@ function Items({
   );
 }
 
-/** A side panel on wide screens, and a button that slides the same list in on smaller ones. */
-function SideMenu(menu: SideMenuProps) {
+/** On smaller screens, a button beside Back at the top of the page. It slides the list in. */
+export function MenuButton(menu: SideMenuProps) {
   const [open, setOpen] = useState(false);
   const total = menu.groups
     .flatMap(({ items }) => items)
     .reduce((sum, { count }) => sum + (count ?? 0), 0);
   return (
-    <>
-      <div className="mb-8 lg:hidden print:hidden">
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger className={buttonClass("outline")}>
-            <Menu className="size-5" aria-hidden="true" />
-            Menu
-            <Count>{total}</Count>
-          </SheetTrigger>
-          <SheetContent side="left" className="w-[85%] overflow-y-auto">
-            <SheetHeader className="mb-5 text-left">
-              <SheetTitle className={menu.person ? "sr-only" : "text-2xl"}>{menu.title}</SheetTitle>
-              <SheetDescription className="sr-only">Choose what to open.</SheetDescription>
-            </SheetHeader>
-            {menu.person ? <div onClickCapture={() => setOpen(false)}>{menu.person}</div> : null}
-            <Items {...menu} onChoose={() => setOpen(false)} />
-          </SheetContent>
-        </Sheet>
+    <div className="lg:hidden print:hidden">
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger className={buttonClass("outline", "min-h-11 bg-background px-4")}>
+          <Menu className="size-5" aria-hidden="true" />
+          Menu
+          <Count>{total}</Count>
+        </SheetTrigger>
+        <SheetContent side="left" className="w-[85%] overflow-y-auto">
+          <SheetHeader className="mb-5 text-left">
+            <SheetTitle className={menu.person ? "sr-only" : "text-2xl"}>{menu.title}</SheetTitle>
+            <SheetDescription className="sr-only">Choose what to open.</SheetDescription>
+          </SheetHeader>
+          {menu.person ? <div onClickCapture={() => setOpen(false)}>{menu.person}</div> : null}
+          <Items {...menu} onChoose={() => setOpen(false)} />
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
+/** The same list in a side panel on wide screens. */
+function SidePanel(menu: SideMenuProps) {
+  return (
+    <aside className="hidden lg:block print:hidden">
+      <div className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-2xl border p-3 py-5">
+        {menu.person}
+        <Items {...menu} />
       </div>
-      <aside className="hidden lg:block print:hidden">
-        <div className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto rounded-2xl border p-3 py-5">
-          {menu.person}
-          <Items {...menu} />
-        </div>
-      </aside>
-    </>
+    </aside>
   );
 }
 
@@ -166,7 +170,7 @@ export function WithSideMenu({
 }) {
   return (
     <div className={menu ? "lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10" : undefined}>
-      {menu ? <SideMenu {...menu} /> : null}
+      {menu ? <SidePanel {...menu} /> : null}
       <div key="page" className="min-w-0">
         {children}
       </div>

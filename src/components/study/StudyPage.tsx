@@ -9,7 +9,7 @@ import { DropMenu } from "@/components/site/DropMenu";
 import { Wordmark } from "@/components/site/Logo";
 import { buttonClass } from "@/components/site/buttons";
 import { PlanMenu } from "@/components/site/PlanMenu";
-import { WithSideMenu } from "@/components/site/SideMenu";
+import { MenuButton, WithSideMenu } from "@/components/site/SideMenu";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { useSessionUser } from "@/lib/account/session";
 import { isStudentPage, useStaff, type Staff } from "@/lib/account/staff";
@@ -149,7 +149,10 @@ export function StudyPage({
       <main className="flex-1">
         <div className="bg-tint">
           <div className={cn("mx-auto px-4 pb-10 pt-4 sm:px-6 md:pb-14 md:pt-6", width)}>
-            <BackArrow />
+            <div className="mb-3 flex flex-wrap items-center gap-x-5">
+              {menu ? <MenuButton {...menu} /> : null}
+              <BackArrow />
+            </div>
             <h1 className="text-4xl font-bold md:text-5xl">{title}</h1>
             {intro && !barred ? (
               <div className="mt-4 max-w-2xl text-lg text-muted-foreground">{intro}</div>
