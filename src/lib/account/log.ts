@@ -26,6 +26,7 @@ const actions: Record<string, string> = {
   game_player: "Leaderboard name of",
   game_score: "Game score of",
   game_paused: "Game:",
+  game_team: "Team Quest team of",
   mentor_ask: "Answered a mentor:",
   mentor_assignment: "Asked a mentor to take a student:",
   mentor_assignment_decision: "A mentor answered:",

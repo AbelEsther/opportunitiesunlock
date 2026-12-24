@@ -81,5 +81,27 @@
     "drum",
     "phoenix"
   ],
-  "colour": ["orange", "pink", "teal", "violet", "yellow", "blue"]
+  "colour": ["orange", "pink", "teal", "violet", "yellow", "blue"],
+  "team": [
+    "Falcons",
+    "Lions",
+    "Eagles",
+    "Panthers",
+    "Dolphins",
+    "Tigers",
+    "Leopards",
+    "Cheetahs",
+    "Rhinos",
+    "Hawks",
+    "Comets",
+    "Rockets",
+    "Stars",
+    "Champions",
+    "Scholars",
+    "Explorers",
+    "Trailblazers",
+    "Pathfinders",
+    "Achievers",
+    "Legends"
+  ]
 }

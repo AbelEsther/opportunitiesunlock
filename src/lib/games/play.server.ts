@@ -5,6 +5,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { loadBank } from "@/lib/study/subjects";
 import type { Question } from "@/lib/study/types";
 
+import { places } from "./campus";
 import {
   BEST_QUESTIONS,
   BEST_SECONDS,
@@ -13,6 +14,7 @@ import {
   mark,
   mixedOrder,
   pick,
+  QUEST_QUESTIONS,
   show,
   type CompetitionStyle,
   type Outcome,
@@ -51,7 +53,7 @@ async function reply<T>(work: () => Promise<T>): Promise<Reply<T>> {
 
 type Round = {
   id: string;
-  game: "best" | "duel" | "competition";
+  game: string;
   subject: string;
   questions: string[];
   orders: number[][];
@@ -235,6 +237,50 @@ export const playCompetition = (student: string, id: string, count: number) =>
       p_orders: keys?.length ? (await itemsFor(keys)).map(lineOrder) : ordersFor(count),
     });
     return paperOf(student, round);
+  });
+
+/** The next place on the campus. The database refuses any other place, or a topic they have used there. */
+export const startCampus = (
+  student: string,
+  { subject, place, topic }: { subject: string; place: string; topic: string | null },
+) =>
+  reply(async () => {
+    const open = await running(student, "campus", { p_subject: subject });
+    if (open) return paperOf(student, open.id);
+    const challenge = places.find(({ id }) => id === place);
+    if (!challenge?.count || challenge.whole !== (topic === null)) throw new Stop("INVALID_ROUND");
+    const questions = pick(await bankOf(subject), challenge.count, {
+      topics: topic === null ? [] : [topic],
+      recent: await recent(student),
+    });
+    if (questions.length < challenge.count) throw new Stop("TOO_FEW_QUESTIONS");
+    const id = await db<string>("play_start_campus", {
+      p_student: student,
+      p_subject: subject,
+      p_place: place,
+      p_topic: topic,
+      p_questions: questions.map((question) => question.id),
+      p_orders: ordersFor(questions.length),
+    });
+    return paperOf(student, id);
+  });
+
+/** One member's round for their team. */
+export const startQuest = (student: string, subject: string) =>
+  reply(async () => {
+    const open = await running(student, "quest", {});
+    if (open) return { paper: await paperOf(student, open.id), subject: open.subject };
+    const questions = pick(await bankOf(subject), QUEST_QUESTIONS, {
+      recent: await recent(student),
+    });
+    if (questions.length < QUEST_QUESTIONS) throw new Stop("TOO_FEW_QUESTIONS");
+    const id = await db<string>("play_start_quest", {
+      p_student: student,
+      p_subject: subject,
+      p_questions: questions.map((question) => question.id),
+      p_orders: ordersFor(questions.length),
+    });
+    return { paper: await paperOf(student, id), subject };
   });
 
 async function outcome(student: string, id: string): Promise<Outcome | null> {

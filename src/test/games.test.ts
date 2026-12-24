@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+import { campusTopics, nextPlace, places } from "@/lib/games/campus";
 import { faces } from "@/lib/games/data";
 import { bestPoints, mark, mixedOrder, pick, show } from "@/lib/games/rules";
 import words from "@/lib/games/words.json";
@@ -32,6 +33,28 @@ describe("ranked games", () => {
     expect(next.filter((question) => first.includes(question))).toHaveLength(0);
   });
 
+  it("has the same campus as the database, and enough questions for every place", async () => {
+    const sql = readFileSync("docs/database/campus-and-teams.sql", "utf8");
+    const rows = places
+      .slice(1)
+      .map((p, i) => `(${i + 1}, '${p.id}', ${p.whole}, ${p.count}, ${p.pass}, ${p.minutes})`);
+    for (const row of rows) expect(sql).toContain(row);
+    const topicPlaces = places.filter(({ whole, count }) => !whole && count).length;
+    for (const subject of subjects) {
+      const { questions } = await subject.load();
+      const topics = campusTopics(subject.topics);
+      expect(topics.length, subject.name).toBeGreaterThanOrEqual(topicPlaces);
+      for (const topic of topics)
+        expect(pick(questions, 10, { topics: [topic] }), topic).toHaveLength(10);
+    }
+  });
+
+  it("opens places in order", () => {
+    expect(nextPlace([])?.id).toBe("library");
+    expect(nextPlace(["library"])?.id).toBe("cafeteria");
+    expect(nextPlace(places.map(({ id }) => id))).toBeNull();
+  });
+
   it("never tells the browser which option is right, and marks by place", async () => {
     const { questions } = await subjects[1]!.load();
     const question = questions[0]!;
@@ -51,7 +74,7 @@ describe("ranked games", () => {
   });
 
   it("has the same nickname lists as the database, and a picture for each avatar", () => {
-    const sql = readFileSync("docs/database/game-room.sql", "utf8");
+    const sql = readFileSync("docs/database/campus-and-teams.sql", "utf8");
     for (const [name, list] of Object.entries(words)) {
       const found = new RegExp(`'${name}' then array\\[([^\\]]+)\\]`).exec(sql)?.[1];
       expect(found?.split(",").map((word) => word.slice(1, -1))).toEqual(list);

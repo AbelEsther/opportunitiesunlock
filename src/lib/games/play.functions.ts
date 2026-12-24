@@ -33,6 +33,20 @@ export const openCompetition = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) =>
     (await import("./play.server")).playCompetition(context.userId, data.id, data.count),
   );
+export const beginCampus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(
+    z.object({ subject, place: z.string().max(20), topic: z.string().min(2).max(120).nullable() }),
+  )
+  .handler(async ({ data, context }) =>
+    (await import("./play.server")).startCampus(context.userId, data),
+  );
+export const beginQuest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator(z.object({ subject }))
+  .handler(async ({ data, context }) =>
+    (await import("./play.server")).startQuest(context.userId, data.subject),
+  );
 export const finish = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator(z.object({ id, answers: z.array(z.number().int().min(0).max(3).nullable()).max(20) }))

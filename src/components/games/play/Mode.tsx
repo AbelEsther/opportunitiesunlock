@@ -11,6 +11,8 @@ export function whyNot(me: Me | undefined, game: GameKind): string | null {
   if (!me.can_rank)
     return "Ranked games are for students, once an administrator has approved your account and we have any consent you need.";
   if (game === "teaser") return null;
+  if (game === "quest" && me.left.quest === 0)
+    return `You have played your ${ATTEMPTS} rounds for your team this week. More on Monday.`;
   if (game !== "competition" && me.left[game] === 0)
     return `You have used your ${ATTEMPTS} ranked games for today. More tomorrow, from midnight Nigerian time.`;
   return null;
@@ -27,9 +29,10 @@ export function Mode({
   onRanked,
   onPractise,
   canPractise = true,
+  canRank = true,
 }: {
   me: Me | undefined;
-  game: "best" | "duel" | "mistake";
+  game: "best" | "duel" | "mistake" | "campus" | "quest";
   busy: boolean;
   ranked: ReactNode;
   practise: ReactNode;
@@ -37,6 +40,7 @@ export function Mode({
   onRanked: () => void;
   onPractise: () => void;
   canPractise?: boolean;
+  canRank?: boolean;
 }) {
   const stop = whyNot(me, game);
   return (
@@ -47,13 +51,14 @@ export function Mode({
           <p className="mt-1">{stop ?? ranked}</p>
           {!stop && me ? (
             <p className="mt-2 font-semibold">
-              {me.left[game] ?? ATTEMPTS} of {ATTEMPTS} left today
+              {me.left[game] ?? ATTEMPTS} of {ATTEMPTS} left{" "}
+              {game === "quest" ? "this week" : "today"}
             </p>
           ) : null}
         </div>
         <button
           type="button"
-          disabled={busy || stop !== null}
+          disabled={busy || stop !== null || !canRank}
           className={buttonClass("cta", "bg-deep text-white hover:bg-deep/90 disabled:opacity-50")}
           onClick={onRanked}
         >

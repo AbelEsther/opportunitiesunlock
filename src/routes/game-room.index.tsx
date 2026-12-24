@@ -13,7 +13,7 @@ import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { SetUpGame } from "@/components/games/SetUpGame";
 import { useAccount } from "@/lib/account/use-account";
 import { useSessionUser } from "@/lib/account/session";
-import { useCompetitions, useMe } from "@/lib/games/data";
+import { useCompetitions, useMe, useMyTeam } from "@/lib/games/data";
 import { DUEL_QUESTIONS } from "@/lib/games/rules";
 import { READING_TOPIC, readingText } from "@/lib/jamb/reading-text";
 import { isMissing } from "@/lib/live/api";
@@ -45,6 +45,8 @@ const about = {
   duel: `You and another student get the same ${DUEL_QUESTIONS} questions. The best score wins.`,
   teaser: "One question for everyone, every day. Can you answer today’s?",
   mistake: "Four lines, and one is wrong. Find the mistake and put it right.",
+  campus: "Walk through your own campus. Pass topic challenges to unlock one place after another.",
+  quest: "Team up with 2 to 5 students, and reach one goal together every week.",
   topic: "Pick one topic and go for three stars.",
   rematch: "Face the topics that beat you before, and win this time.",
   book: `Ten questions on the JAMB ${readingText.year} reading text. How well do you know the story?`,
@@ -128,6 +130,8 @@ function Visitor() {
           </Link>
         </GameCard>
         <GameCard index={3} colour="pink" face="🔍" name="Spot the Mistake" about={about.mistake} />
+        <GameCard index={4} colour="teal" face="🏛️" name="Unlock the Campus" about={about.campus} />
+        <GameCard index={5} colour="orange" face="🚩" name="Team Quest" about={about.quest} />
         <GameCard
           index={4}
           colour="yellow"
@@ -214,6 +218,7 @@ function Games({ study }: { study: StudyState }) {
   const me = useMe(true);
   const off = isMissing(me.error);
   const competitions = useCompetitions(!off).data;
+  const team = useMyTeam(!off);
 
   const chooseSubject = (event: ChangeEvent<HTMLSelectElement>) => {
     setSlug(event.target.value);
@@ -319,9 +324,26 @@ function Games({ study }: { study: StudyState }) {
                   Play<span className="sr-only"> Spot the Mistake</span>
                 </Link>
               </GameCard>
+              <GameCard
+                index={4}
+                colour="pink"
+                face="🏛️"
+                name="Unlock the Campus"
+                about={about.campus}
+              >
+                <Link to="/game-room/campus" search={{ subject: slug }} className={button}>
+                  Play<span className="sr-only"> Unlock the Campus</span>
+                </Link>
+              </GameCard>
+              <GameCard index={5} colour="teal" face="🚩" name="Team Quest" about={about.quest}>
+                <Link to="/game-room/team" className={button}>
+                  {team.data ? team.data.name : "Join or create a team"}
+                  <span className="sr-only">, Team Quest</span>
+                </Link>
+              </GameCard>
             </>
           )}
-          <GameCard index={2} colour="teal" face="🎯" name="Topic challenge" about={about.topic}>
+          <GameCard index={2} colour="violet" face="🎯" name="Topic challenge" about={about.topic}>
             <SelectField
               label={`Topic in ${subject?.name ?? "your subject"}`}
               value={topic || (subject?.topics[0] ?? "")}

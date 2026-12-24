@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
 
 import { Field, FormError, SelectField } from "@/components/account/fields";
@@ -71,6 +71,12 @@ const own = [
     colour: "pink",
     name: "Rematch",
     about: "Each student faces the topics that beat them before.",
+  },
+  {
+    face: "🏛️",
+    colour: "teal",
+    name: "Unlock the Campus",
+    about: "Each student opens a campus for every subject, one topic challenge at a time.",
   },
 ] as const;
 
@@ -168,6 +174,20 @@ export function SetUpGame({ title = true }: { title?: boolean }) {
                 )}
               </GameCard>
             ))}
+            <GameCard
+              index={Object.keys(kinds).length}
+              face="🚩"
+              colour="violet"
+              name="Team Quest"
+              about="Up to 5 students share one goal every week. See what each of yours has added."
+            >
+              <Link
+                to="/game-room/team"
+                className={buttonClass("cta", "bg-deep text-white hover:bg-deep/90")}
+              >
+                Set up a team<span className="sr-only"> for Team Quest</span>
+              </Link>
+            </GameCard>
             {own.map((game, index) => (
               <GameCard key={game.name} index={index + Object.keys(kinds).length} {...game}>
                 <p className="font-semibold">Students play this one by themselves.</p>

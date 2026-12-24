@@ -198,9 +198,13 @@ const answers: Record<string, (view: View) => unknown> = {
     players: 0,
     week_from: new Date(Date.now() - ((new Date().getUTCDay() + 6) % 7) * 86_400_000).toISOString(),
   }),
+  play_my_campus: () => ({}),
+  play_my_team: () => null,
+  play_team_board: (view) => ({ teams: 0, enough: view !== "student", rows: [] }),
   play_me: () => ({
     best: {},
-    left: { best: 3, duel: 3, teaser: 1, mistake: 3 },
+    left: { best: 3, duel: 3, teaser: 1, mistake: 3, campus: 3, quest: 3 },
+
     all_xp: 0,
     week_xp: 0,
     paused: [],
@@ -249,6 +253,7 @@ for (const name of [
   "my_mentor_asks",
   "my_messages",
   "play_competitions",
+  "play_staff_teams",
   "play_taken_numbers",
   "school_chats",
   "school_list_invites",

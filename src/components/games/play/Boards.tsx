@@ -2,8 +2,9 @@ import { useState } from "react";
 
 import { SelectField } from "@/components/account/fields";
 import { Loading } from "@/components/study/StudyPage";
-import { useBoard, type Board, type Player } from "@/lib/games/data";
-import { BOARD_FROM } from "@/lib/games/rules";
+import { useBoard, useTeamBoard, type Player } from "@/lib/games/data";
+import { BOARD_FROM, TEAMS_FROM } from "@/lib/games/rules";
+import { isMissing } from "@/lib/live/api";
 import { subjects } from "@/lib/study/subjects";
 import { cn } from "@/lib/utils";
 
@@ -13,22 +14,28 @@ const kinds = [
   ["overall", "🌍 Overall"],
   ["subject", "📚 Subject"],
   ["game", "🎮 Game"],
+  ["team", "🚩 Teams"],
 ] as const;
 const games = [
   ["best", "Beat Your Best"],
   ["duel", "JAMB Duel"],
   ["mistake", "Spot the Mistake"],
   ["teaser", "Daily Brain Teaser"],
+  ["campus", "Unlock the Campus"],
+  ["quest", "Team Quest"],
   ["competition", "Mentor competitions"],
 ] as const;
 
-export function Boards({ first }: { first?: string | undefined }) {
-  const [kind, setKind] = useState<(typeof kinds)[number][0]>("overall");
+export function Boards({ first, team = false }: { first?: string | undefined; team?: boolean }) {
+  const [kind, setKind] = useState<(typeof kinds)[number][0]>(team ? "team" : "overall");
   const [subject, setSubject] = useState(first || subjects[0]!.name);
   const [game, setGame] = useState<string>("best");
   const [week, setWeek] = useState(true);
   const board = kind === "overall" ? "overall" : kind === "subject" ? subject : game;
-  const query = useBoard(board, week);
+  const teams = kind === "team";
+  const players = useBoard(board, week, !teams);
+  const ranked = useTeamBoard(week, teams);
+  const query = teams ? ranked : players;
   const tab = (on: boolean) =>
     cn(
       "min-h-11 rounded-full px-4 font-semibold",
@@ -64,7 +71,7 @@ export function Boards({ first }: { first?: string | undefined }) {
           ))}
         </div>
       </div>
-      {kind === "overall" ? null : (
+      {kind === "overall" || teams ? null : (
         <div className="max-w-sm">
           <SelectField
             label={kind === "subject" ? "Subject" : "Game"}
@@ -84,34 +91,67 @@ export function Boards({ first }: { first?: string | undefined }) {
         </div>
       )}
       {query.isError ? (
-        <p className="text-lg">We could not load the leaderboard. Check your connection.</p>
+        <p className="text-lg">
+          {isMissing(query.error)
+            ? "The team leaderboard will open soon."
+            : "We could not load the leaderboard. Check your connection."}
+        </p>
       ) : !query.data ? (
         <Loading />
       ) : (
         <Table
-          key={`${board}-${week}`}
-          board={query.data}
-          unit={board === "best" ? "points" : "XP"}
+          key={`${kind}-${board}-${week}`}
+          rows={query.data.rows}
+          enough={query.data.enough}
+          unit={!teams && board === "best" ? "points" : "XP"}
+          quiet={
+            teams
+              ? `This leaderboard opens when ${TEAMS_FROM} teams have a score. So far: ${ranked.data?.teams ?? 0}. Play a Team Quest round to help open it.`
+              : `This leaderboard opens when ${BOARD_FROM} students have a score. So far: ${players.data?.players ?? 0}. Play a ranked game to help open it.`
+          }
         />
       )}
       <p className="max-w-2xl text-muted-foreground">
-        Only ranked games count. Players with the same score share a place. This week’s leaderboard
-        starts again every Monday at midnight, Nigerian time. All-time scores stay.
-        {board === "best" ? " Beat Your Best shows each player’s highest score." : ""}
+        Only ranked games count. {teams ? "Teams" : "Players"} with the same score share a place.
+        This week’s leaderboard starts again every Monday at midnight, Nigerian time. All-time
+        scores stay.
+        {teams
+          ? " A team’s score is the XP its members earned in Team Quest, and a team needs at least 2 students."
+          : ""}
+        {!teams && board === "best" ? " Beat Your Best shows each player’s highest score." : ""}
       </p>
     </div>
   );
 }
 
-function Table({ board, unit }: { board: Board; unit: string }) {
-  if (!board.rows.length || (!board.enough && !board.rows.some(({ me }) => me)))
-    return <Quiet players={board.players} />;
+type Row = Player & {
+  place: number;
+  score: number;
+  me: boolean;
+  near: boolean;
+  real?: string | null;
+  members?: number;
+};
+/** Never filled with made-up players: `quiet` says how many more are needed. */
+function Table({
+  rows,
+  enough,
+  unit,
+  quiet,
+}: {
+  rows: Row[];
+  enough: boolean;
+  unit: string;
+  quiet: string;
+}) {
+  const note = <p className="max-w-2xl rounded-3xl bg-tint p-6 text-lg">🌱 {quiet}</p>;
+  if (!rows.length || (!enough && !rows.some(({ me }) => me))) return note;
   return (
     <>
       <ol className="grid max-w-3xl gap-2">
-        {board.rows.map((row, index) => (
+        {rows.map((row, index) => (
           <li key={row.nickname}>
-            {row.near && !board.rows[index - 1]?.near ? (
+            {row.near && !rows[index - 1]?.near ? (
               <p aria-hidden="true" className="py-1 text-center text-2xl leading-none">
                 ⋮
               </p>
@@ -120,30 +160,24 @@ function Table({ board, unit }: { board: Board; unit: string }) {
               player={row}
               place={row.place}
               me={row.me}
-              real={row.real}
+              you={row.members ? "your team" : "you"}
+              real={row.members ? `${row.members} students` : (row.real ?? null)}
               score={`${row.score.toLocaleString("en-GB")} ${unit}`}
               index={index}
             />
           </li>
         ))}
       </ol>
-      {board.enough ? null : <Quiet players={board.players} />}
+      {enough ? null : note}
     </>
   );
 }
-
-/** Never filled with made-up players. */
-const Quiet = ({ players }: { players: number }) => (
-  <p className="max-w-2xl rounded-3xl bg-tint p-6 text-lg">
-    🌱 This leaderboard opens when {BOARD_FROM} students have a score. So far: {players}. Play a
-    ranked game to help open it.
-  </p>
-);
 
 export function PlayerRow({
   player,
   place: at,
   me,
+  you = "you",
   real,
   score,
   index = 0,
@@ -151,6 +185,7 @@ export function PlayerRow({
   player: Player;
   place: number | null;
   me: boolean;
+  you?: string;
   real?: string | null;
   score: string;
   index?: number;
@@ -170,7 +205,7 @@ export function PlayerRow({
       <Avatar player={player} />
       <span className="min-w-0 flex-1 break-words text-lg font-semibold leading-tight">
         {player.nickname}
-        {me ? " (you)" : ""}
+        {me ? ` (${you})` : ""}
         {real ? (
           <span className="block text-base font-normal text-muted-foreground">{real}</span>
         ) : null}

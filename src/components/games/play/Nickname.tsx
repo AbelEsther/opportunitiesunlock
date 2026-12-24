@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 import { Avatar } from "./Art";
 
-const any = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
+export const any = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
 const roll = () => ({
   first: any(words.first),
   second: any(words.second),
@@ -26,6 +26,61 @@ const read = (profile: NonNullable<Me["profile"]>) => {
     colour: profile.colour,
   };
 };
+
+/** The picture and colour of a player or a team. */
+export function Looks({
+  avatar,
+  colour,
+  onChange,
+}: {
+  avatar: string;
+  colour: string;
+  onChange: (change: { avatar?: string; colour?: string }) => void;
+}) {
+  return (
+    <>
+      <fieldset>
+        <legend className="font-semibold">Picture</legend>
+        <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-2">
+          {words.avatar.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={avatar === name}
+              aria-label={name}
+              className={cn(
+                "grid h-13 place-content-center rounded-xl border-2 text-3xl",
+                avatar === name ? "border-foreground bg-secondary" : "border-border hover:bg-tint",
+              )}
+              onClick={() => onChange({ avatar: name })}
+            >
+              {faces[name]}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="font-semibold">Colour</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {words.colour.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={colour === name}
+              aria-label={name}
+              data-colour={name}
+              className={cn(
+                "game-card size-11 rounded-full border-4",
+                colour === name ? "border-foreground" : "border-transparent",
+              )}
+              onClick={() => onChange({ colour: name })}
+            />
+          ))}
+        </div>
+      </fieldset>
+    </>
+  );
+}
 
 /** Built from lists, so a nickname can never carry a real name, a number to call or an unkind word. */
 export function Nickname({
@@ -81,47 +136,7 @@ export function Nickname({
           {choice.first} {choice.second} {number}
         </span>
       </p>
-      <fieldset>
-        <legend className="font-semibold">Picture</legend>
-        <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-2">
-          {words.avatar.map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={choice.avatar === name}
-              aria-label={name}
-              className={cn(
-                "grid h-13 place-content-center rounded-xl border-2 text-3xl",
-                choice.avatar === name
-                  ? "border-foreground bg-secondary"
-                  : "border-border hover:bg-tint",
-              )}
-              onClick={() => set({ avatar: name })}
-            >
-              {faces[name]}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend className="font-semibold">Colour</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {words.colour.map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={choice.colour === name}
-              aria-label={name}
-              data-colour={name}
-              className={cn(
-                "game-card size-11 rounded-full border-4",
-                choice.colour === name ? "border-foreground" : "border-transparent",
-              )}
-              onClick={() => set({ colour: name })}
-            />
-          ))}
-        </div>
-      </fieldset>
+      <Looks avatar={choice.avatar} colour={choice.colour} onChange={set} />
       {fixed ? (
         <p className="text-muted-foreground">
           You can change your nickname again from {wat(profile!.rename_from)}. You can change your

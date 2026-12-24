@@ -10,12 +10,14 @@ import words from "./words.json";
 
 /** All from docs/database/game-room.sql. */
 export type Player = { nickname: string; avatar: string; colour: string };
-export type GameKind = "best" | "duel" | "mistake" | "teaser" | "competition";
+export type GameKind = "best" | "duel" | "mistake" | "teaser" | "campus" | "quest" | "competition";
 export const gameNames: Record<GameKind, string> = {
   best: "Beat Your Best",
   duel: "JAMB Duel",
   mistake: "Spot the Mistake",
   teaser: "Daily Brain Teaser",
+  campus: "Unlock the Campus",
+  quest: "Team Quest",
   competition: "Competitions",
 };
 export type Me = {
@@ -23,7 +25,16 @@ export type Me = {
   paused: GameKind[];
   profile: (Player & { rename_from: string }) | null;
   /** The last two are missing until docs/database/question-checks.sql is applied. */
-  left: { best: number; duel: number; mistake?: number; teaser?: number };
+  left: {
+    best: number;
+    duel: number;
+    mistake?: number;
+    teaser?: number;
+    /** These two are missing until docs/database/campus-and-teams.sql is applied. */
+    campus?: number;
+    /** This week, not today. */
+    quest?: number;
+  };
   week_xp: number;
   all_xp: number;
   /** The best ranked Beat Your Best score in each subject. */
@@ -120,8 +131,8 @@ const get = <T>(name: string, args?: Record<string, unknown>, every?: number) =>
   queryFn: () => call<T>(`play_${name}`, args),
 });
 export const useMe = (enabled: boolean) => useQuery({ ...get<Me>("me"), enabled });
-export const useBoard = (p_board: string, p_week: boolean) =>
-  useQuery(get<Board>("board", { p_board, p_week }, 60_000));
+export const useBoard = (p_board: string, p_week: boolean, enabled = true) =>
+  useQuery({ ...get<Board>("board", { p_board, p_week }, 60_000), enabled });
 /** A live duel is asked about often, so that joining, starting and pausing show on both phones. */
 export const useDuel = (p_id: string) =>
   useQuery({
@@ -181,6 +192,48 @@ export const useMistakeSubjects = (enabled = true) =>
     retry: (count, error) => count < 1 && !isMissing(error),
     queryFn: () => call<string[]>("mistake_subjects"),
   });
+/** From docs/database/campus-and-teams.sql: what this student has opened, by subject. */
+export type Opened = { place: string; topic: string | null; at: string };
+export const useCampus = (enabled = true) =>
+  useQuery({ ...get<Record<string, Opened[]>>("my_campus"), enabled });
+export type Team = {
+  id: string;
+  /** Always from the lists, like a nickname. */
+  name: string;
+  avatar: string;
+  colour: string;
+  /** Missing for someone who has not joined yet. */
+  code?: string;
+  created_at: string;
+  mine?: boolean;
+  goal: number;
+  right: number;
+  week_ends: string;
+  weeks_done: number;
+  done: boolean;
+  /** Played this week. */
+  subjects: string[];
+  xp: number;
+  members: (Player & {
+    me: boolean;
+    right: number;
+    xp: number;
+    rounds: number;
+    /** Only for staff, and only about their own students. */
+    id: string | null;
+    real: string | null;
+  })[];
+};
+export const useMyTeam = (enabled = true) =>
+  useQuery({ ...get<Team | null>("my_team", undefined, 30_000), enabled });
+export const useStaffTeams = () => useQuery(get<Team[]>("staff_teams", undefined, 60_000));
+export type TeamBoard = {
+  teams: number;
+  enough: boolean;
+  rows: (Player & { place: number; score: number; members: number; me: boolean; near: boolean })[];
+};
+export const useTeamBoard = (p_week: boolean, enabled: boolean) =>
+  useQuery({ ...get<TeamBoard>("team_board", { p_week }, 60_000), enabled });
 /** Numbers that other students already have with these two words. */
 export const useTakenNumbers = (p_first: string, p_second: string) =>
   useQuery({

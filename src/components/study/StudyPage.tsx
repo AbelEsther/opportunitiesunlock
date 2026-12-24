@@ -49,7 +49,7 @@ export function StudyPage({
   // The tutor has its own note for visitors.
   const tutor = path.startsWith("/study-tutor");
   // Staff set games up. They do not play them.
-  const game = /^\/game-room\/(best|duel|mistake|play|teaser)(\/|$)/.test(path);
+  const game = /^\/game-room\/(best|campus|duel|mistake|play|teaser)(\/|$)/.test(path);
   const barred = student || tutor || game ? staff : null;
   // Practice is the only studying that anyone can do without an account, as the owner asked.
   const visiting = student && !user;

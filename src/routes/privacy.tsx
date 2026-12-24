@@ -155,9 +155,11 @@ function PrivacyPage() {
           lists. If you play ranked, your nickname, picture, scores and XP appear on leaderboards
           that students from every school can see. They never show your name, email or phone number.
           A student who already knows your full name or student number can invite you to a duel, but
-          is never shown your details. “Just practise” games do not appear. We save your answers and
-          scores. Our administrators can see who is behind each nickname, and mentors and school
-          admins can see it for students in their own group.
+          is never shown your details. In a Team Quest, the members of your team see your nickname
+          and what you added each week, and your team’s name and score appear on the team
+          leaderboard. “Just practise” games do not appear. We save your answers and scores. Our
+          administrators can see who is behind each nickname, and mentors and school admins can see
+          it for students in their own group.
         </li>
         <li>
           Classes run on Google Meet or Zoom. They receive the name you join with, and your voice or

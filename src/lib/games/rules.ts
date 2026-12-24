@@ -14,6 +14,12 @@ export const MISTAKE_MINUTES = 5;
 export const styles = ["quiz", "best", "mistake"] as const;
 export type CompetitionStyle = (typeof styles)[number];
 export const ATTEMPTS = 3;
+/** Team Quest. Each member can play three rounds a week, and the team shares one goal. */
+export const QUEST_QUESTIONS = 10;
+export const QUEST_MINUTES = 8;
+export const QUEST_EACH = 20;
+export const TEAM_SIZE = 5;
+export const TEAMS_FROM = 3;
 export const BOARD_FROM = 5;
 
 export const bestPoints = (right: number, wrong: number) =>
