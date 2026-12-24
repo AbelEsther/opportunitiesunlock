@@ -57,7 +57,10 @@ function GameRoom() {
   const user = useSessionUser();
   const account = useAccount();
   // Mentors and administrators set games up for students, and do not play.
-  const staff = account.status === "mentor" || ("admin" in account && account.admin);
+  const staff =
+    account.status === "mentor" ||
+    ("admin" in account && account.admin) ||
+    (account.status === "school" && account.mentor !== null);
   return (
     <StudyPage title={site.gamesLabel} intro="Play, learn from every mistake, and climb the board.">
       {user === undefined ? (

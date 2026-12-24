@@ -87,6 +87,19 @@ const adminGroups = (waiting: Waiting, owner: boolean): SideGroup[] => [
   },
 ];
 
+/** For an administrator who mentors too. They set up classes and read messages on the admin pages. */
+const mentoringGroups = (waiting: number): SideGroup[] => [
+  {
+    name: "My mentoring",
+    items: [
+      { section: "overview", label: "Overview" },
+      { section: "students", label: "My students", count: waiting },
+      { section: "plans", label: site.studentPlansLabel },
+    ],
+  },
+  { name: "Administrator", items: [{ to: "/admin", label: "Back to the admin pages" }] },
+];
+
 /** One class, quiz or game. A student may be in the middle of the last two, so they get no side bar. */
 const isLiveItem = (path: string, student: boolean) =>
   path.startsWith("/live-classes/") ||
@@ -108,12 +121,15 @@ export function useSideMenu(): SideMenuProps | null {
     select: ({ location }) => (location.search as { section?: string }).section,
   });
   const admin = account.status === "new" && account.admin && !account.suspended;
+  const beside = admin ? account.mentor : null;
   const mentor = account.status === "mentor" && !account.suspended ? account.mentor : null;
   const mentorId = mentor?.user_id ?? "";
   const school = useMySchool(mentorId, mentor !== null);
   const teaches = mentor !== null && !school.isPending && canTeach(mentor, school.data);
-  const plans = usePlans(mentorId, teaches);
-  const asking = useIncoming(mentorId, teaches);
+  const helps = beside?.user_id ?? mentorId;
+  const plans = usePlans(helps, teaches || beside !== null);
+  const asking = useIncoming(helps, teaches || beside !== null);
+  const behind = (plans.data?.filter(isBehind).length ?? 0) + (asking.data?.length ?? 0);
   const memberId =
     account.status === "student" && !account.suspended ? account.student.user_id : mentorId;
   const unread = unreadIn(useMyMessages(memberId).data) + unreadChats(useChats(memberId).data);
@@ -124,6 +140,15 @@ export function useSideMenu(): SideMenuProps | null {
     groups.some(({ items }) => items.some((item) => "to" in item && item.to === path));
   const onLive = isLiveItem(path, account.status === "student");
 
+  if (beside && path === "/dashboard") {
+    const parts = ["students", "plans"];
+    return {
+      title: "Mentoring menu",
+      base: "/dashboard",
+      current: parts.find((name) => name === section) ?? "overview",
+      groups: mentoringGroups(behind),
+    };
+  }
   if (admin) {
     if (path !== "/admin" && path !== "/settings" && !onLive) return null;
     const current = adminSections.find((name) => name === section) ?? "overview";
@@ -131,18 +156,15 @@ export function useSideMenu(): SideMenuProps | null {
       title: "Admin menu",
       base: "/admin",
       current: path === "/admin" ? current : null,
-      groups: adminGroups(waiting, access?.super === true),
+      groups: [
+        ...adminGroups(waiting, access?.super === true),
+        ...(beside ? [{ items: [{ to: "/dashboard" as const, label: "My mentoring" }] }] : []),
+      ],
     };
   }
   const student = account.status === "student" && !account.suspended;
   if (!student && !mentor) return null;
-  const groups = student
-    ? studentGroups(unread)
-    : mentorGroups(
-        teaches,
-        (plans.data?.filter(isBehind).length ?? 0) + (asking.data?.length ?? 0),
-        unread,
-      );
+  const groups = student ? studentGroups(unread) : mentorGroups(teaches, behind, unread);
   if (path !== "/dashboard" && path !== "/settings" && !onLive && !has(groups)) return null;
   const asked = dashboardSections.find((name) => name === section);
   // An address for a part this person does not have opens the overview.

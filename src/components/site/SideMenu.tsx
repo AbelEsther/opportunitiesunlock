@@ -14,6 +14,8 @@ import {
 import { cn } from "@/lib/utils";
 
 type Page =
+  | "/admin"
+  | "/dashboard"
   | "/live-classes"
   | "/live-quizzes"
   | "/study-plan"

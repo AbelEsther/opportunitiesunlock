@@ -64,6 +64,8 @@ export type Incoming = {
   subjects: string[];
   exam_year: number;
   created_at: string;
+  /** Asking for this person as their mentor, not to join a school. From docs/database/admin-mentors.sql. */
+  for_mentor?: boolean;
 };
 
 export const links = {

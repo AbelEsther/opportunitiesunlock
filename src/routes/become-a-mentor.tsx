@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { ApplicationReceived, MentorApplication } from "@/components/account/MentorApplication";
 import { MentorStart } from "@/components/account/MentorStart";
+import { StartMentoring } from "@/components/account/StartMentoring";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAccount, type Account } from "@/lib/account/use-account";
@@ -86,17 +87,10 @@ function Body() {
         </div>
       );
     case "school":
-      return (
-        <p className="max-w-2xl text-lg">
-          You are logged in with your school’s account, which stays with the school. If you want to
-          mentor too, contact us and we will help.
-        </p>
-      );
+      return <StartMentoring mentor={account.mentor} school={account.school.name} />;
     case "new":
       return account.admin ? (
-        <p className="max-w-2xl text-lg">
-          You are logged in as an administrator, so you do not need to apply.
-        </p>
+        <StartMentoring mentor={account.mentor} />
       ) : (
         <MentorStart
           id={account.email}

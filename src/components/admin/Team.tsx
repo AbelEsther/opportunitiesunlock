@@ -27,6 +27,7 @@ import { wat } from "@/lib/live/time";
 import { site } from "@/lib/site";
 import { call } from "@/lib/study/sync";
 
+import { MentorToo } from "@/components/account/StartMentoring";
 import { InviteEmail, useInviteEmail } from "@/components/account/InviteEmail";
 
 import { useAccessChange } from "./AdminOffers";
@@ -67,6 +68,7 @@ export function Team() {
             ? "You are the Super Admin. Only you can approve, pause or remove an administrator."
             : "You can invite someone. The Super Admin must approve it before they can join."}
         </p>
+        <MentorToo />
         <ul className="mt-6 max-w-3xl divide-y border-y">
           {admins.map((person) => (
             <Person key={person.id} person={person} change={access.super} />
@@ -162,7 +164,8 @@ function Person({ person, change }: { person: AdminPerson; change: boolean }) {
             onConfirm={() => void run("super_remove_admin", { p_user: person.id })}
           >
             They lose administrator access straight away, and any invitations they sent are
-            cancelled. You would have to invite them again.
+            cancelled. You would have to invite them again. If they are a mentor too, they stay a
+            mentor.
           </Confirm>
           {person.offered ? (
             <button
@@ -378,7 +381,7 @@ function InviteForm({
       <form className="mt-4 grid gap-5" onSubmit={(event) => void submit(event)}>
         <Field
           label="Their email"
-          hint="It must not have a student, mentor or school account."
+          hint="It can be one of our approved mentors, or an email with no account."
           type="email"
           autoComplete="off"
           required

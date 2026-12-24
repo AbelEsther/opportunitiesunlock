@@ -181,3 +181,6 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
   `?section=` address, because notifications link to it. Add a new part to a page that fits before adding a button.
 - Invitations to administrators are emailed by the login service (`src/lib/account/invite.server.ts`), only to an address that is in an
   open invitation the asker may manage. The link opens `/welcome`. Say an email was sent only when that call says so.
+- An administrator, ours or a school's, can be a mentor too with the same email (`docs/database/admin-mentors.sql`). `user_roles` still
+  holds one role, admin or school; mentoring is an approved row in `mentors` beside it, so ask `is_active_mentor()`, never the role.
+  Students can never be anything else. Their chats with their own students are personal ones that other administrators can read.

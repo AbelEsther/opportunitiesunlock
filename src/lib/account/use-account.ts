@@ -9,7 +9,14 @@ export type Account =
   | { status: "signed-out" }
   /** Logged in, but we could not load their details, usually because there is no connection. */
   | { status: "unreachable"; retry: () => void }
-  | { status: "new"; email: string; admin: boolean; suspended: boolean }
+  | {
+      status: "new";
+      email: string;
+      admin: boolean;
+      suspended: boolean;
+      /** An administrator who is a mentor too. */
+      mentor: Tables<"mentors"> | null;
+    }
   | {
       status: "student";
       email: string;
@@ -30,6 +37,8 @@ export type Account =
       status: "school";
       email: string;
       school: Tables<"schools">;
+      /** An admin of a school who is a mentor there too. */
+      mentor: Tables<"mentors"> | null;
       suspended: boolean;
       admin: boolean;
     };
@@ -80,12 +89,13 @@ export function useAccount(): Account {
   if (!query.data) return { status: "loading" };
   const { student, mentor, school, suspended, admin } = query.data;
   const { email } = user;
-  // An administrator is only ever an administrator, even if an old record says more.
-  if (admin) return { status: "new", email, admin, suspended };
+  // Administrators, here or of a school, keep that type of account. They can be a mentor beside it.
+  const also = mentor?.status === "approved" ? mentor : null;
+  if (admin) return { status: "new", email, admin, suspended, mentor: also };
+  if (school) return { status: "school", email, school, suspended, admin, mentor: also };
   if (student) return { status: "student", email, student, applied: mentor, suspended, admin };
   if (mentor) return { status: "mentor", email, mentor, suspended, admin };
-  if (school) return { status: "school", email, school, suspended, admin };
-  return { status: "new", email, admin, suspended };
+  return { status: "new", email, admin, suspended, mentor: null };
 }
 
 export function useRefreshAccount() {

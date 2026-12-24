@@ -143,7 +143,7 @@ function LoginPage() {
               </Link>
             </p>
             <p className="text-muted-foreground">
-              Each email works for one type of account only.{" "}
+              Each email works for one type of account. Administrators can be mentors too.{" "}
               <Link to="/login" search={{ as: "admin" }} className={linkClass}>
                 Administrator log in
               </Link>

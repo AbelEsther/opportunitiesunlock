@@ -22,6 +22,7 @@ import { chatsKey, sendChat } from "@/lib/account/chats";
 import { friendly } from "@/lib/account/details";
 import { isBehind, usePlans, type StudentPlan } from "@/lib/account/mentor-plans";
 import { numberOf } from "@/lib/account/number";
+import { useAccount } from "@/lib/account/use-account";
 import { useLive } from "@/lib/live/api";
 import type { MenteeProgress } from "@/lib/live/types";
 import { nameOf } from "@/lib/study/progress";
@@ -71,6 +72,8 @@ export function MentorStudents({
   view?: "work" | "plan";
 }) {
   const plansOnly = view === "plan";
+  // An administrator who mentors gives themselves students from their own pages.
+  const asks = useAccount().status === "mentor";
   const [open, setOpen] = useOpenMail();
   const [search, setSearch] = useState("");
   const [only, setOnly] = useState<"all" | "behind">("all");
@@ -115,13 +118,15 @@ export function MentorStudents({
         {plansOnly
           ? "Open a student to see their study plan and calendar. Only they can change it."
           : "Open a student to see their scores, or to write to them."}{" "}
-        <Link
-          to="/dashboard"
-          search={{ section: "ask" }}
-          className="font-semibold text-primary underline underline-offset-4"
-        >
-          Ask for more students
-        </Link>
+        {asks ? (
+          <Link
+            to="/dashboard"
+            search={{ section: "ask" }}
+            className="font-semibold text-primary underline underline-offset-4"
+          >
+            Ask for more students
+          </Link>
+        ) : null}
       </p>
       {students.isError ? (
         <p className="text-lg">We could not load your students. Try again.</p>

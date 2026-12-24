@@ -7,6 +7,7 @@ import { buttonClass } from "@/components/site/buttons";
 import { call } from "@/lib/study/sync";
 
 import { Field, FormError } from "./fields";
+import { MentorToo } from "./StartMentoring";
 import { InviteEmail, useInviteEmail } from "./InviteEmail";
 
 type Admins = {
@@ -56,7 +57,7 @@ export function SchoolAdmins({ id }: { id: string }) {
               <Confirm
                 label="Remove"
                 title={`Remove ${data.second}?`}
-                text="They will not be able to open this account any more."
+                text="They will not be able to open this account any more. If they are a mentor too, they stay a mentor."
                 yes="Remove them"
                 onYes={() => void run("school_remove_admin")}
               />
@@ -87,11 +88,12 @@ export function SchoolAdmins({ id }: { id: string }) {
           </li>
         ) : null}
       </ul>
+      <MentorToo />
       {data.i_am_main && !data.second && !data.invited ? (
         <form className="mt-5 grid max-w-md gap-4" onSubmit={(event) => void submit(event)}>
           <Field
             label="Invite a second admin by email"
-            hint="They get the same access as you. The email must not have an account of another type."
+            hint="They get the same access as you. It can be one of your approved teachers, or an email with no account."
             type="email"
             autoComplete="off"
             required
@@ -127,7 +129,7 @@ export function SchoolInvite({ school }: { school: string }) {
   const [name, setName] = useState("");
   return (
     <form
-      className="grid max-w-xl gap-5 text-lg"
+      className="mb-10 grid max-w-xl gap-5 text-lg"
       onSubmit={(event) => {
         event.preventDefault();
         void run("accept_school_admin_invite", { p_full_name: name });

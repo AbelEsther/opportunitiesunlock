@@ -39,8 +39,8 @@ export function Inbox({ who }: { who: string }) {
         Messages
       </h2>
       <p className="mb-5 mt-2 max-w-3xl">
-        Except to administrators, your messages come from “{site.owner}”, and every administrator
-        can read and answer them.
+        Except to administrators and to students you mentor, your messages come from “{site.owner}”,
+        and every administrator can read and answer them.
       </p>
       {query.isPending ? (
         <Loading />

@@ -119,7 +119,8 @@ export function AccountTypes() {
           </li>
           <li>
             Each email address can have one type of account. To have another type, use a different
-            email.
+            email. Only an administrator, or an admin of a school, can be a mentor with the same
+            one.
           </li>
           <li>Never use your JAMB password here. We will not ask for it, or for your PIN.</li>
           <li>

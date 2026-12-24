@@ -9,12 +9,17 @@ import { FormError } from "./fields";
 export function Incoming({ id, kind }: { id: string; kind: "mentor" | "school" }) {
   const query = useIncoming(id);
   const { busy, error, run } = useAccountAction();
-  if (!query.data?.length) return <FormError>{error}</FormError>;
+  // A school’s admin can be a mentor too, and then gets both kinds.
+  const asking =
+    query.data?.filter(
+      ({ for_mentor }) => (for_mentor ?? kind === "mentor") === (kind === "mentor"),
+    ) ?? [];
+  if (!asking.length) return <FormError>{error}</FormError>;
   return (
     <section aria-labelledby="asking" className="mb-10 rounded-2xl border-2 border-foreground p-5">
       <h2 id="asking" className="text-2xl font-bold">
-        {kind === "mentor" ? "Students asking for you" : "Students asking to join"} (
-        {query.data.length})
+        {kind === "mentor" ? "Students asking for you" : "Students asking to join"} ({asking.length}
+        )
       </h2>
       <p className="mt-1 max-w-2xl">
         {kind === "mentor"
@@ -22,7 +27,7 @@ export function Incoming({ id, kind }: { id: string; kind: "mentor" | "school" }
           : "Say yes only to students of your school. Each one uses a student place."}
       </p>
       <ul className="mt-4 divide-y border-y">
-        {query.data.map((student) => (
+        {asking.map((student) => (
           <li
             key={student.id}
             className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4"

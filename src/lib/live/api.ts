@@ -41,7 +41,11 @@ export function roleOf(account: Account): Role | "loading" | "unreachable" {
     if (!isApproved(account.student)) return "review";
     return account.student.consent_status === "pending" ? "waiting" : "student";
   }
-  return account.status === "mentor" && account.mentor.status === "approved" ? "mentor" : "none";
+  // A school’s admin can be a mentor too.
+  return (account.status === "mentor" || account.status === "school") &&
+    account.mentor?.status === "approved"
+    ? "mentor"
+    : "none";
 }
 
 export const isHost = (role: string) => role === "mentor" || role === "admin";

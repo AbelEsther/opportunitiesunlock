@@ -1,7 +1,10 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Enums } from "@/integrations/supabase/types";
 
-/** One email has one type of account. The database allows only one role for each person. */
+/**
+ * One email has one type of account. The database allows only one role for each person. An administrator, here
+ * or of a school, can be a mentor beside it (docs/database/admin-mentors.sql).
+ */
 export const kinds = ["student", "mentor", "school", "admin"] as const;
 export type Kind = Enums<"app_role">;
 
@@ -44,6 +47,12 @@ export async function enterAs(
   if (!id) return { error: "Log in to continue." };
   const roles = await supabase.from("user_roles").select("role").eq("user_id", id);
   const actual = mainKind(roles.data?.map(({ role }) => role) ?? []);
+  const { data: beside } =
+    wanted === "mentor" && (actual === "admin" || actual === "school")
+      ? await supabase.from("mentors").select("status").eq("user_id", id).maybeSingle()
+      : { data: null };
+  // Someone who is both goes straight to their mentoring.
+  if (beside?.status === "approved") return { to: "/dashboard" };
   const problem = roles.error
     ? "We could not check your account. Check your internet and try again."
     : wanted
