@@ -309,7 +309,7 @@ const messages: [RegExp, string][] = [
   [/INVALID_SUMMARY/, "Keep the summary under 2,000 characters."],
   [/INVALID_QUESTIONS/, "Check the questions. Each one needs four different options and a topic."],
   [/INVALID_QUESTION/, "Write your question in 5 to 500 characters."],
-  [/INVALID_TIMES/, "Check the dates and times. They cannot be in the past or end too soon."],
+  [/INVALID_TIMES/, "Enter valid dates and times. A quiz must close after it opens."],
   [/INVALID_EXTRA_TIME/, "Choose how much time to add."],
   [/EXTRA_TIME_TOO_LATE/, "This has already ended, so you cannot add time."],
   [/EXTRA_TIME_LIMIT/, "That would be too long. Choose less time."],

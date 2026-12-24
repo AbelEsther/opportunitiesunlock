@@ -372,6 +372,13 @@
       "when": 1798094183396,
       "tag": "0052_class_link_and_quiz",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798094660221,
+      "tag": "0053_restore_class_scheduling_dates",
+      "breakpoints": true
     }
   ]
 }
