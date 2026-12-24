@@ -4,8 +4,10 @@ import { useState } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
 import { LiveNotices } from "@/components/live/parts";
+import { DeleteWork } from "@/components/study/SavedWhere";
 import { WeekReminder } from "@/components/study/WeekReminder";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
+import { useSessionUser } from "@/lib/account/session";
 import { useStaff } from "@/lib/account/staff";
 import { site } from "@/lib/site";
 import { nameOf } from "@/lib/study/progress";
@@ -34,6 +36,7 @@ export const Route = createFileRoute("/practice/")({
 function Practice() {
   const study = useStudy();
   const staff = useStaff();
+  const visitor = useSessionUser() === null;
   return (
     <StudyPage
       title="Practice"
@@ -43,10 +46,10 @@ function Practice() {
       <LiveNotices />
       {study ? (
         <div className="grid gap-16">
-          {staff ? null : <NextStep study={study} />}
+          {staff ? null : <NextStep study={study} visitor={visitor} />}
           <SubjectList study={study} />
           <MockExam study={study} />
-          {staff ? null : <Progress study={study} />}
+          {staff ? null : <Progress study={study} visitor={visitor} />}
         </div>
       ) : (
         <Loading />
@@ -55,7 +58,7 @@ function Practice() {
   );
 }
 
-function NextStep({ study }: { study: StudyState }) {
+function NextStep({ study, visitor }: { study: StudyState; visitor: boolean }) {
   if (latestReadiness(study)) return null;
   const started = study.sessions["readiness"] !== undefined;
   return (
@@ -68,13 +71,14 @@ function NextStep({ study }: { study: StudyState }) {
           {started
             ? "Your answers are saved. Finish it to get your study plan."
             : "Take 40 questions in your four subjects and get a study plan made from your results."}
+          {visitor ? " You need a free account for this. Practice is open to everyone." : ""}
         </p>
       </div>
       <Link
-        to={study.setup ? "/readiness-test" : "/get-started"}
+        to={visitor ? "/join" : study.setup ? "/readiness-test" : "/get-started"}
         className={buttonClass("cta", "shrink-0")}
       >
-        {started ? "Continue the test" : site.readinessLabel}
+        {visitor ? site.joinLabel : started ? "Continue the test" : site.readinessLabel}
         <ArrowRight className="size-5" aria-hidden="true" />
       </Link>
     </section>
@@ -186,7 +190,7 @@ function MockExam({ study }: { study: StudyState }) {
   );
 }
 
-function Progress({ study }: { study: StudyState }) {
+function Progress({ study, visitor }: { study: StudyState; visitor: boolean }) {
   const last = study.results.at(-1);
   if (!last) return null;
   return (
@@ -202,10 +206,14 @@ function Progress({ study }: { study: StudyState }) {
           Your latest score: {nameOf(last)}, {percent(last.right, last.total)}%.
         </p>
       </div>
-      <Link to="/my-progress" className={buttonClass("outline", "shrink-0")}>
-        See all my scores
-        <ArrowRight className="size-5" aria-hidden="true" />
-      </Link>
+      {visitor ? (
+        <DeleteWork />
+      ) : (
+        <Link to="/my-progress" className={buttonClass("outline", "shrink-0")}>
+          See all my scores
+          <ArrowRight className="size-5" aria-hidden="true" />
+        </Link>
+      )}
     </section>
   );
 }

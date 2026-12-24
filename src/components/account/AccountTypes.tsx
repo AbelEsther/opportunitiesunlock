@@ -109,9 +109,8 @@ export function AccountTypes() {
         <h2 className="text-2xl font-bold">Good to know</h2>
         <ul className="mt-4 grid list-disc gap-3 pl-6">
           <li>
-            You do not need an account for <Link to="/practice">practice</Link>, the{" "}
-            <Link to="/readiness-test">readiness test</Link>, the{" "}
-            <Link to="/mock-exam">mock exam</Link> or a <Link to="/study-plan">study plan</Link>.
+            You do not need an account for <Link to="/practice">practice</Link>. You need a free
+            student account for the readiness test, a study plan and everything else.
           </li>
           <li>
             Without an account, your answers and scores stay on the phone or computer you use. Log

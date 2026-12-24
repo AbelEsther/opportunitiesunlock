@@ -63,7 +63,10 @@ export function StudyPage({
   const beside = planLinks.some(({ to }) => to === path.replace(/\/$/, "")) ? planLinks : null;
   const menu = useSideMenu();
   const staff = useStaff();
-  const barred = isStudentPage(path) ? staff : null;
+  const student = isStudentPage(path);
+  const barred = student ? staff : null;
+  // Practice is the only studying that anyone can do without an account, as the owner asked.
+  const visiting = student && !user;
   const width = menu ? "max-w-[84rem]" : "max-w-6xl";
   useFreshOfflineCopy(online);
   return (
@@ -167,11 +170,49 @@ export function StudyPage({
             </p>
           )}
           <WithSideMenu menu={menu}>
-            {barred ? <ForStudents staff={barred} /> : children}
+            {barred ? (
+              <ForStudents staff={barred} />
+            ) : visiting ? (
+              user === null ? (
+                <JoinFirst />
+              ) : (
+                <Loading />
+              )
+            ) : (
+              children
+            )}
           </WithSideMenu>
         </div>
       </main>
       <SiteFooter />
+    </div>
+  );
+}
+
+/** In place of a study plan or readiness test, for a visitor. */
+function JoinFirst() {
+  return (
+    <div className="max-w-xl">
+      <h2 className="text-2xl font-bold">You need a free account for this</h2>
+      <p className="mt-2 text-lg">
+        Join as a student to take the readiness test and get your own study plan. Anything you have
+        done on this device can be added to your account when you log in.
+      </p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link to="/join" className={buttonClass("cta")}>
+          {site.joinLabel}
+        </Link>
+        <Link to="/login" className={buttonClass("outline")}>
+          {site.loginLabel}
+        </Link>
+      </div>
+      <p className="mt-6 text-lg">
+        No account?{" "}
+        <Link to="/practice" className="font-semibold text-primary underline underline-offset-4">
+          You can still practise
+        </Link>
+        .
+      </p>
     </div>
   );
 }

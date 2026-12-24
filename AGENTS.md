@@ -77,7 +77,8 @@ use the editor.
 - Sessions left unfinished move into the next week (`rollOver`), which also adds them to that week's quiz. Reminders in the
   last three days of a week show inside the site to the student and their mentor. They are not sent anywhere.
 - The end-of-week quiz stays locked until every session of that week is ticked (`sessionsLeft`), as the owner asked.
-- `/game-room` and the end-of-week quiz need no account. Keep them working without the database.
+- Practice, with its mock exam, is the only studying open to visitors, and must stay in the menu for them. The pages in
+  `isStudentPage` (`src/lib/account/staff.ts`) ask a visitor to join first. They must still work offline for someone logged in.
 
 - Students see their live quiz score, place, average and highest score as soon as they finish (`docs/database/quiz-standing.sql`,
   `QuizStanding.tsx`), as the owner asked. Never name other students there, and keep the answers hidden until the quiz closes.

@@ -231,8 +231,8 @@ function JoinPage() {
         {kind !== "student" ? null : (
           <p>
             Not ready?{" "}
-            <Link to="/get-started" className={linkClass}>
-              Take the readiness test without an account
+            <Link to="/practice" className={linkClass}>
+              Practise without an account
             </Link>
           </p>
         )}

@@ -37,9 +37,9 @@ function PrivacyPage() {
       </p>
       <p>
         If you are not logged in, you can delete your work with the “Delete my saved work” button on
-        the <Link to="/my-progress">My progress page</Link>. Anyone who uses the same browser can
-        see your work, so delete it when you finish on a shared device. When you log out, a copy of
-        your work stays hidden in the browser for the next time you log in.
+        the <Link to="/practice">Practice page</Link>, after you have a score. Anyone who uses the
+        same browser can see your work, so delete it when you finish on a shared device. When you
+        log out, a copy of your work stays hidden in the browser for the next time you log in.
       </p>
 
       <h2>What we save when you create an account</h2>
