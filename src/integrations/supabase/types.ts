@@ -3973,6 +3973,14 @@ export type Database = {
         Returns: undefined
       }
       set_admin_name: { Args: { p_name: string }; Returns: undefined }
+      set_class_link: {
+        Args: { p_id: string; p_url: string }
+        Returns: undefined
+      }
+      set_class_quiz: {
+        Args: { p_id: string; p_quiz: string }
+        Returns: undefined
+      }
       set_my_parent_updates: { Args: { p_agree: boolean }; Returns: undefined }
       set_my_picture: { Args: { p_image: string }; Returns: undefined }
       start_mentoring: {
