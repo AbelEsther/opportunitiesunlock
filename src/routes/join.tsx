@@ -238,7 +238,7 @@ function JoinPage() {
           {busy ? "Creating your account…" : "Create my account"}
         </button>
         <p>
-          Each email works for one type of account only. Have an account?{" "}
+          Have an account?{" "}
           <Link to="/login" search={loginSearch} className={linkClass}>
             {site.loginLabel}
           </Link>

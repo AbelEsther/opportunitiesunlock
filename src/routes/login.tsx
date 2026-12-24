@@ -146,9 +146,6 @@ function LoginPage() {
                 : `Create a ${kind} account`}
           </Link>
         </p>
-        <p className="text-muted-foreground">
-          Each email works for one type of account. Admins can be mentors too.
-        </p>
       </form>
     </AuthLayout>
   );

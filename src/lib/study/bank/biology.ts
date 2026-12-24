@@ -1,5 +1,6 @@
 import { past, written } from "./make";
 import pastPapers from "./past/biology.json";
+import why from "./past/why/biology.json";
 
 export const questions = [
   ...written("bio", "Cells", [
@@ -402,5 +403,5 @@ export const questions = [
       "A heterozygote has two different alleles at that locus.",
     ],
   ]),
-  ...past("bio", pastPapers),
+  ...past("bio", pastPapers, { why }),
 ];

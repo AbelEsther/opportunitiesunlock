@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { BOOK_QUESTIONS, READING_TOPIC } from "@/lib/jamb/reading-text";
 import { bankSizes } from "@/lib/study/bank-sizes";
+import biology from "@/lib/study/bank/past/why/biology.json";
 import chemistry from "@/lib/study/bank/past/why/chemistry.json";
 import crs from "@/lib/study/bank/past/why/christian-religious-studies.json";
 import commerce from "@/lib/study/bank/past/why/commerce.json";
+import economics from "@/lib/study/bank/past/why/economics.json";
 import literature from "@/lib/study/bank/past/why/literature.json";
 import mathematics from "@/lib/study/bank/past/why/mathematics.json";
 import physics from "@/lib/study/bank/past/why/physics.json";
@@ -46,6 +48,8 @@ describe("Question bank", async () => {
       Commerce: commerce,
       Mathematics: mathematics,
       Physics: physics,
+      Biology: biology,
+      Economics: economics,
       Chemistry: chemistry,
       "Christian Religious Studies": crs,
       "Literature in English": literature,
