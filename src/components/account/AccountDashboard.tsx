@@ -122,6 +122,13 @@ function Mentoring({
   );
 }
 
+const Paused = () => (
+  <p className="text-lg">
+    Your account is paused. If you belong to a school or organisation, ask its main admin. If not,
+    contact us.
+  </p>
+);
+
 function Body({ account, section }: { account: Account; section: DashboardSection }) {
   const study = useStudy();
   switch (account.status) {
@@ -139,12 +146,7 @@ function Body({ account, section }: { account: Account; section: DashboardSectio
         </div>
       );
     case "new":
-      if (account.suspended)
-        return (
-          <p className="text-lg">
-            Your account is paused. Contact us if you think this is a mistake.
-          </p>
-        );
+      if (account.suspended) return <Paused />;
       // Everything an administrator needs is there.
       if (account.admin) return <Navigate to="/admin" replace />;
       return study ? (
@@ -173,27 +175,14 @@ function Body({ account, section }: { account: Account; section: DashboardSectio
       );
     case "school":
       return account.suspended ? (
-        <p className="text-lg">
-          Your account is paused. Contact us if you think this is a mistake.
-        </p>
+        <Paused />
       ) : (
         <SchoolPages school={account.school} mentor={account.mentor} section={section} />
       );
     case "mentor":
-      return account.suspended ? (
-        <p className="text-lg">
-          Your account is paused. Contact us if you think this is a mistake.
-        </p>
-      ) : (
-        <MentorHome account={account} section={section} />
-      );
+      return account.suspended ? <Paused /> : <MentorHome account={account} section={section} />;
     case "student": {
-      if (account.suspended)
-        return (
-          <p className="text-lg">
-            Your account is paused. Contact us if you think this is a mistake.
-          </p>
-        );
+      if (account.suspended) return <Paused />;
       return <StudentHome account={account} section={section} />;
     }
   }

@@ -35,6 +35,26 @@ export function useSchoolPeople(id: string, enabled = true) {
   });
 }
 
+/** Who is paused, and whether the group did it. Null until docs/database/group-pauses.sql is applied. */
+export const usePausedPeople = (id: string) =>
+  useQuery({
+    queryKey: ["account", "school", id, "paused"],
+    retry: false,
+    queryFn: async () => {
+      const { data, error } = await database.rpc("group_paused");
+      if (error) {
+        if ((error as { code?: string }).code === "PGRST202") return null;
+        throw error;
+      }
+      return data as Record<string, boolean>;
+    },
+  });
+export const groupPeople = {
+  pause: (p_user: string, p_paused: boolean) =>
+    database.rpc("group_set_paused", { p_user, p_paused }),
+  removeStudent: (p_student: string) => database.rpc("group_remove_student", { p_student }),
+};
+
 /** Each person's number, for a school's own people. Fails quietly until docs/database/member-numbers.sql is applied. */
 export const useSchoolNumbers = (id: string) =>
   useQuery({

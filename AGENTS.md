@@ -184,3 +184,5 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 - An administrator, ours or a school's, can be a mentor too with the same email (`docs/database/admin-mentors.sql`). `user_roles` still
   holds one role, admin or school; mentoring is an approved row in `mentors` beside it, so ask `is_active_mentor()`, never the role.
   Students can never be anything else. Their chats with their own students are personal ones that other administrators can read.
+- A group's main admin can pause and remove its mentors and students (`docs/database/group-pauses.sql`); the second admin cannot. A row
+  in `group_pauses` means the group paused them, and deleting it restores them. A pause without a row is ours, and a group cannot end it.

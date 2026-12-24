@@ -55,8 +55,8 @@ export function SchoolAdmins({ id }: { id: string }) {
             </span>
             {data.i_am_main ? (
               <Confirm
-                label="Remove"
-                title={`Remove ${data.second}?`}
+                label="Remove as admin"
+                title={`Remove ${data.second} as an admin?`}
                 text="They will not be able to open this account any more. If they are a mentor too, they stay a mentor."
                 yes="Remove them"
                 onYes={() => void run("school_remove_admin")}
@@ -93,7 +93,7 @@ export function SchoolAdmins({ id }: { id: string }) {
         <form className="mt-5 grid max-w-md gap-4" onSubmit={(event) => void submit(event)}>
           <Field
             label="Invite a second admin by email"
-            hint="They get the same access as you. It can be one of your approved teachers, or an email with no account."
+            hint="They can do what you do, except pause or remove people. It can be one of your approved teachers, or an email with no account."
             type="email"
             autoComplete="off"
             required

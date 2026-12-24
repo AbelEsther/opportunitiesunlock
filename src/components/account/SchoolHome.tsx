@@ -14,9 +14,12 @@ import { reviewOf } from "@/lib/account/review";
 import {
   groupWord,
   useAccountAction,
+  groupPeople,
+  usePausedPeople,
   useSchoolNumbers,
   useSchoolPeople,
 } from "@/lib/account/school";
+import { useSessionUser } from "@/lib/account/session";
 import { site } from "@/lib/site";
 
 import { FormError } from "./fields";
@@ -66,6 +69,9 @@ function Active({ school, part }: { school: Tables<"schools">; part: SchoolPart 
   const query = useSchoolPeople(school.id);
   const { busy, error, run } = useAccountAction();
   const numbers = useSchoolNumbers(school.id).data;
+  const paused = usePausedPeople(school.id).data;
+  // Pausing and removing people is for the main admin only. The database checks it too.
+  const main = useSessionUser()?.id === school.owner_id;
   const names = (id: string) => (numbers?.[id] ? `${showNumber(numbers[id])}. ` : "");
   if (query.isError) {
     return (
@@ -175,6 +181,7 @@ function Active({ school, part }: { school: Tables<"schools">; part: SchoolPart 
                     {teacher.status === "pending" ? "Waiting for you to approve them. " : ""}
                     {teacher.subjects.join(", ")}
                   </p>
+                  <PausedNote state={paused?.[teacher.mentor_id]} />
                 </div>
                 <div className="flex flex-wrap gap-3">
                   {teacher.status === "pending" ? (
@@ -187,13 +194,27 @@ function Active({ school, part }: { school: Tables<"schools">; part: SchoolPart 
                       onYes={review(teacher.mentor_id, "approved")}
                     />
                   ) : null}
-                  <Confirm
-                    label="Remove"
-                    title={`Remove ${teacher.full_name}?`}
-                    text="They will lose access to your students straight away, and those students will have no teacher until you choose another."
-                    yes="Remove"
-                    onYes={review(teacher.mentor_id, "removed")}
-                  />
+                  {main && paused && teacher.status === "approved" ? (
+                    <PauseButton
+                      state={paused[teacher.mentor_id]}
+                      name={teacher.full_name}
+                      text="They cannot use their account or see any students until you restore them. Their students stay linked with them."
+                      onSet={(on) => void run(() => groupPeople.pause(teacher.mentor_id, on))}
+                    />
+                  ) : null}
+                  {main || teacher.status === "pending" ? (
+                    <Confirm
+                      label={teacher.status === "pending" ? "Turn down" : "Remove"}
+                      title={`${teacher.status === "pending" ? "Turn down" : "Remove"} ${teacher.full_name}?`}
+                      text={
+                        teacher.status === "pending"
+                          ? "They will not join your group."
+                          : "They will lose access to your students straight away, and those students will have no teacher until you choose another."
+                      }
+                      yes={teacher.status === "pending" ? "Turn down" : "Remove"}
+                      onYes={review(teacher.mentor_id, "removed")}
+                    />
+                  ) : null}
                 </div>
               </li>
             ))}
@@ -219,6 +240,10 @@ function Active({ school, part }: { school: Tables<"schools">; part: SchoolPart 
             teachers={approved}
             names={names}
             busy={busy}
+            paused={main ? paused : null}
+            states={paused}
+            onPause={(id, on) => void run(() => groupPeople.pause(id, on))}
+            onRemove={(id) => void run(() => groupPeople.removeStudent(id))}
             onAssign={(student, teacher) =>
               void run(() =>
                 supabase.rpc("school_assign_student", {
@@ -268,6 +293,41 @@ function Total({
   );
 }
 
+/** `state` is true when the group paused them, false when Opportunities Unlock did, and undefined when nobody has. */
+const PausedNote = ({ state }: { state: boolean | undefined }) =>
+  state === undefined ? null : (
+    <p className="mt-1 font-semibold">
+      {state ? "Paused" : `Paused by ${site.owner}. Only we can restore them.`}
+    </p>
+  );
+
+function PauseButton({
+  state,
+  name,
+  text,
+  onSet,
+}: {
+  state: boolean | undefined;
+  name: string;
+  text: string;
+  onSet: (on: boolean) => void;
+}) {
+  if (state === false) return null;
+  return state ? (
+    <button type="button" className={buttonClass("cta", "min-h-11")} onClick={() => onSet(false)}>
+      Restore<span className="sr-only"> {name}</span>
+    </button>
+  ) : (
+    <Confirm
+      label="Pause"
+      title={`Pause ${name}?`}
+      text={text}
+      yes="Pause"
+      onYes={() => onSet(true)}
+    />
+  );
+}
+
 type People = NonNullable<ReturnType<typeof useSchoolPeople>["data"]>;
 const PAGE = 30;
 
@@ -277,12 +337,21 @@ function SchoolStudents({
   teachers,
   names,
   busy,
+  paused,
+  states,
+  onPause,
+  onRemove,
   onAssign,
 }: {
   students: People["students"];
   teachers: People["teachers"];
   names: (id: string) => string;
   busy: boolean;
+  /** Null for someone who may not pause or remove students. */
+  paused: Record<string, boolean> | null | undefined;
+  states: Record<string, boolean> | null | undefined;
+  onPause: (student: string, on: boolean) => void;
+  onRemove: (student: string) => void;
   onAssign: (student: string, teacher?: string) => void;
 }) {
   const [search, setSearch] = useState("");
@@ -328,9 +397,10 @@ function SchoolStudents({
                 <p className="mt-1">
                   Mentor: <strong>{student.teacher_name ?? "none"}</strong>
                 </p>
+                <PausedNote state={states?.[student.student_id]} />
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                {waiting || !other.length ? null : (
+                {waiting || !other.length || states?.[student.student_id] !== undefined ? null : (
                   <select
                     aria-label={`${student.teacher_id ? "Change the mentor" : "Assign a mentor"} for ${student.full_name}`}
                     className="min-h-11 max-w-full rounded-full border-2 border-input bg-background px-3 font-medium disabled:opacity-60"
@@ -356,6 +426,23 @@ function SchoolStudents({
                     yes="Remove"
                     onYes={() => onAssign(student.student_id)}
                   />
+                ) : null}
+                {paused ? (
+                  <>
+                    <PauseButton
+                      state={paused[student.student_id]}
+                      name={student.full_name}
+                      text="They cannot use their account until you restore them. Their plan and scores are kept."
+                      onSet={(on) => onPause(student.student_id, on)}
+                    />
+                    <Confirm
+                      label="Remove"
+                      title={`Remove ${student.full_name}?`}
+                      text="They leave your group and lose their mentor here. They keep their account, plan and scores with Opportunities Unlock, and you will not see them any more."
+                      yes="Remove"
+                      onYes={() => onRemove(student.student_id)}
+                    />
+                  </>
                 ) : null}
               </div>
             </li>

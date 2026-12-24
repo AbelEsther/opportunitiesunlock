@@ -69,7 +69,7 @@ export const states = [
 
 const messages: [RegExp, string][] = [
   [/EMAIL_NOT_VERIFIED/, "Confirm your email first, then return to finish your account."],
-  [/ACCOUNT_SUSPENDED/, "Your account is paused. Contact us if you think this is a mistake."],
+  [/ACCOUNT_SUSPENDED/, "Your account is paused. Ask your school’s main admin, or contact us."],
   [
     /invalid login credentials/i,
     "That email and password do not match. Try again, or reset your password.",
@@ -230,6 +230,13 @@ const messages: [RegExp, string][] = [
   [/SUPER_ADMIN_ONLY/, "Only the Super Admin can do this."],
   [/TWO_FACTOR_NEEDED/, "Enter your two-factor code first. Refresh the page, then try again."],
   [/NO_SUPER_ADMIN/, "Set up the Super Admin first."],
+  [/MAIN_ADMIN_ONLY/, "Only the main admin can do this."],
+  [/PAUSE_ADMIN/, "This person is an admin too. Remove them as an admin first, then pause them."],
+  [/PAUSED_ALREADY/, "This account is paused already. Refresh the page."],
+  [
+    /PAUSED_BY_US/,
+    "Opportunities Unlock paused this account, so only we can restore it. Contact us.",
+  ],
   [/ALREADY_A_MENTOR/, "You are a mentor already. Refresh the page."],
   [/YOUR_MENTORS_FULL/, "You have no mentor places left. Contact us to add more."],
   [/NOT_YOUR_OWN/, "Ask another administrator to approve you as a mentor again."],
