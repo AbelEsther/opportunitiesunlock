@@ -1332,6 +1332,286 @@ export type Database = {
         }
         Relationships: []
       }
+      play_competitions: {
+        Row: {
+          audience: string
+          by_ou: boolean
+          closes_at: string
+          count: number
+          created_at: string
+          host_id: string | null
+          host_name: string
+          id: string
+          minutes: number
+          opens_at: string
+          questions: string[] | null
+          subject: string
+          title: string
+          topics: string[]
+          play_runs: boolean | null
+        }
+        ComputedFields: "play_runs"
+        Insert: {
+          audience: string
+          by_ou: boolean
+          closes_at: string
+          count: number
+          created_at?: string
+          host_id?: string | null
+          host_name: string
+          id?: string
+          minutes: number
+          opens_at: string
+          questions?: string[] | null
+          subject: string
+          title: string
+          topics?: string[]
+        }
+        Update: {
+          audience?: string
+          by_ou?: boolean
+          closes_at?: string
+          count?: number
+          created_at?: string
+          host_id?: string | null
+          host_name?: string
+          id?: string
+          minutes?: number
+          opens_at?: string
+          questions?: string[] | null
+          subject?: string
+          title?: string
+          topics?: string[]
+        }
+        Relationships: []
+      }
+      play_duels: {
+        Row: {
+          created_at: string
+          creator: string
+          expires_at: string | null
+          id: string
+          open: boolean
+          opponent: string | null
+          questions: string[]
+          ranked: boolean
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          creator: string
+          expires_at?: string | null
+          id?: string
+          open: boolean
+          opponent?: string | null
+          questions: string[]
+          ranked: boolean
+          subject: string
+        }
+        Update: {
+          created_at?: string
+          creator?: string
+          expires_at?: string | null
+          id?: string
+          open?: boolean
+          opponent?: string | null
+          questions?: string[]
+          ranked?: boolean
+          subject?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "play_duels_creator_fkey"
+            columns: ["creator"]
+            isOneToOne: false
+            referencedRelation: "play_profiles"
+            referencedColumns: ["student_id"]
+          },
+          {
+            foreignKeyName: "play_duels_opponent_fkey"
+            columns: ["opponent"]
+            isOneToOne: false
+            referencedRelation: "play_profiles"
+            referencedColumns: ["student_id"]
+          },
+        ]
+      }
+      play_earned: {
+        Row: {
+          at: string
+          question: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          question: string
+          student_id: string
+        }
+        Update: {
+          at?: string
+          question?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "play_earned_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "play_profiles"
+            referencedColumns: ["student_id"]
+          },
+        ]
+      }
+      play_paused: {
+        Row: {
+          at: string
+          game: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          game: string
+        }
+        Update: {
+          at?: string
+          game?: string
+        }
+        Relationships: []
+      }
+      play_profiles: {
+        Row: {
+          avatar: string
+          colour: string
+          created_at: string
+          hidden: boolean
+          nickname: string
+          renamed_at: string
+          student_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar: string
+          colour: string
+          created_at?: string
+          hidden?: boolean
+          nickname: string
+          renamed_at?: string
+          student_id: string
+        }
+        Update: {
+          avatar?: string
+          colour?: string
+          created_at?: string
+          hidden?: boolean
+          nickname?: string
+          renamed_at?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "play_profiles_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: true
+            referencedRelation: "students"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      play_rounds: {
+        Row: {
+          answers: Json | null
+          competition_id: string | null
+          correct: number
+          counts_at: string | null
+          duel_id: string | null
+          ends_at: string
+          finished_at: string | null
+          game: string
+          gives_xp: boolean
+          id: string
+          orders: NonNullable<Json>
+          points: number
+          questions: string[]
+          ranked: boolean
+          removed_at: string | null
+          started_at: string
+          student_id: string
+          subject: string
+          wrong: number
+          xp: number
+          play_odd: boolean | null
+        }
+        ComputedFields: "play_odd"
+        Insert: {
+          answers?: Json | null
+          competition_id?: string | null
+          correct?: number
+          counts_at?: string | null
+          duel_id?: string | null
+          ends_at: string
+          finished_at?: string | null
+          game: string
+          gives_xp: boolean
+          id?: string
+          orders: NonNullable<Json>
+          points?: number
+          questions: string[]
+          ranked: boolean
+          removed_at?: string | null
+          started_at?: string
+          student_id: string
+          subject: string
+          wrong?: number
+          xp?: number
+        }
+        Update: {
+          answers?: Json | null
+          competition_id?: string | null
+          correct?: number
+          counts_at?: string | null
+          duel_id?: string | null
+          ends_at?: string
+          finished_at?: string | null
+          game?: string
+          gives_xp?: boolean
+          id?: string
+          orders?: NonNullable<Json>
+          points?: number
+          questions?: string[]
+          ranked?: boolean
+          removed_at?: string | null
+          started_at?: string
+          student_id?: string
+          subject?: string
+          wrong?: number
+          xp?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "play_rounds_competition_id_fkey"
+            columns: ["competition_id"]
+            isOneToOne: false
+            referencedRelation: "play_competitions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "play_rounds_duel_id_fkey"
+            columns: ["duel_id"]
+            isOneToOne: false
+            referencedRelation: "play_duels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "play_rounds_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "play_profiles"
+            referencedColumns: ["student_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -2080,6 +2360,10 @@ export type Database = {
         Args: { p_id: string; p_source: string }
         Returns: Json
       }
+      admin_hide_player: {
+        Args: { p_hidden: boolean; p_student: string }
+        Returns: undefined
+      }
       admin_link_student: {
         Args: { p_mentor_id?: string; p_student_id: string }
         Returns: undefined
@@ -2091,6 +2375,12 @@ export type Database = {
         Args: { p_id: string; p_source: string }
         Returns: Json
       }
+      admin_pause_game: {
+        Args: { p_game: string; p_paused: boolean }
+        Returns: undefined
+      }
+      admin_player_rounds: { Args: { p_student: string }; Returns: Json }
+      admin_players: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_quiz_board: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_read_chat: { Args: { p_chat: string }; Returns: Json }
       admin_record_consent: {
@@ -2099,6 +2389,10 @@ export type Database = {
       }
       admin_reject_school: {
         Args: { p_note?: string; p_school_id: string }
+        Returns: undefined
+      }
+      admin_remove_round: {
+        Args: { p_removed: boolean; p_round: string }
         Returns: undefined
       }
       admin_reply_case: {
@@ -2640,6 +2934,136 @@ export type Database = {
       need_admin: { Args: { p_super: boolean }; Returns: undefined }
       new_mentor_code: { Args: Record<PropertyKey, never>; Returns: string }
       new_school_code: { Args: { p_prefix: string }; Returns: string }
+      play_attempts: {
+        Args: { p_game: string; p_student: string }
+        Returns: number
+      }
+      play_begin: {
+        Args: {
+          p_competition: string
+          p_duel: string
+          p_game: string
+          p_orders: Json
+          p_questions: string[]
+          p_ranked: boolean
+          p_seconds: number
+          p_student: string
+          p_subject: string
+        }
+        Returns: string
+      }
+      play_board: { Args: { p_board: string; p_week: boolean }; Returns: Json }
+      play_can: { Args: { p_student: string }; Returns: boolean }
+      play_check: {
+        Args: { p_game: string; p_student: string }
+        Returns: undefined
+      }
+      play_close_competition: {
+        Args: { p_closes: string; p_id: string }
+        Returns: undefined
+      }
+      play_competition: { Args: { p_id: string }; Returns: Json }
+      play_competitions: { Args: Record<PropertyKey, never>; Returns: Json }
+      play_duel: { Args: { p_id: string }; Returns: Json }
+      play_duel_for: {
+        Args: { p_duel: string; p_student: string }
+        Returns: Json
+      }
+      play_fill_competition: {
+        Args: { p_id: string; p_questions: string[] }
+        Returns: undefined
+      }
+      play_find_duel: {
+        Args: { p_ranked: boolean; p_student: string; p_subject: string }
+        Returns: Json
+      }
+      play_finish: {
+        Args: {
+          p_answers: Json
+          p_right: boolean[]
+          p_round: string
+          p_student: string
+        }
+        Returns: undefined
+      }
+      play_join_duel: {
+        Args: { p_duel: string; p_orders: Json; p_student: string }
+        Returns: string
+      }
+      play_me: { Args: Record<PropertyKey, never>; Returns: Json }
+      play_my_duels: { Args: Record<PropertyKey, never>; Returns: Json }
+      play_new_competition: { Args: { p: Json }; Returns: string }
+      play_odd: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["play_rounds"]["Row"],
+            Database["public"]["Tables"]["play_rounds"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
+      play_real: { Args: { p_student: string }; Returns: string }
+      play_recent: { Args: { p_student: string }; Returns: string[] }
+      play_round: {
+        Args: { p_round: string; p_student: string }
+        Returns: Json
+      }
+      play_running: {
+        Args: {
+          p_competition: string
+          p_duel: string
+          p_game: string
+          p_student: string
+          p_subject: string
+        }
+        Returns: Json
+      }
+      play_runs: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["play_competitions"]["Row"],
+            Database["public"]["Tables"]["play_competitions"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
+      play_set_profile: {
+        Args: {
+          p_avatar: string
+          p_colour: string
+          p_first: string
+          p_number: number
+          p_second: string
+        }
+        Returns: undefined
+      }
+      play_start_best: {
+        Args: {
+          p_orders: Json
+          p_questions: string[]
+          p_student: string
+          p_subject: string
+        }
+        Returns: string
+      }
+      play_start_competition: {
+        Args: { p_competition: string; p_orders: Json; p_student: string }
+        Returns: string
+      }
+      play_start_duel: {
+        Args: {
+          p_open: boolean
+          p_orders: Json
+          p_questions: string[]
+          p_ranked: boolean
+          p_student: string
+          p_subject: string
+        }
+        Returns: string
+      }
+      play_today: { Args: Record<PropertyKey, never>; Returns: string }
+      play_week: { Args: Record<PropertyKey, never>; Returns: string }
+      play_words: { Args: { p_kind: string }; Returns: string[] }
       read_my_messages: { Args: Record<PropertyKey, never>; Returns: undefined }
       register_checked_school: { Args: { p: Json }; Returns: undefined }
       register_school: {
