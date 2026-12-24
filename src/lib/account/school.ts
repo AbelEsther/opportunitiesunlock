@@ -19,8 +19,9 @@ export function useMySchool(id: string, enabled = true) {
 }
 
 /** For a school: its own students and teachers. The database sends nothing while it is not active. */
-export function useSchoolPeople(id: string) {
+export function useSchoolPeople(id: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ["account", "school", id],
     queryFn: async () => {
       const [students, teachers] = await Promise.all([

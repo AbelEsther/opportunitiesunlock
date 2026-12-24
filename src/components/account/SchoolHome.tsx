@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Copy } from "lucide-react";
 import { useState } from "react";
 
@@ -23,7 +24,9 @@ import { Incoming } from "./Incoming";
 import { SchoolAdmins } from "./SchoolAdmins";
 import { TeacherList } from "./TeacherList";
 
-export function SchoolHome({ school }: { school: Tables<"schools"> }) {
+export type SchoolPart = "overview" | "teachers" | "members" | "class";
+
+export function SchoolHome({ school, part }: { school: Tables<"schools">; part: SchoolPart }) {
   if (school.status !== "active") {
     const word = groupWord(school);
     const { rejected_at, review_note } = reviewOf(school);
@@ -56,10 +59,10 @@ export function SchoolHome({ school }: { school: Tables<"schools"> }) {
       </div>
     );
   }
-  return <Active school={school} />;
+  return <Active school={school} part={part} />;
 }
 
-function Active({ school }: { school: Tables<"schools"> }) {
+function Active({ school, part }: { school: Tables<"schools">; part: SchoolPart }) {
   const query = useSchoolPeople(school.id);
   const { busy, error, run } = useAccountAction();
   const numbers = useSchoolNumbers(school.id).data;
@@ -85,36 +88,72 @@ function Active({ school }: { school: Tables<"schools"> }) {
   const review = (p_mentor_id: string, p_decision: "approved" | "removed") => () =>
     void run(() => supabase.rpc("school_review_teacher", { p_mentor_id, p_decision }));
 
-  return (
-    <div className="grid gap-14">
-      <Incoming id={school.owner_id ?? ""} kind="school" />
-      <SchoolAdmins id={school.id} />
-      <section aria-labelledby="codes">
-        <h2 id="codes" className="text-3xl font-bold">
-          Your codes
+  if (part === "class")
+    return (
+      <section aria-labelledby="request-class" className="max-w-xl">
+        <h2 id="request-class" className="text-3xl font-bold">
+          Request a class
         </h2>
-        <p className="mt-2 max-w-2xl text-lg">
-          Teachers and students create their own accounts with their own emails, then enter a code.
-          Share each code only with the right people.
-        </p>
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
-          <Code
-            title="Teacher code"
-            code={school.teacher_code}
-            help="Teachers create a mentor account, choose “With my school” and enter this. You approve each one below."
-            kind="teacher"
-          />
-          <Code
-            title="Student code"
-            code={school.student_code}
-            help="Students log in, open My school on their dashboard, and enter it. It links them straight away. They can also search for your school’s name, and then you approve each one here."
-            kind="student"
-          />
-        </div>
+        <p className="mb-6 mt-2 text-lg">Ask us for a live class on a topic your students need.</p>
+        <RequestForm group />
       </section>
-
-      <FormError>{error}</FormError>
-
+    );
+  if (part === "overview") {
+    const waiting = teachers.length - approved.length;
+    const alone = students.filter(({ teacher_id }) => !teacher_id).length;
+    return (
+      <div className="grid gap-14">
+        <section aria-labelledby="overview">
+          <h2 id="overview" className="text-3xl font-bold">
+            Overview
+          </h2>
+          <div className="mt-6">
+            <Incoming id={school.owner_id ?? ""} kind="school" />
+          </div>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+            <Total
+              section="teachers"
+              label="Teachers"
+              value={`${teachers.length} of ${school.teacher_limit}`}
+              note={waiting ? `${waiting} waiting for you to approve` : ""}
+            />
+            <Total
+              section="members"
+              label="Students"
+              value={`${students.length} of ${school.student_limit}`}
+              note={alone ? `${alone} without a mentor` : ""}
+            />
+          </ul>
+        </section>
+        <SchoolAdmins id={school.id} />
+        <section aria-labelledby="codes">
+          <h2 id="codes" className="text-3xl font-bold">
+            Your codes
+          </h2>
+          <p className="mt-2 max-w-2xl text-lg">
+            Teachers and students create their own accounts with their own emails, then enter a
+            code. Share each code only with the right people.
+          </p>
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <Code
+              title="Teacher code"
+              code={school.teacher_code}
+              help="Teachers create a mentor account, choose “With my school” and enter this. You approve each one under Teachers."
+              kind="teacher"
+            />
+            <Code
+              title="Student code"
+              code={school.student_code}
+              help="Students log in, open My school on their dashboard, and enter it. It links them straight away. They can also search for your school’s name, and then you approve each one here."
+              kind="student"
+            />
+          </div>
+        </section>
+      </div>
+    );
+  }
+  if (part === "teachers")
+    return (
       <section aria-labelledby="teachers">
         <h2 id="teachers" className="text-3xl font-bold">
           Teachers ({teachers.length} of {school.teacher_limit})
@@ -164,8 +203,12 @@ function Active({ school }: { school: Tables<"schools"> }) {
             No teachers have joined yet. Upload your list, or share your teacher code.
           </p>
         )}
+        <FormError>{error}</FormError>
       </section>
-
+    );
+  return (
+    <>
+      <Incoming id={school.owner_id ?? ""} kind="school" />
       <section aria-labelledby="students">
         <h2 id="students" className="text-3xl font-bold">
           Students ({students.length} of {school.student_limit})
@@ -189,17 +232,39 @@ function Active({ school }: { school: Tables<"schools"> }) {
           <p className="mt-3 text-lg">No students yet. Share your student code with them.</p>
         )}
       </section>
-      <section aria-labelledby="request-class" className="max-w-xl">
-        <h2 id="request-class" className="text-3xl font-bold">
-          Request a class
-        </h2>
-        <p className="mb-6 mt-2 text-lg">Ask us for a live class on a topic your students need.</p>
-        <RequestForm group />
-      </section>
-      <p className="max-w-2xl text-muted-foreground">
+      <FormError>{error}</FormError>
+      <p className="mt-10 max-w-2xl text-muted-foreground">
         Your students’ scores are not shown here yet.
       </p>
-    </div>
+    </>
+  );
+}
+
+/** A number on the overview that opens its own page. */
+function Total({
+  section,
+  label,
+  value,
+  note,
+}: {
+  section: "teachers" | "members";
+  label: string;
+  value: string;
+  note: string;
+}) {
+  return (
+    <li>
+      <Link
+        to="/dashboard"
+        search={{ section }}
+        resetScroll={false}
+        className="block h-full rounded-2xl border bg-tint p-5 hover:border-foreground"
+      >
+        <span className="block font-semibold">{label}</span>
+        <span className="mt-2 block font-display text-3xl font-bold">{value}</span>
+        {note ? <span className="mt-1 block">{note}</span> : null}
+      </Link>
+    </li>
   );
 }
 

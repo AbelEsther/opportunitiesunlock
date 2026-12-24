@@ -5,12 +5,13 @@ import { adminPages } from "@/lib/account/admin-pages";
 import { adminSections } from "@/lib/account/admin-sections";
 import { useWaiting, type Waiting } from "@/lib/account/admin-waiting";
 import { dashboardSections } from "@/lib/account/dashboard-sections";
-import { useIncoming } from "@/lib/account/links";
+import { toCheck, useIncoming, useMentorRequests } from "@/lib/account/links";
+import { useGroupAsks } from "@/lib/account/mentor-asks";
 import { canTeach, isBehind, usePlans } from "@/lib/account/mentor-plans";
 import { unreadChats, useChats } from "@/lib/account/chats";
 import { unreadIn, useMyMessages } from "@/lib/account/messages";
 import { useAdminAccess } from "@/lib/account/security";
-import { useMySchool } from "@/lib/account/school";
+import { useMySchool, useSchoolPeople } from "@/lib/account/school";
 import { useAccount } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 
@@ -87,6 +88,53 @@ const adminGroups = (waiting: Waiting, owner: boolean): SideGroup[] => [
   },
 ];
 
+/** For the admins of a school or organisation. Before it is switched on, only what they can use. */
+const schoolGroups = (
+  active: boolean,
+  mentors: boolean,
+  waiting: { teachers: number; requests: number; unread: number; mine: number },
+): SideGroup[] => [
+  {
+    name: "My group",
+    items: [
+      { section: "overview", label: "Overview" },
+      ...(active
+        ? [
+            { section: "teachers", label: "Teachers", count: waiting.teachers },
+            { section: "members", label: "Students" },
+            { section: "requests", label: "Mentor requests", count: waiting.requests },
+            { section: "class", label: "Request a class" },
+          ]
+        : []),
+    ],
+  },
+  ...(mentors
+    ? [
+        {
+          name: "My mentoring",
+          items: [
+            { section: "students", label: "Students I mentor", count: waiting.mine },
+            { section: "plans", label: site.studentPlansLabel },
+            { to: "/live-classes/host", label: "Schedule a class" },
+          ],
+        } satisfies SideGroup,
+      ]
+    : []),
+  {
+    name: "Messages and account",
+    items: [
+      { section: "messages", label: "Messages", count: waiting.unread },
+      ...(active
+        ? [
+            { section: "chats", label: "Your group’s chats" },
+            { section: "activity", label: "Activity log" },
+          ]
+        : []),
+      { to: "/settings", label: site.settingsLabel },
+    ],
+  },
+];
+
 /** For an administrator who mentors too. They set up classes and read messages on the admin pages. */
 const mentoringGroups = (waiting: number): SideGroup[] => [
   {
@@ -126,12 +174,23 @@ export function useSideMenu(): SideMenuProps | null {
   const mentorId = mentor?.user_id ?? "";
   const school = useMySchool(mentorId, mentor !== null);
   const teaches = mentor !== null && !school.isPending && canTeach(mentor, school.data);
-  const helps = beside?.user_id ?? mentorId;
-  const plans = usePlans(helps, teaches || beside !== null);
-  const asking = useIncoming(helps, teaches || beside !== null);
-  const behind = (plans.data?.filter(isBehind).length ?? 0) + (asking.data?.length ?? 0);
+  const run = account.status === "school" && !account.suspended ? account.school : null;
+  const active = run?.status === "active";
+  const mentors = active && account.status === "school" && account.mentor !== null;
+  const helps = beside?.user_id ?? (mentors && account.mentor ? account.mentor.user_id : mentorId);
+  const plans = usePlans(helps, teaches || mentors || beside !== null);
+  const asking = useIncoming(helps, teaches || mentors || beside !== null);
+  const behind =
+    (plans.data?.filter(isBehind).length ?? 0) +
+    (asking.data?.filter(({ for_mentor }) => for_mentor !== false).length ?? 0);
+  const owner = run?.owner_id ?? "";
+  const people = useSchoolPeople(run?.id ?? "", active).data;
+  const checks = useMentorRequests(owner, active).data;
+  const asks = useGroupAsks(owner, active).data;
   const memberId =
-    account.status === "student" && !account.suspended ? account.student.user_id : mentorId;
+    account.status === "student" && !account.suspended
+      ? account.student.user_id
+      : mentorId || owner;
   const unread = unreadIn(useMyMessages(memberId).data) + unreadChats(useChats(memberId).data);
   const access = useAdminAccess(admin).data;
   const waiting = useWaiting(admin, "email" in account ? account.email : "visitor");
@@ -163,8 +222,18 @@ export function useSideMenu(): SideMenuProps | null {
     };
   }
   const student = account.status === "student" && !account.suspended;
-  if (!student && !mentor) return null;
-  const groups = student ? studentGroups(unread) : mentorGroups(teaches, behind, unread);
+  if (!student && !mentor && !run) return null;
+  const groups = student
+    ? studentGroups(unread)
+    : run
+      ? schoolGroups(active, mentors, {
+          teachers: people?.teachers.filter(({ status }) => status === "pending").length ?? 0,
+          requests:
+            toCheck(checks) + (asks?.filter(({ status }) => status === "pending").length ?? 0),
+          unread,
+          mine: behind,
+        })
+      : mentorGroups(teaches, behind, unread);
   if (path !== "/dashboard" && path !== "/settings" && !onLive && !has(groups)) return null;
   const asked = dashboardSections.find((name) => name === section);
   // An address for a part this person does not have opens the overview.
@@ -172,13 +241,21 @@ export function useSideMenu(): SideMenuProps | null {
     items.some((item) => "section" in item && item.section === asked),
   );
   return {
-    title: student ? "Student menu" : "Mentor menu",
+    title: student
+      ? "Student menu"
+      : run
+        ? run.kind === "organisation"
+          ? "Organisation menu"
+          : "School menu"
+        : "Mentor menu",
     base: "/dashboard",
     current:
       path === "/settings"
         ? student
           ? "profile"
-          : "details"
+          : run
+            ? null
+            : "details"
         : path !== "/dashboard"
           ? null
           : known && asked

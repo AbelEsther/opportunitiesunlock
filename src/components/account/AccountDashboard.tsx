@@ -145,20 +145,8 @@ function Body({ account, section }: { account: Account; section: DashboardSectio
             Your account is paused. Contact us if you think this is a mistake.
           </p>
         );
-      if (account.admin)
-        return (
-          <p className="text-lg">
-            Welcome. Open the admin pages above to review applications, record consent and link
-            students with mentors. You can also open the{" "}
-            <Link
-              to="/study-tutor"
-              className="font-semibold text-primary underline underline-offset-4"
-            >
-              {site.tutorLabel}
-            </Link>{" "}
-            to see what students see.
-          </p>
-        );
+      // Everything an administrator needs is there.
+      if (account.admin) return <Navigate to="/admin" replace />;
       return study ? (
         <>
           <p className="mb-8 max-w-xl text-lg">
@@ -211,7 +199,7 @@ function Body({ account, section }: { account: Account; section: DashboardSectio
   }
 }
 
-/** A school has no side bar, so its messages open from a link at the top. */
+/** Each part opens from the side menu. A paused or new school has only its overview and messages. */
 function SchoolPages({
   school,
   mentor,
@@ -223,96 +211,30 @@ function SchoolPages({
 }) {
   // Never empty for someone who can open this page.
   const who = school.owner_id ?? "";
-  const unread = unreadIn(useMyMessages(who).data) + unreadChats(useChats(who).data);
+  if (section === "messages") return <MyMessages who={who} side="school" grouped />;
+  if (school.status !== "active") return <SchoolHome school={school} part="overview" />;
   // A main or second admin who mentors in this school too.
-  const helps = school.status === "active" ? mentor?.user_id : undefined;
-  const open = section === "messages";
-  const chats = section === "chats";
-  const requests = section === "requests";
-  const logs = section === "activity";
-  const asks = useGroupAsks(who, school.status === "active").data;
-  const waiting =
-    toCheck(useMentorRequests(who, school.status === "active").data) +
-    (asks?.filter(({ status }) => status === "pending").length ?? 0);
-  return (
-    <>
-      <p className="mb-8 flex flex-wrap gap-3">
-        <Link
-          to="/dashboard"
-          search={open ? {} : { section: "messages" }}
-          className={buttonClass("outline")}
-        >
-          {open ? `Back to my ${groupWord(school)}` : `Messages${unread ? ` (${unread} new)` : ""}`}
-        </Link>
-        {school.status === "active" ? (
-          <Link
-            to="/dashboard"
-            search={chats ? {} : { section: "chats" }}
-            className={buttonClass("outline")}
-          >
-            {chats ? `Back to my ${groupWord(school)}` : "Your group’s chats"}
-          </Link>
-        ) : null}
-        {school.status === "active" ? (
-          <Link
-            to="/dashboard"
-            search={requests ? {} : { section: "requests" }}
-            className={buttonClass("outline")}
-          >
-            {requests
-              ? `Back to my ${groupWord(school)}`
-              : `Mentor requests${waiting ? ` (${waiting} to check)` : ""}`}
-          </Link>
-        ) : null}
-        {school.status === "active" ? (
-          <Link
-            to="/dashboard"
-            search={logs ? {} : { section: "activity" }}
-            className={buttonClass("outline")}
-          >
-            {logs ? `Back to my ${groupWord(school)}` : "Activity log"}
-          </Link>
-        ) : null}
-        {helps ? (
-          <>
-            {(["students", "plans"] as const).map((name) => (
-              <Link
-                key={name}
-                to="/dashboard"
-                search={section === name ? {} : { section: name }}
-                className={buttonClass("outline")}
-              >
-                {section === name
-                  ? `Back to my ${groupWord(school)}`
-                  : name === "plans"
-                    ? site.studentPlansLabel
-                    : "Students I mentor"}
-              </Link>
-            ))}
-            <Link to="/live-classes/host" className={buttonClass("outline")}>
-              Schedule a class
-            </Link>
-          </>
-        ) : null}
-      </p>
-      {helps && (section === "students" || section === "plans") ? (
-        <>
-          <Incoming id={helps} kind="mentor" />
-          <MentorStudents id={helps} grouped view={section === "plans" ? "plan" : "work"} />
-        </>
-      ) : open ? (
-        <MyMessages who={who} side="school" grouped />
-      ) : requests && school.status === "active" ? (
-        <RequestsDesk who={who} school />
-      ) : logs && school.status === "active" ? (
-        <SchoolLog who={who} />
-      ) : chats && school.status === "active" ? (
-        <Oversight by="school" />
-      ) : (
-        <SchoolHome school={school} />
-      )}
-    </>
-  );
+  if (mentor && (section === "students" || section === "plans"))
+    return (
+      <>
+        <Incoming id={mentor.user_id} kind="mentor" />
+        <MentorStudents id={mentor.user_id} grouped view={section === "plans" ? "plan" : "work"} />
+      </>
+    );
+  switch (section) {
+    case "requests":
+      return <RequestsDesk who={who} school />;
+    case "activity":
+      return <SchoolLog who={who} />;
+    case "chats":
+      return <Oversight by="school" />;
+    case "teachers":
+    case "members":
+    case "class":
+      return <SchoolHome school={school} part={section} />;
+    default:
+      return <SchoolHome school={school} part="overview" />;
+  }
 }
 
 function LogOut({ email }: { email: string }) {

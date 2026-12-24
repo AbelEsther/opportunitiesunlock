@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils";
 type Page =
   | "/admin"
   | "/dashboard"
+  | "/settings"
+  | "/live-classes/host"
   | "/live-classes"
   | "/live-quizzes"
   | "/study-plan"
