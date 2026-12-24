@@ -151,10 +151,11 @@ function PrivacyPage() {
         If you use the form on our <Link to="/contact">Contact page</Link>, we save your message,
         what it is about, any pictures you attach, and your email address. If you have an account,
         we answer you in Messages on your dashboard, and we save the answers and anything you write
-        back. If you do not, we answer you by email. Only you and our administrators can see these.{" "}
-        We remove hidden details, such as where a photo was taken, before a picture is sent. To stop
-        spam, we also keep a scrambled version of your internet address, and of your email address,
-        for a few hours.
+        back. If you do not, we answer you by email. If you join later with the same email, your
+        message moves into your account, unless it is a concern about a person. Only you and our
+        administrators can see these. We remove hidden details, such as where a photo was taken,
+        before a picture is sent. To stop spam, we also keep a scrambled version of your internet
+        address, and of your email address, for a few hours.
       </p>
 
       <h2>Other companies</h2>

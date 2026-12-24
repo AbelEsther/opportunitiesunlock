@@ -214,6 +214,12 @@ function Question({
             })),
           ]}
         />
+        {item.linked ? (
+          <p className="text-sm text-muted-foreground">
+            This came from our contact page with your email address, without logging in. If you did
+            not write it, tell us.
+          </p>
+        ) : null}
       </PaneBody>
       {item.replies.some(({ from_admin }) => from_admin) ? (
         <ReplyForm source={item.source} id={item.id} label="Write back" onSent={refresh} />

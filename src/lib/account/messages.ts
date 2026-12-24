@@ -12,6 +12,8 @@ export type MyMessage = {
   kind: string;
   body: string;
   created_at: string;
+  /** Sent from the contact page without logging in. From docs/database/link-messages.sql. */
+  linked?: boolean;
   replies: { id: number; from_admin: boolean; body: string; at: string; unread: boolean }[];
 };
 

@@ -51,6 +51,8 @@ type Case = {
   about?: string | null;
   /** A concern. Its words are sent only when an administrator opens it, and that is recorded. */
   locked?: boolean;
+  /** Sent without logging in, and matched to this account by its email. From docs/database/link-messages.sql. */
+  linked?: boolean;
   /** These three are missing until docs/database/message-replies.sql is applied. */
   role?: Kind | null;
   can_reply?: boolean;
@@ -433,7 +435,11 @@ function CasePane({ listed, onBack }: { listed: Case; onBack: () => void }) {
           source={item.source}
           id={item.id}
           label={`Reply to ${item.name ?? item.sender ?? "them"}`}
-          note="They will see it under Messages on their dashboard, and can write back."
+          note={
+            item.linked
+              ? "They sent this before logging in, and we matched it by their email. Your reply goes to Messages on their dashboard, and they can write back."
+              : "They will see it under Messages on their dashboard, and can write back."
+          }
           onSent={refresh}
         />
       ) : (

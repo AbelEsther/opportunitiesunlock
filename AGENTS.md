@@ -172,3 +172,5 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 - `docs/database/mentor-asks.sql`: mentors ask for one student or offer places; an administrator of their group decides.
 - Mentors and administrators see `SetUpGame.tsx` as their Game room, where Play is replaced by Set up a competition.
 - `BackArrow` is at the top of every `StudyPage` and `TextPage`.
+- A message sent without logging in moves into the account with the same verified email (`docs/database/link-messages.sql`), except a
+  concern about a person, which stays with email replies for safety.
