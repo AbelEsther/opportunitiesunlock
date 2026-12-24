@@ -83,9 +83,9 @@ export function AccountDashboard({ section }: { section: DashboardSection }) {
       ) : (
         <Body account={account} section={section} />
       )}
-      {/* The owner asked for no log out on a student’s Profile or on a mentor’s pages. It is in the Account menu,
-          and at the end of a mentor’s My details. */}
-      {"email" in account && section !== "profile" && account.status !== "mentor" && !beside ? (
+      {/* The owner asked for no log out on dashboard pages. It is in the Account menu, and on Settings or My details.
+          Someone who cannot go on yet, because their account is new or paused, still gets it here. */}
+      {"email" in account && !beside && (account.status === "new" || account.suspended) ? (
         <LogOut email={account.email} />
       ) : null}
     </StudyPage>
