@@ -4,10 +4,10 @@ import { useState, type FormEvent } from "react";
 import { buttonClass } from "@/components/site/buttons";
 import { Choice } from "@/components/study/Choice";
 import { site } from "@/lib/site";
+import { cn } from "@/lib/utils";
 import { addStudied, setLesson } from "@/lib/study/store";
 import {
   checkSize,
-  FILE_TYPES,
   FILE_TYPES_TEXT,
   FileProblem,
   isPhoto,
@@ -256,6 +256,7 @@ function MaterialPicker({
   onChange: (material: Material | null) => void;
 }) {
   const [status, setStatus] = useState("");
+  const [over, setOver] = useState(false);
   const [problem, setProblem] = useState("");
   const [trouble, setTrouble] = useState<Trouble | null>(null);
 
@@ -319,16 +320,32 @@ function MaterialPicker({
           </details>
         </div>
       ) : (
-        <label className="mt-2 flex min-h-32 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-input bg-tint px-4 py-6 text-center has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring">
+        <label
+          onDragOver={(event) => {
+            // Without this, the browser opens the file in place of the page.
+            event.preventDefault();
+            setOver(true);
+          }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setOver(false);
+            const file = event.dataTransfer.files[0];
+            if (file && status === "") void read(file);
+          }}
+          className={cn(
+            "mt-2 flex min-h-32 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-input bg-tint px-4 py-6 text-center has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+            over && "border-primary bg-secondary",
+          )}
+        >
           <span className="font-semibold text-primary underline underline-offset-4">
-            Choose a file or take a photo
+            {status || "Choose a file or take a photo"}
           </span>
           <span className="text-muted-foreground">
             {FILE_TYPES_TEXT}, up to {MAX_FILE_MB} MB
           </span>
           <input
             type="file"
-            accept={FILE_TYPES}
             className="sr-only"
             disabled={status !== ""}
             onChange={(event) => {

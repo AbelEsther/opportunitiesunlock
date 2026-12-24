@@ -1,9 +1,7 @@
 import { MAX_MATERIAL, type Section } from "./schema";
 
 export const MAX_FILE_MB = 10;
-export const FILE_TYPES = ".pdf,.docx,.pptx,image/jpeg,image/png,image/webp";
-export const FILE_TYPES_TEXT =
-  "PDF, Word (.docx), PowerPoint (.pptx) or a photo (JPG, PNG or WebP)";
+export const FILE_TYPES_TEXT = "PDF, Word (.docx), PowerPoint (.pptx), a text file or a photo";
 
 /** The message is written for the student. */
 export class FileProblem extends Error {}
@@ -113,7 +111,38 @@ export async function preparePhoto(file: Blob) {
   return canvas.toDataURL("image/jpeg", 0.82);
 }
 
-export const isPhoto = (file: File) => /^image\/(jpeg|png|webp)$/.test(file.type);
+export const isPhoto = (file: File) =>
+  file.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name);
+
+type Kind = "pdf" | "docx" | "pptx" | "text";
+/**
+ * Goes by what is inside. Phones often leave the ending off a file’s name, and the file chooser is not
+ * limited to some types, because several phones then grey out files that are fine.
+ */
+async function kindOf(data: Uint8Array, name: string): Promise<Kind> {
+  const starts = (...bytes: number[]) => bytes.every((byte, index) => data[index] === byte);
+  // “%PDF” can come after a few stray characters.
+  const top = new TextDecoder("latin1").decode(data.subarray(0, 1024));
+  if (top.includes("%PDF-")) return "pdf";
+  if (starts(0x50, 0x4b)) {
+    const { unzipSync } = await import("fflate");
+    let found: Kind | null = null;
+    unzipSync(data, {
+      filter: ({ name: inside }) => {
+        if (inside === "word/document.xml") found = "docx";
+        if (inside.startsWith("ppt/slides/")) found = "pptx";
+        return false;
+      },
+    });
+    if (found) return found;
+  }
+  if (starts(0xd0, 0xcf, 0x11, 0xe0))
+    throw new FileProblem(
+      "This is an older Word or PowerPoint file, or it is locked with a password. Open it, choose Save as, and save it as .docx, .pptx or PDF without a password.",
+    );
+  if (/\.(txt|md|csv)$/i.test(name) && !data.subarray(0, 4096).includes(0)) return "text";
+  throw new FileProblem(`We can read ${FILE_TYPES_TEXT}. This is a different type.`);
+}
 
 export function checkSize(file: File) {
   if (file.size > MAX_FILE_MB * 1024 * 1024) {
@@ -124,11 +153,16 @@ export function checkSize(file: File) {
 /** Reads a document in the browser. The file itself never leaves the student's device. */
 export async function readDocument(file: File): Promise<Section[]> {
   checkSize(file);
-  const kind = /\.(pdf|docx|pptx)$/i.exec(file.name)?.[1]?.toLowerCase();
-  if (!kind) throw new FileProblem(`We can read ${FILE_TYPES_TEXT}. This is a different type.`);
   const data = new Uint8Array(await file.arrayBuffer());
   try {
-    return checked(kind === "pdf" ? await readPdf(data) : await readOffice(data, kind as "docx"));
+    const kind = await kindOf(data, file.name);
+    return checked(
+      kind === "pdf"
+        ? await readPdf(data)
+        : kind === "text"
+          ? splitParts(new TextDecoder().decode(data).split("\n"))
+          : await readOffice(data, kind),
+    );
   } catch (error) {
     if (error instanceof FileProblem) throw error;
     throw new FileProblem(
