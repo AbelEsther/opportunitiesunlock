@@ -8,7 +8,7 @@ import { isOther } from "./other-subject";
 
 /** docs/database/mentor-applications.sql has the same limits. */
 export const BIO_WORDS = { min: 20, max: 100 };
-export const LONG_WORDS = 150;
+export const LONG_WORDS = 50;
 export const APPROACH_WORDS = 50;
 export const LONG_CHARACTERS = 4000;
 export const MAX_HOURS = 40;
