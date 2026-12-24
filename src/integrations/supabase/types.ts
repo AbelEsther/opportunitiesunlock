@@ -3765,6 +3765,7 @@ export type Database = {
         Args: { p_id: string; p_stars: number; p_understood: string }
         Returns: undefined
       }
+      live_read_notice: { Args: { p_id: string }; Returns: undefined }
       live_read_notices: {
         Args: Record<PropertyKey, never>
         Returns: undefined
