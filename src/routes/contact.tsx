@@ -24,8 +24,13 @@ export const Route = createFileRoute("/contact")({
 
 function ContactPage() {
   return (
-    <TextPage title="Contact" foot={<JoinBanner />}>
-      <ContactForm />
+    <TextPage title="Contact" wide>
+      <div className="grid items-start gap-12 lg:grid-cols-[3fr_2fr] lg:gap-14">
+        <div className="min-w-0 text-lg [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4">
+          <ContactForm />
+        </div>
+        <JoinBanner />
+      </div>
     </TextPage>
   );
 }

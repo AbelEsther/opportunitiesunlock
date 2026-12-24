@@ -8,14 +8,11 @@ import { SiteHeader } from "./SiteHeader";
 export function TextPage({
   title,
   note,
-  foot,
   wide = false,
   children,
 }: {
   title: string;
   note?: string;
-  /** Something across the whole width, below the text. */
-  foot?: ReactNode;
   /** For a page with pictures and its own layout, not a page of plain text. */
   wide?: boolean;
   children: ReactNode;
@@ -42,7 +39,6 @@ export function TextPage({
             </div>
           )}
         </div>
-        {foot}
       </main>
       <SiteFooter />
     </div>
