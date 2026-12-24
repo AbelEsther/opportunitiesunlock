@@ -157,11 +157,6 @@ function ReadingText() {
                 Check that it is the book itself. Some booklets with a similar cover contain only
                 notes and questions.
               </li>
-              <li>
-                JAMB owns this book, and it may not be copied or shared without permission, so you
-                cannot download it here. Other “free PDF” downloads may be illegal copies,
-                incomplete or unsafe.
-              </li>
             </ul>
           </section>
         </div>
