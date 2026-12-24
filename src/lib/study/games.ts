@@ -6,7 +6,7 @@ export const games = [
   {
     id: "topic",
     name: "Topic challenge",
-    about: "Any subject. Pick one topic and go for three stars.",
+    about: "Pick one topic and go for three stars.",
     minutes: 8,
   },
   {

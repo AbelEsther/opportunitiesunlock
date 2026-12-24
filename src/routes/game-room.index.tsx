@@ -46,7 +46,7 @@ const about = {
   duel: `You and another student get the same ${DUEL_QUESTIONS} questions. The best score wins.`,
   teaser: "One question for everyone, every day. Can you answer today’s?",
   mistake: "Four lines, and one is wrong. Find the mistake and put it right.",
-  topic: "Any subject. Pick one topic and go for three stars.",
+  topic: "Pick one topic and go for three stars.",
   rematch: "Face the topics that beat you before, and win this time.",
   friends: "Start a game, send the code, and see who comes top.",
   competitions: "Your mentor sets the questions and the closing time. Everyone gets one try.",
@@ -309,16 +309,8 @@ function Games({ study }: { study: StudyState }) {
             </>
           )}
           <GameCard index={2} colour="teal" face="🎯" name="Topic challenge" about={about.topic}>
-            {/* Here as well as above, because these topics belong to one subject. */}
-            <SelectField label="Subject" value={slug} onChange={chooseSubject}>
-              {subjects.map(({ name, slug }) => (
-                <option key={slug} value={slug}>
-                  {name}
-                </option>
-              ))}
-            </SelectField>
             <SelectField
-              label="Topic"
+              label={`Topic in ${subject?.name ?? "your subject"}`}
               value={topic || (subject?.topics[0] ?? "")}
               onChange={(event) => setTopic(event.target.value)}
             >
