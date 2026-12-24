@@ -9,9 +9,10 @@ import { askFollowUp, makeQuiz } from "@/lib/tutor/tutor.functions";
 import { cn } from "@/lib/utils";
 
 import { ExplanationView, Source } from "./ExplanationView";
+import { PictureView } from "./PictureView";
 import { attempt, TroubleNote, type Trouble } from "./problems";
 
-const QUICK = ["Explain it more simply", "Give me another example"] as const;
+const QUICK = ["Explain it more simply", "Give me another example", "Show me a diagram"] as const;
 
 /** The parts of a lesson every request needs, with the material that fits the question. */
 const requestFor = (lesson: Lesson, query: string) => ({
@@ -96,7 +97,13 @@ function FollowUps({ lesson }: { lesson: Lesson }) {
           question: asked,
           turns: lesson.turns.slice(-4).map((turn) => ({
             question: turn.question,
-            answer: turn.reply.answer.join("\n").slice(0, 6000),
+            // The drawing itself is long, so the tutor is only reminded that it made one.
+            answer: [
+              turn.reply.answer.join("\n").slice(0, 5700),
+              ...(turn.reply.picture && turn.reply.picture !== "failed"
+                ? [`(You also drew: ${turn.reply.picture.title})`]
+                : []),
+            ].join("\n"),
           })),
         },
       }),
@@ -123,6 +130,7 @@ function FollowUps({ lesson }: { lesson: Lesson }) {
               {turn.question}
             </p>
             <div className="mt-4 grid gap-3 whitespace-pre-line">
+              <PictureView picture={turn.reply.picture} />
               {turn.reply.answer.map((text) => (
                 <p key={text}>{text}</p>
               ))}

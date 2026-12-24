@@ -40,6 +40,7 @@ use the editor.
 - Home-page building blocks live in `src/components/site/`; the arched doorway (`Door`, `ArchFrame`) is the brand motif and is reused rather than redrawn.
 - Student practice lives in `src/lib/study/` (questions, marking, plans) and `src/components/study/`. All reading and saving goes through `store.ts`, which keeps a separate copy on the device for each student. `sync.ts` saves a logged-in student's copy to their account (`docs/database/study-progress.sql`) and joins copies with `merge.ts`. Never send `lesson` or `notes`: the privacy page says they stay on the device. In `bank/`, the first option is always the correct one.
 - The AI study tutor must stay behind `requireSupabaseAuth`, the consent check and the daily limit: every request spends the owner's credits, and many students are under 18. Do not switch it to a Gemini model, because Google's API terms bar apps likely to be used by under-18s.
+- The tutor draws its diagrams as SVG in the same reply, so they cost no extra request (`src/lib/tutor/picture.ts`, `PictureView.tsx`). Show them only inside an `<img>`, after `cleanSvg`: never put the tutor’s SVG or any HTML from it into the page itself.
 - `public/sw.js` must never store account pages, database replies or tutor replies.
 
 ## Guides, accessibility and admin
@@ -103,7 +104,7 @@ use the editor.
 - New passwords follow `src/lib/account/password.ts` and are typed twice (`NewPassword.tsx`), on `/join` and `/reset-password`.
   Never check them at login: older accounts may have shorter ones.
 - The side bar comes from `src/components/account/use-side-menu.ts`, and `StudyPage` shows it on the dashboards and on every
-  page it opens. It never shows while a student is taking a test. The two headers use the same menu text size.
+  page it opens. Mentors, schools and administrators keep it on every page of the top menu that a student does (`keepsMenu`), with the matching button marked (`staffPart`). Everyone’s side bar ends with Resources, and it stays on those pages and on Contact: `TextPage` and `StudyPage` share `PageHeader` and `PageFrame`, so the page keeps its place (and anything typed) when the menu appears. Contact in the menus opens Messages for people who are logged in (`ContactLink`). It never shows while a student is taking a test. The two headers use the same menu text size.
 
 - As the owner asked, visitors see one Join button in the menu, which leads to both joining and logging in. The Account
   menu shows only to people who are logged in.
@@ -171,6 +172,7 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
   ends it. Questions are hidden while it is paused. A duel against any student is still played by each in their own time.
   It also has the three kinds of mentor competition (`style`: quiz, best, mistake).
 - `docs/database/mentor-asks.sql`: mentors ask for one student or offer places; an administrator of their group decides.
+- A new game needs a card in three places: `Games` and `Visitor` in `game-room.index.tsx`, and `kinds` or `own` in `SetUpGame.tsx`.
 - Mentors and administrators see `SetUpGame.tsx` as their Game room, where Play is replaced by Set up a competition.
 - `BackArrow` is at the top of every `StudyPage` and `TextPage`.
 - A message sent without logging in moves into the account with the same verified email (`docs/database/link-messages.sql`), except a
@@ -217,7 +219,7 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 
 **Editing profiles** (`docs/database/edit-profiles.sql`, `src/components/account/EditProfile.tsx`): `profile_editor()` is the one place that says who may change whom. Students change their own; administrators change students and mentors; a school’s admins change those in their school; only the Super Admin changes administrators and schools. Numbers, emails, account types, consent and approval are never in the form. The log names the fields, never the answers.
 
-**Page layout** (`StudyPage.tsx`): the side menu starts at the top, beside the title, and the title and the page share one left edge. On wide screens the bars, header and side menu stay still while the page scrolls: `SidePanel` measures them and `styles.css` places them. The footer starts to the right of the menu, so it never pushes it or shows behind it.
+**Page layout** (`PageFrame.tsx`): the side menu starts at the top, beside the title, and the title and the page share one left edge. On wide screens the bars, header and side menu stay still while the page scrolls: `SidePanel` measures them and `styles.css` places them. The blue behind the title and the footer both start to the right of the menu, so they never push it or show behind it.
 
 **Exam-day guide** (`src/routes/exam-day.tsx`, `src/components/exam/Scenes.tsx`): the drawings are our own. Never draw a real JAMB slip or logo.
 
@@ -225,6 +227,7 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 
 ## Guide pages with drawings
 
-- `/exam-day`, `/after-jamb` and `/course-checker` use `<TextPage wide>`. Shared pieces (`Part`, `Badge`, `Todo`, `JumpTo`, `linkClass`) are in `src/components/exam/parts.tsx`, and our own drawings are in `src/components/exam/Scenes.tsx`. Never draw a real university, JAMB or network logo.
+- `/key-dates` holds the dates (`KeyDates.tsx`) and the course checker (`CourseChecker.tsx`), as the owner asked. `/course-checker` only redirects to `/key-dates#checker`.
+- `/exam-day`, `/after-jamb` and `/key-dates` use `<TextPage wide>`. Shared pieces (`Part`, `Badge`, `Todo`, `JumpTo`, `linkClass`) are in `src/components/exam/parts.tsx`, and our own drawings are in `src/components/exam/Scenes.tsx`. Never draw a real university, JAMB or network logo.
 - The facts on `/after-jamb` were checked on 22 December 2026, using the 2026 steps. JAMB may change them for 2027, so check again then. The date is not shown on the page, at the owner’s request.
 - "Built by Esther Abel" at the foot of every page comes from `site.builder` in `src/lib/site.ts`.

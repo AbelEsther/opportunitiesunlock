@@ -1,3 +1,5 @@
+const DATES_LABEL = "Key dates and course checker";
+
 /**
  * Wording used in more than one place. Change a label here and it changes everywhere.
  */
@@ -39,6 +41,8 @@ export const site = {
   installLabel: "Install the app",
   readinessLabel: "Take the readiness test",
   /** Shown on the Contact and Privacy pages. Leave empty until there is an address to publish. */
+  /** The dates and the course checker share a page, so that there are fewer pages. */
+  datesLabel: DATES_LABEL,
   /** Named at the foot of every page, as she asked. */
   builder: { name: "Esther Abel", url: "https://www.linkedin.com/in/abelesther/" },
   contactEmail: "opportunitiesunlock@gmail.com",
@@ -55,9 +59,8 @@ export const planLinks = [
 
 /** The pages under "Resources" in the header menu. */
 export const resourceLinks = [
-  { label: "Key dates", to: "/key-dates" },
+  { label: DATES_LABEL, to: "/key-dates" },
   { label: "JAMB 2027 reading text", to: "/reading-text" },
-  { label: "Course and subject checker", to: "/course-checker" },
   { label: "Exam-day guide", to: "/exam-day" },
   { label: "After JAMB", to: "/after-jamb" },
 ] as const;

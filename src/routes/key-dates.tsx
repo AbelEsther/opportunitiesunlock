@@ -1,14 +1,14 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 
+import { CourseChecker } from "@/components/exam/CourseChecker";
+import { KeyDates } from "@/components/exam/KeyDates";
+import { JumpTo, Part } from "@/components/exam/parts";
 import { TextPage } from "@/components/site/TextPage";
-import { countdown, dateText, keyDates } from "@/lib/jamb/dates";
-import { cn } from "@/lib/utils";
 import { site } from "@/lib/site";
 
-const title = `Key dates | ${site.name}`;
+const title = `Key dates and course checker | ${site.name}`;
 const description =
-  "JAMB 2027 registration, mock exam, main exam and results dates, with countdowns.";
+  "JAMB 2027 dates with countdowns, and a check that your JAMB subjects fit the course and university you want.";
 
 export const Route = createFileRoute("/key-dates")({
   head: () => ({
@@ -21,44 +21,33 @@ export const Route = createFileRoute("/key-dates")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: KeyDates,
+  component: DatesAndCourses,
 });
 
-function KeyDates() {
-  // The countdown depends on the student's own clock, so it appears once the page has loaded.
-  const [today, setToday] = useState<Date | null>(null);
-  useEffect(() => setToday(new Date()), []);
+const parts = [
+  ["dates", "Key dates"],
+  ["checker", "Course and subject checker"],
+] as const;
+
+function DatesAndCourses() {
   return (
-    <TextPage title="Key dates for JAMB 2027">
-      <ol className="border-l-4 border-secondary">
-        {keyDates.map((date) => {
-          const left = today ? countdown(date, today) : null;
-          return (
-            <li key={date.id} className="relative pb-10 pl-8 last:pb-0">
-              <span
-                className={cn(
-                  "arch absolute -left-3 top-0.5 h-7 w-5",
-                  left === "Finished" || !date.start ? "bg-tint-strong" : "bg-primary",
-                )}
-                aria-hidden="true"
-              />
-              <h2 className="!mt-0">{date.title}</h2>
-              <p className="mt-1 font-semibold">{dateText(date)}</p>
-              <p className="mt-2 flex flex-wrap gap-2 text-base">
-                <span className="rounded-full bg-secondary px-3 py-1 font-semibold">
-                  {date.start ? "Confirmed" : "Not yet announced"}
-                </span>
-                {left ? <span className="px-1 py-1 font-semibold">{left}</span> : null}
-              </p>
-              <p className="mt-2 text-muted-foreground">{date.note}</p>
-            </li>
-          );
-        })}
-      </ol>
-      <p>
-        Confirmed dates also appear in the month view of your{" "}
-        <Link to="/study-plan">study plan</Link>.
-      </p>
+    <TextPage title={site.datesLabel} wide>
+      <div className="text-lg">
+        <p className="max-w-2xl text-xl md:text-2xl">
+          Know what is coming, and check that your subjects fit the course you want.
+        </p>
+        <JumpTo parts={parts} />
+        <div className="mt-14 grid gap-20 md:gap-24">
+          <Part id="dates" title="Key dates for JAMB 2027">
+            <KeyDates />
+          </Part>
+          <Part id="checker" title="Course and subject checker">
+            <div className="mt-6">
+              <CourseChecker />
+            </div>
+          </Part>
+        </div>
+      </div>
     </TextPage>
   );
 }

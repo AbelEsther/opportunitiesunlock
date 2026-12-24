@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
@@ -11,6 +11,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import type { resourceLinks } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 type Page =
@@ -25,7 +26,8 @@ type Page =
   | "/game-room"
   | "/my-progress"
   | "/my-notes"
-  | "/study-tutor";
+  | "/study-tutor"
+  | (typeof resourceLinks)[number]["to"];
 
 export type SideItem = { label: string; count?: number | undefined } & (
   | { to: Page }
@@ -44,7 +46,7 @@ export type SideMenuProps = {
   /** Whose menu it is: their picture and name are at the top. */
   person?: ReactNode;
   base: "/admin" | "/dashboard";
-  /** The part of the dashboard that is open, or null on another page. */
+  /** The part of the dashboard that is open, or that goes with the page they are on. Null when none does. */
   current: string | null;
   groups: SideGroup[];
 };
@@ -70,6 +72,7 @@ function Items({
   groups,
   onChoose,
 }: SideMenuProps & { onChoose?: () => void }) {
+  const home = useRouterState({ select: ({ location }) => location.pathname }) === base;
   return (
     <nav aria-label={title} className="grid gap-5">
       {groups.map(({ name, items }) => (
@@ -99,7 +102,7 @@ function Items({
                         (item.section === "overview" ? {} : { section: item.section }) as never
                       }
                       // On the dashboard itself, the side bar stays where it is.
-                      resetScroll={current === null}
+                      resetScroll={!home}
                       activeProps={{}}
                       // Without this, Overview counts as open in every part of the dashboard.
                       activeOptions={{ exact: true, includeSearch: true }}
@@ -155,9 +158,29 @@ let scrolled = 0;
 export function SidePanel(menu: SideMenuProps) {
   const box = useRef<HTMLDivElement>(null);
   useStillTop();
+  const size = menu.groups.flatMap(({ items }) => items).length;
+  const address = useRouterState({ select: ({ location }) => location.href });
   useLayoutEffect(() => {
     if (box.current) box.current.scrollTop = scrolled;
   }, []);
+  // Someone who came from the top menu sees which button is open, even if the list was further down.
+  useLayoutEffect(() => {
+    const show = () => {
+      const list = box.current;
+      const open = list?.querySelector("nav [aria-current=page]");
+      if (!list || !open) return;
+      const all = list.getBoundingClientRect();
+      const one = open.getBoundingClientRect();
+      if (one.top < all.top || one.bottom > all.bottom)
+        list.scrollTop += one.top - all.top - (all.height - one.height) / 2;
+      scrolled = list.scrollTop;
+    };
+    show();
+    // Again before the page is painted, because the router puts back the old place of every list it knows.
+    const again = window.requestAnimationFrame(show);
+    return () => window.cancelAnimationFrame(again);
+    // The list can grow once the account has loaded.
+  }, [address, size]);
   return (
     <aside className="row-span-2 hidden py-6 lg:block print:hidden">
       <div

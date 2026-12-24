@@ -7,8 +7,9 @@ import { useStaff } from "@/lib/account/staff";
 
 import { cn } from "@/lib/utils";
 
+import { ContactLink } from "./ContactLink";
 import { Logo, Wordmark } from "./Logo";
-import { StaffLink } from "./PlanMenu";
+import { GameLink, StaffLink } from "./PlanMenu";
 
 const linkClass = "rounded underline-offset-4 hover:underline";
 const titleClass = "mb-4 font-display text-lg font-bold";
@@ -75,6 +76,11 @@ export function SiteFooter({ beside = false, menu = false }: { beside?: boolean;
                 {site.liveQuizzesLabel}
               </Link>
             </li>
+            {staff === "mentor" ? (
+              <li>
+                <GameLink className={linkClass} />
+              </li>
+            ) : null}
             {staff ? null : (
               <li>
                 <Link to="/study-tutor" className={linkClass}>
@@ -83,9 +89,7 @@ export function SiteFooter({ beside = false, menu = false }: { beside?: boolean;
               </li>
             )}
             <li>
-              <Link to="/contact" className={linkClass}>
-                {site.contactLabel}
-              </Link>
+              <ContactLink className={linkClass} />
             </li>
           </ul>
         </nav>
@@ -94,17 +98,12 @@ export function SiteFooter({ beside = false, menu = false }: { beside?: boolean;
           <ul className="grid gap-3 font-medium">
             <li>
               <Link to="/key-dates" className={linkClass}>
-                Key dates
+                {site.datesLabel}
               </Link>
             </li>
             <li>
               <Link to="/reading-text" className={linkClass}>
                 JAMB 2027 reading text
-              </Link>
-            </li>
-            <li>
-              <Link to="/course-checker" className={linkClass}>
-                Course and subject checker
               </Link>
             </li>
             <li>

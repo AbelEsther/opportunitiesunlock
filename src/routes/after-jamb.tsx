@@ -90,7 +90,7 @@ const changing: readonly (readonly [string, ReactNode])[] = [
     <>
       Before you pay, check that your four subjects, your O’level results and your score fit the new
       course. Our{" "}
-      <Link to="/course-checker" className={linkClass}>
+      <Link to="/key-dates" hash="checker" className={linkClass}>
         course checker
       </Link>{" "}
       shows where to look.

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { picture } from "./picture";
+
 /** What the browser and the server send each other. Both sides check it. */
 export const STYLES = ["Simple", "Step by step", "Exam focused"] as const;
 export const EXAMPLES = [
@@ -68,10 +70,11 @@ export const explanation = z.object({
   example: z.object({ title: text(300), steps: list(12) }),
   keyPoints: list(10),
   mistakes: list(8),
+  picture,
   from,
   refs,
 });
-export const answer = z.object({ answer: list(12), from, refs });
+export const answer = z.object({ answer: list(12), picture, from, refs });
 export const quiz = z.object({
   questions: z
     .array(

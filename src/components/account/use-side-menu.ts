@@ -13,7 +13,11 @@ import { unreadIn, useMyMessages } from "@/lib/account/messages";
 import { useAdminAccess } from "@/lib/account/security";
 import { useMySchool, useSchoolPeople } from "@/lib/account/school";
 import { useAccount } from "@/lib/account/use-account";
-import { site } from "@/lib/site";
+import { isStudentPage } from "@/lib/account/staff";
+import { resourceLinks, site } from "@/lib/site";
+
+/** At the end of everyone’s menu, as in the top menu. */
+const resources: SideGroup = { name: site.resourcesLabel, items: [...resourceLinks] };
 
 const studentGroups = (unread: number): SideGroup[] => [
   {
@@ -163,13 +167,26 @@ const mentoringGroups = (waiting: number): SideGroup[] => [
   { name: "Administrator", items: [{ to: "/admin", label: "Back to the admin pages" }] },
 ];
 
-/** One class, quiz or game. A student may be in the middle of the last two, so they get no side bar. */
-const isLiveItem = (path: string, student: boolean) =>
-  path.startsWith("/live-classes/") ||
-  (!student &&
-    (path.startsWith("/live-quizzes/") ||
-      path.startsWith("/game-room/with/") ||
-      path.startsWith("/game-room/competition/")));
+/**
+ * Pages in the top menu where the side bar stays. Mentors, schools and administrators keep it on all of them,
+ * as students do. A student may be in the middle of one quiz or game, so there they get no side bar.
+ */
+const keepsMenu = (path: string, student: boolean) =>
+  path === "/contact" ||
+  (student
+    ? path.startsWith("/live-classes/")
+    : /^\/(live-classes|live-quizzes|game-room|study-tutor|practice)(\/|$)/.test(path) ||
+      isStudentPage(path));
+
+/** The button for a page in the top menu that has no line of its own in a staff side menu. */
+const staffPart = (path: string) =>
+  path.startsWith("/game-room")
+    ? "game"
+    : path.startsWith("/live-classes")
+      ? "schedule"
+      : path.startsWith("/live-quizzes")
+        ? "quiz"
+        : null;
 
 /**
  * The side bar for the person who is logged in, on their dashboard and on every page it opens.
@@ -212,7 +229,7 @@ export function useSideMenu(): SideMenuProps | null {
 
   const has = (groups: SideGroup[]) =>
     groups.some(({ items }) => items.some((item) => "to" in item && item.to === path));
-  const onLive = isLiveItem(path, account.status === "student");
+  const stays = keepsMenu(path, account.status === "student");
 
   if (beside && path === "/dashboard") {
     const parts = ["students", "plans", "tutor"];
@@ -220,25 +237,26 @@ export function useSideMenu(): SideMenuProps | null {
       title: "Menu for my mentoring",
       base: "/dashboard",
       current: parts.find((name) => name === section) ?? "overview",
-      groups: mentoringGroups(behind),
+      groups: [...mentoringGroups(behind), resources],
     };
   }
   if (admin) {
-    if (path !== "/admin" && path !== "/settings" && !onLive) return null;
+    if (path !== "/admin" && path !== "/settings" && !stays && !has([resources])) return null;
     const current = adminSections.find((name) => name === section) ?? "overview";
     return {
       title: "Administrator menu",
       base: "/admin",
-      current: path === "/admin" ? current : null,
+      current: path === "/admin" ? current : staffPart(path),
       groups: [
         ...adminGroups(waiting, access?.super === true),
         ...(beside ? [{ items: [{ to: "/dashboard" as const, label: "My mentoring" }] }] : []),
+        resources,
       ],
     };
   }
   const student = account.status === "student" && !account.suspended;
   if (!student && !mentor && !run) return null;
-  const groups = student
+  const own = student
     ? studentGroups(unread)
     : run
       ? schoolGroups(active, mentors, {
@@ -249,7 +267,8 @@ export function useSideMenu(): SideMenuProps | null {
           mine: behind,
         })
       : mentorGroups(teaches, behind, unread);
-  if (path !== "/dashboard" && path !== "/settings" && !onLive && !has(groups)) return null;
+  const groups = [...own, resources];
+  if (path !== "/dashboard" && path !== "/settings" && !stays && !has(groups)) return null;
   const asked = dashboardSections.find((name) => name === section);
   // An address for a part this person does not have opens the overview.
   const known = groups.some(({ items }) =>
@@ -276,7 +295,10 @@ export function useSideMenu(): SideMenuProps | null {
             ? null
             : "details"
         : path !== "/dashboard"
-          ? null
+          ? // Mentors have their own lines for classes and quizzes.
+            student || (mentor && !path.startsWith("/game-room"))
+            ? null
+            : staffPart(path)
           : known && asked
             ? asked
             : "overview",

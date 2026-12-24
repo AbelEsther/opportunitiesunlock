@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import type { Answer, Explanation } from "@/lib/tutor/schema";
 
+import { PictureView } from "./PictureView";
+
 /** Says whether an answer came from the student's own material, and where in it. */
 export function Source({ from, refs }: Pick<Answer, "from" | "refs">) {
   if (from === "general") return null;
@@ -43,6 +45,7 @@ export function ExplanationView({ explanation }: { explanation: Explanation }) {
         <p className="text-xl font-medium">{explanation.summary}</p>
         <Source from={explanation.from} refs={explanation.refs} />
       </div>
+      <PictureView picture={explanation.picture} />
       <Part title="Explanation">
         {explanation.explanation.map((text) => (
           <p key={text}>{text}</p>

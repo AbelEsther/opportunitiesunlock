@@ -6,12 +6,13 @@ import { useSessionUser } from "@/lib/account/session";
 import { useStaff } from "@/lib/account/staff";
 import { planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
 
+import { ContactLink } from "./ContactLink";
 import { AccountItems, AccountMenu, JoinButton } from "./AccountMenu";
 import { buttonClass } from "./buttons";
 import { DropMenu } from "./DropMenu";
 import { Wordmark } from "./Logo";
 import { Notifications } from "./Notifications";
-import { PlanMenu, StaffLink } from "./PlanMenu";
+import { GameLink, PlanMenu, StaffLink } from "./PlanMenu";
 
 /** The same size as the menu on the study pages, in StudyPage. */
 const wideLink =
@@ -108,6 +109,7 @@ export function SiteHeader() {
           <Link to="/live-quizzes" className={wideLink}>
             {site.liveQuizzesLabel}
           </Link>
+          {staff === "mentor" ? <GameLink className={wideLink} /> : null}
           {staff ? null : (
             <Link to="/study-tutor" className={wideLink}>
               {site.tutorLabel}
@@ -117,9 +119,7 @@ export function SiteHeader() {
           <Link to="/for-schools" className={wideLink}>
             {site.schoolsLabel}
           </Link>
-          <Link to="/contact" className={wideLink}>
-            {site.contactLabel}
-          </Link>
+          <ContactLink className={wideLink} />
         </nav>
 
         <div className="flex items-center gap-2 max-sm:gap-1">
@@ -185,6 +185,11 @@ export function SiteHeader() {
                 {site.liveQuizzesLabel}
               </Link>
             </li>
+            {staff === "mentor" ? (
+              <li>
+                <GameLink onClick={close} className={phoneLink} />
+              </li>
+            ) : null}
             {staff ? null : (
               <li>
                 <Link to="/study-tutor" onClick={close} className={phoneLink}>
@@ -199,9 +204,7 @@ export function SiteHeader() {
               </Link>
             </li>
             <li>
-              <Link to="/contact" onClick={close} className={phoneLink}>
-                {site.contactLabel}
-              </Link>
+              <ContactLink onClick={close} className={phoneLink} />
             </li>
             {user ? (
               <li className="mt-2 border-t pt-2 sm:hidden">

@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { READING_TOPIC } from "@/lib/jamb/reading-text";
 import { explainPrompt, followUpPrompt } from "@/lib/tutor/prompts";
 import { DAILY_LIMIT, explanation, MAX_MATERIAL, quiz } from "@/lib/tutor/schema";
+import { cleanSvg } from "@/lib/tutor/picture";
+import { answer } from "@/lib/tutor/schema";
 import { pickSections, splitParts } from "@/lib/tutor/files";
 import { lastWeek, nextUse, readUse } from "@/lib/tutor/use";
 import { realRefs, tutorRequest } from "@/lib/tutor/tutor.server";
@@ -205,5 +207,50 @@ describe("Tutor use, for administrators", () => {
     const next = nextUse({ days }, 1, 1, now);
     expect(Object.keys(next.days)).toHaveLength(14);
     expect(next.days).not.toHaveProperty("2026-12-01");
+  });
+});
+
+describe("Diagrams from the tutor", () => {
+  const draw = (inside: string) =>
+    `<svg viewBox='0 0 400 300' width='9' height="9">${inside}</svg>`;
+
+  it("keeps an ordinary drawing, and lets it fill its space", () => {
+    const svg = cleanSvg(
+      draw(
+        "<defs><marker id='a'/></defs><line x1='1' marker-end='url(#a)'/><text>P & Q &lt; 2</text>",
+      ),
+    );
+    expect(svg).toContain("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox='0 0 400 300'>");
+    expect(svg).toContain("P &amp; Q &lt; 2");
+    expect(cleanSvg("```svg\n" + draw("<circle r='4'/>") + "\n```")).toMatch(/^<svg .*<\/svg>$/);
+  });
+
+  it.each([
+    "<script>alert(1)</script>",
+    "<circle r='4' onload='x()'/>",
+    "<image href='https://example.com/a.png'/>",
+    "<foreignObject><p>Hi</p></foreignObject>",
+    "<a xlink:href='https://example.com'><text>Hi</text></a>",
+    "<rect fill='url(https://example.com/a)'/>",
+    "<style>@import 'x'</style>",
+    "<!-- note -->",
+  ])("refuses %s", (inside) => expect(cleanSvg(draw(inside))).toBeNull());
+
+  it("refuses one that is too long, unfinished or without a size", () => {
+    expect(cleanSvg(draw("<circle r='4'/>".repeat(2000)))).toBeNull();
+    expect(cleanSvg("<svg viewBox='0 0 4 3'><circle")).toBeNull();
+    expect(cleanSvg("<svg width='4'></svg>")).toBeNull();
+  });
+
+  it("never loses an answer because of its drawing", () => {
+    const read = (picture: unknown) =>
+      answer.parse({ answer: ["Yes."], from: "general", refs: [], picture }).picture;
+    expect(read(null)).toBeNull();
+    expect(answer.parse({ answer: ["Yes."], from: "general", refs: [] }).picture).toBeNull();
+    expect(read({ title: "Atom", alt: "An atom", svg: "<b>" })).toBe("failed");
+    expect(read("a drawing")).toBe("failed");
+    expect(read({ title: "Atom", alt: "An atom", svg: draw("<circle r='4'/>") })).toMatchObject({
+      title: "Atom",
+    });
   });
 });

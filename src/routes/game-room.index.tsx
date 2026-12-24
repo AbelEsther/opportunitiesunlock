@@ -144,6 +144,7 @@ function Visitor() {
           name="Play with friends"
           about={about.friends}
         />
+        <GameCard index={8} colour="blue" face="📖" name={readingText.title} about={about.book} />
       </Grid>
     </div>
   );

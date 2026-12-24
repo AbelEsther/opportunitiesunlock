@@ -12,13 +12,14 @@ import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
 import { PLAY, useCompetitions, useMistakeSubjects, usePlay } from "@/lib/games/data";
 import { DUEL_MINUTES, DUEL_QUESTIONS } from "@/lib/games/rules";
+import { READING_TOPIC, readingText } from "@/lib/jamb/reading-text";
 import { site } from "@/lib/site";
 import { createCompetition } from "@/lib/games/play.functions";
 import { isHost, isMissing, useLive, useLiveLists } from "@/lib/live/api";
 import { fromBox, toBox } from "@/lib/live/time";
 import type { Audience, People } from "@/lib/live/types";
 import { useRooms } from "@/lib/study/group-games";
-import { findSubject, subjects } from "@/lib/study/subjects";
+import { ENGLISH, findSubject, subjects } from "@/lib/study/subjects";
 
 import { RoomList } from "./RoomList";
 
@@ -48,6 +49,12 @@ const kinds = {
     colour: "teal",
     name: "Topic challenge",
     about: "You pick the topics, how many questions and how long they have.",
+  },
+  book: {
+    face: "📖",
+    colour: "orange",
+    name: readingText.title,
+    about: `Questions on the JAMB ${readingText.year} reading text. You pick how many, and how long they have.`,
   },
 } as const;
 type Kind = keyof typeof kinds;
@@ -162,7 +169,7 @@ export function SetUpGame({ title = true }: { title?: boolean }) {
               </GameCard>
             ))}
             {own.map((game, index) => (
-              <GameCard key={game.name} index={index + 4} {...game}>
+              <GameCard key={game.name} index={index + Object.keys(kinds).length} {...game}>
                 <p className="font-semibold">Students play this one by themselves.</p>
               </GameCard>
             ))}
@@ -198,8 +205,10 @@ function CompetitionForm({
 }) {
   const navigate = useNavigate();
   const queries = useQueryClient();
-  const [subject, setSubject] = useState("");
-  const [topics, setTopics] = useState<string[]>([]);
+  const [subject, setSubject] = useState<string>(kind === "book" ? ENGLISH : "");
+  const [topics, setTopics] = useState<string[]>(kind === "book" ? [READING_TOPIC] : []);
+  /** Only these let whoever sets it up choose how many questions there are, and the time. */
+  const sized = kind === "topic" || kind === "book";
   const [audience, setAudience] = useState<Audience>(wide ? "all" : "mentees");
   const [students, setStudents] = useState<string[]>([]);
   const { run, busy, error } = usePlay();
@@ -217,8 +226,8 @@ function CompetitionForm({
           style: kind === "best" || kind === "mistake" ? kind : "quiz",
           subject,
           topics,
-          count: kind === "topic" ? Number(get("count")) : DUEL_QUESTIONS,
-          minutes: kind === "topic" ? Number(get("minutes")) : DUEL_MINUTES,
+          count: sized ? Number(get("count")) : DUEL_QUESTIONS,
+          minutes: sized ? Number(get("minutes")) : DUEL_MINUTES,
           opens_at: fromBox(get("opens")),
           closes_at: fromBox(get("closes")),
           audience,
@@ -234,20 +243,22 @@ function CompetitionForm({
   return (
     <form className="grid max-w-2xl gap-7" onSubmit={(event) => void submit(event)}>
       <Field name="title" label="Name of the competition" required minLength={3} maxLength={80} />
-      <SelectField
-        label="Subject"
-        required
-        value={subject}
-        onChange={(event) => {
-          setSubject(event.target.value);
-          setTopics([]);
-        }}
-      >
-        <option value="">Choose a subject</option>
-        {names.map((name) => (
-          <option key={name}>{name}</option>
-        ))}
-      </SelectField>
+      {kind === "book" ? null : (
+        <SelectField
+          label="Subject"
+          required
+          value={subject}
+          onChange={(event) => {
+            setSubject(event.target.value);
+            setTopics([]);
+          }}
+        >
+          <option value="">Choose a subject</option>
+          {names.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </SelectField>
+      )}
       {all.length ? (
         <fieldset>
           <legend className="font-semibold">Topics</legend>
@@ -271,7 +282,7 @@ function CompetitionForm({
         </fieldset>
       ) : null}
       <div className="grid gap-5 sm:grid-cols-2">
-        {kind === "topic" ? (
+        {sized ? (
           <>
             <SelectField label="Questions" name="count" defaultValue="10">
               {[5, 10, 15, 20].map((count) => (
