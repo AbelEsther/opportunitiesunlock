@@ -3384,6 +3384,7 @@ export type Database = {
       }
       mentor_requests: { Args: Record<PropertyKey, never>; Returns: Json }
       mentor_school: { Args: { p_mentor: string }; Returns: string }
+      mentor_student_plan: { Args: { p_student: string }; Returns: Json }
       mistake_finish: {
         Args: { p_answers: Json; p_round: string }
         Returns: Json
