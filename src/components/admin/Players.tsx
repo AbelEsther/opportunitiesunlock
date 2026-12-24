@@ -14,7 +14,7 @@ import {
 } from "@/components/site/Mailbox";
 import { Loading } from "@/components/study/StudyPage";
 import { showNumber } from "@/lib/account/number";
-import { tell, usePlay, type GameKind, type Player } from "@/lib/games/data";
+import { gameNames, tell, usePlay, type GameKind, type Player } from "@/lib/games/data";
 import { isMissing } from "@/lib/live/api";
 import { wat } from "@/lib/live/time";
 import { call } from "@/lib/study/sync";
@@ -52,11 +52,7 @@ type Score = {
   odd: boolean;
 };
 const KEY = ["admin", "players"];
-const games: Record<GameKind, string> = {
-  best: "Beat Your Best",
-  duel: "JAMB Duel",
-  competition: "Competitions",
-};
+const games = gameNames;
 const nameOf = (row: Row) =>
   `${row.real}${row.member_number ? ` (${showNumber(row.member_number)})` : ""}`;
 

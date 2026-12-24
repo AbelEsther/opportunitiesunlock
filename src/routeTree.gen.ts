@@ -44,7 +44,9 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as GameRoomIndexRouteImport } from './routes/game-room.index'
 import { Route as GameRoomBestRouteImport } from './routes/game-room.best'
 import { Route as GameRoomLeaderboardsRouteImport } from './routes/game-room.leaderboards'
+import { Route as GameRoomMistakeRouteImport } from './routes/game-room.mistake'
 import { Route as GameRoomPlayRouteImport } from './routes/game-room.play'
+import { Route as GameRoomTeaserRouteImport } from './routes/game-room.teaser'
 import { Route as LiveClassesIndexRouteImport } from './routes/live-classes.index'
 import { Route as LiveClassesIdRouteImport } from './routes/live-classes.$id'
 import { Route as LiveClassesHostRouteImport } from './routes/live-classes.host'
@@ -235,9 +237,19 @@ const GameRoomLeaderboardsRoute = GameRoomLeaderboardsRouteImport.update({
   path: '/game-room/leaderboards',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GameRoomMistakeRoute = GameRoomMistakeRouteImport.update({
+  id: '/game-room/mistake',
+  path: '/game-room/mistake',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GameRoomPlayRoute = GameRoomPlayRouteImport.update({
   id: '/game-room/play',
   path: '/game-room/play',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GameRoomTeaserRoute = GameRoomTeaserRouteImport.update({
+  id: '/game-room/teaser',
+  path: '/game-room/teaser',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LiveClassesIndexRoute = LiveClassesIndexRouteImport.update({
@@ -350,7 +362,9 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/game-room/best': typeof GameRoomBestRoute
   '/game-room/leaderboards': typeof GameRoomLeaderboardsRoute
+  '/game-room/mistake': typeof GameRoomMistakeRoute
   '/game-room/play': typeof GameRoomPlayRoute
+  '/game-room/teaser': typeof GameRoomTeaserRoute
   '/live-classes/$id': typeof LiveClassesIdRoute
   '/live-classes/host': typeof LiveClassesHostRoute
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
@@ -402,7 +416,9 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/game-room/best': typeof GameRoomBestRoute
   '/game-room/leaderboards': typeof GameRoomLeaderboardsRoute
+  '/game-room/mistake': typeof GameRoomMistakeRoute
   '/game-room/play': typeof GameRoomPlayRoute
+  '/game-room/teaser': typeof GameRoomTeaserRoute
   '/live-classes/$id': typeof LiveClassesIdRoute
   '/live-classes/host': typeof LiveClassesHostRoute
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
@@ -456,7 +472,9 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/game-room/best': typeof GameRoomBestRoute
   '/game-room/leaderboards': typeof GameRoomLeaderboardsRoute
+  '/game-room/mistake': typeof GameRoomMistakeRoute
   '/game-room/play': typeof GameRoomPlayRoute
+  '/game-room/teaser': typeof GameRoomTeaserRoute
   '/live-classes/$id': typeof LiveClassesIdRoute
   '/live-classes/host': typeof LiveClassesHostRoute
   '/live-quizzes/$id': typeof LiveQuizzesIdRoute
@@ -510,7 +528,9 @@ export interface FileRouteTypes {
     | '/settings'
     | '/game-room/best'
     | '/game-room/leaderboards'
+    | '/game-room/mistake'
     | '/game-room/play'
+    | '/game-room/teaser'
     | '/live-classes/$id'
     | '/live-classes/host'
     | '/live-quizzes/$id'
@@ -562,7 +582,9 @@ export interface FileRouteTypes {
     | '/settings'
     | '/game-room/best'
     | '/game-room/leaderboards'
+    | '/game-room/mistake'
     | '/game-room/play'
+    | '/game-room/teaser'
     | '/live-classes/$id'
     | '/live-classes/host'
     | '/live-quizzes/$id'
@@ -615,7 +637,9 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/game-room/best'
     | '/game-room/leaderboards'
+    | '/game-room/mistake'
     | '/game-room/play'
+    | '/game-room/teaser'
     | '/live-classes/$id'
     | '/live-classes/host'
     | '/live-quizzes/$id'
@@ -666,7 +690,9 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   GameRoomBestRoute: typeof GameRoomBestRoute
   GameRoomLeaderboardsRoute: typeof GameRoomLeaderboardsRoute
+  GameRoomMistakeRoute: typeof GameRoomMistakeRoute
   GameRoomPlayRoute: typeof GameRoomPlayRoute
+  GameRoomTeaserRoute: typeof GameRoomTeaserRoute
   LiveClassesIdRoute: typeof LiveClassesIdRoute
   LiveClassesHostRoute: typeof LiveClassesHostRoute
   LiveQuizzesIdRoute: typeof LiveQuizzesIdRoute
@@ -932,11 +958,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GameRoomLeaderboardsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/game-room/mistake': {
+      id: '/game-room/mistake'
+      path: '/game-room/mistake'
+      fullPath: '/game-room/mistake'
+      preLoaderRoute: typeof GameRoomMistakeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/game-room/play': {
       id: '/game-room/play'
       path: '/game-room/play'
       fullPath: '/game-room/play'
       preLoaderRoute: typeof GameRoomPlayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/game-room/teaser': {
+      id: '/game-room/teaser'
+      path: '/game-room/teaser'
+      fullPath: '/game-room/teaser'
+      preLoaderRoute: typeof GameRoomTeaserRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/live-classes/': {
@@ -1094,7 +1134,9 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   GameRoomBestRoute: GameRoomBestRoute,
   GameRoomLeaderboardsRoute: GameRoomLeaderboardsRoute,
+  GameRoomMistakeRoute: GameRoomMistakeRoute,
   GameRoomPlayRoute: GameRoomPlayRoute,
+  GameRoomTeaserRoute: GameRoomTeaserRoute,
   LiveClassesIdRoute: LiveClassesIdRoute,
   LiveClassesHostRoute: LiveClassesHostRoute,
   LiveQuizzesIdRoute: LiveQuizzesIdRoute,

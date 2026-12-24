@@ -10,6 +10,7 @@ export function whyNot(me: Me | undefined, game: GameKind): string | null {
   if (me.paused.includes(game)) return "Ranked games are paused for now. You can still practise.";
   if (!me.can_rank)
     return "Ranked games are for students, once an administrator has approved your account and we have any consent you need.";
+  if (game === "teaser") return null;
   if (game !== "competition" && me.left[game] === 0)
     return `You have used your ${ATTEMPTS} ranked games for today. More tomorrow, from midnight Nigerian time.`;
   return null;
@@ -28,7 +29,7 @@ export function Mode({
   canPractise = true,
 }: {
   me: Me | undefined;
-  game: "best" | "duel";
+  game: "best" | "duel" | "mistake";
   busy: boolean;
   ranked: ReactNode;
   practise: ReactNode;
@@ -46,7 +47,7 @@ export function Mode({
           <p className="mt-1">{stop ?? ranked}</p>
           {!stop && me ? (
             <p className="mt-2 font-semibold">
-              {me.left[game]} of {ATTEMPTS} left today
+              {me.left[game] ?? ATTEMPTS} of {ATTEMPTS} left today
             </p>
           ) : null}
         </div>

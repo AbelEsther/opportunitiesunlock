@@ -8,6 +8,7 @@ import { useIncoming } from "@/lib/account/links";
 import { canTeach, isBehind, usePlans } from "@/lib/account/mentor-plans";
 import { unreadChats, useChats } from "@/lib/account/chats";
 import { unreadIn, useMyMessages } from "@/lib/account/messages";
+import { useAdminAccess } from "@/lib/account/security";
 import { useMySchool } from "@/lib/account/school";
 import { useAccount } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
@@ -49,6 +50,7 @@ const mentorGroups = (teaches: boolean, waiting: number, unread: number): SideGr
     items: [
       { section: "overview", label: "Overview" },
       ...(teaches ? [{ section: "students", label: "My students", count: waiting }] : []),
+      ...(teaches ? [{ section: "ask", label: "Ask for students" }] : []),
       { section: "messages", label: "Messages", count: unread },
       { section: "details", label: "My details" },
     ],
@@ -62,14 +64,14 @@ const mentorGroups = (teaches: boolean, waiting: number, unread: number): SideGr
             { to: "/live-classes", label: "My classes" },
             { section: "quiz", label: "Create a live quiz" },
             { to: "/live-quizzes", label: "My quizzes" },
-            { section: "game", label: "Set up a competition" },
+            { section: "game", label: site.gamesLabel },
           ],
         } satisfies SideGroup,
       ]
     : []),
 ];
 
-function adminGroups(waiting: Waiting): SideGroup[] {
+function adminGroups(waiting: Waiting, owner: boolean): SideGroup[] {
   const part = (section: AdminSection, label: string) => ({
     section,
     label,
@@ -82,8 +84,9 @@ function adminGroups(waiting: Waiting): SideGroup[] {
       items: [
         part("schedule", "Schedule a class"),
         part("quiz", "Create a live quiz"),
-        part("game", "Set up a competition"),
+        part("game", site.gamesLabel),
         part("inbox", "Messages"),
+        ...(owner ? [part("questions", "Questions to check")] : []),
       ],
     },
     {
@@ -145,6 +148,7 @@ export function useSideMenu(): SideMenuProps | null {
   const memberId =
     account.status === "student" && !account.suspended ? account.student.user_id : mentorId;
   const unread = unreadIn(useMyMessages(memberId).data) + unreadChats(useChats(memberId).data);
+  const access = useAdminAccess(admin).data;
   const waiting = useWaiting(admin, "email" in account ? account.email : "visitor");
 
   const has = (groups: SideGroup[]) =>
@@ -158,7 +162,7 @@ export function useSideMenu(): SideMenuProps | null {
       title: "Admin menu",
       base: "/admin",
       current: path === "/admin" ? current : null,
-      groups: adminGroups(waiting),
+      groups: adminGroups(waiting, access?.super === true),
     };
   }
   const student = account.status === "student" && !account.suspended;

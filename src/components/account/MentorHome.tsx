@@ -24,6 +24,7 @@ import type { Tables } from "@/integrations/supabase/types";
 
 import { ApplicationReceived } from "./MentorApplication";
 import { Incoming } from "./Incoming";
+import { MentorAsks } from "./MentorAsks";
 import { MyMessages } from "./MyMessages";
 import { Settings } from "./Settings";
 
@@ -60,6 +61,8 @@ export function MentorHome({
         <CreateQuizHere />
       ) : section === "game" ? (
         <SetUpGame />
+      ) : section === "ask" ? (
+        <MentorAsks id={mentor.user_id} />
       ) : section === "students" ? (
         <>
           <Incoming id={mentor.user_id} kind="mentor" />
@@ -259,7 +262,15 @@ function Students({ id }: { id: string }) {
       <h2 className="text-3xl font-bold">My students</h2>
       {query.data.length === 0 ? (
         <p className="mt-3 text-lg">
-          You are approved. You will see your students here once they are linked with you.
+          You are approved. You will see your students here once they are linked with you.{" "}
+          <Link
+            to="/dashboard"
+            search={{ section: "ask" }}
+            className="font-semibold text-primary underline underline-offset-4"
+          >
+            Ask for students
+          </Link>
+          .
         </p>
       ) : (
         <ul className="mt-4 max-w-3xl divide-y border-y">

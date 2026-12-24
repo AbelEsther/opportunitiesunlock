@@ -39,6 +39,7 @@ export function Round({
   seconds,
   endsAt,
   quick = false,
+  lines = false,
   onDone,
 }: {
   id: string;
@@ -47,6 +48,8 @@ export function Round({
   /** By this device’s clock, worked out from the seconds that the server said were left. */
   endsAt: number;
   quick?: boolean;
+  /** Four lines of working in order, with one to find, not four answers. */
+  lines?: boolean;
   /** False means that it did not arrive, and we try again. */
   onDone: (answers: Answers) => Promise<boolean>;
 }) {
@@ -152,13 +155,17 @@ export function Round({
         <p className="mt-2 whitespace-pre-line break-words text-2xl font-bold leading-snug">
           {question.prompt}
         </p>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2" role="group" aria-label="Answers">
+        <div
+          className={cn("mt-6 grid gap-3", !lines && "sm:grid-cols-2")}
+          role="group"
+          aria-label={lines ? "Lines" : "Answers"}
+        >
           {question.options.map((option, place) => (
             <button
               key={place}
               type="button"
               aria-pressed={picked === place}
-              data-colour={tiles[place]}
+              data-colour={lines ? "blue" : tiles[place]}
               className={cn(
                 "game-card flex min-h-18 items-center gap-3 rounded-2xl border-4 px-4 py-3 text-left text-lg font-semibold transition-transform active:scale-95",
                 picked === place ? "border-foreground" : "border-transparent",
@@ -166,7 +173,7 @@ export function Round({
               onClick={() => choose(place)}
             >
               <span className="grid size-9 shrink-0 place-content-center rounded-full bg-white/70 font-bold">
-                {LETTERS[place]}
+                {lines ? place + 1 : LETTERS[place]}
               </span>
               <span className="min-w-0 break-words">{option}</span>
             </button>

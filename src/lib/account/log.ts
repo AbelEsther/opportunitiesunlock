@@ -26,6 +26,7 @@ const actions: Record<string, string> = {
   game_player: "Leaderboard name of",
   game_score: "Game score of",
   game_paused: "Game:",
+  mentor_ask: "Answered a mentor:",
   mentor_request: "Checked a mentor request:",
   message: "Changed a message",
   live_report: "Changed a report from a class or quiz",
@@ -44,7 +45,7 @@ const actions: Record<string, string> = {
   log_asked: "Asked for the activity log:",
   log_shared: "Shared the activity log with",
   log_refused: "Did not share the activity log with",
-  question: "Checked a question:",
+  question: "Game question",
 };
 const names: Record<string, string> = {
   review_status: "review",
@@ -83,10 +84,8 @@ const show = (key: string, value: unknown) =>
           ? wat(value)
           : String(value).replaceAll("_", " ");
 const detail = ([key, value]: [string, unknown]) =>
-  key === "added" || key === "deleted"
-    ? key === "added"
-      ? "added"
-      : "removed"
+  key === "added" || key === "deleted" || key === "edited"
+    ? { added: "added", deleted: "removed", edited: "changed" }[key]
     : Array.isArray(value)
       ? `${names[key] ?? key} from ${show(key, value[0])} to ${show(key, value[1])}`
       : `${names[key] ?? key} ${show(key, value)}`;

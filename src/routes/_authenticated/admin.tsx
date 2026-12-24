@@ -1,7 +1,8 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 
 import { Inbox, Oversight } from "@/components/admin/Inbox";
-import { MentorRequests } from "@/components/admin/MentorRequests";
+import { RequestsDesk } from "@/components/admin/RequestsDesk";
+import { Questions } from "@/components/admin/Questions";
 import { Players } from "@/components/admin/Players";
 import { Impact } from "@/components/admin/Impact";
 import { Activity } from "@/components/admin/Activity";
@@ -27,6 +28,7 @@ import {
   caseTabs,
   classTabs,
   finishedTabs,
+  itemTabs,
   logTabs,
   signUpKinds,
   signUpTabs,
@@ -163,7 +165,9 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
       ) : section === "reports" ? (
         <Finished tab={finishedTabs.find((name) => name === wanted) ?? "quizzes"} />
       ) : section === "requests" ? (
-        <MentorRequests who={who} />
+        <RequestsDesk who={who} />
+      ) : section === "questions" ? (
+        <Questions tab={itemTabs.find((name) => name === wanted) ?? "pending"} />
       ) : section === "players" ? (
         <Players />
       ) : section === "inbox" ? (

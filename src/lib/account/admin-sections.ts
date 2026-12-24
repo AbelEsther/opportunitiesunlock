@@ -16,6 +16,7 @@ export const adminSections = [
   "inbox",
   "chats",
   "players",
+  "questions",
   "team",
   "activity",
 ] as const;
@@ -36,6 +37,8 @@ export type SignUpTab = (typeof signUpTabs)[number];
 export const signUpKinds = ["student", "mentor", "school"] as const;
 export type SignUpKind = (typeof signUpKinds)[number];
 
+export const itemTabs = ["pending", "approved", "rejected", "all"] as const;
+export type ItemTab = (typeof itemTabs)[number];
 export const logTabs = ["log", "requests"] as const;
 export type LogTab = (typeof logTabs)[number];
 
@@ -45,6 +48,7 @@ const tabsOf: Partial<Record<AdminSection, readonly string[]>> = {
   schedule: classTabs,
   reports: finishedTabs,
   activity: logTabs,
+  questions: itemTabs,
 };
 /** The part asked for, if this section has it. */
 export const tabIn = (section: AdminSection | undefined, show: unknown) =>

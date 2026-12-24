@@ -5,7 +5,16 @@ import { addResult } from "@/lib/study/store";
 import { cn } from "@/lib/utils";
 
 /** Every question with its answer. Mistakes come first, because they are what is worth reading. */
-export function Explained({ marked }: { marked: Marked[] }) {
+export function Explained({
+  marked,
+  lines = false,
+  title,
+}: {
+  marked: Marked[];
+  /** The answer is the wrong line, from Spot the Mistake. */
+  lines?: boolean;
+  title?: string;
+}) {
   if (!marked.length) return null;
   const rows = [...marked].sort(
     (a, b) => Number(a.chosen === a.right) - Number(b.chosen === b.right),
@@ -14,7 +23,7 @@ export function Explained({ marked }: { marked: Marked[] }) {
   return (
     <section aria-labelledby="learn">
       <h2 id="learn" className="text-3xl font-extrabold">
-        {wrong ? "Learn from your mistakes" : "All correct!"}
+        {title ?? (wrong ? "Learn from your mistakes" : "All correct!")}
       </h2>
       <ol className="mt-4 grid gap-4">
         {rows.map((row, index) => {
@@ -45,7 +54,7 @@ export function Explained({ marked }: { marked: Marked[] }) {
                   </p>
                 )}
                 <p className="break-words">
-                  Answer: <strong>{row.options[row.right]}</strong>
+                  {lines ? "The mistake" : "Answer"}: <strong>{row.options[row.right]}</strong>
                 </p>
                 {row.why ? <p className="break-words">{row.why}</p> : null}
                 <p className="text-sm text-muted-foreground">Topic: {row.topic}</p>

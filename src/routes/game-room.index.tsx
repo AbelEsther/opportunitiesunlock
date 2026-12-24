@@ -12,6 +12,8 @@ import { buttonClass } from "@/components/site/buttons";
 import { Stars } from "@/components/study/Stars";
 import { WeekReminder } from "@/components/study/WeekReminder";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
+import { SetUpGame } from "@/components/games/SetUpGame";
+import { useAccount } from "@/lib/account/use-account";
 import { useSessionUser } from "@/lib/account/session";
 import { useCompetitions, useMe } from "@/lib/games/data";
 import { DUEL_QUESTIONS } from "@/lib/games/rules";
@@ -42,6 +44,8 @@ export const Route = createFileRoute("/game-room/")({
 const about = {
   best: "60 seconds. Answer as many as you can, and beat your own best score.",
   duel: `You and another student get the same ${DUEL_QUESTIONS} questions. The best score wins.`,
+  teaser: "One question for everyone, every day. Can you answer today’s?",
+  mistake: "Four lines, and one is wrong. Find the mistake and put it right.",
   topic: "Pick one topic and go for three stars.",
   rematch: "Face the topics that beat you before, and win this time.",
   friends: "Start a game, send the code, and see who comes top.",
@@ -51,6 +55,9 @@ const about = {
 function GameRoom() {
   const study = useStudy();
   const user = useSessionUser();
+  const account = useAccount();
+  // Mentors and administrators set games up for students, and do not play.
+  const staff = account.status === "mentor" || ("admin" in account && account.admin);
   return (
     <StudyPage title={site.gamesLabel} intro="Play, learn from every mistake, and climb the board.">
       {user === undefined ? (
@@ -59,9 +66,17 @@ function GameRoom() {
         <Visitor />
       ) : (
         <>
-          <WeekReminder />
+          {staff ? null : <WeekReminder />}
           <LiveNotices />
-          {study ? <Games study={study} /> : <Loading />}
+          {account.status === "loading" ? (
+            <Loading />
+          ) : staff ? (
+            <SetUpGame title={false} />
+          ) : study ? (
+            <Games study={study} />
+          ) : (
+            <Loading />
+          )}
         </>
       )}
     </StudyPage>
@@ -96,18 +111,27 @@ function Visitor() {
       <Grid>
         <GameCard index={0} colour="orange" face="⚡" name="Beat Your Best" about={about.best} />
         <GameCard index={1} colour="violet" face="⚔️" name="JAMB Duel" about={about.duel} />
+        <GameCard index={2} colour="blue" face="🧠" name="Daily Brain Teaser" about={about.teaser}>
+          <Link
+            to="/game-room/teaser"
+            className={buttonClass("cta", "bg-deep text-white hover:bg-deep/90")}
+          >
+            See today’s question
+          </Link>
+        </GameCard>
+        <GameCard index={3} colour="pink" face="🔍" name="Spot the Mistake" about={about.mistake} />
         <GameCard
-          index={2}
+          index={4}
           colour="yellow"
           face="🏅"
           name="Competitions"
           about={about.competitions}
         />
-        <GameCard index={3} colour="teal" face="🎯" name="Topic challenge" about={about.topic} />
-        <GameCard index={4} colour="pink" face="🥊" name="Rematch" about={about.rematch} />
+        <GameCard index={5} colour="teal" face="🎯" name="Topic challenge" about={about.topic} />
+        <GameCard index={6} colour="orange" face="🥊" name="Rematch" about={about.rematch} />
         <GameCard
-          index={5}
-          colour="blue"
+          index={7}
+          colour="violet"
           face="👋"
           name="Play with friends"
           about={about.friends}
@@ -257,6 +281,33 @@ function Games({ study }: { study: StudyState }) {
               Play<span className="sr-only"> JAMB Duel</span>
             </Link>
           </GameCard>
+          {off ? null : (
+            <>
+              <GameCard
+                index={2}
+                colour="blue"
+                face="🧠"
+                name="Daily Brain Teaser"
+                about={about.teaser}
+              >
+                <Link to="/game-room/teaser" className={button}>
+                  {me.data?.left.teaser === 0 ? "See today’s answer" : "Play"}
+                  <span className="sr-only"> Daily Brain Teaser</span>
+                </Link>
+              </GameCard>
+              <GameCard
+                index={3}
+                colour="yellow"
+                face="🔍"
+                name="Spot the Mistake"
+                about={about.mistake}
+              >
+                <Link to="/game-room/mistake" search={{ subject: slug }} className={button}>
+                  Play<span className="sr-only"> Spot the Mistake</span>
+                </Link>
+              </GameCard>
+            </>
+          )}
           <GameCard index={2} colour="teal" face="🎯" name="Topic challenge" about={about.topic}>
             <SelectField
               label="Topic"

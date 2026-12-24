@@ -5,16 +5,25 @@ import { friendly } from "@/lib/account/details";
 import { isMissing } from "@/lib/live/api";
 import { call } from "@/lib/study/sync";
 
+import type { Asked, CompetitionStyle, Marked } from "./rules";
 import words from "./words.json";
 
 /** All from docs/database/game-room.sql. */
 export type Player = { nickname: string; avatar: string; colour: string };
-export type GameKind = "best" | "duel" | "competition";
+export type GameKind = "best" | "duel" | "mistake" | "teaser" | "competition";
+export const gameNames: Record<GameKind, string> = {
+  best: "Beat Your Best",
+  duel: "JAMB Duel",
+  mistake: "Spot the Mistake",
+  teaser: "Daily Brain Teaser",
+  competition: "Competitions",
+};
 export type Me = {
   can_rank: boolean;
   paused: GameKind[];
   profile: (Player & { rename_from: string }) | null;
-  left: { best: number; duel: number };
+  /** The last two are missing until docs/database/question-checks.sql is applied. */
+  left: { best: number; duel: number; mistake?: number; teaser?: number };
   week_xp: number;
   all_xp: number;
   /** The best ranked Beat Your Best score in each subject. */
@@ -42,6 +51,14 @@ export type Duel = {
   expires_at: string | null;
   over: boolean;
   mine: boolean;
+  /** The rest of this group is missing until docs/database/live-duels.sql is applied. */
+  live?: boolean;
+  in?: boolean;
+  code?: string | null;
+  state?: "waiting" | "ready" | "playing" | "paused" | "ended";
+  pauses_left?: number;
+  paused_until?: string | null;
+  finished?: boolean;
   round: string | null;
   played: boolean;
   running: boolean;
@@ -60,12 +77,15 @@ export type DuelRow = {
   running: boolean;
   against: string | null;
   won: -1 | 0 | 1 | null;
+  ended?: boolean;
 };
 export type CompetitionRow = {
   id: string;
   title: string;
   subject: string;
   host_name: string;
+  /** Missing until docs/database/live-duels.sql is applied. */
+  style?: CompetitionStyle;
   opens_at: string;
   closes_at: string;
   count: number;
@@ -102,13 +122,72 @@ const get = <T>(name: string, args?: Record<string, unknown>, every?: number) =>
 export const useMe = (enabled: boolean) => useQuery({ ...get<Me>("me"), enabled });
 export const useBoard = (p_board: string, p_week: boolean) =>
   useQuery(get<Board>("board", { p_board, p_week }, 60_000));
-export const useDuel = (p_id: string) => useQuery(get<Duel>("duel", { p_id }, 20_000));
+/** A live duel is asked about often, so that joining, starting and pausing show on both phones. */
+export const useDuel = (p_id: string) =>
+  useQuery({
+    ...get<Duel>("duel", { p_id }),
+    refetchInterval: ({ state: { data } }) =>
+      data?.live && !data.shown && data.state !== "ended" ? 2500 : 20_000,
+  });
+export type DuelRooms = {
+  rooms: {
+    id: string;
+    subject: string;
+    ranked: boolean;
+    started: boolean;
+    mine: boolean;
+    against: string | null;
+  }[];
+  invites: (Player & { id: string; subject: string; ranked: boolean })[];
+};
+export const useDuelRooms = (enabled: boolean) =>
+  useQuery({
+    queryKey: [...PLAY, "duel-rooms"],
+    enabled,
+    retry: false,
+    refetchInterval: 15_000,
+    queryFn: () => call<DuelRooms>("duel_rooms"),
+  });
 export const useDuels = (enabled: boolean) =>
   useQuery({ ...get<DuelRow[]>("my_duels", undefined, 60_000), enabled });
 export const useCompetitions = (enabled: boolean) =>
   useQuery({ ...get<CompetitionRow[]>("competitions", undefined, 60_000), enabled });
 export const useCompetition = (p_id: string) =>
   useQuery(get<Competition>("competition", { p_id }, 20_000));
+
+/** From docs/database/question-checks.sql. An item never comes with its answer. */
+export type Item = Asked & { id: string; subject: string; topic: string };
+export type TeaserToday = {
+  item: Item | null;
+  /** This student's answer today. */
+  mine: (Marked & { xp: number }) | null;
+  streak: number;
+  yesterday: { subject: string; prompt: string; answer: string; why: string } | null;
+};
+/** For visitors too. Null until we know who is asking. */
+export const useTeaser = (who: string | null) =>
+  useQuery({
+    queryKey: [...PLAY, "teaser", who],
+    enabled: who !== null,
+    retry: (count, error) => count < 1 && !isMissing(error),
+    // A new question comes at midnight, Nigerian time.
+    refetchInterval: 10 * 60_000,
+    queryFn: () => call<TeaserToday>("teaser_today"),
+  });
+export const useMistakeSubjects = (enabled = true) =>
+  useQuery({
+    queryKey: [...PLAY, "mistake-subjects"],
+    enabled,
+    retry: (count, error) => count < 1 && !isMissing(error),
+    queryFn: () => call<string[]>("mistake_subjects"),
+  });
+/** Numbers that other students already have with these two words. */
+export const useTakenNumbers = (p_first: string, p_second: string) =>
+  useQuery({
+    queryKey: [...PLAY, "taken", p_first, p_second],
+    retry: false,
+    queryFn: () => call<number[]>("play_taken_numbers", { p_first, p_second }),
+  });
 
 export type Reply<T> = { ok: true; value: T } | { ok: false; error: string };
 /** Runs something on the server, says plainly if it did not work, and brings the page up to date. */

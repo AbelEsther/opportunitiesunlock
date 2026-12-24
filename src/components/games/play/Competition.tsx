@@ -93,6 +93,8 @@ export function CompetitionRoom({ id }: { id: string }) {
         questions={paper.value.questions}
         seconds={paper.value.seconds}
         endsAt={paper.endsAt}
+        quick={item.style === "best"}
+        lines={item.style === "mistake"}
         onDone={async (answers) => {
           const result = await finish({ data: { id: paper.value.round, answers } });
           if (!result.ok && result.error === "GAME_FAILED") return false;
@@ -123,8 +125,12 @@ export function CompetitionRoom({ id }: { id: string }) {
         </p>
         <h2 className="mt-1 break-words text-4xl font-extrabold">{item.title}</h2>
         <p className="mt-3 text-lg">
-          {item.count} questions in {item.minutes} minutes. Set up by{" "}
-          {item.staff ? "you or your team" : item.host_name}.{" "}
+          {item.style === "best"
+            ? "As many as you can in 60 seconds."
+            : item.style === "mistake"
+              ? `Find the wrong line in ${item.count} problems, in ${item.minutes} minutes.`
+              : `${item.count} questions in ${item.minutes} minutes.`}{" "}
+          Set up by {item.staff ? "you or your team" : item.host_name}.{" "}
           {item.over
             ? "This competition has ended."
             : later
@@ -144,8 +150,11 @@ export function CompetitionRoom({ id }: { id: string }) {
           ) : (
             <>
               <p className="mt-4">
-                You get one try. 10 points for each right answer, and up to 2 more if you finish
-                fast. Your first three competitions in a day give XP.
+                You get one try. 10 points for each right answer
+                {item.style === "best"
+                  ? ", and 4 off for a wrong one, so do not guess."
+                  : ", and up to 2 more if you finish fast."}{" "}
+                Your first three competitions in a day give XP.
               </p>
               <button
                 type="button"
@@ -198,7 +207,7 @@ export function CompetitionRoom({ id }: { id: string }) {
           <p className="mt-3 text-lg">Nobody has played yet.</p>
         )}
       </section>
-      {outcome ? <Explained marked={outcome.marked} /> : null}
+      {outcome ? <Explained marked={outcome.marked} lines={item.style === "mistake"} /> : null}
       {item.staff ? null : <ReportConcern />}
     </div>
   );

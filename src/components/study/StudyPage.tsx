@@ -2,6 +2,7 @@ import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import { useSideMenu } from "@/components/account/use-side-menu";
+import { BackArrow } from "@/components/site/BackArrow";
 import { AccountMenu, JoinButton } from "@/components/site/AccountMenu";
 import { DropMenu } from "@/components/site/DropMenu";
 import { Wordmark } from "@/components/site/Logo";
@@ -130,7 +131,8 @@ export function StudyPage({
       </header>
       <main className="flex-1">
         <div className="bg-tint">
-          <div className={cn("mx-auto px-4 py-10 sm:px-6 md:py-14", width)}>
+          <div className={cn("mx-auto px-4 pb-10 pt-4 sm:px-6 md:pb-14 md:pt-6", width)}>
+            <BackArrow />
             <h1 className="text-4xl font-bold md:text-5xl">{title}</h1>
             {intro ? (
               <div className="mt-4 max-w-2xl text-lg text-muted-foreground">{intro}</div>

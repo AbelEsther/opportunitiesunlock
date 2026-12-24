@@ -8,6 +8,11 @@ export const BEST_SECONDS = 60;
 export const BEST_QUESTIONS = 20;
 export const DUEL_QUESTIONS = 10;
 export const DUEL_MINUTES = 8;
+export const MISTAKE_QUESTIONS = 5;
+export const MISTAKE_MINUTES = 5;
+/** How a mentor competition is played. */
+export const styles = ["quiz", "best", "mistake"] as const;
+export type CompetitionStyle = (typeof styles)[number];
 export const ATTEMPTS = 3;
 export const BOARD_FROM = 5;
 

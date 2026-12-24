@@ -4,8 +4,9 @@ import { AdminOffers } from "@/components/admin/AdminOffers";
 import { AccountTypes } from "@/components/account/AccountTypes";
 import { MentorHome } from "@/components/account/MentorHome";
 import { Oversight } from "@/components/admin/Inbox";
-import { MentorRequests } from "@/components/admin/MentorRequests";
+import { RequestsDesk } from "@/components/admin/RequestsDesk";
 import { toCheck, useMentorRequests } from "@/lib/account/links";
+import { useGroupAsks } from "@/lib/account/mentor-asks";
 import { groupWord } from "@/lib/account/school";
 import { SchoolInvite, useSchoolInvite } from "@/components/account/SchoolAdmins";
 import { MyMessages } from "@/components/account/MyMessages";
@@ -69,6 +70,7 @@ export function AccountDashboard({ section }: { section: DashboardSection }) {
       {/* The owner asked for no log out on a student’s Profile, and mentors’ My details has its own. */}
       {"email" in account &&
       section !== "profile" &&
+      section !== "game" &&
       !(account.status === "mentor" && section === "details") ? (
         <LogOut email={account.email} />
       ) : null}
@@ -180,7 +182,10 @@ function SchoolPages({
   const chats = section === "chats";
   const requests = section === "requests";
   const logs = section === "activity";
-  const waiting = toCheck(useMentorRequests(who, school.status === "active").data);
+  const asks = useGroupAsks(who, school.status === "active").data;
+  const waiting =
+    toCheck(useMentorRequests(who, school.status === "active").data) +
+    (asks?.filter(({ status }) => status === "pending").length ?? 0);
   return (
     <>
       <p className="mb-8 flex flex-wrap gap-3">
@@ -224,7 +229,7 @@ function SchoolPages({
       {open ? (
         <MyMessages who={who} side="school" grouped />
       ) : requests && school.status === "active" ? (
-        <MentorRequests who={who} school />
+        <RequestsDesk who={who} school />
       ) : logs && school.status === "active" ? (
         <SchoolLog who={who} />
       ) : chats && school.status === "active" ? (

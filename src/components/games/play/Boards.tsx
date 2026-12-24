@@ -17,6 +17,8 @@ const kinds = [
 const games = [
   ["best", "Beat Your Best"],
   ["duel", "JAMB Duel"],
+  ["mistake", "Spot the Mistake"],
+  ["teaser", "Daily Brain Teaser"],
   ["competition", "Mentor competitions"],
 ] as const;
 

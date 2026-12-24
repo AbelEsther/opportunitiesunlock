@@ -138,9 +138,10 @@ export function Oversight({ by = "team" }: { by?: Overseer }) {
       </h2>
       <p className="mb-5 mt-2 max-w-3xl">
         {team
-          ? "Chats between students, mentors and the people who run a group."
+          ? `Chats between students, mentors and the people who run a group, and their chats with ${site.owner}.`
           : "Chats between your students, teachers and admins, written while they were in your group. Your own chats are under Messages."}{" "}
-        Open one only to keep someone safe: each time you open a chat, it is recorded
+        Open one only to keep someone safe: each time you open a chat between other people, it is
+        recorded
         {team ? "" : `, and ${site.owner} can see the record`}.
       </p>
       {!query.data && isMissing(query.error) ? (
@@ -162,7 +163,7 @@ export function Oversight({ by = "team" }: { by?: Overseer }) {
           onOpen={setOpen}
           search={{ label: "Search by name or number", value: search, onChange: setSearch }}
           empty="No chats yet."
-          placeholder="Choose a chat to read it here. This is recorded."
+          placeholder="Choose a chat to read it here."
           filters={
             team ? (
               <GroupFilter names={all.map((c) => c.group)} value={group} onChange={setGroup} />
@@ -209,7 +210,9 @@ function Seen({ chat, by, onBack }: { chat: SeenChat; by: Overseer; onBack: () =
         )}
       </PaneBody>
       <p className="shrink-0 border-t p-4 text-muted-foreground">
-        You can read this chat, but not write in it. Opening it was recorded.
+        {chat.b_kind === null && chat.b === site.owner
+          ? "To answer, open this chat under Messages."
+          : "You can read this chat, but not write in it. Opening it was recorded."}
       </p>
     </>
   );

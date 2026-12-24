@@ -6,7 +6,7 @@ import { ReportConcern } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
 import { friendly } from "@/lib/account/details";
-import { useDuel, useDuels, useMe, usePlay, type Duel, type DuelRow } from "@/lib/games/data";
+import { tell, useDuel, useDuels, useMe, usePlay, type Duel, type DuelRow } from "@/lib/games/data";
 import { beginDuel, finish, openDuel, review } from "@/lib/games/play.functions";
 import { DUEL_MINUTES, DUEL_QUESTIONS, type Outcome, type Paper } from "@/lib/games/rules";
 import { wat } from "@/lib/live/time";
@@ -18,22 +18,25 @@ import { Avatar, Confetti, Stage } from "./Art";
 import { Explained, rememberTopics } from "./Explained";
 import { Mode, whyNot } from "./Mode";
 import { Nickname } from "./Nickname";
+import { Controls, EnterCode, Room, Rooms, Versus } from "./DuelRoom";
 import { Round } from "./Round";
 
 const stateOf = (row: DuelRow) =>
-  row.running
-    ? "The clock is running"
-    : !row.shown
-      ? row.against
-        ? `${row.against} is playing now`
-        : "Waiting for someone to play"
-      : row.won === 1
-        ? `🏆 You beat ${row.against}`
-        : row.won === 0
-          ? `🤝 A draw with ${row.against}`
-          : row.won === -1
-            ? `${row.against} won`
-            : "Nobody joined in time";
+  row.ended
+    ? "Ended early"
+    : row.running
+      ? "The clock is running"
+      : !row.shown
+        ? row.against
+          ? `${row.against} is playing now`
+          : "Waiting for someone to play"
+        : row.won === 1
+          ? `🏆 You beat ${row.against}`
+          : row.won === 0
+            ? `🤝 A draw with ${row.against}`
+            : row.won === -1
+              ? `${row.against} won`
+              : "Nobody joined in time";
 
 export function DuelLobby({ first }: { first: string }) {
   const navigate = useNavigate();
@@ -58,8 +61,19 @@ export function DuelLobby({ first }: { first: string }) {
           <li>⏱️ You have {DUEL_MINUTES} minutes. 10 points for each right answer.</li>
           <li>⚡ Up to 2 points more for each right answer if you finish fast.</li>
           <li>🙈 You both see the result once you have both played.</li>
+          <li>
+            👋 With a friend, you get a code to send. You play at the same time, and you start,
+            pause or end it.
+          </li>
         </ul>
       </Stage>
+      {me.data?.can_rank ? (
+        <>
+          <Rooms />
+          <EnterCode ready={Boolean(me.data.profile)} onNickname={() => setNaming(true)} />
+        </>
+      ) : null}
+      <h2 className="-mb-4 text-3xl font-extrabold">Set up a duel</h2>
       <div className="grid max-w-2xl gap-5 sm:grid-cols-2">
         <SelectField
           label="Subject"
@@ -75,8 +89,8 @@ export function DuelLobby({ first }: { first: string }) {
           value={friend ? "friend" : "any"}
           onChange={(event) => setFriend(event.target.value === "friend")}
         >
-          <option value="any">Any student</option>
-          <option value="friend">A friend, with a link</option>
+          <option value="any">Any student, each in your own time</option>
+          <option value="friend">A friend, live with a code</option>
         </SelectField>
       </div>
       <FormError>{error}</FormError>
@@ -84,9 +98,13 @@ export function DuelLobby({ first }: { first: string }) {
         me={me.data}
         game="duel"
         busy={busy}
-        ranked="Earn XP and climb the leaderboards."
+        ranked={
+          friend
+            ? "Get a code for your friend, and play for XP."
+            : "Earn XP and climb the leaderboards."
+        }
         practise="A duel for fun. No XP, and not on the leaderboards."
-        practiseText="Play for practice"
+        practiseText={friend ? "Get a practice code" : "Play for practice"}
         canPractise={me.data?.can_rank === true && !me.data.paused.includes("duel")}
         onRanked={() => void start(true)}
         onPractise={() => void start(false)}
@@ -151,28 +169,41 @@ export function DuelRoom({ id }: { id: string }) {
     );
   }, [round, outcome]);
 
-  if (paper && duel)
+  // Paused or ended: the questions go away. The answers so far are kept for when it continues.
+  const held = duel?.state === "paused" || duel?.state === "ended";
+  useEffect(() => {
+    if (held) setPaper(null);
+  }, [held]);
+
+  if (paper && duel && !held)
     return (
-      <Round
-        key={paper.value.round}
-        id={paper.value.round}
-        questions={paper.value.questions}
-        seconds={paper.value.seconds}
-        endsAt={paper.endsAt}
-        onDone={async (answers) => {
-          const result = await finish({ data: { id: paper.value.round, answers } });
-          if (!result.ok && result.error === "GAME_FAILED") return false;
-          if (!result.ok) setLate(friendly({ message: result.error }));
-          else if (result.value) {
-            setOutcome(result.value);
-            rememberTopics(duel.subject, result.value);
-          }
-          await query.refetch();
-          setPaper(null);
-          window.scrollTo(0, 0);
-          return true;
-        }}
-      />
+      <div className="grid gap-6">
+        <Versus duel={duel} />
+        <Round
+          key={paper.value.round}
+          id={paper.value.round}
+          questions={paper.value.questions}
+          seconds={paper.value.seconds}
+          endsAt={paper.endsAt}
+          onDone={async (answers) => {
+            const result = await finish({ data: { id: paper.value.round, answers } });
+            if (!result.ok && result.error === "GAME_FAILED") return false;
+            // The other student paused or ended it as the last answer was on its way.
+            const stopped = !result.ok && /^DUEL_(PAUSED|ENDED)$/.test(result.error);
+            if (!result.ok && !stopped) setLate(friendly({ message: result.error }));
+            if (result.ok && result.value) {
+              setOutcome(result.value);
+              rememberTopics(duel.subject, result.value);
+            }
+            await query.refetch();
+            setPaper(null);
+            window.scrollTo(0, 0);
+            // Not sent yet, so the answers must stay on the device.
+            return !stopped;
+          }}
+        />
+        {duel.live && duel.mine ? <Controls duel={duel} /> : null}
+      </div>
     );
   if (query.isError)
     return (
@@ -183,7 +214,21 @@ export function DuelRoom({ id }: { id: string }) {
         </Link>
       </div>
     );
-  if (!duel || me.isPending || running) return <Loading />;
+  if (!duel || me.isPending || running)
+    return (
+      <>
+        <Loading />
+        <FormError>{error}</FormError>
+      </>
+    );
+  if (duel.live && !duel.shown && (duel.in || duel.state === "ended"))
+    return (
+      <div className="grid gap-8">
+        <Room duel={duel} />
+        <FormError>{late || error}</FormError>
+        <ReportConcern />
+      </div>
+    );
 
   if (!duel.played) {
     if (duel.over) return <p className="text-lg">This duel has ended. Nobody joined in time.</p>;
@@ -203,7 +248,11 @@ export function DuelRoom({ id }: { id: string }) {
         <p className="mt-4 text-lg">
           {duel.count} {duel.subject} questions in {DUEL_MINUTES} minutes.{" "}
           {duel.ranked ? "This duel is ranked." : "This one is for practice."}
-          {duel.expires_at ? ` Play before ${wat(duel.expires_at)}.` : ""}
+          {duel.live
+            ? " You play at the same time, once they start it."
+            : duel.expires_at
+              ? ` Play before ${wat(duel.expires_at)}.`
+              : ""}
         </p>
         {stop ? (
           <p className="mt-4 text-lg font-semibold">{stop}</p>
@@ -212,7 +261,9 @@ export function DuelRoom({ id }: { id: string }) {
             type="button"
             disabled={busy}
             className={buttonClass("cta", "mt-6 min-h-14 px-8 text-lg")}
-            onClick={() => void start()}
+            onClick={() =>
+              duel.live ? void run(() => tell("duel_join", { p_duel: id })) : void start()
+            }
           >
             {busy ? "Opening…" : "Accept the duel"}
           </button>
@@ -223,7 +274,13 @@ export function DuelRoom({ id }: { id: string }) {
   }
   return (
     <div className="grid gap-10">
-      {duel.shown ? <Finished duel={duel} /> : <Waiting duel={duel} />}
+      {duel.state === "ended" ? (
+        <Room duel={duel} />
+      ) : duel.shown ? (
+        <Finished duel={duel} />
+      ) : (
+        <Waiting duel={duel} />
+      )}
       <FormError>{late || error}</FormError>
       {duel.shown && outcome ? <Explained marked={outcome.marked} /> : null}
       <div className="flex flex-wrap gap-3">

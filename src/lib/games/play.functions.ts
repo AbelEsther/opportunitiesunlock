@@ -3,6 +3,8 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+import { styles } from "./rules";
+
 // Each one is written out in full: the build only moves `createServerFn({…})` to the server when it can see it.
 const subject = z.string().min(2).max(60);
 const id = z.string().uuid();
@@ -48,6 +50,7 @@ export const createCompetition = createServerFn({ method: "POST" })
   .validator(
     z.object({
       title: z.string().trim().min(3).max(80),
+      style: z.enum(styles).default("quiz"),
       subject,
       topics: z.array(z.string().max(120)).max(20),
       count: z.number().int().min(5).max(20),

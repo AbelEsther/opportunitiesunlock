@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 
 import { FormError, SelectField } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
-import { faces, tell, usePlay, words, type Me } from "@/lib/games/data";
+import { faces, tell, usePlay, useTakenNumbers, words, type Me } from "@/lib/games/data";
 import { wat } from "@/lib/live/time";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +39,12 @@ export function Nickname({
 }) {
   const [choice, setChoice] = useState(() => (profile ? read(profile) : roll()));
   const { run, busy, error } = usePlay();
+  // Another student may have these two words with the same number, so those are left out.
+  const taken = new Set(useTakenNumbers(choice.first, choice.second).data);
+  const free = Array.from({ length: 99 }, (_, i) => i + 1).filter((n) => !taken.has(n));
+  const clash = taken.has(choice.number);
+  const number = clash ? (free[0] ?? choice.number) : choice.number;
+
   const set = (change: Partial<typeof choice>) => setChoice({ ...choice, ...change });
   const fixed = Boolean(profile && new Date(profile.rename_from).getTime() > Date.now());
   const submit = async (event: FormEvent) => {
@@ -47,7 +53,7 @@ export function Nickname({
       tell("play_set_profile", {
         p_first: choice.first,
         p_second: choice.second,
-        p_number: choice.number,
+        p_number: number,
         p_avatar: choice.avatar,
         p_colour: choice.colour,
       }),
@@ -72,7 +78,7 @@ export function Nickname({
       <p className="flex items-center gap-4" role="status">
         <Avatar player={choice} className="size-20 text-5xl" />
         <span className="font-display text-3xl font-extrabold">
-          {choice.first} {choice.second} {choice.number}
+          {choice.first} {choice.second} {number}
         </span>
       </p>
       <fieldset>
@@ -143,15 +149,21 @@ export function Nickname({
           </SelectField>
           <SelectField
             label="Number"
-            value={choice.number}
+            value={number}
             onChange={(event) => set({ number: Number(event.target.value) })}
           >
-            {Array.from({ length: 99 }, (_, i) => (
-              <option key={i}>{i + 1}</option>
+            {free.map((n) => (
+              <option key={n}>{n}</option>
             ))}
           </SelectField>
         </div>
       )}
+      {taken.size && !fixed ? (
+        <p className="text-muted-foreground">
+          Numbers that other students have with “{choice.first} {choice.second}” are not in the
+          list.
+        </p>
+      ) : null}
       <FormError>{error}</FormError>
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={busy} className={buttonClass("cta")}>

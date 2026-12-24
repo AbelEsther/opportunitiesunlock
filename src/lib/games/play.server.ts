@@ -8,12 +8,13 @@ import type { Question } from "@/lib/study/types";
 import {
   BEST_QUESTIONS,
   BEST_SECONDS,
-  DUEL_MINUTES,
   DUEL_QUESTIONS,
+  MISTAKE_QUESTIONS,
   mark,
   mixedOrder,
   pick,
   show,
+  type CompetitionStyle,
   type Outcome,
   type Paper,
 } from "./rules";
@@ -75,11 +76,44 @@ function find(bank: readonly Question[], ids: readonly string[]) {
     return question;
   });
 }
+/** Spot the Mistake questions stay in the database, and are read here only to show or mark them. */
+const isItem = (key: string | undefined) => key?.startsWith("item:") === true;
+type StoredItem = {
+  key: string;
+  topic: string;
+  prompt: string;
+  options: string[];
+  answer: number;
+  why: string;
+};
+async function itemsFor(keys: readonly string[]) {
+  const items = await db<StoredItem[]>("play_items_for", { p_keys: keys });
+  if (items.length !== keys.length) throw new Stop("QUESTIONS_CHANGED");
+  return items;
+}
+/** As a question of the bank, whose first option is always the one to choose. */
+const asQuestion = ({ key, topic, prompt, options, answer, why }: StoredItem): Question => ({
+  id: key,
+  topic,
+  kind: key,
+  prompt,
+  why,
+  options: [
+    options[answer],
+    ...options.filter((_, at) => at !== answer),
+  ] as unknown as Question["options"],
+});
+/** The lines are in order, so they are never mixed: this puts each one back in its own place. */
+const lineOrder = ({ options, answer }: StoredItem) =>
+  options.map((_, at) => (at === answer ? 0 : at < answer ? at + 1 : at));
+const questionsOf = async (subject: string, ids: readonly string[]) =>
+  isItem(ids[0]) ? (await itemsFor(ids)).map(asQuestion) : find(await bankOf(subject), ids);
+
 const ordersFor = (count: number) => Array.from({ length: count }, () => mixedOrder());
 
 async function paperOf(student: string, id: string): Promise<Paper> {
   const round = await db<Round>("play_round", { p_student: student, p_round: id });
-  const questions = find(await bankOf(round.subject), round.questions);
+  const questions = await questionsOf(round.subject, round.questions);
   const ends = new Date(round.ends_at).getTime();
   return {
     round: round.id,
@@ -118,32 +152,43 @@ export const startBest = (student: string, subject: string) =>
     return paperOf(student, id);
   });
 
+/** A room for a friend. Nothing is timed until the student who set it up starts it. */
+const openRoom = async (student: string, subject: string, ranked: boolean) => {
+  const questions = pick(await bankOf(subject), DUEL_QUESTIONS, { recent: await recent(student) });
+  if (questions.length < DUEL_QUESTIONS) throw new Stop("TOO_FEW_QUESTIONS");
+  return db<string>("play_open_duel", {
+    p_student: student,
+    p_subject: subject,
+    p_ranked: ranked,
+    p_questions: questions.map((question) => question.id),
+  });
+};
+
 /** Joins somebody who is waiting, or starts a duel that somebody else can join. */
 export const startDuel = (
   student: string,
   { subject, ranked, friend }: { subject: string; ranked: boolean; friend: boolean },
 ) =>
   reply(async () => {
+    if (friend) return { duel: await openRoom(student, subject, ranked) };
     const open = await running(student, "duel", { p_subject: subject });
     if (open) return { duel: (open as Round & { duel_id: string }).duel_id };
-    if (!friend) {
-      const waiting = await db<{ id: string; questions: string[] } | null>("play_find_duel", {
-        p_student: student,
-        p_subject: subject,
-        p_ranked: ranked,
-      });
-      if (waiting) {
-        try {
-          await db("play_join_duel", {
-            p_student: student,
-            p_duel: waiting.id,
-            p_orders: ordersFor(waiting.questions.length),
-          });
-          return { duel: waiting.id };
-        } catch (error) {
-          // Somebody else took it first, so this student starts a new one.
-          if (!(error instanceof Stop && /^DUEL_/.test(error.message))) throw error;
-        }
+    const waiting = await db<{ id: string; questions: string[] } | null>("play_find_duel", {
+      p_student: student,
+      p_subject: subject,
+      p_ranked: ranked,
+    });
+    if (waiting) {
+      try {
+        await db("play_join_duel", {
+          p_student: student,
+          p_duel: waiting.id,
+          p_orders: ordersFor(waiting.questions.length),
+        });
+        return { duel: waiting.id };
+      } catch (error) {
+        // Somebody else took it first, so this student starts a new one.
+        if (!(error instanceof Stop && /^DUEL_/.test(error.message))) throw error;
       }
     }
     const questions = pick(await bankOf(subject), DUEL_QUESTIONS, {
@@ -154,7 +199,7 @@ export const startDuel = (
       p_student: student,
       p_subject: subject,
       p_ranked: ranked,
-      p_open: !friend,
+      p_open: true,
       p_questions: questions.map((question) => question.id),
       p_orders: ordersFor(questions.length),
     });
@@ -183,10 +228,11 @@ export const playCompetition = (student: string, id: string, count: number) =>
   reply(async () => {
     const open = await running(student, "competition", { p_competition: id });
     if (open) return paperOf(student, open.id);
+    const keys = await db<string[] | null>("play_competition_items", { p_id: id });
     const round = await db<string>("play_start_competition", {
       p_student: student,
       p_competition: id,
-      p_orders: ordersFor(count),
+      p_orders: keys?.length ? (await itemsFor(keys)).map(lineOrder) : ordersFor(count),
     });
     return paperOf(student, round);
   });
@@ -196,8 +242,10 @@ async function outcome(student: string, id: string): Promise<Outcome | null> {
   if (!round) throw new Stop("ROUND_NOT_FOUND");
   // In a duel nothing is shown until both have played.
   if (!round.shown) return null;
-  const questions = find(await bankOf(round.subject), round.questions);
+  const questions = await questionsOf(round.subject, round.questions);
   const answers = round.answers ?? [];
+  const sprint =
+    new Date(round.ends_at).getTime() - new Date(round.started_at).getTime() <= BEST_SECONDS * 1000;
   const marked = questions.map((question, index) =>
     mark(question, round.orders[index]!, answers[index] ?? null),
   );
@@ -207,7 +255,7 @@ async function outcome(student: string, id: string): Promise<Outcome | null> {
     correct: round.correct,
     wrong: round.wrong,
     // In the 60-second game nobody reaches every question, so the rest are kept for another day.
-    marked: round.game === "best" ? marked.filter(({ chosen }) => chosen !== null) : marked,
+    marked: sprint ? marked.filter(({ chosen }) => chosen !== null) : marked,
   };
 }
 export const lookBack = (student: string, id: string) => reply(() => outcome(student, id));
@@ -219,7 +267,7 @@ export const finishRound = (student: string, id: string, answers: (number | null
     if (!round) throw new Stop("ROUND_NOT_FOUND");
     if (!round.finished_at) {
       const given = round.questions.map((_, index) => answers[index] ?? null);
-      find(await bankOf(round.subject), round.questions);
+      await questionsOf(round.subject, round.questions);
       await db("play_finish", {
         p_student: student,
         p_round: id,
@@ -236,15 +284,29 @@ export const finishRound = (student: string, id: string, answers: (number | null
 /** The host's own login decides whether they may. The questions are picked here, so the host does not see them first. */
 export const newCompetition = (
   supabase: SupabaseClient<Database>,
-  form: { subject: string; topics: string[]; count: number } & Record<string, unknown>,
+  form: { subject: string; topics: string[]; count: number; style: CompetitionStyle } & Record<
+    string,
+    unknown
+  >,
 ) =>
   reply(async () => {
-    const questions = pick(await bankOf(form.subject), form.count, { topics: form.topics });
-    if (questions.length < form.count) throw new Stop("TOO_FEW_QUESTIONS");
+    const short = form.style === "best";
+    const count = short
+      ? BEST_QUESTIONS
+      : form.style === "mistake"
+        ? MISTAKE_QUESTIONS
+        : form.count;
+    const keys =
+      form.style === "mistake"
+        ? await db<string[]>("play_pick_items", { p_subject: form.subject })
+        : pick(await bankOf(form.subject), count, { topics: form.topics, short }).map(
+            ({ id }) => id,
+          );
+    if (keys.length < count) throw new Stop("TOO_FEW_QUESTIONS");
     const id = await ask<string>(supabase, "play_new_competition", { p: form });
     await db("play_fill_competition", {
       p_id: id,
-      p_questions: questions.map((question) => question.id),
+      p_questions: keys,
     });
     return id;
   });

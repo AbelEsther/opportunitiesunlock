@@ -160,3 +160,15 @@ use the editor.
 null until the first admin accepts, so use `school_is_open(owner_id)`, never `account_is_active(owner_id)`. A mentor and their
 students are always in the same group. `admin_log` cannot be changed or deleted by anyone; write to it with `write_log`, by
 number and never by a student's name. Scores cannot be changed or deleted by students.
+
+## Game questions, live duels and mentors asking for students
+
+- `docs/database/question-checks.sql`: `play_items` holds the Daily Brain Teaser and Spot the Mistake. Only the Super Admin approves a
+  question, and nothing unapproved may reach a student. Answers stay in the database until a student has answered: never put these
+  questions in the bank or in the browser. Practising one stops it giving XP for 14 days.
+- `docs/database/live-duels.sql`: a duel with a friend is live, with a code. The student who set it up starts, pauses, continues and
+  ends it. Questions are hidden while it is paused. A duel against any student is still played by each in their own time.
+  It also has the three kinds of mentor competition (`style`: quiz, best, mistake).
+- `docs/database/mentor-asks.sql`: mentors ask for one student or offer places; an administrator of their group decides.
+- Mentors and administrators see `SetUpGame.tsx` as their Game room, where Play is replaced by Set up a competition.
+- `BackArrow` is at the top of every `StudyPage` and `TextPage`.

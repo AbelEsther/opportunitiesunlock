@@ -54,9 +54,9 @@ export function MentorRequests({ who: id, school = false }: { who: string; schoo
   );
   return (
     <section aria-labelledby="requests">
-      <h2 id="requests" className="text-3xl font-bold">
-        Mentor requests
-      </h2>
+      <h3 id="requests" className="sr-only">
+        Students asking for a mentor
+      </h3>
       <p className="mb-5 mt-2 max-w-3xl">
         {school
           ? "Students in your group who have asked for one of your teachers, by name or with a mentor code. "
