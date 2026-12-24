@@ -38,6 +38,8 @@ const NEW = "new";
 export function Schools({ data }: { data: AdminData }) {
   const [open, setOpen] = useOpenMail();
   const [search, setSearch] = useState("");
+  // Just added with an admin’s email, so its page sends the invitation once.
+  const [fresh, setFresh] = useState<string | null>(null);
   const waiting = signUps(data).schools.length;
   const news = useSchoolNews(data);
   const rows = data.schools.filter(({ status }) => status !== "pending");
@@ -90,13 +92,21 @@ export function Schools({ data }: { data: AdminData }) {
         }
       >
         {open === NEW ? (
-          <NewSchool onBack={() => setOpen(null)} onDone={setOpen} />
+          <NewSchool
+            onBack={() => setOpen(null)}
+            onDone={(id, invited) => {
+              if (invited) setFresh(id);
+              setOpen(id);
+            }}
+          />
         ) : chosen ? (
           <School
             key={`${chosen.id}-${chosen.status}`}
             data={data}
             school={chosen}
             news={news(chosen)}
+            emailNow={fresh === chosen.id}
+            onEmailed={() => setFresh(null)}
             onBack={() => setOpen(null)}
           />
         ) : null}
@@ -245,11 +255,15 @@ function School({
   data,
   school,
   news,
+  emailNow,
+  onEmailed,
   onBack,
 }: {
   data: AdminData;
   school: SchoolRow;
   news: SchoolNews;
+  emailNow: boolean;
+  onEmailed: () => void;
   onBack: () => void;
 }) {
   const { busy, error, ready, save, form } = useSchoolSwitch(school, news);
@@ -279,7 +293,7 @@ function School({
       />
       <PaneBody label="School or organisation">
         <FormError>{error}</FormError>
-        <GroupPeople data={data} school={school} />
+        <GroupPeople data={data} school={school} emailNow={emailNow} onEmailed={onEmailed} />
         <Card title="Limits">
           {form}
           {active ? (

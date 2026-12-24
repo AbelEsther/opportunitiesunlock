@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 
 import { SelectField } from "@/components/account/fields";
 import { Avatar, GameCard, Stage } from "@/components/games/play/Art";
@@ -46,7 +46,7 @@ const about = {
   duel: `You and another student get the same ${DUEL_QUESTIONS} questions. The best score wins.`,
   teaser: "One question for everyone, every day. Can you answer today’s?",
   mistake: "Four lines, and one is wrong. Find the mistake and put it right.",
-  topic: "Pick one topic and go for three stars.",
+  topic: "Any subject. Pick one topic and go for three stars.",
   rematch: "Face the topics that beat you before, and win this time.",
   friends: "Start a game, send the code, and see who comes top.",
   competitions: "Your mentor sets the questions and the closing time. Everyone gets one try.",
@@ -206,6 +206,10 @@ function Games({ study }: { study: StudyState }) {
   const off = isMissing(me.error);
   const competitions = useCompetitions(!off).data;
 
+  const chooseSubject = (event: ChangeEvent<HTMLSelectElement>) => {
+    setSlug(event.target.value);
+    setTopic("");
+  };
   const play = (game: Game) => {
     removeSession("quick");
     void navigate({
@@ -247,14 +251,7 @@ function Games({ study }: { study: StudyState }) {
         </h2>
         <div className="flex flex-wrap items-end gap-x-10 gap-y-5">
           <div className="w-full max-w-sm">
-            <SelectField
-              label="Choose your subject"
-              value={slug}
-              onChange={(event) => {
-                setSlug(event.target.value);
-                setTopic("");
-              }}
-            >
+            <SelectField label="Choose your subject" value={slug} onChange={chooseSubject}>
               {subjects.map(({ name, slug }) => (
                 <option key={slug} value={slug}>
                   {name}
@@ -309,6 +306,14 @@ function Games({ study }: { study: StudyState }) {
             </>
           )}
           <GameCard index={2} colour="teal" face="🎯" name="Topic challenge" about={about.topic}>
+            {/* Here as well as above, because these topics belong to one subject. */}
+            <SelectField label="Subject" value={slug} onChange={chooseSubject}>
+              {subjects.map(({ name, slug }) => (
+                <option key={slug} value={slug}>
+                  {name}
+                </option>
+              ))}
+            </SelectField>
             <SelectField
               label="Topic"
               value={topic || (subject?.topics[0] ?? "")}

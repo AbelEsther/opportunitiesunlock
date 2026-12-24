@@ -38,6 +38,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as StudyPlanRouteImport } from './routes/study-plan'
 import { Route as StudyTutorRouteImport } from './routes/study-tutor'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -207,6 +208,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -357,6 +363,7 @@ export interface FileRoutesByFullPath {
   '/study-plan': typeof StudyPlanRoute
   '/study-tutor': typeof StudyTutorRoute
   '/terms': typeof TermsRoute
+  '/welcome': typeof WelcomeRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -411,6 +418,7 @@ export interface FileRoutesByTo {
   '/study-plan': typeof StudyPlanRoute
   '/study-tutor': typeof StudyTutorRoute
   '/terms': typeof TermsRoute
+  '/welcome': typeof WelcomeRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -467,6 +475,7 @@ export interface FileRoutesById {
   '/study-plan': typeof StudyPlanRoute
   '/study-tutor': typeof StudyTutorRoute
   '/terms': typeof TermsRoute
+  '/welcome': typeof WelcomeRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -523,6 +532,7 @@ export interface FileRouteTypes {
     | '/study-plan'
     | '/study-tutor'
     | '/terms'
+    | '/welcome'
     | '/admin'
     | '/dashboard'
     | '/settings'
@@ -577,6 +587,7 @@ export interface FileRouteTypes {
     | '/study-plan'
     | '/study-tutor'
     | '/terms'
+    | '/welcome'
     | '/admin'
     | '/dashboard'
     | '/settings'
@@ -632,6 +643,7 @@ export interface FileRouteTypes {
     | '/study-plan'
     | '/study-tutor'
     | '/terms'
+    | '/welcome'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/_authenticated/settings'
@@ -688,6 +700,7 @@ export interface RootRouteChildren {
   StudyPlanRoute: typeof StudyPlanRoute
   StudyTutorRoute: typeof StudyTutorRoute
   TermsRoute: typeof TermsRoute
+  WelcomeRoute: typeof WelcomeRoute
   GameRoomBestRoute: typeof GameRoomBestRoute
   GameRoomLeaderboardsRoute: typeof GameRoomLeaderboardsRoute
   GameRoomMistakeRoute: typeof GameRoomMistakeRoute
@@ -916,6 +929,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
@@ -1132,6 +1152,7 @@ const rootRouteChildren: RootRouteChildren = {
   StudyPlanRoute: StudyPlanRoute,
   StudyTutorRoute: StudyTutorRoute,
   TermsRoute: TermsRoute,
+  WelcomeRoute: WelcomeRoute,
   GameRoomBestRoute: GameRoomBestRoute,
   GameRoomLeaderboardsRoute: GameRoomLeaderboardsRoute,
   GameRoomMistakeRoute: GameRoomMistakeRoute,

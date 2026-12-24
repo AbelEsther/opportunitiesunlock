@@ -1,7 +1,8 @@
 import { useRouterState } from "@tanstack/react-router";
 
 import type { SideGroup, SideMenuProps } from "@/components/site/SideMenu";
-import { adminSections, type AdminSection } from "@/lib/account/admin-sections";
+import { adminPages } from "@/lib/account/admin-pages";
+import { adminSections } from "@/lib/account/admin-sections";
 import { useWaiting, type Waiting } from "@/lib/account/admin-waiting";
 import { dashboardSections } from "@/lib/account/dashboard-sections";
 import { useIncoming } from "@/lib/account/links";
@@ -50,6 +51,7 @@ const mentorGroups = (teaches: boolean, waiting: number, unread: number): SideGr
     items: [
       { section: "overview", label: "Overview" },
       ...(teaches ? [{ section: "students", label: "My students", count: waiting }] : []),
+      ...(teaches ? [{ section: "plans", label: site.studentPlansLabel }] : []),
       ...(teaches ? [{ section: "ask", label: "Ask for students" }] : []),
       { section: "messages", label: "Messages", count: unread },
       { section: "details", label: "My details" },
@@ -71,52 +73,19 @@ const mentorGroups = (teaches: boolean, waiting: number, unread: number): SideGr
     : []),
 ];
 
-function adminGroups(waiting: Waiting, owner: boolean): SideGroup[] {
-  const part = (section: AdminSection, label: string) => ({
-    section,
-    label,
-    count: waiting[section],
-  });
-  return [
-    { items: [part("overview", "Overview")] },
-    {
-      name: "Tools",
-      items: [
-        part("schedule", "Schedule a class"),
-        part("quiz", "Create a live quiz"),
-        part("game", site.gamesLabel),
-        part("inbox", "Messages"),
-        ...(owner ? [part("questions", "Questions to check")] : []),
-      ],
-    },
-    {
-      name: "People",
-      items: [
-        part("applications", "Applications"),
-        part("requests", "Mentor requests"),
-        part("consent", "Parental consent"),
-        part("students", "Students"),
-        part("mentors", "Mentors"),
-        part("schools", "Schools and organisations"),
-        part("tutor", "AI tutor use"),
-      ],
-    },
-    {
-      name: "Reports",
-      items: [
-        part("reports", "Class and quiz reports"),
-        part("impact", "Impact"),
-        part("messages", "Message report"),
-        part("chats", "Everyone’s chats"),
-        part("players", "Game players"),
-      ],
-    },
-    {
-      name: "Security",
-      items: [part("team", "Administrators"), part("activity", "Activity log")],
-    },
-  ];
-}
+const adminGroups = (waiting: Waiting, owner: boolean): SideGroup[] => [
+  {
+    items: adminPages.map(({ label, parts }) => {
+      const mine = parts.filter((part) => owner || !part.owner);
+      return {
+        label,
+        section: parts[0].section,
+        holds: mine.map(({ section }) => section),
+        count: mine.reduce((sum, { section }) => sum + (waiting[section] ?? 0), 0),
+      };
+    }),
+  },
+];
 
 /** One class, quiz or game. A student may be in the middle of the last two, so they get no side bar. */
 const isLiveItem = (path: string, student: boolean) =>

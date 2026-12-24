@@ -1,5 +1,6 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 
+import { AdminTabs } from "@/components/admin/AdminTabs";
 import { Inbox, Oversight } from "@/components/admin/Inbox";
 import { RequestsDesk } from "@/components/admin/RequestsDesk";
 import { Questions } from "@/components/admin/Questions";
@@ -142,8 +143,10 @@ function AdminPage() {
 function Sections({ data, section, who }: { data: AdminData; section: AdminSection; who: string }) {
   const { show: wanted, kind } = Route.useSearch();
   const waiting = useWaiting(true, who);
+  const owner = useAdminAccess().data?.super === true;
   return (
     <>
+      <AdminTabs section={section} owner={owner} waiting={waiting} />
       {section === "schedule" ? (
         <ClassDesk tab={classTabs.find((name) => name === wanted) ?? "form"} />
       ) : section === "quiz" ? (

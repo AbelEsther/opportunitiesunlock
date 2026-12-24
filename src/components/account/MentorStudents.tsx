@@ -10,6 +10,7 @@ import {
   Mailbox,
   PaneBody,
   PaneHead,
+  smallButton,
   useOpenMail,
   type MailItem,
 } from "@/components/site/Mailbox";
@@ -26,7 +27,10 @@ import type { MenteeProgress } from "@/lib/live/types";
 import { nameOf } from "@/lib/study/progress";
 import { percent, weakTopics, type Result, type TopicScore } from "@/lib/study/session";
 
+import { site } from "@/lib/site";
+
 import { rules } from "./Chats";
+import { PlanPane } from "./PlanPane";
 
 export const useMyStudents = (id: string) =>
   useQuery({
@@ -56,7 +60,17 @@ const nameOfResult = (row: SavedResult) =>
   nameOf({ ...row, kind: row.kind as Result["kind"], topics: row.topics as TopicScore[] });
 
 /** The mentor’s students on the left, and one student’s work beside them. Laid out like Messages. */
-export function MentorStudents({ id, grouped }: { id: string; grouped: boolean }) {
+export function MentorStudents({
+  id,
+  grouped,
+  view = "work",
+}: {
+  id: string;
+  grouped: boolean;
+  /** Their scores, or their study plan and calendar. */
+  view?: "work" | "plan";
+}) {
+  const plansOnly = view === "plan";
   const [open, setOpen] = useOpenMail();
   const [search, setSearch] = useState("");
   const [only, setOnly] = useState<"all" | "behind">("all");
@@ -94,10 +108,13 @@ export function MentorStudents({ id, grouped }: { id: string; grouped: boolean }
   return (
     <section aria-labelledby="my-students">
       <h2 id="my-students" className="text-3xl font-bold">
-        My students{students.data ? ` (${all.length})` : ""}
+        {plansOnly ? site.studentPlansLabel : "My students"}
+        {students.data ? ` (${all.length})` : ""}
       </h2>
       <p className="mb-5 mt-2 max-w-3xl">
-        Open a student to see their plan and scores, or to write to them.{" "}
+        {plansOnly
+          ? "Open a student to see their study plan and calendar. Only they can change it."
+          : "Open a student to see their scores, or to write to them."}{" "}
         <Link
           to="/dashboard"
           search={{ section: "ask" }}
@@ -112,7 +129,7 @@ export function MentorStudents({ id, grouped }: { id: string; grouped: boolean }
         <Loading />
       ) : (
         <Mailbox
-          label="My students"
+          label={plansOnly ? site.studentPlansLabel : "My students"}
           items={shown.map((row): MailItem => {
             const plan = planOf(row.user_id);
             const last = workOf(row.user_id)?.[0];
@@ -142,7 +159,11 @@ export function MentorStudents({ id, grouped }: { id: string; grouped: boolean }
               : "You will see your students here once they are linked with you."
           }
           placeholder={
-            all.length ? "Choose a student to see how they are doing." : "You have no students yet."
+            all.length
+              ? plansOnly
+                ? "Choose a student to see their plan and calendar."
+                : "Choose a student to see how they are doing."
+              : "You have no students yet."
           }
           filters={
             <select
@@ -158,7 +179,14 @@ export function MentorStudents({ id, grouped }: { id: string; grouped: boolean }
             </select>
           }
         >
-          {chosen ? (
+          {chosen && plansOnly ? (
+            <PlanPane
+              key={chosen.user_id}
+              student={chosen}
+              name={withNumber(chosen)}
+              onBack={() => setOpen(null)}
+            />
+          ) : chosen ? (
             <StudentPane
               key={chosen.user_id}
               student={chosen}
@@ -278,6 +306,14 @@ function StudentPane({
             note={quiz ? `Week ${quiz.week}` : last ? nameOfResult(last) : "No scores yet"}
           />
         </ul>
+        <Link
+          to="/dashboard"
+          search={{ section: "plans", open: student.user_id }}
+          resetScroll={false}
+          className={smallButton("outline", "justify-self-start")}
+        >
+          See their plan and calendar
+        </Link>
         <div className="grid items-start gap-4 @4xl:grid-cols-2">
           <Box title="Scores">
             {failed ? (

@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Field, FormError } from "@/components/account/fields";
 import { MyPhones } from "@/components/account/TwoFactor";
@@ -27,6 +27,8 @@ import { wat } from "@/lib/live/time";
 import { site } from "@/lib/site";
 import { call } from "@/lib/study/sync";
 
+import { InviteEmail, useInviteEmail } from "@/components/account/InviteEmail";
+
 import { useAccessChange } from "./AdminOffers";
 import { BoardState, Pill } from "./board";
 import { Confirm } from "./People";
@@ -37,6 +39,8 @@ const small = "min-h-11 px-5";
 export function Team() {
   const access = useAdminAccess().data;
   const team = useTeam(Boolean(access));
+  // Approved a moment ago, so its line below sends the email once.
+  const [fresh, setFresh] = useState<string | null>(null);
   if (access === null || (access && !access.owner_set))
     return (
       <section className="max-w-2xl text-lg">
@@ -76,12 +80,19 @@ export function Team() {
           </h3>
           <ul className="mt-4 max-w-3xl divide-y border-y">
             {open.map((invite) => (
-              <Invite key={invite.id} invite={invite} change={access.super} />
+              <Invite
+                key={invite.id}
+                invite={invite}
+                change={access.super}
+                emailNow={invite.status === "approved" && fresh === invite.email}
+                onEmailed={() => setFresh(null)}
+                onApproved={setFresh}
+              />
             ))}
           </ul>
         </section>
       ) : null}
-      <InviteForm approve={access.super} />
+      <InviteForm approve={access.super} onApproved={setFresh} />
       {others.length ? (
         <section aria-labelledby="invited">
           <h3 id="invited" className="text-2xl font-bold">
@@ -89,7 +100,14 @@ export function Team() {
           </h3>
           <ul className="mt-4 max-w-3xl divide-y border-y">
             {others.map((invite) => (
-              <Invite key={invite.id} invite={invite} change={access.super} />
+              <Invite
+                key={invite.id}
+                invite={invite}
+                change={access.super}
+                emailNow={invite.status === "approved" && fresh === invite.email}
+                onEmailed={() => setFresh(null)}
+                onApproved={setFresh}
+              />
             ))}
           </ul>
         </section>
@@ -222,8 +240,29 @@ const statusText: Record<AdminInvite["status"], string> = {
   expired: "Ran out",
 };
 
-function Invite({ invite, change }: { invite: AdminInvite; change: boolean }) {
+function Invite({
+  invite,
+  change,
+  emailNow,
+  onEmailed,
+  onApproved,
+}: {
+  invite: AdminInvite;
+  change: boolean;
+  emailNow: boolean;
+  onEmailed: () => void;
+  onApproved: (email: string) => void;
+}) {
   const { busy, error, run } = useAccessChange();
+  const sender = useInviteEmail();
+  const { send } = sender;
+  useEffect(() => {
+    if (!emailNow) return;
+    // First, so that it goes only once.
+    onEmailed();
+    void send({ kind: "admin", email: invite.email });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [emailNow]);
   const [copied, setCopied] = useState(false);
   const { status } = invite;
   return (
@@ -242,10 +281,11 @@ function Invite({ invite, change }: { invite: AdminInvite; change: boolean }) {
         {status === "approved" && invite.expires_at ? `. Runs out ${wat(invite.expires_at)}` : ""}
       </p>
       {status === "approved" ? (
-        <p>
-          We do not send an email. Send them this page, and ask them to join or log in with{" "}
-          {invite.email}.
-        </p>
+        <InviteEmail
+          sender={sender}
+          to={{ kind: "admin", email: invite.email }}
+          email={invite.email}
+        />
       ) : null}
       <div className="flex flex-wrap gap-3 empty:hidden">
         {status === "pending" && change ? (
@@ -256,7 +296,11 @@ function Invite({ invite, change }: { invite: AdminInvite; change: boolean }) {
               label="Approve"
               title={`Approve ${invite.email}?`}
               onConfirm={() =>
-                void run("decide_admin_invite", { p_id: invite.id, p_approve: true })
+                void run("decide_admin_invite", { p_id: invite.id, p_approve: true }).then(
+                  (saved) => {
+                    if (saved) onApproved(invite.email);
+                  },
+                )
               }
             >
               They will be able to see students’ details and safeguarding reports. Approve only
@@ -305,7 +349,13 @@ function Invite({ invite, change }: { invite: AdminInvite; change: boolean }) {
   );
 }
 
-function InviteForm({ approve }: { approve: boolean }) {
+function InviteForm({
+  approve,
+  onApproved,
+}: {
+  approve: boolean;
+  onApproved: (email: string) => void;
+}) {
   const { busy, error, run } = useAccessChange();
   const [email, setEmail] = useState("");
   const [reason, setReason] = useState("");
@@ -314,6 +364,7 @@ function InviteForm({ approve }: { approve: boolean }) {
     event.preventDefault();
     setSent(false);
     if (await run("invite_admin", { p_email: email, p_reason: reason })) {
+      if (approve) onApproved(email.trim().toLowerCase());
       setEmail("");
       setReason("");
       setSent(true);
@@ -348,7 +399,7 @@ function InviteForm({ approve }: { approve: boolean }) {
         <p role="status" className="font-semibold empty:hidden">
           {sent
             ? approve
-              ? "Approved. Copy the link under Invitations and send it to them."
+              ? "Approved. Look under Invitations to see whether the email went out."
               : "Sent to the Super Admin for approval."
             : ""}
         </p>

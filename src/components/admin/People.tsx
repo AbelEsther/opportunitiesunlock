@@ -42,6 +42,7 @@ export function useAction() {
     if (result.error) setError(friendly(result.error));
     else await refresh();
     setBusy(false);
+    return !result.error;
   };
   return { busy, error, run };
 }

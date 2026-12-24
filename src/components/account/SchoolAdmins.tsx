@@ -7,6 +7,7 @@ import { buttonClass } from "@/components/site/buttons";
 import { call } from "@/lib/study/sync";
 
 import { Field, FormError } from "./fields";
+import { InviteEmail, useInviteEmail } from "./InviteEmail";
 
 type Admins = {
   main: string;
@@ -24,11 +25,14 @@ export function SchoolAdmins({ id }: { id: string }) {
     queryFn: () => call<Admins | null>("school_admin_team"),
   });
   const { busy, error, run } = useAccessChange();
+  const sender = useInviteEmail();
   const [email, setEmail] = useState("");
   if (!data) return null;
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (await run("school_invite_admin", { p_email: email })) setEmail("");
+    if (!(await run("school_invite_admin", { p_email: email }))) return;
+    setEmail("");
+    void sender.send({ kind: "school", school: id });
   };
   return (
     <section aria-labelledby="admins" className="max-w-2xl">
@@ -61,10 +65,15 @@ export function SchoolAdmins({ id }: { id: string }) {
         ) : data.invited ? (
           <li className="grid gap-3 py-3">
             <span className="break-words">
-              Invited: <strong className="break-all">{data.invited}</strong>. We do not email them.
-              Ask them to join with this email on the Join page, confirm it, and open their
-              dashboard.
+              Invited: <strong className="break-all">{data.invited}</strong>
             </span>
+            {data.i_am_main ? (
+              <InviteEmail
+                sender={sender}
+                to={{ kind: "school", school: id }}
+                email={data.invited}
+              />
+            ) : null}
             {data.i_am_main ? (
               <button
                 type="button"

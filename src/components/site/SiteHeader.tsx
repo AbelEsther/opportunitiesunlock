@@ -3,6 +3,7 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
 import { useSessionUser } from "@/lib/account/session";
+import { useStaff } from "@/lib/account/staff";
 import { planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,7 @@ import { AccountItems, AccountMenu, JoinButton } from "./AccountMenu";
 import { buttonClass } from "./buttons";
 import { DropMenu } from "./DropMenu";
 import { Wordmark } from "./Logo";
+import { PlanMenu, StaffLink } from "./PlanMenu";
 
 /** The same size as the menu on the study pages, in StudyPage. */
 const wideLink =
@@ -60,6 +62,7 @@ function PhoneMenu({
 
 export function SiteHeader() {
   const user = useSessionUser();
+  const staff = useStaff();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -96,7 +99,7 @@ export function SiteHeader() {
           <Link to="/practice" className={wideLink}>
             {site.practiceLabel}
           </Link>
-          <DropMenu label={site.planLabel} links={planLinks} className={wideLink} />
+          <PlanMenu className={wideLink} />
           <Link to="/live-classes" className={wideLink}>
             {site.classesLabel}
           </Link>
@@ -158,7 +161,13 @@ export function SiteHeader() {
                 {site.practiceLabel}
               </Link>
             </li>
-            <PhoneMenu label={site.planLabel} links={planLinks} onChoose={close} />
+            {staff ? (
+              <li>
+                <StaffLink staff={staff} onClick={close} className={phoneLink} />
+              </li>
+            ) : (
+              <PhoneMenu label={site.planLabel} links={planLinks} onChoose={close} />
+            )}
             <li>
               <Link to="/live-classes" onClick={close} className={phoneLink}>
                 {site.classesLabel}

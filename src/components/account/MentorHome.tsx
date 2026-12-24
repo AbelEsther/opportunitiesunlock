@@ -58,6 +58,8 @@ export function MentorHome({
         <SetUpGame />
       ) : section === "ask" ? (
         <MentorAsks id={mentor.user_id} />
+      ) : section === "plans" ? (
+        <MentorStudents id={mentor.user_id} grouped={teaches !== null} view="plan" />
       ) : section === "students" ? (
         <>
           <Incoming id={mentor.user_id} kind="mentor" />

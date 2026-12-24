@@ -6,6 +6,7 @@ import { buttonClass } from "@/components/site/buttons";
 import { LiveNotices } from "@/components/live/parts";
 import { WeekReminder } from "@/components/study/WeekReminder";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
+import { useStaff } from "@/lib/account/staff";
 import { site } from "@/lib/site";
 import { nameOf } from "@/lib/study/progress";
 import { percent } from "@/lib/study/session";
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/practice/")({
 
 function Practice() {
   const study = useStudy();
+  const staff = useStaff();
   return (
     <StudyPage
       title="Practice"
@@ -41,10 +43,10 @@ function Practice() {
       <LiveNotices />
       {study ? (
         <div className="grid gap-16">
-          <NextStep study={study} />
+          {staff ? null : <NextStep study={study} />}
           <SubjectList study={study} />
           <MockExam study={study} />
-          <Progress study={study} />
+          {staff ? null : <Progress study={study} />}
         </div>
       ) : (
         <Loading />

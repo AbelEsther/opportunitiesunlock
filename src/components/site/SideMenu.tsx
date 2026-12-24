@@ -26,7 +26,11 @@ type Page =
 export type SideItem = { label: string; count?: number | undefined } & (
   | { to: Page }
   /** A part of the page the menu is on. The first part has no name in the address. */
-  | { section: string }
+  | {
+      section: string;
+      /** Other parts that open from this item, as tabs on its page. */
+      holds?: string[];
+    }
 );
 /** A group without a name is set apart by a space only. */
 export type SideGroup = { name?: string; items: SideItem[] };
@@ -40,11 +44,11 @@ export type SideMenuProps = {
 };
 
 const itemClass =
-  "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 font-medium hover:bg-secondary";
+  "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border-2 border-input bg-background px-4 py-2 font-semibold hover:border-foreground hover:bg-secondary";
 
-const currentClass = "bg-foreground text-background hover:bg-foreground";
+const currentClass = "border-foreground bg-foreground text-background hover:bg-foreground";
 
-function Count({ children }: { children: number | undefined }) {
+export function Count({ children }: { children: number | undefined }) {
   return children ? (
     <span className="shrink-0 rounded-full bg-cta px-2.5 text-sm font-bold text-cta-foreground">
       {children}
@@ -65,37 +69,45 @@ function Items({
       {groups.map(({ name, items }) => (
         <div key={items[0]?.label}>
           {name ? <p className="px-3 text-sm font-semibold text-muted-foreground">{name}</p> : null}
-          <ul className="mt-1 grid gap-0.5">
-            {items.map((item) => (
-              <li key={item.label}>
-                {"to" in item ? (
-                  <Link
-                    to={item.to}
-                    className={itemClass}
-                    activeProps={{ className: currentClass }}
-                    {...(onChoose ? { onClick: onChoose } : {})}
-                  >
-                    {item.label}
-                  </Link>
-                ) : (
-                  <Link
-                    to={base}
-                    search={(item.section === "overview" ? {} : { section: item.section }) as never}
-                    // On the dashboard itself, the side bar stays where it is.
-                    resetScroll={current === null}
-                    activeProps={{}}
-                    // Without this, Overview counts as open in every part of the dashboard.
-                    activeOptions={{ exact: true, includeSearch: true }}
-                    aria-current={item.section === current ? "page" : undefined}
-                    className={cn(itemClass, item.section === current && currentClass)}
-                    {...(onChoose ? { onClick: onChoose } : {})}
-                  >
-                    <span>{item.label}</span>
-                    <Count>{item.count}</Count>
-                  </Link>
-                )}
-              </li>
-            ))}
+          <ul className={cn("grid gap-2", name && "mt-2")}>
+            {items.map((item) => {
+              const open =
+                "section" in item &&
+                current !== null &&
+                (item.section === current || item.holds?.includes(current) === true);
+              return (
+                <li key={item.label}>
+                  {"to" in item ? (
+                    <Link
+                      to={item.to}
+                      className={itemClass}
+                      activeProps={{ className: currentClass }}
+                      {...(onChoose ? { onClick: onChoose } : {})}
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <Link
+                      to={base}
+                      search={
+                        (item.section === "overview" ? {} : { section: item.section }) as never
+                      }
+                      // On the dashboard itself, the side bar stays where it is.
+                      resetScroll={current === null}
+                      activeProps={{}}
+                      // Without this, Overview counts as open in every part of the dashboard.
+                      activeOptions={{ exact: true, includeSearch: true }}
+                      aria-current={open ? "page" : undefined}
+                      className={cn(itemClass, open && currentClass)}
+                      {...(onChoose ? { onClick: onChoose } : {})}
+                    >
+                      <span>{item.label}</span>
+                      <Count>{item.count}</Count>
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       ))}

@@ -141,7 +141,7 @@ export function currentWeek(plan: Plan, today: Date) {
 }
 
 /** Sessions on one day run one after another from the student's start time. */
-export function slotTime(setup: Setup, position: number) {
+export function slotTime(setup: Pick<Setup, "startTime">, position: number) {
   const [hours = 16, minutes = 0] = setup.startTime.split(":").map(Number);
   const total = (hours * 60 + minutes + position * 60) % (24 * 60);
   return format(new Date(2000, 0, 1, Math.floor(total / 60), total % 60), "h:mm a").toLowerCase();
@@ -160,7 +160,7 @@ export const sessionsLeft = (plan: Plan, week: number) =>
  * Moves sessions left over from earlier weeks into the week that has begun, spread over the study
  * days that remain in it. Returns the same plan if there is nothing to move.
  */
-export function rollOver(plan: Plan, setup: Setup, today: Date): Plan {
+export function rollOver(plan: Plan, setup: Pick<Setup, "days">, today: Date): Plan {
   const week = currentWeek(plan, today);
   const late = (slot: Slot) => !slot.done && slot.week < week;
   const end = weekStart(plan, week + 1);

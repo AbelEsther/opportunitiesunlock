@@ -3,6 +3,7 @@ export const dashboardSections = [
   "overview",
   "mentor",
   "students",
+  "plans",
   "ask",
   "schedule",
   "quiz",

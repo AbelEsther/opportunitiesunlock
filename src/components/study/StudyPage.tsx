@@ -6,9 +6,12 @@ import { BackArrow } from "@/components/site/BackArrow";
 import { AccountMenu, JoinButton } from "@/components/site/AccountMenu";
 import { DropMenu } from "@/components/site/DropMenu";
 import { Wordmark } from "@/components/site/Logo";
+import { buttonClass } from "@/components/site/buttons";
+import { PlanMenu } from "@/components/site/PlanMenu";
 import { WithSideMenu } from "@/components/site/SideMenu";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { useSessionUser } from "@/lib/account/session";
+import { isStudentPage, useStaff } from "@/lib/account/staff";
 import { offlineIsOld, saveForOffline } from "@/lib/app/offline";
 import { useOnline } from "@/lib/app/use-app";
 import { planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
@@ -59,6 +62,8 @@ export function StudyPage({
   // Only on the pages themselves, so nothing pulls a student out of a quiz they are taking.
   const beside = planLinks.some(({ to }) => to === path.replace(/\/$/, "")) ? planLinks : null;
   const menu = useSideMenu();
+  const staff = useStaff();
+  const barred = isStudentPage(path) ? staff : null;
   const width = menu ? "max-w-[84rem]" : "max-w-6xl";
   useFreshOfflineCopy(online);
   return (
@@ -95,10 +100,9 @@ export function StudyPage({
             <Link to="/practice" className={navClass} activeProps={activeProps}>
               {site.practiceLabel}
             </Link>
-            <DropMenu
-              label={site.planLabel}
-              links={planLinks}
-              className={cn(navClass, "w-full", inPlan && activeProps.className)}
+            <PlanMenu
+              className={navClass}
+              open={cn(navClass, "w-full", inPlan && activeProps.className)}
             />
             <Link to="/live-classes" className={navClass} activeProps={activeProps}>
               {site.classesLabel}
@@ -134,10 +138,10 @@ export function StudyPage({
           <div className={cn("mx-auto px-4 pb-10 pt-4 sm:px-6 md:pb-14 md:pt-6", width)}>
             <BackArrow />
             <h1 className="text-4xl font-bold md:text-5xl">{title}</h1>
-            {intro ? (
+            {intro && !barred ? (
               <div className="mt-4 max-w-2xl text-lg text-muted-foreground">{intro}</div>
             ) : null}
-            {beside && !menu ? (
+            {beside && !menu && !staff ? (
               <nav aria-label="In this section" className="mt-6 flex flex-wrap gap-2 print:hidden">
                 {beside.map(({ label, to }) => (
                   <Link
@@ -160,10 +164,33 @@ export function StudyPage({
               when you close the page. Try leaving private browsing or freeing some space.
             </p>
           )}
-          <WithSideMenu menu={menu}>{children}</WithSideMenu>
+          <WithSideMenu menu={menu}>
+            {barred ? <ForStudents staff={barred} /> : children}
+          </WithSideMenu>
         </div>
       </main>
       <SiteFooter />
+    </div>
+  );
+}
+
+/** In place of a study plan or readiness test, for a mentor or a school. */
+function ForStudents({ staff }: { staff: "mentor" | "school" }) {
+  return (
+    <div className="max-w-xl">
+      <h2 className="text-2xl font-bold">This page is for students</h2>
+      <p className="mt-2 text-lg">
+        {staff === "mentor"
+          ? "You can see your students’ study plans and calendars on your dashboard."
+          : "You can see your students on your dashboard."}
+      </p>
+      <Link
+        to="/dashboard"
+        search={staff === "mentor" ? { section: "plans" } : {}}
+        className={buttonClass("cta", "mt-6")}
+      >
+        {staff === "mentor" ? "See my students’ plans" : "Open your dashboard"}
+      </Link>
     </div>
   );
 }

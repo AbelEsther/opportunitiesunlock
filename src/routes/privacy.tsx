@@ -52,9 +52,10 @@ function PrivacyPage() {
         <li>
           <strong>Students’ study progress:</strong> while you are logged in as a student, we save
           your study times, study plan, test answers and scores to your account, so that they are
-          there on any device. If you have a linked mentor, they can see your scores, your weak
-          topics and how many study sessions you have done. You cannot change or delete a score, but
-          you can ask us to delete your information.
+          there on any device. If you have a linked mentor, they can see your study plan and
+          calendar, your scores, your weak topics and how many study sessions you have done. They
+          cannot change any of it. You cannot change or delete a score, but you can ask us to delete
+          your information.
         </li>
         <li>
           <strong>Students under 18:</strong> a parent or guardian’s name and email address, so that

@@ -32,6 +32,8 @@ export const site = {
   liveQuizzesLabel: "Live quizzes",
   classesLabel: "Live classes",
   planLabel: "Study plan",
+  /** What a mentor sees where a student has the study plan. */
+  studentPlansLabel: "Students’ plans",
   tutorLabel: "AI study tutor",
   installLabel: "Install the app",
   readinessLabel: "Take the readiness test",

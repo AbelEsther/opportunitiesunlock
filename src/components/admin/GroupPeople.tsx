@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Field, FormError } from "@/components/account/fields";
+import { InviteEmail, useInviteEmail } from "@/components/account/InviteEmail";
 import { TeacherList } from "@/components/account/TeacherList";
 import { smallButton } from "@/components/site/Mailbox";
 import { useRefreshAdmin, type AdminData } from "@/lib/account/admin";
@@ -20,9 +21,14 @@ const PAGE = 20;
 export function GroupPeople({
   data,
   school,
+  emailNow,
+  onEmailed,
 }: {
   data: AdminData;
   school: AdminData["schools"][number];
+  /** It was just added with an admin’s email, so the invitation goes out now. */
+  emailNow: boolean;
+  onEmailed: () => void;
 }) {
   const { busy, error, run } = useAction();
   const refresh = useRefreshAdmin();
@@ -41,7 +47,7 @@ export function GroupPeople({
   return (
     <>
       <FormError>{error}</FormError>
-      <Admins school={school} staff={staff} />
+      <Admins school={school} staff={staff} emailNow={emailNow} onEmailed={onEmailed} />
       <Card title={`Mentors (${mentors.length} of ${school.teacher_limit})`}>
         <People
           rows={mentors.map((row) => ({
@@ -187,17 +193,34 @@ function People({
 function Admins({
   school,
   staff,
+  emailNow,
+  onEmailed,
 }: {
+  emailNow: boolean;
+  onEmailed: () => void;
   school: AdminData["schools"][number];
   staff: NonNullable<ReturnType<typeof useSchoolStaff>["data"]>[number] | undefined;
 }) {
   const { busy, error, run } = useAction();
+  const sender = useInviteEmail();
+  const { send } = sender;
+  useEffect(() => {
+    if (!emailNow) return;
+    // First, so that it goes only once.
+    onEmailed();
+    void send({ kind: "school", school: school.id });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [emailNow]);
   const [email, setEmail] = useState("");
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void run(() =>
       change("admin_invite_school_admin", { p_school: school.id, p_email: email }),
-    ).then(() => setEmail(""));
+    ).then((saved) => {
+      if (!saved) return;
+      setEmail("");
+      void sender.send({ kind: "school", school: school.id });
+    });
   };
   const remove = () => void run(() => change("admin_remove_school_admin", { p_school: school.id }));
   return (
@@ -225,8 +248,7 @@ function Admins({
         {staff?.invited ? (
           <li className="flex flex-wrap items-center justify-between gap-3 py-2">
             <span className="min-w-0 break-words">
-              Invited: <strong className="break-all">{staff.invited}</strong>. We do not email them.
-              Ask them to join with this email and open their dashboard.
+              Invited: <strong className="break-all">{staff.invited}</strong>
             </span>
             <button
               type="button"
@@ -236,6 +258,13 @@ function Admins({
             >
               Cancel the invitation
             </button>
+            <div className="w-full">
+              <InviteEmail
+                sender={sender}
+                to={{ kind: "school", school: school.id }}
+                email={staff.invited}
+              />
+            </div>
           </li>
         ) : null}
       </ul>

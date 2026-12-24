@@ -174,3 +174,10 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 - `BackArrow` is at the top of every `StudyPage` and `TextPage`.
 - A message sent without logging in moves into the account with the same verified email (`docs/database/link-messages.sql`), except a
   concern about a person, which stays with email replies for safety.
+- Mentors and schools have no study plan, progress page or readiness test (`src/lib/account/staff.ts` lists those pages, and
+  `StudyPage` swaps them for a note). A mentor sees each linked student's plan and calendar under Students’ plans, through
+  `mentor_student_plan()` (`docs/database/mentor-sees-plan.sql`). It is for looking only: `PlanView` without `study` changes nothing.
+- The admin side menu is `src/lib/account/admin-pages.ts`: one button for each page, with its parts as tabs. Every part keeps its own
+  `?section=` address, because notifications link to it. Add a new part to a page that fits before adding a button.
+- Invitations to administrators are emailed by the login service (`src/lib/account/invite.server.ts`), only to an address that is in an
+  open invitation the asker may manage. The link opens `/welcome`. Say an email was sent only when that call says so.
