@@ -46,12 +46,21 @@ type PastRow = string[];
 export function past(
   prefix: string,
   topics: Record<string, PastRow[]>,
-  worked = false,
+  {
+    worked = false,
+    why = {},
+  }: {
+    worked?: boolean;
+    /** Why each answer is right, by the last part of the id. */
+    why?: Record<string, string>;
+  } = {},
 ): Question[] {
   return Object.entries(topics).flatMap(([topic, rows]) =>
     rows.flatMap(([prompt, correct, a, b, c, kept]) => {
       if (!prompt || !correct || !a || !b || !c) return [];
-      const id = `${prefix}-past-${kept ?? idFor(topic + prompt + correct)}`;
+      const key = kept ?? idFor(topic + prompt + correct);
+      const id = `${prefix}-past-${key}`;
+      const reason = why[key];
       return [
         {
           id,
@@ -61,6 +70,7 @@ export function past(
           ...(worked ? { worked: true as const } : {}),
           prompt,
           options: [correct, a, b, c],
+          ...(reason ? { why: reason } : {}),
         },
       ];
     }),

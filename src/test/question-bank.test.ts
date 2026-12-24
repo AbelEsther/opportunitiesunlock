@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { BOOK_QUESTIONS, READING_TOPIC } from "@/lib/jamb/reading-text";
+import crs from "@/lib/study/bank/past/why/christian-religious-studies.json";
+import commerce from "@/lib/study/bank/past/why/commerce.json";
+import literature from "@/lib/study/bank/past/why/literature.json";
+import accounts from "@/lib/study/bank/past/why/principles-of-accounts.json";
 import { isBookOnly, markTest, startBookPractice, startTest } from "@/lib/study/session";
 import { ENGLISH, loadBank, subjects } from "@/lib/study/subjects";
 
@@ -30,6 +34,20 @@ describe("Question bank", async () => {
         const text = [prompt, ...options].join(" | ");
         expect(text, id).not.toMatch(/[a-z][';]s[a-z]{2,}|[a-z]\.[A-Z][a-z]|,,| nd |CHRISTIAN REL/);
       }
+  });
+
+  it("explains every past question in the subjects added last, and nothing that is not there", () => {
+    const files = {
+      "Principles of Accounts": accounts,
+      Commerce: commerce,
+      "Christian Religious Studies": crs,
+      "Literature in English": literature,
+    };
+    for (const [subject, reasons] of Object.entries(files)) {
+      const questions = bank[subject]?.filter(({ past }) => past) ?? [];
+      expect(questions.filter(({ why }) => !why).map(({ id }) => id)).toEqual([]);
+      expect(questions.length, subject).toBe(Object.keys(reasons).length);
+    }
   });
 
   it("keeps the id of a question that was corrected, so saved work still finds it", () => {

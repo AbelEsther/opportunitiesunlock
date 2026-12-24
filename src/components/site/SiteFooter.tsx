@@ -155,18 +155,23 @@ export function SiteFooter({ beside = false, menu = false }: { beside?: boolean;
             </li>
           </ul>
         </nav>
-        {/* On smaller screens the text starts to the right of the round accessibility button. */}
-        <p className="col-span-full border-t pl-14 pt-4 text-muted-foreground xl:pl-0">
-          © {site.built} {site.owner}. Built by{" "}
-          <a
-            href={site.builder.url}
-            target="_blank"
-            rel="noreferrer"
-            className="font-semibold text-deep-foreground underline underline-offset-4"
-          >
-            {site.builder.name}
-            <span className="sr-only"> on LinkedIn (opens in a new tab)</span>
-          </a>
+        {/* On smaller screens the space at the sides keeps it clear of the round accessibility button. */}
+        <p className="col-span-full border-t px-14 pt-4 text-center text-sm text-muted-foreground sm:text-base xl:px-0">
+          <span className="inline-block">
+            © {site.built} {site.owner}.
+          </span>{" "}
+          <span className="inline-block">
+            Built by{" "}
+            <a
+              href={site.builder.url}
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-deep-foreground underline underline-offset-4"
+            >
+              {site.builder.name}
+              <span className="sr-only"> on LinkedIn (opens in a new tab)</span>
+            </a>
+          </span>
         </p>
       </div>
     </footer>

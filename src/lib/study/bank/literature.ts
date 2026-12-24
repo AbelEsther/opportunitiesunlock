@@ -1,5 +1,6 @@
 import { past, written } from "./make";
 import pastPapers from "./past/literature.json";
+import why from "./past/why/literature.json";
 
 export const questions = [
   ...written("lit", "Figures of speech", [
@@ -350,5 +351,5 @@ export const questions = [
       "A biography is written by someone else.",
     ],
   ]),
-  ...past("lit", pastPapers),
+  ...past("lit", pastPapers, { why }),
 ];
