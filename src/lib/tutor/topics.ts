@@ -1,3 +1,5 @@
+import { READING_TOPIC } from "../jamb/reading-text";
+
 /**
  * Topics to start from in the AI study tutor. They follow the main areas of the JAMB syllabus.
  * Students can also type any other topic.
@@ -18,6 +20,7 @@ export const tutorTopics: Record<string, readonly string[]> = {
     "Consonant sounds",
     "Word stress",
     "Emphatic stress",
+    READING_TOPIC,
   ],
   Mathematics: [
     "Number bases",

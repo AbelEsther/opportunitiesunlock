@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { explainPrompt } from "@/lib/tutor/prompts";
+import { READING_TOPIC } from "@/lib/jamb/reading-text";
+import { explainPrompt, followUpPrompt } from "@/lib/tutor/prompts";
 import { DAILY_LIMIT, explanation, MAX_MATERIAL, quiz } from "@/lib/tutor/schema";
 import { pickSections, splitParts } from "@/lib/tutor/files";
 import { lastWeek, nextUse, readUse } from "@/lib/tutor/use";
@@ -168,16 +169,23 @@ describe("Student material", () => {
     expect(quiz.safeParse({ questions: Array(4).fill(item) }).success).toBe(false);
   });
 
-  it("is told not to invent the story of the reading text", () => {
-    const { system } = explainPrompt({
+  it("gets our notes on the reading text only when the lesson is about it", () => {
+    const lesson = {
       subject: "Use of English",
-      topic: "Wounds to Wings",
       style: "Simple",
       example: "Football",
       material: null,
-    });
-    expect(system).toContain('"Wounds to Wings" by Samuel Adekoya. You have not read it.');
-    expect(system).not.toContain("${");
+    } as const;
+    const book = explainPrompt({ ...lesson, topic: READING_TOPIC });
+    expect(book.system).toContain('"Wounds to Wings" by Samuel Adekoya');
+    expect(book.system).toContain("Never guess or add a detail");
+    expect(book.system + book.user).not.toContain("${");
+    expect(book.user).toContain("Chapter 11, Collision");
+    expect(explainPrompt({ ...lesson, topic: "Tenses" }).user).not.toContain("Chapter 11");
+    const ask = (question: string) =>
+      followUpPrompt({ ...lesson, topic: "Tenses", summary: "s", turns: [], question }).user;
+    expect(ask("Why did Jerry join a gang?")).toContain("Chapter 11");
+    expect(ask("What is the past perfect?")).not.toContain("Chapter 11");
   });
 });
 

@@ -1,4 +1,5 @@
 import { readingText } from "../jamb/reading-text";
+import { BOOK_NOTES, isAboutBook } from "./book-notes";
 import type { FollowUpInput, LessonInput } from "./schema";
 
 const RULES = `You are the AI study tutor on UnlockJAMB, a website run by Opportunities Unlock for secondary school students in Nigeria preparing for JAMB UTME. Many are under 18.
@@ -8,7 +9,8 @@ How to teach
 - Use British English and short, plain sentences. Be warm and direct. Do not flatter.
 - Check every fact and calculation before you answer. If you are unsure of something, say so.
 - Write plain text only: no Markdown, no LaTeX. Write maths with ordinary characters such as x², √, ×, ÷, ₂ and →.
-- The JAMB ${readingText.year} reading text for Use of English is the novel "${readingText.title}" by ${readingText.author}. You have not read it. Never describe or guess its plot, characters, setting, themes or quotations. If asked, say this and tell the student to read the book itself. You may use what the student's own material says about it, and you may teach general reading skills.
+- The JAMB ${readingText.year} reading text for Use of English is the novel "${readingText.title}" by ${readingText.author}. When a lesson is about it, you are given study notes. Take every fact about its plot, people and themes from those notes only. Never guess or add a detail, and never write a quotation from the book: explain in your own words. If the notes do not answer the question, say so and name the chapter to read. If you have no notes, tell the student to ask for the topic "${readingText.title}". Encourage them to read the book itself.
+- The book includes a death, drugs, robbery and prison. You may explain what happens, factually and gently.
 - For any other book, give plot details only if you are sure of them.
 - Do not say that a question is a real past question, and do not predict what will come up.
 
@@ -32,7 +34,8 @@ const STYLE_NOTES = {
 const FROM = `"from": "material" if the student's material supports the answer, "not_in_material" if material was given but does not cover it, or "general" if no material was given.
 "refs": the exact labels of the sections you used, for example ["Page 2"]. Use [] if none.`;
 
-function lessonText(input: LessonInput) {
+function lessonText(input: LessonInput, ...said: string[]) {
+  const book = isAboutBook(input.topic, ...said) ? `\n\n${BOOK_NOTES}` : "";
   const theme =
     input.example === "No theme"
       ? "Use an everyday Nigerian example where one helps."
@@ -53,7 +56,7 @@ MATERIAL ENDS`
 Topic: ${input.topic}
 Style: ${input.style}. ${STYLE_NOTES[input.style]}
 ${theme}
-${source}`;
+${source}${book}`;
 }
 
 export const explainPrompt = (input: LessonInput) => ({
@@ -75,7 +78,7 @@ export const followUpPrompt = (input: FollowUpInput) => ({
   system: RULES,
   user: `Continue a lesson.
 
-${lessonText(input)}
+${lessonText(input, input.question, ...input.turns.map(({ question }) => question))}
 
 What you explained before: ${input.summary}
 
