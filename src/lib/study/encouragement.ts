@@ -1,16 +1,21 @@
 import { differenceInCalendarWeeks, parseISO } from "date-fns";
 
+import { allResults } from "./archive";
 import { percent } from "./session";
 import type { StudyState } from "./store";
 
 const MONDAY = { weekStartsOn: 1 } as const;
 
+/** A new plan never takes away what the student has already done. */
+const allSlots = ({ plan, past }: StudyState) =>
+  [...past.map((item) => item.plan), ...(plan ? [plan] : [])].flatMap(({ slots }) => slots);
+
 /** Every day on which the student finished something. */
 function activeDays(study: StudyState) {
   return [
-    ...study.results.map(({ date }) => date),
+    ...allResults(study).map(({ date }) => date),
     ...study.studied.map(({ date }) => date),
-    ...(study.plan?.slots.flatMap(({ doneOn }) => doneOn ?? []) ?? []),
+    ...allSlots(study).flatMap(({ doneOn }) => doneOn ?? []),
   ].map((date) => parseISO(date));
 }
 
@@ -36,8 +41,9 @@ type Badge = { name: string; how: string; earned: boolean };
 
 /** Badges reward effort and improvement. None of them needs a high score. */
 export function findBadges(study: StudyState, today: Date): Badge[] {
-  const { results, plan, studied } = study;
-  const done = plan?.slots.filter((slot) => slot.done).length ?? 0;
+  const { studied } = study;
+  const results = allResults(study);
+  const done = allSlots(study).filter((slot) => slot.done).length;
   const quizzes = results.filter(({ kind }) => kind === "quiz").length;
 
   const practice = new Map<string, number>();

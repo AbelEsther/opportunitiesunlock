@@ -1,16 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
 import { ArrowRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { LiveProgress } from "@/components/live/LiveProgress";
 import { buttonClass } from "@/components/site/buttons";
 import { Encouragement } from "@/components/study/Encouragement";
 import { ClaimWork, DeleteWork, SavedWhere } from "@/components/study/SavedWhere";
-import { ScoreChart } from "@/components/study/ScoreChart";
+import { PastPlans } from "@/components/study/PastPlans";
+import { WeekList } from "@/components/study/WeekList";
 import { Loading, ScoreBar, StudyPage } from "@/components/study/StudyPage";
 import { site } from "@/lib/site";
-import { nameOf, startingPoint, weekReports, type WeekReport } from "@/lib/study/progress";
+import { allResults } from "@/lib/study/archive";
+import { nameOf, startingPoint, weekReports } from "@/lib/study/progress";
 import { percent, subjectScores } from "@/lib/study/session";
 import { useStudy, type StudyState } from "@/lib/study/store";
 
@@ -44,6 +46,7 @@ function MyProgress() {
           <div className="grid gap-16">
             <Start study={study} />
             <Weeks study={study} />
+            <PastPlans study={study} />
             <Scores study={study} />
             <LiveProgress />
             <Effort study={study} />
@@ -134,80 +137,28 @@ function Start({ study }: { study: StudyState }) {
 function Weeks({ study }: { study: StudyState }) {
   const weeks = weekReports(study, new Date());
   if (!weeks.length) return null;
-  const scores = weeks
-    .flatMap(({ week, quiz }) => (quiz ? { week, value: percent(quiz.right, quiz.total) } : []))
-    .reverse();
   return (
     <section aria-labelledby="weeks">
       <h2 id="weeks" className="text-3xl font-bold">
         Week by week
       </h2>
-      {scores.length ? (
-        <div className="mt-6">
-          <h3 className="text-2xl font-bold">Weekly quiz scores</h3>
-          <ScoreChart scores={scores} />
-        </div>
-      ) : (
-        <p className="mt-3 text-lg text-muted-foreground">
-          Your quiz scores will show as a chart here after your first end-of-week quiz.
-        </p>
-      )}
-      <ol className="mt-8 grid gap-4 md:grid-cols-2">
-        {weeks.map((report) => (
-          <Week key={report.week} report={report} />
-        ))}
-      </ol>
+      <WeekList weeks={weeks} />
     </section>
   );
 }
 
-function Week({ report: { week, done, planned, quiz, improved, weak } }: { report: WeekReport }) {
-  return (
-    <li className="rounded-2xl border p-5">
-      <h3 className="text-xl font-bold">Week {week}</h3>
-      <p className="mt-2">
-        Sessions done: <strong>{planned ? `${done} of ${planned}` : "none planned"}</strong>
-      </p>
-      <p className="mt-1">
-        Quiz:{" "}
-        <strong>
-          {quiz
-            ? `${percent(quiz.right, quiz.total)}% (${quiz.right} of ${quiz.total})`
-            : "not done yet"}
-        </strong>
-      </p>
-      <Topics label="Improved">{improved}</Topics>
-      <Topics label="Still weak">{weak}</Topics>
-    </li>
-  );
-}
-
-function Topics({ label, children }: { label: string; children: string[] }) {
-  if (!children.length) return null;
-  return (
-    <div className="mt-3">
-      <p className="font-semibold">{label}</p>
-      <ul className="mt-1 list-disc pl-5">
-        {children.map((topic) => (
-          <li key={topic} className="break-words">
-            {topic}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 function Scores({ study }: { study: StudyState }) {
-  const recent = [...study.results].reverse().slice(0, 10);
+  const [all, setAll] = useState(false);
+  const every = allResults(study).reverse();
+  const recent = all ? every : every.slice(0, 10);
   return (
-    <Block id="scores" title="Latest scores">
+    <Block id="scores" title={all ? "All my scores" : "Latest scores"}>
       {recent.length ? (
         <ul className="mt-6 grid gap-5 md:max-w-2xl">
           {recent.map((result) => (
             <li key={result.date + result.kind}>
               <ScoreBar
-                label={`${nameOf(result)}, ${format(parseISO(result.date), "d MMM")}`}
+                label={`${nameOf(result)}, ${format(parseISO(result.date), "d MMM yyyy")}`}
                 value={percent(result.right, result.total)}
                 detail={`${result.right} of ${result.total}`}
               />
@@ -219,6 +170,16 @@ function Scores({ study }: { study: StudyState }) {
           Your scores will appear here after your first test.
         </p>
       )}
+      {every.length > 10 ? (
+        <button
+          type="button"
+          aria-expanded={all}
+          className={buttonClass("outline", "mt-6")}
+          onClick={() => setAll(!all)}
+        >
+          {all ? "Show fewer" : `Show all ${every.length} scores`}
+        </button>
+      ) : null}
     </Block>
   );
 }

@@ -28,7 +28,13 @@ export type Slot = {
   from?: number;
 };
 
-export type Plan = { startDate: string; weeks: number; slots: Slot[] };
+export type Plan = {
+  startDate: string;
+  weeks: number;
+  slots: Slot[];
+  /** When it was made, which tells two plans apart. Plans from before this was added have none. */
+  madeAt?: string;
+};
 export type Needs = { subject: string; topic: string; need: number }[];
 
 export const toDay = (date: Date) => format(date, "yyyy-MM-dd");

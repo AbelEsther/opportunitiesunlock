@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { viewing } from "@/lib/account/view-as";
 import type { Json } from "@/integrations/supabase/types";
 
+import { allResults } from "./archive";
 import { hasWork, mergeWork, savedParts, type SavedWork } from "./merge";
 import {
   currentOwner,
@@ -17,6 +18,7 @@ import {
   updateStudy,
   visitorWork,
 } from "./store";
+import type { Result } from "./session";
 
 /**
  * Saves a logged-in student's work to their account. The copy on the device always comes first, so
@@ -88,17 +90,20 @@ export async function call<T>(name: string, args?: Record<string, unknown>) {
 
 /** Results also go one by one into a table that the student's mentor can read. */
 async function sendResults(id: string) {
-  if (currentWork().results.some((result) => !result.id)) {
+  // Also the quizzes of earlier plans: one may have been put away before it was sent.
+  if (allResults(currentWork()).some((result) => !result.id)) {
+    const name = (result: Result) => (result.id ? result : { ...result, id: crypto.randomUUID() });
     updateStudy((old) => ({
       ...old,
-      results: old.results.map((result) =>
-        result.id ? result : { ...result, id: crypto.randomUUID() },
+      results: old.results.map(name),
+      past: old.past.map((item) =>
+        item.quizzes.every(({ id }) => id) ? item : { ...item, quizzes: item.quizzes.map(name) },
       ),
     }));
   }
   const meta = readMeta(id);
   const sent = new Set(meta.sent);
-  const fresh = currentWork().results.filter(
+  const fresh = allResults(currentWork()).filter(
     (result) => result.id && !sent.has(result.id) && result.total > 0,
   );
   if (!fresh.length) return;
@@ -131,7 +136,9 @@ async function pull(id: string) {
   if (remote.version === meta.version) return;
   const here = savedParts(currentWork());
   const there: SavedWork = { ...savedParts(empty), ...(remote.data ?? {}) };
-  const unsaved = here.changedAt !== undefined && here.changedAt !== meta.saved;
+  // A phone still on an older version of the site saves no earlier plans. Then the ones here go back in.
+  const lost = here.past.length > 0 && remote.data?.version === 1 && !("past" in remote.data);
+  const unsaved = lost || (here.changedAt !== undefined && here.changedAt !== meta.saved);
   if (!unsaved) replaceWork(there);
   else {
     // The latest change decides things such as which plan to follow.

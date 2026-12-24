@@ -133,6 +133,7 @@ describe("Encouragement", () => {
     setup: null,
     sessions: {},
     results: [],
+    past: [],
     plan: null,
     seen: {},
     lesson: null,

@@ -1,11 +1,20 @@
 import { describe, expect, it } from "vitest";
 
+import { allResults } from "@/lib/study/archive";
+import { findBadges } from "@/lib/study/encouragement";
 import { bestGame, starsFor, toughTopics } from "@/lib/study/games";
 import { mergeWork, savedParts, type SavedWork } from "@/lib/study/merge";
 import { rollOver, sessionsLeft, weekEnding, weekTopics, type Plan } from "@/lib/study/plan";
-import { nextSession, startingPoint, weekReports } from "@/lib/study/progress";
+import { nextSession, pastReports, startingPoint, weekReports } from "@/lib/study/progress";
 import type { Result } from "@/lib/study/session";
-import { empty, type StudyState } from "@/lib/study/store";
+import {
+  addResult,
+  currentWork,
+  empty,
+  saveSetup,
+  updateStudy,
+  type StudyState,
+} from "@/lib/study/store";
 
 const slot = (id: string, week: number, date: string, done = false) => ({
   id,
@@ -51,25 +60,117 @@ describe("joining work from two devices", () => {
     expect(joined.seen).toEqual({ q1: 2, q2: 1 });
   });
 
-  it("drops the weekly quizzes of a plan that is not kept, but not its other scores", () => {
+  it("puts away a plan that is not kept, with its weekly quizzes", () => {
     const other = { ...plan(), startDate: "2026-11-02" };
+    const quiz = result("quiz", "2026-11-08T10:00:00Z", 5, 1);
     const joined = mergeWork(
       work({ plan: plan() }),
-      work({
-        plan: other,
-        results: [
-          result("quiz", "2026-11-08T10:00:00Z", 5, 1),
-          result("mock", "2026-11-09T10:00:00Z", 5),
-        ],
-      }),
+      work({ plan: other, results: [quiz, result("mock", "2026-11-09T10:00:00Z", 5)] }),
     );
     expect(joined.plan?.startDate).toBe("2026-12-07");
     expect(joined.results.map(({ kind }) => kind)).toEqual(["mock"]);
+    expect(joined.past).toMatchObject([{ plan: { startDate: "2026-11-02" }, quizzes: [quiz] }]);
+  });
+
+  const one = { ...plan("a"), madeAt: "2026-12-07T08:00:00.000Z" };
+  const two = { ...plan(), startDate: "2026-12-14", madeAt: "2026-12-14T08:00:00.000Z" };
+  const quiz = result("quiz", "2026-12-13T10:00:00Z", 7, 1);
+  const away = { id: one.madeAt, endedAt: two.madeAt, plan: one, quizzes: [quiz] };
+
+  it("does not bring back a plan that the other device has replaced", () => {
+    // This phone was offline, and ticked a session of the old plan after the new one was made.
+    const late = work({
+      plan: { ...plan("a", "b"), madeAt: one.madeAt },
+      results: [quiz],
+      changedAt: "2026-12-15T08:00:00.000Z",
+    });
+    const moved = work({ plan: two, past: [away], changedAt: two.madeAt });
+    for (const joined of [mergeWork(late, moved), mergeWork(moved, late)]) {
+      expect(joined.plan?.madeAt).toBe(two.madeAt);
+      expect(joined.results).toEqual([]);
+      expect(joined.past).toHaveLength(1);
+      expect(joined.past[0]?.quizzes).toEqual([quiz]);
+      expect(joined.past[0]?.plan.slots.filter(({ done }) => done)).toHaveLength(2);
+    }
+  });
+
+  it("does not bring it back while the student still has to take a new readiness test", () => {
+    const waiting = work({ past: [away], changedAt: two.madeAt });
+    const old = work({ plan: one, results: [quiz] });
+    expect(mergeWork(waiting, old).plan).toBeNull();
+    expect(mergeWork(old, waiting).plan).toBeNull();
   });
 
   it("never includes the tutor lesson or notes", () => {
     expect(Object.keys(work({}))).not.toContain("notes");
     expect(Object.keys(work({}))).not.toContain("lesson");
+  });
+});
+
+describe("making a new plan", () => {
+  const setup = {
+    subjects: ["Use of English", "Biology", "Physics", "Chemistry"],
+    confidence: {},
+    days: [1, 2, 3, 4, 5],
+    hours: 1,
+    startTime: "16:00",
+    examDate: null,
+  };
+  const quiz = result("quiz", "2026-12-13T10:00:00Z", 7, 1);
+  const readiness = { ...result("readiness", "2026-12-07T10:00:00Z", 4), subjects: setup.subjects };
+  const begin = () =>
+    updateStudy(() => ({ ...empty, setup, plan: plan("a"), results: [readiness, quiz] }));
+
+  it("keeps the old plan and its quizzes, apart from the new plan’s weeks", () => {
+    begin();
+    saveSetup({ ...setup, hours: 2 }, new Date(2026, 11, 16, 9));
+    const next = currentWork();
+    expect(next.past).toMatchObject([{ plan: plan("a"), quizzes: [quiz] }]);
+    expect(next.results).toEqual([readiness]);
+    expect(allResults(next)).toEqual([readiness, quiz]);
+    expect(weekReports(next, new Date(2026, 11, 16))[0]?.quiz).toBeUndefined();
+    expect(pastReports(next, next.past[0]!)).toMatchObject([
+      { week: 2, quiz: undefined },
+      { week: 1, done: 1, planned: 2, quiz },
+    ]);
+    // And again, for a second new plan on another day.
+    saveSetup(setup, new Date(2026, 11, 18, 9));
+    expect(currentWork().past).toHaveLength(2);
+  });
+
+  it("keeps it when the subjects change too, before there is a new plan", () => {
+    begin();
+    const subjects = ["Use of English", "Biology", "Physics", "Economics"];
+    expect(saveSetup({ ...setup, subjects }, new Date(2026, 11, 16))).toBe(false);
+    expect(currentWork().plan).toBeNull();
+    expect(currentWork().past[0]?.quizzes).toEqual([quiz]);
+  });
+
+  it("does not keep a plan that was changed on its first day, before any work", () => {
+    updateStudy(() => ({ ...empty, setup, results: [readiness] }));
+    const day = new Date(2026, 11, 16, 9);
+    saveSetup(setup, day);
+    saveSetup({ ...setup, hours: 2 }, new Date(2026, 11, 16, 10));
+    expect(currentWork().plan).not.toBeNull();
+    expect(currentWork().past).toEqual([]);
+  });
+
+  it("keeps badges and streaks that were earned under the old plan", () => {
+    const five = plan("a", "b", "c", "d");
+    updateStudy(() => ({ ...empty, setup, plan: five, results: [readiness, quiz] }));
+    const at = new Date(2026, 11, 16, 9);
+    const before = findBadges(currentWork(), at);
+    saveSetup({ ...setup, hours: 2 }, at);
+    expect(findBadges(currentWork(), at)).toEqual(before);
+  });
+
+  it("never lets games push out tests and weekly quizzes", () => {
+    begin();
+    for (let i = 0; i < 230; i += 1)
+      addResult(result("quick", new Date(2026, 11, 17, 0, i).toISOString(), 5));
+    const kinds = currentWork().results.map(({ kind }) => kind);
+    expect(kinds.slice(0, 2)).toEqual(["readiness", "quiz"]);
+    expect(kinds).toHaveLength(202);
   });
 });
 

@@ -1,3 +1,6 @@
+import { parseISO } from "date-fns";
+
+import { allResults, isQuiz, type PastPlan } from "./archive";
 import { currentWeek, toDay, weekSlots, type Plan, type Slot } from "./plan";
 import { PASS_MARK, percent, type Result, type Session, type TopicScore } from "./session";
 import type { StudyState } from "./store";
@@ -28,13 +31,24 @@ const same = (a: TopicScore) => (b: TopicScore) => a.subject === b.subject && a.
 const score = ({ right, total }: { right: number; total: number }) => percent(right, total);
 
 /** One row for each week of the plan that has begun, newest first, from the student's own work. */
-export function weekReports({ plan, results }: StudyState, today: Date): WeekReport[] {
-  if (!plan) return [];
+export const weekReports = (study: StudyState, today: Date): WeekReport[] =>
+  study.plan ? reports(study.plan, study.results.filter(isQuiz), allResults(study), today) : [];
+
+/** The same for a plan that has ended, up to the week in which it did. */
+export const pastReports = (study: StudyState, { plan, quizzes, endedAt }: PastPlan) =>
+  reports(plan, quizzes, allResults(study), parseISO(endedAt));
+
+function reports(
+  plan: Plan,
+  quizzes: readonly Result[],
+  results: readonly Result[],
+  today: Date,
+): WeekReport[] {
   return Array.from({ length: currentWeek(plan, today) }, (_, index) => {
     const week = index + 1;
     const slots = weekSlots(plan, week);
-    const quiz = results.filter((result) => result.kind === "quiz" && result.week === week).at(-1);
-    const earlier = quiz ? results.slice(0, results.indexOf(quiz)) : [];
+    const quiz = quizzes.filter((result) => result.week === week).at(-1);
+    const earlier = quiz ? results.filter(({ date }) => date < quiz.date) : [];
     const improved = (quiz?.topics ?? []).filter((topic) => {
       const before = earlier.flatMap(({ topics }) => topics.filter(same(topic))).at(-1);
       return before !== undefined && score(topic) > score(before);

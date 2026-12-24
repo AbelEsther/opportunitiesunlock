@@ -11,6 +11,7 @@ import { site } from "@/lib/site";
 import { nameOf } from "@/lib/study/progress";
 import { isBookOnly, percent } from "@/lib/study/session";
 import { BOOK_QUESTIONS, BOOK_SHORT, BOOK_TEST, readingText } from "@/lib/jamb/reading-text";
+import { allResults } from "@/lib/study/archive";
 import { latestReadiness, useStudy, type StudyState } from "@/lib/study/store";
 import { subjects } from "@/lib/study/subjects";
 
@@ -224,7 +225,7 @@ function MockExam({ study }: { study: StudyState }) {
 }
 
 function Progress({ study, visitor }: { study: StudyState; visitor: boolean }) {
-  const last = study.results.at(-1);
+  const last = allResults(study).at(-1);
   if (!last) return null;
   return (
     <section

@@ -1,4 +1,4 @@
-import type { Plan } from "./plan";
+import { isQuiz, joinPast, joinPlans, limitResults, planId, resultKey, toPast } from "./archive";
 import type { Result } from "./session";
 import type { StudyState } from "./store";
 
@@ -8,6 +8,7 @@ export const SAVED_PARTS = [
   "sessions",
   "results",
   "plan",
+  "past",
   "seen",
   "studied",
   "course",
@@ -23,47 +24,61 @@ export const savedParts = (state: StudyState): SavedWork => ({
   sessions: state.sessions,
   results: state.results,
   plan: state.plan,
+  past: state.past,
   seen: state.seen,
   studied: state.studied,
   course: state.course,
 });
 
 export const hasWork = (work: SavedWork) =>
-  work.results.length > 0 || work.plan !== null || work.setup !== null || work.studied.length > 0;
+  work.results.length > 0 ||
+  work.plan !== null ||
+  work.setup !== null ||
+  work.studied.length > 0 ||
+  work.past.length > 0;
 
 const idOf = (result: Result) => result.id ?? `${result.kind}|${result.date}`;
-const samePlan = (a: Plan | null, b: Plan | null) =>
-  a !== null &&
-  b !== null &&
-  a.startDate === b.startDate &&
-  a.slots.length === b.slots.length &&
-  a.slots.every((slot, index) => slot.id === b.slots[index]?.id);
+const idOfPlan = ({ plan }: SavedWork) => (plan ? planId(plan) : null);
 
 /**
  * Joins two copies of a student's work, for example from two phones. Scores from both are kept.
- * Where only one can be right, such as which study plan they follow, `main` wins.
+ * Where only one can be right, such as which study plan they follow, `main` wins, unless the other
+ * copy has already ended that plan. A plan that is not followed goes to the earlier plans.
  */
 export function mergeWork(main: SavedWork, other: SavedWork): SavedWork {
-  const same = samePlan(main.plan, other.plan);
+  const [mine, theirs] = [idOfPlan(main), idOfPlan(other)];
+  const old = theirs !== null && main.past.some(({ id }) => id === theirs);
+  const ended = !old && mine !== null && other.past.some(({ id }) => id === mine);
+  const followed = ended ? other.plan : (main.plan ?? (old ? null : other.plan));
   const plan =
-    main.plan && other.plan && same
-      ? {
-          ...main.plan,
-          slots: main.plan.slots.map((slot, index) => {
-            const twin = other.plan?.slots[index];
-            return !slot.done && twin?.done
-              ? { ...twin, ...slot, done: true, ...(twin.doneOn ? { doneOn: twin.doneOn } : {}) }
-              : slot;
-          }),
-        }
-      : (main.plan ?? other.plan);
-  // Quizzes belong to one plan, so those from a plan that lost do not count as this plan's weeks.
-  const keepQuizzes = same || main.plan === null;
+    main.plan && other.plan && mine === theirs ? joinPlans(main.plan, other.plan) : followed;
+  const following = plan ? planId(plan) : null;
+  // Quizzes belong to one plan, so those of a plan that lost go away with it.
+  const keeps = (id: string | null) => id === null || id === following;
+
+  const endedAt = plan?.madeAt ?? main.changedAt ?? new Date().toISOString();
+  const past = joinPast(
+    main.past,
+    other.past,
+    ...[main, other].map((work) =>
+      keeps(idOfPlan(work)) ? [] : toPast(work.plan, work.results, endedAt),
+    ),
+  ).filter(({ id }) => id !== following);
+  const away = new Set(past.flatMap(({ quizzes }) => quizzes.map(resultKey)));
   const results = new Map<string, Result>();
-  for (const result of other.results) {
-    if (keepQuizzes || result.kind !== "quiz") results.set(idOf(result), result);
-  }
-  for (const result of main.results) results.set(idOf(result), result);
+  for (const work of [other, main])
+    for (const result of work.results)
+      if (!isQuiz(result) || (keeps(idOfPlan(work)) && !away.has(resultKey(result))))
+        results.set(idOf(result), result);
+  const sessions = (work: SavedWork) =>
+    Object.fromEntries(
+      Object.entries(work.sessions).filter(
+        ([key]) =>
+          (keeps(idOfPlan(work)) || !key.startsWith("quiz:")) &&
+          // A readiness test for subjects the student has changed since.
+          !(ended && work === main && key === "readiness"),
+      ),
+    );
 
   const seen = { ...other.seen };
   for (const [id, count] of Object.entries(main.seen)) seen[id] = Math.max(count, seen[id] ?? 0);
@@ -77,17 +92,13 @@ export function mergeWork(main: SavedWork, other: SavedWork): SavedWork {
   return {
     version: 1,
     changedAt: main.changedAt,
-    setup: main.setup ?? other.setup,
+    setup: ended ? other.setup : (main.setup ?? other.setup),
     plan,
+    past,
     course: main.course ?? other.course,
     seen,
-    results: [...results.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-200),
+    results: limitResults([...results.values()].sort((a, b) => a.date.localeCompare(b.date))),
     studied: [...studied.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 100),
-    sessions: {
-      ...Object.fromEntries(
-        Object.entries(other.sessions).filter(([key]) => keepQuizzes || !key.startsWith("quiz:")),
-      ),
-      ...main.sessions,
-    },
+    sessions: { ...sessions(other), ...sessions(main) },
   };
 }

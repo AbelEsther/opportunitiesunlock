@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { isQuiz, joinPast, limitResults, toPast, type PastPlan } from "./archive";
 import {
   carryForward,
   currentWeek,
@@ -25,6 +26,8 @@ export type StudyState = {
   sessions: Record<string, Session>;
   results: Result[];
   plan: Plan | null;
+  /** Earlier study plans with their weekly quizzes, oldest first. `results` has only this plan’s quizzes. */
+  past: PastPlan[];
   seen: Seen;
   /** The AI study tutor lesson the student is on, with any material they added. */
   lesson: Lesson | null;
@@ -51,6 +54,7 @@ export const empty: StudyState = {
   sessions: {},
   results: [],
   plan: null,
+  past: [],
   seen: {},
   lesson: null,
   notes: [],
@@ -173,6 +177,19 @@ export const latestReadiness = (from: StudyState) =>
     )
     .at(-1);
 
+/** Puts the plan that is about to be replaced away with its quizzes, so its weeks never mix with the new ones. */
+function archive(old: StudyState, now: Date): Pick<StudyState, "past" | "results"> {
+  if (!old.plan) return { past: old.past, results: old.results };
+  return {
+    past: joinPast(old.past, toPast(old.plan, old.results, now.toISOString())),
+    results: old.results.filter((result) => !isQuiz(result)),
+  };
+}
+const newPlan = (setup: Setup, readiness: Result, now: Date): Plan => ({
+  ...makePlan(setup, findNeeds(setup, readiness), now),
+  madeAt: now.toISOString(),
+});
+
 /** Returns true if the student already has a readiness score for these subjects. */
 export function saveSetup(setup: Setup, today: Date) {
   let planned = false;
@@ -187,9 +204,9 @@ export function saveSetup(setup: Setup, today: Date) {
     );
     return {
       ...next,
+      ...archive(old, today),
       sessions,
-      plan: readiness ? makePlan(setup, findNeeds(setup, readiness), today) : null,
-      results: next.results.filter((result) => result.kind !== "quiz"),
+      plan: readiness ? newPlan(setup, readiness, today) : null,
     };
   });
   return planned;
@@ -245,21 +262,22 @@ export function finishTest(key: string, bank: Bank, now: Date) {
 
     let { plan } = old;
     if (session.kind === "readiness" && old.setup) {
-      plan = makePlan(old.setup, findNeeds(old.setup, result), now);
+      plan = newPlan(old.setup, result, now);
     } else if (session.kind === "quiz" && plan && session.week !== null) {
       plan = carryForward(plan, session.week, weakTopics(result));
     }
-    // A new readiness test starts a new plan, so quizzes from the old plan no longer apply.
+    // A new readiness test starts a new plan, so the old one is put away with its quizzes.
     const fresh = session.kind === "readiness";
     const sessions = fresh
       ? Object.fromEntries(Object.entries(old.sessions).filter(([k]) => !k.startsWith("quiz:")))
       : old.sessions;
-    const results = fresh ? old.results.filter((r) => r.kind !== "quiz") : old.results;
+    const kept = fresh ? archive(old, now) : { past: old.past, results: old.results };
     return {
       ...old,
+      past: kept.past,
       plan,
       seen,
-      results: [...results, result].slice(-200),
+      results: limitResults([...kept.results, result]),
       sessions: { ...sessions, [key]: { ...session, finished: true } },
     };
   });
@@ -331,7 +349,7 @@ export function addStudied(subject: string, topic: string, now: Date) {
 }
 
 export function addResult(result: Result) {
-  updateStudy((old) => ({ ...old, results: [...old.results, result].slice(-200) }));
+  updateStudy((old) => ({ ...old, results: limitResults([...old.results, result]) }));
 }
 
 export function saveNote(note: Note) {

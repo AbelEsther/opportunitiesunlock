@@ -1,3 +1,4 @@
+import { allResults } from "./archive";
 import { PASS_MARK, percent } from "./session";
 import type { StudyState } from "./store";
 
@@ -32,9 +33,9 @@ export function bestGame({ results }: StudyState, subject: string) {
 }
 
 /** Topics in this subject where the latest score was below the pass mark. */
-export function toughTopics({ results }: StudyState, subject: string) {
+export function toughTopics(study: StudyState, subject: string) {
   const latest = new Map<string, number>();
-  for (const { topics } of results) {
+  for (const { topics } of allResults(study)) {
     for (const item of topics) {
       if (item.subject === subject) latest.set(item.topic, percent(item.right, item.total));
     }

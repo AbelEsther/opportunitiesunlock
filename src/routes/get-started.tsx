@@ -222,6 +222,12 @@ function SetupForm({ study }: { study: StudyState }) {
         <p role="alert" className="font-semibold text-destructive">
           {error}
         </p>
+        {study.plan ? (
+          <p className="max-w-2xl">
+            Saving makes a new plan that starts today. Your old plan and its quiz scores stay in{" "}
+            {site.progressLabel}.
+          </p>
+        ) : null}
         <button type="submit" className={buttonClass("cta", "mt-3 min-h-14 px-7 text-lg")}>
           {study.plan ? "Save and update my plan" : "Save and continue"}
         </button>
