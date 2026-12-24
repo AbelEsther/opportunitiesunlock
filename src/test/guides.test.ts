@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { jambSubjects } from "@/lib/account/details";
+import { courseEntries } from "@/lib/jamb/course-list";
 import { checkCourse, type CourseEntry } from "@/lib/jamb/courses";
 import { countdown, dateText, datesOn, keyDates } from "@/lib/jamb/dates";
 import { findBadges, weeklyStreak } from "@/lib/study/encouragement";
@@ -61,6 +63,66 @@ describe("Course checker", () => {
     const good = ["Physics", "Chemistry", "Biology"];
     expect(check(good, [entry], "Another").result).toBe("Check with the university");
     expect(check(good, [{ ...entry, approvedBy: null }]).result).toBe("Check with the university");
+  });
+});
+
+describe("Courses from the JAMB brochure", () => {
+  const ask = (course: string, university: string, ...subjects: string[]) =>
+    checkCourse(course, university, ["Use of English", ...subjects]);
+
+  it("has complete entries that a student can meet", () => {
+    expect(courseEntries).toHaveLength(24);
+    const names = courseEntries.map(({ course, university }) => `${course} ${university}`);
+    expect(new Set(names).size).toBe(names.length);
+    const known = new Set<string>(jambSubjects);
+    for (const { required, choose, source } of courseEntries) {
+      expect(required.length + (choose?.count ?? 0)).toBe(3);
+      const all = [
+        ...required,
+        ...(choose?.from ?? []),
+        ...(choose?.unsure ?? []),
+        ...(choose?.onlyOne ?? []),
+      ];
+      expect(all.filter((name) => !known.has(name))).toEqual([]);
+      expect(source.url).toMatch(/^https:\/\/ibass\.jamb\.gov\.ng\/brochure-courses\?id=\d+&/);
+    }
+  });
+
+  it("knows the names students use", () => {
+    const science = ["Biology", "Chemistry", "Physics"];
+    expect(ask("nursing", "UNILAG", ...science).result).toBe("Matches");
+    expect(ask("Medicine & Surgery", "OAU", ...science).result).toBe("Matches");
+    expect(ask("Medicine", "U.N.N", ...science).result).toBe("Matches");
+    // Lagos State University is another university.
+    expect(ask("Medicine", "Lagos", ...science).entry).toBeNull();
+    expect(ask("Nursing", "OAU", ...science).entry).toBeNull();
+  });
+
+  it("refuses the wrong subjects", () => {
+    expect(ask("Medicine", "Unilag", "Biology", "Chemistry", "Mathematics").problems).toEqual([
+      "You need Physics, but you have not chosen it.",
+    ]);
+    expect(ask("Law", "UNN", "Government", "History", "Economics").result).toBe("Does not match");
+  });
+
+  it("counts only one of Economics, Commerce and Accounts for Law in Lagos", () => {
+    expect(ask("Law", "Unilag", "Government", "History", "Commerce").result).toBe("Matches");
+    const two = ask("Law", "Unilag", "Government", "Economics", "Commerce");
+    expect(two.result).toBe("Does not match");
+    expect(two.problems[0]).toContain("Only one of");
+    expect(ask("Law", "Unilag", "Government", "History", "Music").result).toBe("Does not match");
+  });
+
+  it("does not guess when the brochure is unclear", () => {
+    const maybe = ask("Accounting", "Uniben", "Mathematics", "Economics", "Commerce");
+    expect(maybe.result).toBe("Check with the university");
+    expect(maybe.unclear).toContain("Commerce counts");
+    expect(ask("Accounting", "Uniben", "Mathematics", "Economics", "Government").result).toBe(
+      "Matches",
+    );
+    expect(ask("Accounting", "Uniben", "Mathematics", "Economics", "Biology").result).toBe(
+      "Does not match",
+    );
   });
 });
 

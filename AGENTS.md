@@ -231,3 +231,4 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 - `/exam-day`, `/after-jamb` and `/key-dates` use `<TextPage wide>`. Shared pieces (`Part`, `Badge`, `Todo`, `JumpTo`, `linkClass`) are in `src/components/exam/parts.tsx`, and our own drawings are in `src/components/exam/Scenes.tsx`. Never draw a real university, JAMB or network logo.
 - The facts on `/after-jamb` were checked on 22 December 2026, using the 2026 steps. JAMB may change them for 2027, so check again then. The date is not shown on the page, at the owner’s request.
 - "Built by Esther Abel" at the foot of every page comes from `site.builder` in `src/lib/site.ts`.
+- The course checker reads `src/lib/jamb/course-list.ts`, copied from JAMB's online brochure (IBASS). Add an entry only after reading it there. If the brochure is unclear, put the subject in `unsure` or leave the course out: never guess. Check every entry again when JAMB updates its brochure.
