@@ -81,6 +81,10 @@ function TermsPage() {
         <li>Mentors and students must treat each other with respect.</li>
         <li>Mentors must not ask students for money, gifts or private contact details.</li>
         <li>Mentors must not ask for a student’s JAMB password or PIN.</li>
+        <li>
+          Play games fairly. One account each, no help from others in a ranked game, and no programs
+          that play for you. We can remove a score or hide a nickname that breaks this.
+        </li>
         <li>Mentoring must stay on this website, where we can keep it safe.</li>
         <li>
           You can message people in your own group. Do not send phone numbers, emails, links, or

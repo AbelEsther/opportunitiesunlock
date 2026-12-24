@@ -15,6 +15,7 @@ export const adminSections = [
   "impact",
   "inbox",
   "chats",
+  "players",
   "team",
   "activity",
 ] as const;

@@ -335,6 +335,10 @@ ${student.full_name} has joined ${site.name}, a website run by ${site.owner} tha
 Because they are under 18, we need your consent before they can:
 - use the AI study tutor, which explains school topics
 - be linked with a mentor, whom we have checked and approved
+- send messages on the website to people in their own group, which our administrators can read
+- play ranked games, where a nickname and scores, never a real name, appear on leaderboards
+- send messages on the website to people in their own group, which our administrators can read
+- play ranked games, where a nickname and scores, never a real name, appear on leaderboards
 
 You can read how we use information at ${window.location.origin}/privacy
 

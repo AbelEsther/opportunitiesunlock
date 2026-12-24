@@ -1,14 +1,8 @@
 import { PASS_MARK, percent } from "./session";
 import type { StudyState } from "./store";
 
-/** The games in the Game room. Each is a short round of questions from the practice bank. */
+/** The solo games that are only for practice. The ranked ones are in src/components/games/play. */
 export const games = [
-  {
-    id: "speed",
-    name: "Speed round",
-    about: "10 quick questions from the whole subject. Beat the clock.",
-    minutes: 5,
-  },
   {
     id: "topic",
     name: "Topic challenge",

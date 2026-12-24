@@ -127,10 +127,16 @@ function PrivacyPage() {
           ask for a class, administrators see your name, email and school.
         </li>
         <li>
-          Other students can see only a leaderboard nickname, and only if you choose to appear.
-          After a quiz they also see the average and highest scores, without names. In a game with
-          others, players see the name you type for the game, your score and your time. A mentor or
-          administrator who set up the game also sees the name you like to be called.
+          In a live quiz, other students can see only a leaderboard nickname, and only if you choose
+          to appear. After a quiz they also see the average and highest scores, without names.
+        </li>
+        <li>
+          <strong>Games:</strong> you play under a nickname and picture that you build from our
+          lists. If you play ranked, your nickname, picture, scores and XP appear on leaderboards
+          that students from every school can see. They never show your name, email or phone number.
+          “Just practise” games do not appear. We save your answers and scores. Our administrators
+          can see who is behind each nickname, and mentors and school admins can see it for students
+          in their own group.
         </li>
         <li>
           Classes run on Google Meet or Zoom. They receive the name you join with, and your voice or

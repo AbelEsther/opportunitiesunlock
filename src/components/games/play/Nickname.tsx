@@ -1,0 +1,173 @@
+import { useState, type FormEvent, type ReactNode } from "react";
+
+import { FormError, SelectField } from "@/components/account/fields";
+import { buttonClass } from "@/components/site/buttons";
+import { faces, tell, usePlay, words, type Me } from "@/lib/games/data";
+import { wat } from "@/lib/live/time";
+import { cn } from "@/lib/utils";
+
+import { Avatar } from "./Art";
+
+const any = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
+const roll = () => ({
+  first: any(words.first),
+  second: any(words.second),
+  number: 1 + Math.floor(Math.random() * 99),
+  avatar: any(words.avatar),
+  colour: any(words.colour),
+});
+const read = (profile: NonNullable<Me["profile"]>) => {
+  const [first = "", second = "", number = "1"] = profile.nickname.split(" ");
+  return {
+    first,
+    second,
+    number: Number(number),
+    avatar: profile.avatar,
+    colour: profile.colour,
+  };
+};
+
+/** Built from lists, so a nickname can never carry a real name, a number to call or an unkind word. */
+export function Nickname({
+  profile,
+  onDone,
+  cancel,
+}: {
+  profile?: Me["profile"];
+  onDone?: () => void;
+  cancel?: ReactNode;
+}) {
+  const [choice, setChoice] = useState(() => (profile ? read(profile) : roll()));
+  const { run, busy, error } = usePlay();
+  const set = (change: Partial<typeof choice>) => setChoice({ ...choice, ...change });
+  const fixed = Boolean(profile && new Date(profile.rename_from).getTime() > Date.now());
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    const saved = await run(() =>
+      tell("play_set_profile", {
+        p_first: choice.first,
+        p_second: choice.second,
+        p_number: choice.number,
+        p_avatar: choice.avatar,
+        p_colour: choice.colour,
+      }),
+    );
+    if (saved) onDone?.();
+  };
+  return (
+    <form
+      className="game-pop grid max-w-2xl gap-6 rounded-3xl border-2 border-foreground p-5 sm:p-8"
+      onSubmit={(event) => void submit(event)}
+    >
+      <div>
+        <h2 className="text-3xl font-extrabold">
+          {profile ? "Change your player" : "Create your player"}
+        </h2>
+        <p className="mt-2 text-lg">
+          Other players see only your nickname and picture, never your name, email or phone number.{" "}
+          <strong>When you play ranked, your score appears on the leaderboards.</strong> Mentors and
+          administrators can see who you are.
+        </p>
+      </div>
+      <p className="flex items-center gap-4" role="status">
+        <Avatar player={choice} className="size-20 text-5xl" />
+        <span className="font-display text-3xl font-extrabold">
+          {choice.first} {choice.second} {choice.number}
+        </span>
+      </p>
+      <fieldset>
+        <legend className="font-semibold">Picture</legend>
+        <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-2">
+          {words.avatar.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={choice.avatar === name}
+              aria-label={name}
+              className={cn(
+                "grid h-13 place-content-center rounded-xl border-2 text-3xl",
+                choice.avatar === name
+                  ? "border-foreground bg-secondary"
+                  : "border-border hover:bg-tint",
+              )}
+              onClick={() => set({ avatar: name })}
+            >
+              {faces[name]}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="font-semibold">Colour</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {words.colour.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={choice.colour === name}
+              aria-label={name}
+              data-colour={name}
+              className={cn(
+                "game-card size-11 rounded-full border-4",
+                choice.colour === name ? "border-foreground" : "border-transparent",
+              )}
+              onClick={() => set({ colour: name })}
+            />
+          ))}
+        </div>
+      </fieldset>
+      {fixed ? (
+        <p className="text-muted-foreground">
+          You can change your nickname again from {wat(profile!.rename_from)}. You can change your
+          picture and colour now.
+        </p>
+      ) : (
+        <div className="grid items-end gap-4 sm:grid-cols-3">
+          <SelectField
+            label="First word"
+            value={choice.first}
+            onChange={(event) => set({ first: event.target.value })}
+          >
+            {words.first.map((word) => (
+              <option key={word}>{word}</option>
+            ))}
+          </SelectField>
+          <SelectField
+            label="Second word"
+            value={choice.second}
+            onChange={(event) => set({ second: event.target.value })}
+          >
+            {words.second.map((word) => (
+              <option key={word}>{word}</option>
+            ))}
+          </SelectField>
+          <SelectField
+            label="Number"
+            value={choice.number}
+            onChange={(event) => set({ number: Number(event.target.value) })}
+          >
+            {Array.from({ length: 99 }, (_, i) => (
+              <option key={i}>{i + 1}</option>
+            ))}
+          </SelectField>
+        </div>
+      )}
+      <FormError>{error}</FormError>
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" disabled={busy} className={buttonClass("cta")}>
+          {busy ? "Saving…" : profile ? "Save" : "Save my player"}
+        </button>
+        {fixed ? null : (
+          <button
+            type="button"
+            className={buttonClass("outline")}
+            onClick={() => setChoice(roll())}
+          >
+            🎲 Surprise me
+          </button>
+        )}
+        {cancel}
+      </div>
+    </form>
+  );
+}

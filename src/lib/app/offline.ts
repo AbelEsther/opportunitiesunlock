@@ -46,6 +46,7 @@ export async function saveForOffline(router: AnyRouter, study: StudyState) {
     "/mock-exam",
     "/game-room",
     "/game-room/play",
+    "/game-room/best",
     "/get-started",
     "/readiness-test",
     "/study-plan",

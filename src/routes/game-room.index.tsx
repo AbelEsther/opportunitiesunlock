@@ -1,22 +1,29 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Swords, Target, Zap } from "lucide-react";
 import { useState } from "react";
 
 import { SelectField } from "@/components/account/fields";
-import { NeedsLogin } from "@/components/games/NeedsLogin";
+import { Avatar, GameCard, Stage } from "@/components/games/play/Art";
+import { Boards } from "@/components/games/play/Boards";
+import { CompetitionList } from "@/components/games/play/Competition";
+import { Nickname } from "@/components/games/play/Nickname";
 import { PlayWithOthers } from "@/components/games/PlayWithOthers";
 import { LiveNotices } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
 import { Stars } from "@/components/study/Stars";
 import { WeekReminder } from "@/components/study/WeekReminder";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
+import { useSessionUser } from "@/lib/account/session";
+import { useCompetitions, useMe } from "@/lib/games/data";
+import { DUEL_QUESTIONS } from "@/lib/games/rules";
+import { isMissing } from "@/lib/live/api";
 import { site } from "@/lib/site";
-import { bestGame, games, toughTopics, type Game } from "@/lib/study/games";
+import { bestGame, toughTopics, type Game } from "@/lib/study/games";
 import { removeSession, useStudy, type StudyState } from "@/lib/study/store";
 import { findBySlug, findSubject, subjects } from "@/lib/study/subjects";
 
 const title = `${site.gamesLabel} | ${site.name}`;
-const description = "Short JAMB question games: beat the clock, win stars and settle old scores.";
+const description =
+  "JAMB question games: beat your best, duel other students and climb the leaderboards.";
 
 export const Route = createFileRoute("/game-room/")({
   head: () => ({
@@ -32,21 +39,129 @@ export const Route = createFileRoute("/game-room/")({
   component: GameRoom,
 });
 
-const icons = { speed: Zap, topic: Target, rematch: Swords };
+const about = {
+  best: "60 seconds. Answer as many as you can, and beat your own best score.",
+  duel: `You and another student get the same ${DUEL_QUESTIONS} questions. The best score wins.`,
+  topic: "Pick one topic and go for three stars.",
+  rematch: "Face the topics that beat you before, and win this time.",
+  friends: "Start a game, send the code, and see who comes top.",
+  competitions: "Your mentor sets the questions and the closing time. Everyone gets one try.",
+};
 
 function GameRoom() {
   const study = useStudy();
+  const user = useSessionUser();
   return (
-    <StudyPage
-      title={site.gamesLabel}
-      intro="Take a break and still get better. Each game is 10 questions and takes a few minutes."
-    >
-      <NeedsLogin>
-        <WeekReminder />
-        <LiveNotices />
-        {study ? <Games study={study} /> : <Loading />}
-      </NeedsLogin>
+    <StudyPage title={site.gamesLabel} intro="Play, learn from every mistake, and climb the board.">
+      {user === undefined ? (
+        <Loading />
+      ) : user === null ? (
+        <Visitor />
+      ) : (
+        <>
+          <WeekReminder />
+          <LiveNotices />
+          {study ? <Games study={study} /> : <Loading />}
+        </>
+      )}
     </StudyPage>
+  );
+}
+
+const Grid = ({ children }: { children: React.ReactNode }) => (
+  <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{children}</ul>
+);
+
+/** What a visitor sees: every game, and how to join in. */
+function Visitor() {
+  return (
+    <div className="grid gap-10">
+      <Stage faces={["🎮", "🏆", "⚔️", "⚡", "📚"]}>
+        <h2 className="max-w-xl text-4xl font-extrabold sm:text-5xl">
+          Get ready for JAMB by playing
+        </h2>
+        <p className="mt-4 max-w-xl text-lg">
+          Every game uses JAMB questions, and shows you the right answers afterwards. You need an
+          account to play. A student account is free.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to="/login" className={buttonClass("cta")}>
+            {site.loginLabel}
+          </Link>
+          <Link to="/join" className={buttonClass("light")}>
+            {site.joinLabel}
+          </Link>
+        </div>
+      </Stage>
+      <Grid>
+        <GameCard index={0} colour="orange" face="⚡" name="Beat Your Best" about={about.best} />
+        <GameCard index={1} colour="violet" face="⚔️" name="JAMB Duel" about={about.duel} />
+        <GameCard
+          index={2}
+          colour="yellow"
+          face="🏅"
+          name="Competitions"
+          about={about.competitions}
+        />
+        <GameCard index={3} colour="teal" face="🎯" name="Topic challenge" about={about.topic} />
+        <GameCard index={4} colour="pink" face="🥊" name="Rematch" about={about.rematch} />
+        <GameCard
+          index={5}
+          colour="blue"
+          face="👋"
+          name="Play with friends"
+          about={about.friends}
+        />
+      </Grid>
+    </div>
+  );
+}
+
+function Player() {
+  const me = useMe(true);
+  const [editing, setEditing] = useState(false);
+  if (!me.data) return null;
+  const { profile, can_rank, week_xp, all_xp } = me.data;
+  if (editing || (!profile && can_rank))
+    return (
+      <Nickname
+        profile={profile}
+        onDone={() => setEditing(false)}
+        cancel={
+          editing ? (
+            <button
+              type="button"
+              className={buttonClass("ghost")}
+              onClick={() => setEditing(false)}
+            >
+              Cancel
+            </button>
+          ) : null
+        }
+      />
+    );
+  if (!profile) return null;
+  return (
+    <Stage faces={["🎮", "🏆", "⚔️", "⚡"]}>
+      <div className="flex flex-wrap items-center gap-5">
+        <Avatar player={profile} className="game-float size-24 text-6xl" />
+        <div className="min-w-0 flex-1 basis-56">
+          <h2 className="break-words text-4xl font-extrabold">{profile.nickname}</h2>
+          <p className="mt-2 text-lg">
+            <strong>{week_xp.toLocaleString("en-GB")} XP</strong> this week,{" "}
+            {all_xp.toLocaleString("en-GB")} in all
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/game-room/leaderboards" className={buttonClass("cta")}>
+            🏆 Leaderboards
+          </Link>
+          <button type="button" className={buttonClass("light")} onClick={() => setEditing(true)}>
+            Change my player
+          </button>
+        </div>
+      </div>
+    </Stage>
   );
 }
 
@@ -63,6 +178,9 @@ function Games({ study }: { study: StudyState }) {
   const session = study.sessions["quick"];
   const best = subject ? bestGame(study, subject.name) : null;
   const tough = subject ? toughTopics(study, subject.name) : [];
+  const me = useMe(true);
+  const off = isMissing(me.error);
+  const competitions = useCompetitions(!off).data;
 
   const play = (game: Game) => {
     removeSession("quick");
@@ -71,16 +189,17 @@ function Games({ study }: { study: StudyState }) {
       search: {
         subject: slug,
         game,
-        ...(game === "topic" ? { topics: [topic || (subject?.topics[0] ?? "")] } : {}),
-        ...(game === "rematch" ? { topics: tough } : {}),
+        topics: game === "topic" ? [topic || (subject?.topics[0] ?? "")] : tough,
       },
     });
   };
+  const button = buttonClass("cta", "bg-deep text-white hover:bg-deep/90 disabled:opacity-50");
 
   return (
-    <div>
+    <div className="grid gap-10">
+      <Player />
       {session && !session.finished ? (
-        <div className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl bg-tint px-5 py-4">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl bg-tint px-5 py-4">
           <p className="text-lg">
             <strong>You have a {session.items[0]?.subject} game to finish.</strong> Starting another
             one ends it.
@@ -90,88 +209,94 @@ function Games({ study }: { study: StudyState }) {
           </Link>
         </div>
       ) : null}
-      <div className="flex flex-wrap items-end gap-x-10 gap-y-5">
-        <div className="w-full max-w-sm">
-          <SelectField
-            label="Choose your subject"
-            value={slug}
-            onChange={(event) => {
-              setSlug(event.target.value);
-              setTopic("");
-            }}
-          >
-            {subjects.map(({ name, slug }) => (
-              <option key={slug} value={slug}>
-                {name}
-              </option>
-            ))}
-          </SelectField>
+      {competitions?.length ? (
+        <section aria-labelledby="competitions">
+          <h2 id="competitions" className="mb-4 text-3xl font-extrabold">
+            Competitions
+          </h2>
+          <CompetitionList rows={competitions} />
+        </section>
+      ) : null}
+      <section aria-labelledby="games" className="grid gap-6">
+        <h2 id="games" className="text-3xl font-extrabold">
+          Choose a game
+        </h2>
+        <div className="flex flex-wrap items-end gap-x-10 gap-y-5">
+          <div className="w-full max-w-sm">
+            <SelectField
+              label="Choose your subject"
+              value={slug}
+              onChange={(event) => {
+                setSlug(event.target.value);
+                setTopic("");
+              }}
+            >
+              {subjects.map(({ name, slug }) => (
+                <option key={slug} value={slug}>
+                  {name}
+                </option>
+              ))}
+            </SelectField>
+          </div>
+          <p className="min-h-11 text-lg" role="status">
+            {best === null ? null : (
+              <>
+                Your stars in {subject?.name}: <Stars score={best} />
+              </>
+            )}
+          </p>
         </div>
-        <p className="min-h-11 text-lg" role="status">
-          {best === null ? (
-            `No ${subject?.name} games played yet. Set your first score.`
-          ) : (
-            <>
-              Your best in {subject?.name}: <strong>{best}%</strong> <Stars score={best} />
-            </>
-          )}
-        </p>
-      </div>
-      <ul className="mt-8 grid gap-5 md:grid-cols-3">
-        {games.map(({ id, name, about }) => {
-          const Icon = icons[id];
-          const locked = id === "rematch" && tough.length === 0;
-          return (
-            <li key={id} className="flex flex-col rounded-2xl border bg-tint p-6">
-              <span className="arch flex h-16 w-12 items-center justify-center bg-deep text-deep-foreground">
-                <Icon className="size-6" aria-hidden="true" />
-              </span>
-              <h2 className="mt-4 text-2xl font-bold">{name}</h2>
-              <p className="mt-2 grow text-lg">{about}</p>
-              {id === "topic" ? (
-                <div className="mt-4">
-                  <SelectField
-                    label="Topic"
-                    value={topic || (subject?.topics[0] ?? "")}
-                    onChange={(event) => setTopic(event.target.value)}
-                  >
-                    {subject?.topics.map((item) => (
-                      <option key={item}>{item}</option>
-                    ))}
-                  </SelectField>
-                </div>
-              ) : null}
-              {id === "rematch" ? (
-                <p className="mt-4 break-words">
-                  {locked
-                    ? `Nothing to win back in ${subject?.name}. Topics you score below 60% in will wait for you here.`
-                    : `Waiting for you: ${tough.slice(0, 4).join(", ")}${tough.length > 4 ? ` and ${tough.length - 4} more` : ""}.`}
-                </p>
-              ) : null}
-              <button
-                type="button"
-                disabled={locked}
-                className={buttonClass(
-                  "cta",
-                  "mt-6 justify-self-start self-start disabled:opacity-50",
-                )}
-                onClick={() => play(id)}
-              >
-                Play
-                <span className="sr-only"> {name}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+        <Grid>
+          <GameCard index={0} colour="orange" face="⚡" name="Beat Your Best" about={about.best}>
+            <Link to="/game-room/best" search={{ subject: slug }} className={button}>
+              Play<span className="sr-only"> Beat Your Best</span>
+            </Link>
+          </GameCard>
+          <GameCard index={1} colour="violet" face="⚔️" name="JAMB Duel" about={about.duel}>
+            <Link to="/game-room/duel" search={{ subject: slug }} className={button}>
+              Play<span className="sr-only"> JAMB Duel</span>
+            </Link>
+          </GameCard>
+          <GameCard index={2} colour="teal" face="🎯" name="Topic challenge" about={about.topic}>
+            <SelectField
+              label="Topic"
+              value={topic || (subject?.topics[0] ?? "")}
+              onChange={(event) => setTopic(event.target.value)}
+            >
+              {subject?.topics.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </SelectField>
+            <button type="button" className={button} onClick={() => play("topic")}>
+              Just practise<span className="sr-only"> Topic challenge</span>
+            </button>
+          </GameCard>
+          <GameCard index={3} colour="pink" face="🥊" name="Rematch" about={about.rematch}>
+            <p className="break-words">
+              {tough.length === 0
+                ? `Nothing to win back in ${subject?.name}. Topics you score below 60% in will wait for you here.`
+                : `Waiting for you: ${tough.slice(0, 4).join(", ")}${tough.length > 4 ? ` and ${tough.length - 4} more` : ""}.`}
+            </p>
+            <button
+              type="button"
+              disabled={tough.length === 0}
+              className={button}
+              onClick={() => play("rematch")}
+            >
+              Just practise<span className="sr-only"> Rematch</span>
+            </button>
+          </GameCard>
+        </Grid>
+      </section>
+      {off ? null : (
+        <section aria-labelledby="top">
+          <h2 id="top" className="mb-4 text-3xl font-extrabold">
+            🏆 Leaderboards
+          </h2>
+          <Boards first={subject?.name} />
+        </section>
+      )}
       <PlayWithOthers slug={slug} />
-      <p className="mt-10 max-w-2xl text-muted-foreground">
-        Win one star at 50%, two at 70% and three at 90%. Your scores go into{" "}
-        <Link to="/my-progress" className="font-semibold text-primary underline underline-offset-4">
-          {site.progressLabel}
-        </Link>
-        . Your end-of-week quiz is in your study plan, and opens when you finish that week’s study.
-      </p>
     </div>
   );
 }

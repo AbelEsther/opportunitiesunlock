@@ -127,6 +127,10 @@ use the editor.
 - A student’s request for a mentor goes to an administrator of their group, then to the mentor (`docs/database/mentor-requests.sql`). Nobody
   skips the administrator, not even with a mentor’s code. An administrator or school linking someone themselves needs no request.
 - The Game room needs a login (`NeedsLogin`). Practice, the mock and the tests do not. Mentors have no Settings: it is all in My details.
+- Ranked games: `docs/database/game-room.sql`, `src/lib/games` and `src/components/games/play`. Questions are picked and marked in
+  `play.server.ts` with the service key. The `play_start_*` and `play_finish` functions are for the server only: never grant them to
+  `authenticated`, and never take a score from a browser. Nicknames come only from `words.json`, which must match the SQL. Leaderboards
+  show real activity only, and never a real name to a student. Game XP never touches readiness, weekly quizzes or the study plan.
 - Extra time (`docs/database/extra-time.sql`) is added by whoever runs a class, live quiz or game, and always for everyone. There is no
   personal extra-time setting, by the owner’s choice. Practice and solo games offer it before they start; the mock and tests do not.
 - Every chat can be read by administrators, the page must always say so, and `admin_read_chat` records it. Keep the block on phone

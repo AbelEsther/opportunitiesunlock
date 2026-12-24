@@ -62,7 +62,7 @@ const mentorGroups = (teaches: boolean, waiting: number, unread: number): SideGr
             { to: "/live-classes", label: "My classes" },
             { section: "quiz", label: "Create a live quiz" },
             { to: "/live-quizzes", label: "My quizzes" },
-            { section: "game", label: "Set up a game" },
+            { section: "game", label: "Set up a competition" },
           ],
         } satisfies SideGroup,
       ]
@@ -82,7 +82,7 @@ function adminGroups(waiting: Waiting): SideGroup[] {
       items: [
         part("schedule", "Schedule a class"),
         part("quiz", "Create a live quiz"),
-        part("game", "Set up a game"),
+        part("game", "Set up a competition"),
         part("inbox", "Messages"),
       ],
     },
@@ -105,6 +105,7 @@ function adminGroups(waiting: Waiting): SideGroup[] {
         part("impact", "Impact"),
         part("messages", "Message report"),
         part("chats", "Everyone’s chats"),
+        part("players", "Game players"),
       ],
     },
     {
@@ -117,7 +118,10 @@ function adminGroups(waiting: Waiting): SideGroup[] {
 /** One class, quiz or game. A student may be in the middle of the last two, so they get no side bar. */
 const isLiveItem = (path: string, student: boolean) =>
   path.startsWith("/live-classes/") ||
-  (!student && (path.startsWith("/live-quizzes/") || path.startsWith("/game-room/with/")));
+  (!student &&
+    (path.startsWith("/live-quizzes/") ||
+      path.startsWith("/game-room/with/") ||
+      path.startsWith("/game-room/competition/")));
 
 /**
  * The side bar for the person who is logged in, on their dashboard and on every page it opens.

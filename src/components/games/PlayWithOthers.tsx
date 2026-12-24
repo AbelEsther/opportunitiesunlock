@@ -51,13 +51,13 @@ export function PlayWithOthers({ slug }: { slug: string }) {
   const rooms = useRooms(allowed, student?.user_id ?? "");
   if (isMissing(rooms.error)) return null;
   return (
-    <section aria-labelledby="others" className="mt-16">
+    <section aria-labelledby="others" className="mt-6">
       <h2 id="others" className="text-3xl font-bold">
-        Play with others
+        👋 Play with friends
       </h2>
       <p className="mt-2 max-w-2xl text-lg">
         Everyone answers the same questions. The most right answers wins, and if two people are
-        level, the faster one does.
+        level, the faster one does. These games are for fun: no XP, and not on the leaderboards.
       </p>
       {account.status === "signed-out" ? (
         <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl bg-tint p-6">
@@ -96,7 +96,7 @@ export function PlayWithOthers({ slug }: { slug: string }) {
         </>
       ) : account.status === "mentor" || (account.status === "new" && account.admin) ? (
         <p className="mt-4 text-lg">
-          To set up a game for students, open Set up a game in your dashboard.
+          To set up a competition for students, open Set up a competition in your dashboard.
         </p>
       ) : null}
     </section>

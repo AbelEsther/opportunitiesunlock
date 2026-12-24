@@ -53,7 +53,7 @@ function Play() {
   const subject = session
     ? findSubject(session.items[0]?.subject ?? "")
     : findBySlug(search.subject ?? "");
-  const game = games.find(({ id }) => id === search.game) ?? games[1];
+  const game = games.find(({ id }) => id === search.game) ?? games[0];
   const topics = subject?.topics.filter((topic) => search.topics?.includes(topic)) ?? [];
   const chosen = topics.length ? topics : (subject?.topics ?? []);
   const minutes = game.minutes + extra;
