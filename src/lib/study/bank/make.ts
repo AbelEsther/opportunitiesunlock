@@ -32,7 +32,10 @@ export function written(
   });
 }
 
-/** [question, correct answer, three wrong answers] */
+/**
+ * [question, correct answer, three wrong answers], and then the id if the question was corrected later.
+ * Keep that id: saved tests, duels and scores find the question by it.
+ */
 type PastRow = string[];
 
 /**
@@ -46,9 +49,9 @@ export function past(
   worked = false,
 ): Question[] {
   return Object.entries(topics).flatMap(([topic, rows]) =>
-    rows.flatMap(([prompt, correct, a, b, c]) => {
+    rows.flatMap(([prompt, correct, a, b, c, kept]) => {
       if (!prompt || !correct || !a || !b || !c) return [];
-      const id = `${prefix}-past-${idFor(topic + prompt + correct)}`;
+      const id = `${prefix}-past-${kept ?? idFor(topic + prompt + correct)}`;
       return [
         {
           id,

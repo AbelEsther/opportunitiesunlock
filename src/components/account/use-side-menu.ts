@@ -17,7 +17,11 @@ import { isStudentPage } from "@/lib/account/staff";
 import { resourceLinks, site } from "@/lib/site";
 
 /** At the end of everyone’s menu, as in the top menu. */
-const resources: SideGroup = { name: site.resourcesLabel, items: [...resourceLinks] };
+const resources: SideGroup = {
+  name: site.resourcesLabel,
+  folds: true,
+  items: [...resourceLinks],
+};
 
 const studentGroups = (unread: number): SideGroup[] => [
   {

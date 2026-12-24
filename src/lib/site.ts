@@ -44,6 +44,8 @@ export const site = {
   /** The dates and the course checker share a page, so that there are fewer pages. */
   datesLabel: DATES_LABEL,
   /** Named at the foot of every page, as she asked. */
+  /** The year the site was built, for the copyright line. */
+  built: 2026,
   builder: { name: "Esther Abel", url: "https://www.linkedin.com/in/abelesther/" },
   contactEmail: "opportunitiesunlock@gmail.com",
   independence:

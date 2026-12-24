@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Menu } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, Menu } from "lucide-react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
 import {
@@ -39,7 +39,12 @@ export type SideItem = { label: string; count?: number | undefined } & (
     }
 );
 /** A group without a name is set apart by a space only. */
-export type SideGroup = { name?: string; items: SideItem[] };
+export type SideGroup = {
+  name?: string;
+  items: SideItem[];
+  /** Its name is a button that opens and closes the list. */
+  folds?: boolean;
+};
 
 export type SideMenuProps = {
   title: string;
@@ -75,10 +80,15 @@ function Items({
   const home = useRouterState({ select: ({ location }) => location.pathname }) === base;
   return (
     <nav aria-label={title} className="grid gap-5">
-      {groups.map(({ name, items }) => (
-        <div key={items[0]?.label}>
-          {name ? <p className="px-3 text-sm font-semibold text-muted-foreground">{name}</p> : null}
-          <ul className={cn("grid gap-2", name && "mt-2")}>
+      {groups.map(({ name, items, folds }) => (
+        <Group key={items[0]?.label} name={name} items={items} folds={folds === true}>
+          <ul
+            className={cn(
+              "grid gap-2",
+              name && "mt-2",
+              folds && "ml-3 border-l-2 border-input pl-3",
+            )}
+          >
             {items.map((item) => {
               const open =
                 "section" in item &&
@@ -118,9 +128,72 @@ function Items({
               );
             })}
           </ul>
-        </div>
+        </Group>
       ))}
     </nav>
+  );
+}
+
+/** Kept while they move between pages, so a list they opened or closed stays that way. */
+const unfolded = new Map<string, boolean>();
+
+function Group({
+  name,
+  items,
+  folds,
+  children,
+}: {
+  name: string | undefined;
+  items: SideItem[];
+  folds: boolean;
+  children: ReactNode;
+}) {
+  const id = useId();
+  const box = useRef<HTMLDivElement>(null);
+  const path = useRouterState({
+    select: ({ location }) => location.pathname.replace(/(.)\/$/, "$1"),
+  });
+  const inside = folds && items.some((item) => "to" in item && item.to === path);
+  const [open, setOpen] = useState(() => inside || unfolded.get(name ?? "") === true);
+  const change = (next: boolean) => {
+    unfolded.set(name ?? "", next);
+    setOpen(next);
+  };
+  // Someone who opens one of its pages from the top menu sees which one it is.
+  useEffect(() => {
+    if (inside) setOpen(true);
+  }, [inside, path]);
+  if (!folds)
+    return (
+      <div>
+        {name ? <p className="px-3 text-sm font-semibold text-muted-foreground">{name}</p> : null}
+        {children}
+      </div>
+    );
+  return (
+    <div ref={box} className="scroll-mb-16">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        className={cn(itemClass, inside && !open && currentClass)}
+        onClick={() => {
+          change(!open);
+          // It is the last button, so its list would open out of sight.
+          if (!open)
+            window.requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" }));
+        }}
+      >
+        {name}
+        <ChevronDown
+          className={cn("size-5 shrink-0 transition-transform", open && "rotate-180")}
+          aria-hidden="true"
+        />
+      </button>
+      <div id={id} hidden={!open}>
+        {children}
+      </div>
+    </div>
   );
 }
 

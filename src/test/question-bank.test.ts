@@ -23,6 +23,27 @@ describe("Question bank", async () => {
     },
   );
 
+  it("has no words that scanning joined, split or cut", () => {
+    for (const questions of Object.values(bank))
+      for (const { past, prompt, options, id } of questions) {
+        if (!past) continue;
+        const text = [prompt, ...options].join(" | ");
+        expect(text, id).not.toMatch(/[a-z][';]s[a-z]{2,}|[a-z]\.[A-Z][a-z]|,,| nd |CHRISTIAN REL/);
+      }
+  });
+
+  it("keeps the id of a question that was corrected, so saved work still finds it", () => {
+    const find = (subject: string, id: string) => bank[subject]?.find((row) => row.id === id);
+    expect(find("Commerce", "com-past-1rgwuvw")?.options[3]).toBe(
+      "Manufacturers Association of Nigeria",
+    );
+    expect(find("Use of English", "eng-past-1s0kfap")?.prompt).toContain("“prodigal”");
+    const asa = bank["Christian Religious Studies"]?.find(({ prompt }) =>
+      prompt.startsWith("A good example of parental upbringing"),
+    );
+    expect(asa?.options[0]).toBe("Asa");
+  });
+
   const topicOf = (id: string) => bank[ENGLISH]?.find((question) => question.id === id)?.topic;
 
   it("asks every question on the reading text once in a full round", () => {

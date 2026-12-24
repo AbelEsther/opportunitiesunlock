@@ -29,7 +29,7 @@ export function SiteFooter({ beside = false, menu = false }: { beside?: boolean;
     >
       <div
         className={cn(
-          "mx-auto grid max-w-6xl gap-8 pb-24 pt-12 sm:grid-cols-2 lg:items-start",
+          "mx-auto grid max-w-6xl gap-x-8 gap-y-6 pb-5 pt-10 sm:grid-cols-2 lg:items-start",
           beside
             ? "xl:grid-cols-[1.4fr_1fr_1fr_1fr]"
             : "px-4 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]",
@@ -155,8 +155,9 @@ export function SiteFooter({ beside = false, menu = false }: { beside?: boolean;
             </li>
           </ul>
         </nav>
-        <p className="col-span-full border-t pt-6 text-muted-foreground">
-          Built by{" "}
+        {/* On smaller screens the text starts to the right of the round accessibility button. */}
+        <p className="col-span-full border-t pl-14 pt-4 text-muted-foreground xl:pl-0">
+          © {site.built} {site.owner}. Built by{" "}
           <a
             href={site.builder.url}
             target="_blank"

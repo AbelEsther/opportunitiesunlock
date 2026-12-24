@@ -123,7 +123,7 @@ export const subjects: readonly Subject[] = [
   {
     name: "Government",
     slug: "government",
-    inBank: 1481,
+    inBank: 1478,
     ...other,
     topics: [
       "Basic concepts",
