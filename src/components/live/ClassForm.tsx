@@ -92,10 +92,7 @@ export function ClassForm({
         maxLength={120}
         defaultValue={old?.title ?? start.topic}
       />
-      <SubjectField
-        value={subject}
-        onChange={setSubject}
-      />
+      <SubjectField value={subject} onChange={setSubject} />
       <div>
         <TopicField
           key={subject}

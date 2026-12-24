@@ -30,7 +30,9 @@ export function SubjectField({
         }}
       >
         <option value="">Choose a subject</option>
-        {subjects.map((name) => <option key={name}>{name}</option>)}
+        {subjects.map((name) => (
+          <option key={name}>{name}</option>
+        ))}
         <option value="Other">Other</option>
       </SelectField>
       {other ? (
