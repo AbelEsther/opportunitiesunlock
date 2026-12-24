@@ -39,7 +39,7 @@ export function MentorHome({
       {section === "details" || section === "profile" ? (
         <Settings
           account={account}
-          title="My details"
+          title="Profile"
           more={[
             ...(teaches ? [["School", teaches.name] as const] : []),
             ...(mentor.bio ? [["Introduction", mentor.bio] as const] : []),

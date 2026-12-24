@@ -99,7 +99,7 @@ export function AccountItems({
             onClick={onChoose}
             className={className}
           >
-            {account.status === "student" ? "Profile" : "My details"}
+            {site.settingsLabel}
           </Link>
         ) : (
           <Link to="/settings" onClick={onChoose} className={className}>

@@ -15,7 +15,7 @@ export const site = {
   logoutLabel: "Log out",
   contactLabel: "Contact",
   accountLabel: "Account",
-  settingsLabel: "My details",
+  settingsLabel: "Profile",
   dashboardLabel: "My dashboard",
   googleLabel: "Continue with Google",
   mockLabel: "Take a mock exam",

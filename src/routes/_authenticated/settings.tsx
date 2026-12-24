@@ -6,7 +6,7 @@ import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAccount } from "@/lib/account/use-account";
 import { site } from "@/lib/site";
 
-const title = `Settings | ${site.name}`;
+const title = `${site.settingsLabel} | ${site.name}`;
 const description = "Your details, password and display choices.";
 
 export const Route = createFileRoute("/_authenticated/settings")({

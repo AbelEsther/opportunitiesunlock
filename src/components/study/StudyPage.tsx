@@ -27,7 +27,7 @@ const navClass = cn(
   linkClass,
   "justify-center whitespace-nowrap px-0.5 text-[0.9375rem] lg:px-2 lg:text-base min-[1400px]:px-3",
 );
-const activeProps = { className: "bg-deep text-deep-foreground hover:bg-deep" };
+const activeProps = { className: "bg-deep! text-deep-foreground hover:bg-deep!" };
 
 /** Keeps a saved offline copy up to date after the site, the subjects or the week changes. */
 function useFreshOfflineCopy(online: boolean) {
@@ -181,7 +181,9 @@ export function StudyPage({
                     key={to}
                     to={to}
                     className="inline-flex min-h-11 items-center rounded-full border-2 border-foreground px-5 font-semibold hover:bg-secondary"
-                    activeProps={{ className: "bg-foreground text-background hover:bg-foreground" }}
+                    activeProps={{
+                      className: "bg-foreground! text-background hover:bg-foreground!",
+                    }}
                   >
                     {label}
                   </Link>

@@ -72,7 +72,7 @@ function detailsOf(account: Account): { type: string; rows: Rows } {
   }
 }
 
-/** Details, password and display choices. Students see it as Profile inside their dashboard, and mentors as My details. */
+/** Details, password and display choices. Students see it as Profile inside their dashboard, and so do mentors. */
 export function Settings({
   account,
   title = "Your details",
@@ -111,7 +111,7 @@ export function Settings({
           </dl>
           {account.status === "student" ? (
             <div className="mt-5 grid gap-4">
-              <EditProfile kind="student" id={account.student.user_id} label="Edit my details" />
+              <EditProfile kind="student" id={account.student.user_id} label="Edit my profile" />
               <p>
                 Your email, student number and type of account cannot be changed here. If one of
                 them is wrong, <MessageUs>send us a message</MessageUs>.

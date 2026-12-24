@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 
-import type { SideGroup, SideMenuProps } from "@/components/site/SideMenu";
+import type { SideGroup, SideItem, SideMenuProps } from "@/components/site/SideMenu";
 import { adminPages } from "@/lib/account/admin-pages";
 import { adminSections } from "@/lib/account/admin-sections";
 import { useWaiting, type Waiting } from "@/lib/account/admin-waiting";
@@ -20,7 +20,7 @@ const studentGroups = (unread: number): SideGroup[] => [
     name: "My account",
     items: [
       { section: "overview", label: "Overview" },
-      { section: "profile", label: "Profile" },
+      { section: "profile", label: site.settingsLabel },
       { section: "mentor", label: "My mentor" },
       { section: "school", label: "My school" },
       { section: "messages", label: "Messages", count: unread },
@@ -56,7 +56,7 @@ const mentorGroups = (teaches: boolean, waiting: number, unread: number): SideGr
       ...(teaches ? [{ section: "tutor", label: site.tutorUseLabel }] : []),
       ...(teaches ? [{ section: "ask", label: "Ask for students" }] : []),
       { section: "messages", label: "Messages", count: unread },
-      { section: "details", label: "My details" },
+      { section: "details", label: site.settingsLabel },
     ],
   },
   ...(teaches
@@ -75,19 +75,27 @@ const mentorGroups = (teaches: boolean, waiting: number, unread: number): SideGr
     : []),
 ];
 
-const adminGroups = (waiting: Waiting, owner: boolean): SideGroup[] => [
-  {
-    items: adminPages.map(({ label, parts }) => {
-      const mine = parts.filter((part) => owner || !part.owner);
-      return {
-        label,
-        section: parts[0].section,
-        holds: mine.map(({ section }) => section),
-        count: mine.reduce((sum, { section }) => sum + (waiting[section] ?? 0), 0),
-      };
-    }),
-  },
-];
+const adminGroups = (waiting: Waiting, owner: boolean): SideGroup[] => {
+  const pages: SideItem[] = adminPages.map(({ label, parts }) => {
+    const mine = parts.filter((part) => owner || !part.owner);
+    return {
+      label,
+      section: parts[0].section,
+      holds: mine.map(({ section }) => section),
+      count: mine.reduce((sum, { section }) => sum + (waiting[section] ?? 0), 0),
+    };
+  });
+  // Profile comes after Overview, as it does for students.
+  return [
+    {
+      items: [
+        ...pages.slice(0, 1),
+        { to: "/settings", label: site.settingsLabel },
+        ...pages.slice(1),
+      ],
+    },
+  ];
+};
 
 /** For the admins of a school or organisation. Before it is switched on, only what they can use. */
 const schoolGroups = (

@@ -5,7 +5,7 @@ import { useAccount } from "@/lib/account/use-account";
 
 import { Face } from "./ProfilePicture";
 
-/** The person’s picture, or their school’s logo, with the name under it. It opens My details. */
+/** The person’s picture, or their school’s logo, with the name under it. It opens their Profile. */
 export function WhoseMenu() {
   const account = useAccount();
   const { who, picture, ready } = useWho();
@@ -19,7 +19,7 @@ export function WhoseMenu() {
         {who.name || (ready ? "Add your name" : "")}
       </span>
       <span className="text-sm text-muted-foreground">{who.role}</span>
-      <span className="sr-only">. Open your details</span>
+      <span className="sr-only">. Open your profile</span>
     </>
   );
   const look =

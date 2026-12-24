@@ -67,7 +67,7 @@ function Offer({
       }
     }
     if ((await run(action)) && registers) {
-      // Their name can wait: they can add it on My details if this fails.
+      // Their name can wait: they can add it on Profile if this fails.
       await saveAdminName(name.trim()).catch(() => undefined);
       await queries.invalidateQueries({ queryKey: ["account", "picture"] });
     }

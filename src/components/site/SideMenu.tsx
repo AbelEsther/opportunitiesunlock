@@ -52,7 +52,7 @@ export type SideMenuProps = {
 const itemClass =
   "flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border-2 border-input bg-background px-4 py-2 font-semibold hover:border-foreground hover:bg-secondary";
 
-const currentClass = "border-foreground bg-foreground text-background hover:bg-foreground";
+const currentClass = "border-foreground bg-foreground! text-background hover:bg-foreground!";
 
 export function Count({ children }: { children: number | undefined }) {
   return children ? (

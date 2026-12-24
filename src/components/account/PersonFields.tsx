@@ -30,7 +30,7 @@ export function usePerson(rules: PersonRules) {
 
 const gridClass = "grid gap-6 sm:grid-cols-2";
 
-/** Age, gender, WhatsApp and social media. On every registration form, and on My details. */
+/** Age, gender, WhatsApp and social media. On every registration form, and on Profile. */
 export function PersonFields({
   value,
   set,
@@ -188,7 +188,7 @@ export function PersonFacts({ saved }: { saved: SavedPerson }) {
   );
 }
 
-/** On My details. People who joined before these were asked for can add them here. */
+/** On Profile. People who joined before these were asked for can add them here. */
 export function MyPerson({ rules }: { rules: PersonRules }) {
   const queries = useQueryClient();
   const query = useMyPerson();

@@ -75,7 +75,7 @@ function PrivacyPage() {
           your WhatsApp number and any social media links you add. Students can leave out the
           WhatsApp number, and social media is optional for everyone. Only you and our
           administrators can see these. Your mentor, your school and other students cannot. You can
-          change them on your details page. Students can also change their own name, state, subjects
+          change them on your Profile page. Students can also change their own name, state, subjects
           and exam year. Our administrators can correct details for students and mentors, and a
           school’s admins can correct them in their own school. We tell the person when someone else
           changes their details, and we record that it happened.

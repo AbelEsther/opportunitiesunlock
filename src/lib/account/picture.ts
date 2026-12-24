@@ -34,7 +34,7 @@ export const usePicture = (who: string) =>
 
 export const savePicture = (p_image: string | null) => call<null>("set_my_picture", { p_image });
 
-/** For a sign-up form. If only the picture fails, they still join, and can add it on My details. */
+/** For a sign-up form. If only the picture fails, they still join, and can add it on Profile. */
 export const thenPicture =
   <T extends { error: unknown }>(image: string, join: () => PromiseLike<T>) =>
   async () => {

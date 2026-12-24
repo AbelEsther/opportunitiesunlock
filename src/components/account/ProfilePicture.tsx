@@ -53,7 +53,7 @@ export function Face({
   );
 }
 
-/** At the top of My details, in the middle, where the person can change it. */
+/** At the top of Profile, in the middle, where the person can change it. */
 export function PictureEditor({ account }: { account: Extract<Account, { email: string }> }) {
   const queries = useQueryClient();
   const { who, picture, ready } = useWho();

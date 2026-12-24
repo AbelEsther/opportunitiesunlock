@@ -10,7 +10,7 @@ export function PersonCard({ id, adult }: { id: string; adult?: boolean }) {
     return (
       <p className="text-muted-foreground">
         Age, gender, WhatsApp and social media: not given. They joined before we asked, and can add
-        them on their details page.
+        them on their Profile page.
       </p>
     );
   return (
