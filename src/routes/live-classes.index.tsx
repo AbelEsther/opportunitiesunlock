@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 
 import { ClassList } from "@/components/live/ClassList";
-import { ListState, LiveNotices, ReportConcern, RoleNote, Section } from "@/components/live/parts";
+import { ListState, ReportConcern, RoleNote, Section } from "@/components/live/parts";
 import { Requests } from "@/components/live/Requests";
 import { SampleLesson } from "@/components/live/SampleLesson";
 import { buttonClass } from "@/components/site/buttons";
@@ -58,7 +58,6 @@ function LiveClasses() {
       title={site.classesLabel}
       intro="Join a teacher online with Google Meet or Zoom. All times are Nigerian time (WAT)."
     >
-      <LiveNotices />
       <div className="grid gap-16">
         {isHost(role) && lists.status === "ready" ? (
           <Link to="/live-classes/host" className={buttonClass("cta", "justify-self-start")}>

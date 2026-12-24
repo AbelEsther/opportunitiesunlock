@@ -1,13 +1,11 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { Bell, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 
 import { FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";
-import { call, useAction, useLive, useLiveLists, type LiveLists } from "@/lib/live/api";
-import { reminders, useNow } from "@/lib/live/time";
-import type { Audience, Notice } from "@/lib/live/types";
+import { call, useAction, type LiveLists } from "@/lib/live/api";
+import type { Audience } from "@/lib/live/types";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -160,73 +158,6 @@ export function RoleNote({ role, what }: { role: LiveLists["role"]; what: string
         Go to your account
       </Link>
     </div>
-  );
-}
-
-/** Messages and reminders, shown when the person opens the site. They are not sent anywhere. */
-export function LiveNotices() {
-  const lists = useLiveLists();
-  const ready = lists.status === "ready" && lists.role !== "visitor";
-  const notices = useLive<Notice[]>("list_notices", {}, { who: lists.who, enabled: ready });
-  const { run } = useAction();
-  const navigate = useNavigate();
-  const now = useNow();
-  const due = lists.role === "student" ? reminders(lists.classes, lists.quizzes, now) : [];
-  const news = ready ? (notices.data ?? []) : [];
-  if (!ready || due.length + news.length === 0) return null;
-  return (
-    <section
-      aria-label="Reminders and news"
-      className="mb-10 rounded-2xl border-2 border-foreground px-5 py-4 print:hidden"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-x-3">
-        <h2 className="flex items-center gap-2 text-xl font-bold">
-          <Bell className="size-5 shrink-0" aria-hidden="true" />
-          Reminders and news
-        </h2>
-        {news.length ? (
-          <button
-            type="button"
-            className="-ml-3 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 font-semibold hover:bg-secondary"
-            onClick={() => void run(() => call("read_notices"))}
-          >
-            <X className="size-4" aria-hidden="true" />
-            Clear news
-          </button>
-        ) : null}
-      </div>
-      <ul className="mt-2 divide-y">
-        {due.map((item) => (
-          <li key={item.id} className="py-2.5 font-semibold">
-            {item.text}{" "}
-            <Link
-              to={item.to === "class" ? "/live-classes/$id" : "/live-quizzes/$id"}
-              params={{ id: item.item }}
-              className={textLink}
-            >
-              Open
-            </Link>
-          </li>
-        ))}
-        {news.map((item) => (
-          <li key={item.id} className="break-words py-2.5">
-            {item.body}{" "}
-            {item.link ? (
-              <a
-                href={item.link}
-                className={textLink}
-                onClick={(event) => {
-                  event.preventDefault();
-                  void navigate({ href: item.link ?? "/" });
-                }}
-              >
-                Open
-              </a>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 

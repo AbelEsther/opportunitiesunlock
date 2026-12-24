@@ -24,7 +24,6 @@ import { MyMessages } from "@/components/account/MyMessages";
 import { SchoolLog } from "@/components/account/SchoolLog";
 import { SchoolHome } from "@/components/account/SchoolHome";
 import { FinishAccount } from "@/components/account/FinishAccount";
-import { LiveNotices } from "@/components/live/parts";
 import { StudentHome } from "@/components/account/StudentHome";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
@@ -72,7 +71,6 @@ export function AccountDashboard({ section }: { section: DashboardSection }) {
           : undefined
       }
     >
-      <LiveNotices />
       {"admin" in account && account.admin && !beside ? (
         <Link to="/admin" className={buttonClass("cta", "mb-10")}>
           Open the admin pages

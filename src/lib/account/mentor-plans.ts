@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
+import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { call } from "@/lib/study/sync";
 
@@ -37,3 +38,19 @@ export const canTeach = (mentor: Tables<"mentors">, school: School) =>
   mentor.status === "approved" &&
   (!school?.teacher_status ||
     (school.teacher_status === "approved" && school.school_status === "active"));
+
+export const useMyStudents = (id: string, enabled = true) =>
+  useQuery({
+    queryKey: ["account", "mentor-students", id],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("students")
+        // Everything, because asking for a number by name fails until member-numbers.sql is applied.
+        .select("*")
+        .eq("mentor_id", id)
+        .order("preferred_name");
+      if (error) throw error;
+      return data;
+    },
+  });

@@ -1,10 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { EventRows } from "@/components/live/EventRows";
-import { LiveNotices } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
 import { PlanView } from "@/components/study/PlanView";
-import { WeekReminder } from "@/components/study/WeekReminder";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useLiveEvents } from "@/lib/live/use-events";
 import { site } from "@/lib/site";
@@ -38,8 +36,6 @@ function StudyPlan() {
       title="Study plan"
       intro="Your weaker topics come up more often. Tick each session when you finish it."
     >
-      <WeekReminder />
-      <LiveNotices />
       {!study ? (
         <Loading />
       ) : study.plan && study.setup ? (

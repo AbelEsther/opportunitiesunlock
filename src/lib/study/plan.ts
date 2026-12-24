@@ -201,3 +201,6 @@ export function weekTopics(plan: Plan, week: number) {
   }
   return [...topics.values()];
 }
+
+const WHEN = ["today", "tomorrow"];
+export const endsWhen = (daysLeft: number) => WHEN[daysLeft] ?? `in ${daysLeft} days`;

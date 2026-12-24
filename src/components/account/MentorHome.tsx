@@ -1,17 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { Bell } from "lucide-react";
 
 import { MenteeTutorUse } from "@/components/admin/TutorUse";
 import { buttonClass } from "@/components/site/buttons";
 import { SetUpGame } from "@/components/games/SetUpGame";
 import { CreateQuizHere, ScheduleClassHere } from "@/components/live/HostTools";
-import { endsWhen } from "@/components/study/WeekReminder";
 import { Loading } from "@/components/study/StudyPage";
 import type { DashboardSection } from "@/lib/account/dashboard-sections";
 import { useLiveLists } from "@/lib/live/api";
 import { classPhase } from "@/lib/live/time";
 import { site } from "@/lib/site";
-import { isBehind, usePlans } from "@/lib/account/mentor-plans";
+import { useMyStudents } from "@/lib/account/mentor-plans";
 import { numberOf } from "@/lib/account/number";
 import type { Account } from "@/lib/account/use-account";
 import { useMySchool } from "@/lib/account/school";
@@ -20,7 +18,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { ApplicationReceived } from "./MentorApplication";
 import { Incoming } from "./Incoming";
 import { MentorAsks } from "./MentorAsks";
-import { MentorStudents, useMyStudents } from "./MentorStudents";
+import { MentorStudents } from "./MentorStudents";
 import { MyMessages } from "./MyMessages";
 import { Settings } from "./Settings";
 
@@ -125,10 +123,6 @@ function Overview({ mentor, school }: { mentor: Tables<"mentors">; school: strin
   const number = numberOf(mentor);
   const students = useMyStudents(id);
   const { classes, quizzes, status } = useLiveLists();
-  const behind = (usePlans(id).data ?? []).filter(isBehind).flatMap((plan) => {
-    const student = students.data?.find(({ user_id }) => user_id === plan.student_id);
-    return student ? [{ plan, name: student.preferred_name }] : [];
-  });
   const now = Date.now();
   const coming = classes.filter((item) => !item.cancelled && classPhase(item, now) !== "over");
   const open = quizzes.filter(
@@ -148,25 +142,6 @@ function Overview({ mentor, school }: { mentor: Tables<"mentors">; school: strin
       <div className="mt-6">
         <Incoming id={id} kind="mentor" />
       </div>
-      {behind.length ? (
-        <section
-          aria-label="Student reminders"
-          className="mt-6 rounded-2xl border-2 border-foreground px-5 py-4"
-        >
-          <h3 className="flex items-center gap-2 text-xl font-bold">
-            <Bell className="size-5 shrink-0" aria-hidden="true" />
-            Study weeks about to end
-          </h3>
-          <ul className="mt-2 divide-y">
-            {behind.map(({ name, plan }) => (
-              <li key={plan.student_id} className="break-words py-2.5">
-                <strong>{name}</strong> has {plan.week_total - plan.week_done} of {plan.week_total}{" "}
-                sessions left in week {plan.week}, which ends {endsWhen(plan.days_left ?? 0)}.
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
       <ul className="mt-6 grid grid-cols-2 gap-4 xl:grid-cols-3">
         {students.data ? (
           <li>

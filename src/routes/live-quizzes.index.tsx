@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { ListState, LiveNotices, RoleNote, Tabs } from "@/components/live/parts";
+import { ListState, RoleNote, Tabs } from "@/components/live/parts";
 import { QuizList } from "@/components/live/QuizList";
 import { buttonClass } from "@/components/site/buttons";
 import { StudyPage } from "@/components/study/StudyPage";
@@ -33,7 +33,6 @@ function LiveQuizzes() {
       title={site.liveQuizzesLabel}
       intro="Quizzes hosted by your mentor or Opportunities Unlock. All times are Nigerian time (WAT)."
     >
-      <LiveNotices />
       <Live />
     </StudyPage>
   );

@@ -5,12 +5,12 @@ import { useEffect, useId, useState } from "react";
 import { useSessionUser } from "@/lib/account/session";
 import { useStaff } from "@/lib/account/staff";
 import { planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
-import { cn } from "@/lib/utils";
 
 import { AccountItems, AccountMenu, JoinButton } from "./AccountMenu";
 import { buttonClass } from "./buttons";
 import { DropMenu } from "./DropMenu";
 import { Wordmark } from "./Logo";
+import { Notifications } from "./Notifications";
 import { PlanMenu, StaffLink } from "./PlanMenu";
 
 /** The same size as the menu on the study pages, in StudyPage. */
@@ -122,10 +122,11 @@ export function SiteHeader() {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-sm:gap-1">
+          <Notifications />
           {user ? (
             <AccountMenu
-              icon={false}
+              short
               className={buttonClass("cta", "min-h-11 whitespace-nowrap px-3 xl:px-4")}
             />
           ) : (

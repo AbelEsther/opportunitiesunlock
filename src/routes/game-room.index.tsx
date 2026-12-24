@@ -7,10 +7,8 @@ import { Boards } from "@/components/games/play/Boards";
 import { CompetitionList } from "@/components/games/play/Competition";
 import { Nickname } from "@/components/games/play/Nickname";
 import { PlayWithOthers } from "@/components/games/PlayWithOthers";
-import { LiveNotices } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
 import { Stars } from "@/components/study/Stars";
-import { WeekReminder } from "@/components/study/WeekReminder";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { SetUpGame } from "@/components/games/SetUpGame";
 import { useAccount } from "@/lib/account/use-account";
@@ -76,8 +74,6 @@ function GameRoom() {
         <Visitor />
       ) : (
         <>
-          {staff ? null : <WeekReminder />}
-          <LiveNotices />
           {account.status === "loading" ? (
             <Loading />
           ) : staff ? (

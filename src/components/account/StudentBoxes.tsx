@@ -4,7 +4,6 @@ import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ClaimWork, SavedWhere } from "@/components/study/SavedWhere";
-import { WeekReminder } from "@/components/study/WeekReminder";
 import { site } from "@/lib/site";
 import { currentWeek, sessionsLeft, toDay } from "@/lib/study/plan";
 import { nameOf, nextSession, openTest, startingPoint } from "@/lib/study/progress";
@@ -17,7 +16,6 @@ export function StudentBoxes() {
   if (!study) return null;
   return (
     <div className="mb-10">
-      <WeekReminder />
       <ClaimWork />
       <section aria-label="Your work" className="grid gap-4 sm:grid-cols-2">
         <PlanBox study={study} />

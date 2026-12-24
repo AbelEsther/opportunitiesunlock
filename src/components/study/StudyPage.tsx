@@ -9,6 +9,7 @@ import { DropMenu } from "@/components/site/DropMenu";
 import { Wordmark } from "@/components/site/Logo";
 import { buttonClass } from "@/components/site/buttons";
 import { PlanMenu } from "@/components/site/PlanMenu";
+import { Notifications } from "@/components/site/Notifications";
 import { MenuButton, WithSideMenu } from "@/components/site/SideMenu";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { useSessionUser } from "@/lib/account/session";
@@ -86,7 +87,8 @@ export function StudyPage({
           >
             <Wordmark />
           </Link>
-          <div className="xl:order-last">
+          <div className="flex items-center gap-1 xl:order-last">
+            <Notifications />
             {user ? (
               <AccountMenu
                 className={cn(

@@ -7,7 +7,6 @@ import { LiveProgress } from "@/components/live/LiveProgress";
 import { buttonClass } from "@/components/site/buttons";
 import { Encouragement } from "@/components/study/Encouragement";
 import { ClaimWork, DeleteWork, SavedWhere } from "@/components/study/SavedWhere";
-import { WeekReminder } from "@/components/study/WeekReminder";
 import { ScoreChart } from "@/components/study/ScoreChart";
 import { Loading, ScoreBar, StudyPage } from "@/components/study/StudyPage";
 import { site } from "@/lib/site";
@@ -41,7 +40,6 @@ function MyProgress() {
     >
       {study ? (
         <>
-          <WeekReminder />
           <ClaimWork />
           <div className="grid gap-16">
             <Start study={study} />

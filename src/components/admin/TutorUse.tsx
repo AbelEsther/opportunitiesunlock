@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { useState } from "react";
 
-import { useMyStudents } from "@/components/account/MentorStudents";
+import { useMyStudents } from "@/lib/account/mentor-plans";
 import { matches, SearchBox } from "@/components/admin/SearchBox";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading } from "@/components/study/StudyPage";

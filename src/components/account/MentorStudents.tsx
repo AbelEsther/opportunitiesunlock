@@ -15,12 +15,12 @@ import {
   type MailItem,
 } from "@/components/site/Mailbox";
 import { Loading, ScoreBar } from "@/components/study/StudyPage";
-import { endsWhen } from "@/components/study/WeekReminder";
+import { endsWhen } from "@/lib/study/plan";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { chatsKey, sendChat } from "@/lib/account/chats";
 import { friendly } from "@/lib/account/details";
-import { isBehind, usePlans, type StudentPlan } from "@/lib/account/mentor-plans";
+import { useMyStudents, isBehind, usePlans, type StudentPlan } from "@/lib/account/mentor-plans";
 import { numberOf } from "@/lib/account/number";
 import { useAccount } from "@/lib/account/use-account";
 import { useLive } from "@/lib/live/api";
@@ -32,21 +32,6 @@ import { site } from "@/lib/site";
 
 import { rules } from "./Chats";
 import { PlanPane } from "./PlanPane";
-
-export const useMyStudents = (id: string) =>
-  useQuery({
-    queryKey: ["account", "mentor-students", id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("students")
-        // Everything, because asking for a number by name fails until member-numbers.sql is applied.
-        .select("*")
-        .eq("mentor_id", id)
-        .order("preferred_name");
-      if (error) throw error;
-      return data;
-    },
-  });
 
 type Student = Tables<"students">;
 type SavedResult = Pick<

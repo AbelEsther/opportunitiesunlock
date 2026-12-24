@@ -1,12 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
-import { Field, FormError, SelectField } from "@/components/account/fields";
+import { FormError, SelectField } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import { call, isHost, isMissing, useAction, useLive, type LiveLists } from "@/lib/live/api";
 import type { ClassRequest } from "@/lib/live/types";
 import { call as ask } from "@/lib/study/sync";
 import { findSubject, subjects } from "@/lib/study/subjects";
+
+import { TopicField } from "./TopicField";
 
 /** Mentors and schools ask through a function of their own, in docs/database/class-tracking.sql. */
 const askFor = async (group: boolean, p_subject: string, p_topic: string) => {
@@ -29,6 +31,7 @@ export function RequestForm({
   const { run, busy, error } = useAction();
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
+  const [round, setRound] = useState(0);
   const [sent, setSent] = useState(false);
   const same = all.find(
     (item) =>
@@ -38,6 +41,8 @@ export function RequestForm({
     event.preventDefault();
     if (await run(() => askFor(group, subject, topic))) {
       setTopic("");
+      // An empty topic for the next one.
+      setRound((old) => old + 1);
       setSent(true);
     }
   };
@@ -47,30 +52,24 @@ export function RequestForm({
         label="Subject"
         required
         value={subject}
-        onChange={(event) => setSubject(event.target.value)}
+        onChange={(event) => {
+          setSubject(event.target.value);
+          setTopic("");
+        }}
       >
         <option value="">Choose a subject</option>
         {subjects.map(({ name }) => (
           <option key={name}>{name}</option>
         ))}
       </SelectField>
-      <Field
-        label="Topic"
-        required
-        minLength={2}
-        maxLength={120}
-        list="request-topics"
-        value={topic}
-        onChange={(event) => {
-          setTopic(event.target.value);
+      <TopicField
+        key={`${subject}-${round}`}
+        topics={findSubject(subject)?.topics ?? []}
+        onTopic={(name) => {
+          setTopic(name);
           setSent(false);
         }}
       />
-      <datalist id="request-topics">
-        {findSubject(subject)?.topics.map((name) => (
-          <option key={name} value={name} />
-        ))}
-      </datalist>
       {same ? (
         <p>
           {same.voted

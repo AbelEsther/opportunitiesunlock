@@ -7,6 +7,7 @@ import { call, useAction } from "@/lib/live/api";
 import { fromBox, toBox } from "@/lib/live/time";
 import type { Audience, HostClass, LiveQuiz, People } from "@/lib/live/types";
 import { site } from "@/lib/site";
+import { TopicField } from "./TopicField";
 import { findSubject, subjects } from "@/lib/study/subjects";
 
 import { Invites } from "./Invites";
@@ -97,20 +98,11 @@ export function ClassForm({
         ))}
       </SelectField>
       <div>
-        <Field
-          name="topic"
-          label="Topic"
-          required
-          minLength={2}
-          maxLength={120}
-          list="class-topics"
-          defaultValue={old?.topic ?? start.topic}
+        <TopicField
+          key={subject}
+          topics={findSubject(subject)?.topics ?? []}
+          start={subject === (old?.subject ?? start.subject) ? (old?.topic ?? start.topic) : ""}
         />
-        <datalist id="class-topics">
-          {findSubject(subject)?.topics.map((name) => (
-            <option key={name} value={name} />
-          ))}
-        </datalist>
       </div>
       <TextArea
         name="description"
