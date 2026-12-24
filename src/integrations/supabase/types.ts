@@ -244,6 +244,7 @@ export type Database = {
           created_at: string
           from_team: boolean
           id: number
+          school_id: string | null
           sender: string | null
         }
         ComputedFields: never
@@ -253,6 +254,7 @@ export type Database = {
           created_at?: string
           from_team?: boolean
           id?: never
+          school_id?: string | null
           sender?: string | null
         }
         Update: {
@@ -261,6 +263,7 @@ export type Database = {
           created_at?: string
           from_team?: boolean
           id?: never
+          school_id?: string | null
           sender?: string | null
         }
         Relationships: [
@@ -269,6 +272,13 @@ export type Database = {
             columns: ["chat_id"]
             isOneToOne: false
             referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_messages_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
             referencedColumns: ["id"]
           },
         ]
@@ -310,8 +320,9 @@ export type Database = {
           number: number
           stopped_by: string | null
           in_chat: boolean | null
+          school_may_read: boolean | null
         }
-        ComputedFields: "in_chat"
+        ComputedFields: "in_chat" | "school_may_read"
         Insert: {
           a: string
           b?: string | null
@@ -2564,6 +2575,7 @@ export type Database = {
         }[]
       }
       mentor_school: { Args: { p_mentor: string }; Returns: string }
+      my_chat_group: { Args: Record<PropertyKey, never>; Returns: string }
       my_link_requests: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2638,6 +2650,7 @@ export type Database = {
         Args: { p_mentor_id?: string; p_student_id: string }
         Returns: undefined
       }
+      school_chats: { Args: Record<PropertyKey, never>; Returns: Json }
       school_invite_admin: { Args: { p_email: string }; Returns: undefined }
       school_list_invites: {
         Args: Record<PropertyKey, never>
@@ -2670,8 +2683,18 @@ export type Database = {
           subjects: string[]
         }[]
       }
+      school_may_read: {
+        Args: {
+          c: Omit<
+            Database["public"]["Tables"]["chats"]["Row"],
+            Database["public"]["Tables"]["chats"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       school_new_code: { Args: { p_kind: string }; Returns: string }
       school_numbers: { Args: Record<PropertyKey, never>; Returns: Json }
+      school_read_chat: { Args: { p_chat: string }; Returns: Json }
       school_remove_admin: {
         Args: Record<PropertyKey, never>
         Returns: undefined

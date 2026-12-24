@@ -204,6 +204,13 @@
       "when": 1798069449966,
       "tag": "0028_groups_and_chats",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798070720196,
+      "tag": "0029_school_chats",
+      "breakpoints": true
     }
   ]
 }
