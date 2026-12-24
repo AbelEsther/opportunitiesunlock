@@ -29,8 +29,10 @@ export type ClassTab = (typeof classTabs)[number];
 export const finishedTabs = ["quizzes", "classes"] as const;
 export type FinishedTab = (typeof finishedTabs)[number];
 
-export const signUpTabs = ["students", "mentors", "schools", "rejected"] as const;
+export const signUpTabs = ["pending", "approved", "rejected", "all"] as const;
 export type SignUpTab = (typeof signUpTabs)[number];
+export const signUpKinds = ["student", "mentor", "school"] as const;
+export type SignUpKind = (typeof signUpKinds)[number];
 
 const tabsOf: Partial<Record<AdminSection, readonly string[]>> = {
   applications: signUpTabs,
@@ -42,4 +44,9 @@ const tabsOf: Partial<Record<AdminSection, readonly string[]>> = {
 export const tabIn = (section: AdminSection | undefined, show: unknown) =>
   section && tabsOf[section]?.find((name) => name === show);
 
-export type AdminSearch = { section?: AdminSection; show?: string; open?: string };
+export type AdminSearch = {
+  section?: AdminSection;
+  show?: string;
+  open?: string;
+  kind?: SignUpKind;
+};

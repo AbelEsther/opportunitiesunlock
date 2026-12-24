@@ -327,7 +327,15 @@ export function PlainHead({ title, onBack }: { title: string; onBack: () => void
 }
 
 /** The part that scrolls. It opens at the newest message, and moves down when one arrives. */
-export function PaneBody({ last, children }: { last?: string | number; children: ReactNode }) {
+export function PaneBody({
+  last,
+  label = "Messages in this conversation",
+  children,
+}: {
+  last?: string | number;
+  label?: string;
+  children: ReactNode;
+}) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (last !== undefined && box.current) box.current.scrollTop = box.current.scrollHeight;
@@ -337,7 +345,7 @@ export function PaneBody({ last, children }: { last?: string | number; children:
       ref={box}
       tabIndex={0}
       role="region"
-      aria-label="Messages in this conversation"
+      aria-label={label}
       className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-tint/60 p-4 -outline-offset-2 @3xl:p-5"
     >
       {children}

@@ -38,5 +38,8 @@ export const reviewStudent = (p_student_id: string, p_approve: boolean, note = "
     p_approve,
     ...(note.trim() ? { p_note: note } : {}),
   });
+/** From docs/database/change-decisions.sql. */
+export const setPending = (p_kind: "student" | "mentor" | "school", p_id: string) =>
+  send("admin_set_pending", { p_kind, p_id });
 export const rejectSchool = (p_school_id: string, note = "") =>
   send("admin_reject_school", { p_school_id, ...(note.trim() ? { p_note: note } : {}) });

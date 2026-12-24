@@ -25,6 +25,7 @@ import {
   caseTabs,
   classTabs,
   finishedTabs,
+  signUpKinds,
   signUpTabs,
   tabIn,
   type AdminSearch,
@@ -43,10 +44,12 @@ export const Route = createFileRoute("/_authenticated/admin")({
     const section = adminSections.find((name) => name === search["section"]);
     const show = tabIn(section, search["show"]);
     const open = openIn(search["open"]);
+    const kind = section === "applications" && signUpKinds.find((name) => name === search["kind"]);
     return {
       ...(section && section !== "overview" ? { section } : {}),
       ...(show ? { show } : {}),
       ...(open ? { open } : {}),
+      ...(kind ? { kind } : {}),
     };
   },
   beforeLoad: async ({ context }) => {
@@ -132,7 +135,7 @@ function AdminPage() {
 }
 
 function Sections({ data, section, who }: { data: AdminData; section: AdminSection; who: string }) {
-  const wanted = Route.useSearch().show;
+  const { show: wanted, kind } = Route.useSearch();
   const waiting = useWaiting(true, who);
   return (
     <>
@@ -144,9 +147,9 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
         <SetUpGame />
       ) : section === "applications" ? (
         <Applications
-          key={signUpTabs.find((name) => name === wanted) ?? "students"}
           data={data}
-          tab={signUpTabs.find((name) => name === wanted) ?? "students"}
+          tab={signUpTabs.find((name) => name === wanted) ?? "pending"}
+          kind={signUpKinds.find((name) => name === kind)}
         />
       ) : section === "schools" ? (
         <Schools data={data} />

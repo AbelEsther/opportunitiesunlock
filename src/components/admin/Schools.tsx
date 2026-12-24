@@ -10,10 +10,10 @@ import { buttonClass } from "@/components/site/buttons";
 import { supabase } from "@/integrations/supabase/client";
 import type { AdminData } from "@/lib/account/admin";
 import { groupWord, schoolChecks, schoolExtra, type SchoolCheck } from "@/lib/account/school";
-import { reviewOf } from "@/lib/account/review";
-import { rejectSchool, signUps } from "@/lib/account/sign-ups";
+import { signUps } from "@/lib/account/sign-ups";
 import { wat } from "@/lib/live/time";
 
+import { plural } from "./board";
 import { Confirm, useAction } from "./People";
 
 const order = { pending: 0, active: 1, paused: 2 };
@@ -38,7 +38,7 @@ export function Schools({ data }: { data: AdminData }) {
         Schools and organisations you have approved.{" "}
         <Link
           to="/admin"
-          search={{ section: "applications", show: "schools" }}
+          search={{ section: "applications", kind: "school" }}
           className="font-semibold text-primary underline underline-offset-4"
         >
           {waiting === 1 ? "1 new school is waiting" : `${waiting} new schools are waiting`}
@@ -66,49 +66,39 @@ export function Schools({ data }: { data: AdminData }) {
   );
 }
 
-/** Used here and under Applications. */
-export function SchoolList({ data, schools }: { data: AdminData; schools: SchoolRow[] }) {
+/** Who joined it, and whether its school was called. Used here and under Applications. */
+export function useSchoolNews(data: AdminData) {
   // Under "admin", so it loads again after every change.
   const checks = useQuery({
     queryKey: ["admin", "school-checks"],
     retry: false,
     queryFn: schoolChecks.list,
   });
+  return (school: SchoolRow): SchoolNews => ({
+    check: checks.data?.find(({ id }) => id === school.id),
+    students: data.students.filter(({ school_id }) => school_id === school.id).length,
+    teachers: [...data.teachers.values()].filter(
+      ({ school_id, status }) => school_id === school.id && status !== "removed",
+    ).length,
+  });
+}
+export type SchoolNews = { check: SchoolCheck | undefined; students: number; teachers: number };
+
+function SchoolList({ data, schools }: { data: AdminData; schools: SchoolRow[] }) {
+  const news = useSchoolNews(data);
   return (
     <ul className="mt-6 max-w-4xl divide-y border-y">
       {schools.map((school) => (
-        <School
-          key={`${school.id}-${school.status}`}
-          school={school}
-          check={checks.data?.find(({ id }) => id === school.id)}
-          students={data.students.filter(({ school_id }) => school_id === school.id).length}
-          teachers={
-            [...data.teachers.values()].filter(
-              ({ school_id, status }) => school_id === school.id && status !== "removed",
-            ).length
-          }
-        />
+        <School key={`${school.id}-${school.status}`} school={school} news={news(school)} />
       ))}
     </ul>
   );
 }
 
-function School({
-  school,
-  check,
-  students,
-  teachers,
-}: {
-  check: SchoolCheck | undefined;
-  school: AdminData["schools"][number];
-  students: number;
-  teachers: number;
-}) {
+/** Switching a school on needs its limits and, for a new one, a call to the school. */
+export function useSchoolSwitch(school: SchoolRow, { check }: SchoolNews) {
   const { busy, error, run } = useAction();
   const [ticked, setTicked] = useState(false);
-  const [note, setNote] = useState("");
-  const { rejected_at, review_note } = reviewOf(school);
-  const fresh = school.status === "pending";
   const more = schoolExtra(school);
   // Schools from before the check was brought in do not need one.
   const needed = school.status === "pending" || (more.check_needed === true && !check);
@@ -130,16 +120,55 @@ function School({
         p_teacher_limit: Number(teacherLimit),
       });
     });
+  const word = groupWord(school);
+  const form = (
+    <>
+      <div className="grid max-w-md grid-cols-2 items-end gap-4">
+        <Field
+          label="Students allowed"
+          type="number"
+          min={1}
+          max={100000}
+          value={studentLimit}
+          onChange={(event) => setStudentLimit(event.target.value)}
+        />
+        <Field
+          label="Teachers allowed"
+          type="number"
+          min={1}
+          max={10000}
+          value={teacherLimit}
+          onChange={(event) => setTeacherLimit(event.target.value)}
+        />
+      </div>
+      {needed && !check ? (
+        <div className="mt-4 max-w-2xl">
+          <Tick
+            label={`I called the ${word} and confirmed this person`}
+            hint={`Find the ${word}’s number yourself, such as on its website, signboard or Google Maps. Ask whether this person works there and may register it.`}
+            checked={ticked}
+            onChange={(event) => setTicked(event.target.checked)}
+          />
+        </div>
+      ) : null}
+      {ready ? null : (
+        <p className="mt-2 text-muted-foreground">
+          {limits
+            ? "Tick that you have confirmed this person before you approve it."
+            : "Enter how many students and teachers are allowed before you approve it."}
+        </p>
+      )}
+    </>
+  );
+  return { busy, error, run, ready, save, form };
+}
+
+export function SchoolFacts({ school, news }: { school: SchoolRow; news: SchoolNews }) {
+  const { check, students, teachers } = news;
+  const more = schoolExtra(school);
   return (
-    <li className="py-6">
-      <p className="text-xl font-bold">
-        {school.name}{" "}
-        <span className="ml-1 inline-block rounded-full bg-secondary px-3 py-0.5 font-sans text-sm font-semibold tracking-normal">
-          {groupWord(school) === "organisation" ? "Organisation. " : ""}
-          {rejected_at ? "Rejected" : label[school.status]}
-        </span>
-      </p>
-      <p className="mt-1 break-words text-muted-foreground">
+    <>
+      <p className="break-words text-muted-foreground">
         {school.town}, {school.state}. {school.contact_name}, {school.contact_role},{" "}
         <a
           href={`tel:${school.phone.replace(/[^+\d]/g, "")}`}
@@ -153,7 +182,7 @@ function School({
         {(
           [
             ["Address", more.address],
-            ["School’s official phone", more.school_phone],
+            ["Official phone", more.school_phone],
             ["Website or page", more.website],
             ["Approval number", more.approval_number],
             [
@@ -178,109 +207,62 @@ function School({
         ) : null}
       </dl>
       <p className="mt-1">
-        {students} students and {teachers} teachers have joined.
+        {plural(students, "student")} and {plural(teachers, "teacher")} joined.
       </p>
-      <div className="mt-4 grid max-w-md grid-cols-2 gap-4">
-        <Field
-          label="Students allowed"
-          type="number"
-          min={1}
-          max={100000}
-          value={studentLimit}
-          onChange={(event) => setStudentLimit(event.target.value)}
-        />
-        <Field
-          label="Teachers allowed"
-          type="number"
-          min={1}
-          max={10000}
-          value={teacherLimit}
-          onChange={(event) => setTeacherLimit(event.target.value)}
-        />
-      </div>
-      {rejected_at ? (
-        <p className="mt-2 break-words">
-          Rejected {wat(rejected_at)}.{review_note ? ` Your note: ${review_note}` : ""}
-        </p>
-      ) : null}
-      {needed && !check ? (
-        <div className="mt-4 max-w-2xl">
-          <Tick
-            label="I called the school and confirmed this person"
-            hint="Find the school’s number yourself, such as on its website, signboard or Google Maps. Ask whether this person works there and may register the school."
-            checked={ticked}
-            onChange={(event) => setTicked(event.target.checked)}
-          />
-        </div>
-      ) : null}
-      {fresh && !rejected_at ? (
-        <label className="mt-4 block max-w-xl font-semibold">
-          Reason, if you reject them (optional)
-          <input
-            className="mt-2 min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
-            maxLength={1000}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-          />
-        </label>
-      ) : null}
+    </>
+  );
+}
+
+function School({ school, news }: { school: SchoolRow; news: SchoolNews }) {
+  const { busy, error, ready, save, form } = useSchoolSwitch(school, news);
+  const active = school.status === "active";
+  return (
+    <li className="py-6">
+      <p className="mb-1 text-xl font-bold">
+        {school.name}{" "}
+        <span className="ml-1 inline-block rounded-full bg-secondary px-3 py-0.5 font-sans text-sm font-semibold tracking-normal">
+          {groupWord(school) === "organisation" ? "Organisation. " : ""}
+          {label[school.status]}
+        </span>
+      </p>
+      <SchoolFacts school={school} news={news} />
+      <div className="mt-4">{form}</div>
       <div className="mt-4 flex flex-wrap gap-3">
-        {school.status === "active" ? (
-          <>
-            <button
-              type="button"
-              className={buttonClass("cta", "min-h-11 disabled:opacity-60")}
-              disabled={busy || !ready}
-              onClick={() => save("active")}
-            >
-              Save limits
-            </button>
-            <Confirm
-              label="Pause"
-              title={`Pause ${school.name}?`}
-              busy={busy}
-              onConfirm={() => save("paused")}
-            >
-              The school and its teachers will not be able to see any students until you switch it
-              on again.
-            </Confirm>
-          </>
-        ) : (
-          <Confirm
-            quiet={false}
-            label={fresh ? "Approve" : "Switch on"}
-            title={`${fresh ? "Approve" : "Switch on"} ${school.name}?`}
-            busy={busy || !ready}
-            onConfirm={() => save("active")}
+        {active ? (
+          <button
+            type="button"
+            className={buttonClass("cta", "min-h-11 disabled:opacity-60")}
+            disabled={busy || !ready}
+            onClick={() => save("active")}
           >
-            Do this once you have confirmed the person and agreed a price. The school will get its
-            codes for teachers and students.
-          </Confirm>
-        )}
-        {fresh && !rejected_at ? (
-          <Confirm
-            label="Reject"
-            title={`Reject ${school.name}?`}
-            busy={busy}
-            onConfirm={() => void run(() => rejectSchool(school.id, note))}
-          >
-            They will see that the school was not approved, with your reason if you wrote one. You
-            can approve it later under Rejected.
-          </Confirm>
+            Save limits
+          </button>
         ) : null}
+        <Confirm
+          quiet={active}
+          label={active ? "Pause" : "Switch on"}
+          title={`${active ? "Pause" : "Switch on"} ${school.name}?`}
+          busy={busy || (!active && !ready)}
+          onConfirm={() => save(active ? "paused" : "active")}
+        >
+          {active
+            ? "The school and its teachers will not be able to see any students until you switch it on again."
+            : "The school and its teachers will be able to see their students again."}
+        </Confirm>
+        <Link
+          to="/admin"
+          search={{ section: "applications", show: "approved", open: `g-${school.id}` }}
+          className={buttonClass("outline", "min-h-11 px-5")}
+        >
+          Change decision
+        </Link>
         <DeleteAccount id={school.owner_id} name={school.name}>
-          This removes the school’s account and codes. Its teachers can no longer see students. The
-          teachers’ and students’ own accounts stay.
+          {deleteSchool}
         </DeleteAccount>
       </div>
-      {ready ? null : (
-        <p className="mt-2 text-muted-foreground">
-          {limits
-            ? "Tick that you have confirmed this person before you approve the school."
-            : "Enter how many students and teachers are allowed before you approve the school."}
-        </p>
-      )}
       <FormError>{error}</FormError>
     </li>
   );
 }
+export const deleteSchool =
+  "This removes the school’s account and codes. Its teachers can no longer see students. The teachers’ and students’ own accounts stay.";

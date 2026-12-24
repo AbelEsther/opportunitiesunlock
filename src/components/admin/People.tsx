@@ -249,17 +249,17 @@ function Overview({ data, consent }: { data: AdminData; consent: number | undefi
     { to: { section: "students" }, label: "Total students", value: data.counts?.total_students },
     { to: { section: "mentors" }, label: "Total mentors", value: data.counts?.total_mentors },
     {
-      to: { section: "applications" },
+      to: { section: "applications", kind: "student" },
       label: "Students to review",
       value: waiting.students.length,
     },
     {
-      to: { section: "applications", show: "mentors" },
+      to: { section: "applications", kind: "mentor" },
       label: "Mentors to review",
       value: waiting.mentors.length,
     },
     {
-      to: { section: "applications", show: "schools" },
+      to: { section: "applications", kind: "school" },
       label: "Schools to review",
       value: waiting.schools.length,
     },
@@ -316,64 +316,6 @@ function Application({ mentor }: { mentor: Mentor }) {
       </button>
       {open ? <MentorDetails mentor={mentor} /> : null}
     </>
-  );
-}
-
-export function MentorReview({ mentor, student }: { mentor: Mentor; student: boolean }) {
-  const { busy, error, run } = useAction();
-  const [note, setNote] = useState("");
-  const decide = (decision: "approved" | "declined") =>
-    void run(() =>
-      supabase.rpc("admin_review_mentor", {
-        p_mentor_id: mentor.user_id,
-        p_decision: decision,
-        ...(note.trim() ? { p_note: note } : {}),
-      }),
-    );
-  return (
-    <li className="py-6">
-      <p className="text-xl font-bold">{mentor.full_name}</p>
-      <p className="break-words text-muted-foreground">
-        {mentor.email}, applied {day(mentor.created_at)}
-      </p>
-      {student ? (
-        <p className="mt-3 max-w-3xl font-semibold">
-          They applied with a student account. If you approve them, it becomes a mentor account and
-          their study plan, scores and quiz results are deleted. They agreed to this.
-        </p>
-      ) : null}
-      <MentorDetails mentor={mentor} />
-      <label className="mt-4 block max-w-xl font-semibold">
-        Note to the applicant, if you reject them (optional)
-        <input
-          className="mt-2 min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
-          maxLength={1000}
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-        />
-      </label>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <Confirm
-          quiet={false}
-          busy={busy}
-          label="Approve"
-          title={`Approve ${mentor.full_name}?`}
-          onConfirm={() => decide("approved")}
-        >
-          They may work with students under 18. Approve only if you have checked who they are and
-          spoken to a referee.
-        </Confirm>
-        <Confirm
-          busy={busy}
-          label="Reject"
-          title={`Reject ${mentor.full_name}?`}
-          onConfirm={() => decide("declined")}
-        >
-          They will see that they were not accepted, with your note if you wrote one.
-        </Confirm>
-      </div>
-      <FormError>{error}</FormError>
-    </li>
   );
 }
 
