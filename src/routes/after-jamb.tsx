@@ -131,11 +131,7 @@ const routes: readonly (readonly [LucideIcon, string, ReactNode])[] = [
 
 function AfterJamb() {
   return (
-    <TextPage
-      title="After JAMB"
-      note="Checked on 22 December 2026, using the 2026 steps. JAMB may change them for 2027."
-      wide
-    >
+    <TextPage title="After JAMB" wide>
       <div className="text-lg">
         <div className="grid items-center gap-8 lg:grid-cols-[2fr_3fr] lg:gap-12">
           <div>
