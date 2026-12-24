@@ -323,6 +323,13 @@
       "when": 1798085449145,
       "tag": "0045_group_classes",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798087037026,
+      "tag": "0046_profile_pictures",
+      "breakpoints": true
     }
   ]
 }

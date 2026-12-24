@@ -2055,6 +2055,33 @@ export type Database = {
           },
         ]
       }
+      profile_pictures: {
+        Row: {
+          image: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          image: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          image?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_pictures_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -2301,6 +2328,33 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "school_checks_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: true
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      school_logos: {
+        Row: {
+          image: string
+          school_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          image: string
+          school_id: string
+          updated_at?: string
+        }
+        Update: {
+          image?: string
+          school_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_logos_school_id_fkey"
             columns: ["school_id"]
             isOneToOne: true
             referencedRelation: "schools"
@@ -3560,10 +3614,12 @@ export type Database = {
           status: string
         }[]
       }
+      my_logo_school: { Args: Record<PropertyKey, never>; Returns: string }
       my_main_school: { Args: Record<PropertyKey, never>; Returns: string }
       my_mentor_asks: { Args: Record<PropertyKey, never>; Returns: Json }
       my_messages: { Args: Record<PropertyKey, never>; Returns: Json }
       my_open_school: { Args: Record<PropertyKey, never>; Returns: string }
+      my_picture: { Args: Record<PropertyKey, never>; Returns: Json }
       my_school_admin_invite: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -3855,6 +3911,7 @@ export type Database = {
         Returns: undefined
       }
       set_my_parent_updates: { Args: { p_agree: boolean }; Returns: undefined }
+      set_my_picture: { Args: { p_image: string }; Returns: undefined }
       start_mentoring: {
         Args: {
           p_adult: boolean
