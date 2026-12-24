@@ -36,11 +36,15 @@ export type SignUpTab = (typeof signUpTabs)[number];
 export const signUpKinds = ["student", "mentor", "school"] as const;
 export type SignUpKind = (typeof signUpKinds)[number];
 
+export const logTabs = ["log", "requests"] as const;
+export type LogTab = (typeof logTabs)[number];
+
 const tabsOf: Partial<Record<AdminSection, readonly string[]>> = {
   applications: signUpTabs,
   messages: caseTabs,
   schedule: classTabs,
   reports: finishedTabs,
+  activity: logTabs,
 };
 /** The part asked for, if this section has it. */
 export const tabIn = (section: AdminSection | undefined, show: unknown) =>

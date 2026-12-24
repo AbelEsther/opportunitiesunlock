@@ -6,6 +6,7 @@ import type { Report } from "@/lib/live/types";
 
 import { useAdminData } from "./admin";
 import { unreadChats, useChats } from "./chats";
+import { useLogRequests } from "./log";
 import { toCheck, useMentorRequests } from "./links";
 import { useAdminAccess, useTeam } from "./security";
 import { studentReview } from "./review";
@@ -37,11 +38,13 @@ export function useWaiting(admin: boolean, who: string): Waiting {
   const team = useTeam(enabled && access?.super === true).data;
   const inbox = useChats(enabled ? who : "").data;
   const requests = useMentorRequests(who, enabled).data;
+  const logs = useLogRequests(who, enabled).data;
   if (!data) return {};
   const waiting = signUps(data);
   return {
     inbox: unreadChats(inbox),
     requests: toCheck(requests),
+    activity: logs?.filter(({ decided_at }) => !decided_at).length ?? 0,
     team: team?.invites.filter(({ status }) => status === "pending").length ?? 0,
     applications: waiting.students.length + waiting.mentors.length + waiting.schools.length,
     consent: data.students.filter(

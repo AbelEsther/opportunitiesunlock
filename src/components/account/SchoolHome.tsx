@@ -1,6 +1,7 @@
 import { Copy } from "lucide-react";
 import { useState } from "react";
 
+import { matches, SearchBox } from "@/components/admin/SearchBox";
 import { Confirm } from "@/components/live/Confirm";
 import { RequestForm } from "@/components/live/Requests";
 import { buttonClass } from "@/components/site/buttons";
@@ -86,7 +87,7 @@ function Active({ school }: { school: Tables<"schools"> }) {
 
   return (
     <div className="grid gap-14">
-      <Incoming id={school.owner_id} kind="school" />
+      <Incoming id={school.owner_id ?? ""} kind="school" />
       <SchoolAdmins id={school.id} />
       <section aria-labelledby="codes">
         <h2 id="codes" className="text-3xl font-bold">
@@ -170,55 +171,20 @@ function Active({ school }: { school: Tables<"schools"> }) {
           Students ({students.length} of {school.student_limit})
         </h2>
         {students.length ? (
-          <ul className="mt-4 max-w-4xl divide-y border-y">
-            {students.map((student) => {
-              const outside =
-                student.teacher_id !== null &&
-                !teachers.some(({ mentor_id }) => mentor_id === student.teacher_id);
-              return (
-                <li
-                  key={student.student_id}
-                  className="flex flex-wrap items-center justify-between gap-4 py-4"
-                >
-                  <div className="min-w-0 flex-1 basis-60">
-                    <p className="break-words text-lg font-semibold">
-                      {names(student.student_id)}
-                      {student.full_name}
-                    </p>
-                    <p className="text-muted-foreground">
-                      {student.subjects.join(", ")}. Exam year {student.exam_year}.
-                      {student.consent_status === "pending"
-                        ? " Waiting for a parent or guardian’s consent."
-                        : ""}
-                      {outside ? " Has a mentor from outside your school." : ""}
-                    </p>
-                  </div>
-                  <select
-                    aria-label={`Teacher for ${student.full_name}`}
-                    className="min-h-11 max-w-full rounded-full border-2 border-input bg-background px-3 font-medium disabled:opacity-60"
-                    disabled={busy || outside || student.consent_status === "pending"}
-                    value={outside ? "" : (student.teacher_id ?? "")}
-                    onChange={(event) => {
-                      const teacher = event.target.value;
-                      void run(() =>
-                        supabase.rpc("school_assign_student", {
-                          p_student_id: student.student_id,
-                          ...(teacher ? { p_mentor_id: teacher } : {}),
-                        }),
-                      );
-                    }}
-                  >
-                    <option value="">No teacher</option>
-                    {approved.map((teacher) => (
-                      <option key={teacher.mentor_id} value={teacher.mentor_id}>
-                        {teacher.full_name}
-                      </option>
-                    ))}
-                  </select>
-                </li>
-              );
-            })}
-          </ul>
+          <SchoolStudents
+            students={students}
+            teachers={approved}
+            names={names}
+            busy={busy}
+            onAssign={(student, teacher) =>
+              void run(() =>
+                supabase.rpc("school_assign_student", {
+                  p_student_id: student,
+                  ...(teacher ? { p_mentor_id: teacher } : {}),
+                }),
+              )
+            }
+          />
         ) : (
           <p className="mt-3 text-lg">No students yet. Share your student code with them.</p>
         )}
@@ -234,6 +200,114 @@ function Active({ school }: { school: Tables<"schools"> }) {
         Your students’ scores are not shown here yet.
       </p>
     </div>
+  );
+}
+
+type People = NonNullable<ReturnType<typeof useSchoolPeople>["data"]>;
+const PAGE = 30;
+
+/** Each student with their mentor, and a way to choose, change or remove that mentor. */
+function SchoolStudents({
+  students,
+  teachers,
+  names,
+  busy,
+  onAssign,
+}: {
+  students: People["students"];
+  teachers: People["teachers"];
+  names: (id: string) => string;
+  busy: boolean;
+  onAssign: (student: string, teacher?: string) => void;
+}) {
+  const [search, setSearch] = useState("");
+  const [count, setCount] = useState(PAGE);
+  const found = students.filter((row) =>
+    matches(search, [
+      names(row.student_id) + row.full_name,
+      row.teacher_name ?? "no mentor",
+      ...row.subjects,
+    ]),
+  );
+  return (
+    <>
+      <p className="mb-5 mt-2 max-w-2xl text-lg">
+        Choose a mentor for each student, or remove one. Your teachers are the mentors here.
+      </p>
+      {students.length > 5 ? (
+        <SearchBox
+          label="Search students"
+          placeholder="Name, number, subject or mentor"
+          value={search}
+          onChange={setSearch}
+        />
+      ) : null}
+      <ul className="mt-4 max-w-4xl divide-y border-y">
+        {found.slice(0, count).map((student) => {
+          const waiting = student.consent_status === "pending";
+          const other = teachers.filter(({ mentor_id }) => mentor_id !== student.teacher_id);
+          return (
+            <li
+              key={student.student_id}
+              className="flex flex-wrap items-center justify-between gap-4 py-4"
+            >
+              <div className="min-w-0 flex-1 basis-60">
+                <p className="break-words text-lg font-semibold">
+                  {names(student.student_id)}
+                  {student.full_name}
+                </p>
+                <p className="text-muted-foreground">
+                  {student.subjects.join(", ")}. Exam year {student.exam_year}.
+                  {waiting ? " Waiting for a parent or guardian’s consent." : ""}
+                </p>
+                <p className="mt-1">
+                  Mentor: <strong>{student.teacher_name ?? "none"}</strong>
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                {waiting || !other.length ? null : (
+                  <select
+                    aria-label={`${student.teacher_id ? "Change the mentor" : "Assign a mentor"} for ${student.full_name}`}
+                    className="min-h-11 max-w-full rounded-full border-2 border-input bg-background px-3 font-medium disabled:opacity-60"
+                    disabled={busy}
+                    value=""
+                    onChange={(event) => onAssign(student.student_id, event.target.value)}
+                  >
+                    <option value="">
+                      {student.teacher_id ? "Change mentor" : "Assign mentor"}
+                    </option>
+                    {other.map((teacher) => (
+                      <option key={teacher.mentor_id} value={teacher.mentor_id}>
+                        {teacher.full_name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {student.teacher_id ? (
+                  <Confirm
+                    label="Remove mentor"
+                    title={`Remove ${student.teacher_name ?? "the mentor"} from ${student.full_name}?`}
+                    text="The mentor will not see this student or their scores any more. You can choose a mentor again."
+                    yes="Remove"
+                    onYes={() => onAssign(student.student_id)}
+                  />
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {found.length ? null : <p className="mt-4">Nobody found.</p>}
+      {found.length > count ? (
+        <button
+          type="button"
+          className={buttonClass("outline", "mt-5")}
+          onClick={() => setCount(count + PAGE)}
+        >
+          Show more ({found.length - count})
+        </button>
+      ) : null}
+    </>
   );
 }
 

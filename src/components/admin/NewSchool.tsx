@@ -1,0 +1,117 @@
+import { useState, type FormEvent } from "react";
+
+import { Field, FormError, SelectField } from "@/components/account/fields";
+import { Tick } from "@/components/live/parts";
+import { PaneBody, PlainHead, smallButton } from "@/components/site/Mailbox";
+import { change } from "@/lib/account/groups";
+import { states } from "@/lib/account/details";
+import { stateLabel } from "@/lib/account/places";
+import { organisationRoles, schoolRoles, type GroupKind } from "@/lib/account/school";
+
+import { useAction } from "./People";
+
+/** Our administrators set up a school or organisation themselves. It is active straight away. */
+export function NewSchool({
+  onBack,
+  onDone,
+}: {
+  onBack: () => void;
+  onDone: (id: string) => void;
+}) {
+  const { busy, error, run } = useAction();
+  const [kind, setKind] = useState<GroupKind>("school");
+  const [checked, setChecked] = useState(false);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const p = { ...Object.fromEntries(new FormData(event.currentTarget)), kind, checked };
+    let id: unknown;
+    void run(async () => {
+      const result = await change("admin_create_school", { p });
+      id = result.value;
+      return result;
+    }).then(() => {
+      if (typeof id === "string") onDone(id);
+    });
+  };
+  return (
+    <>
+      <PlainHead title="Add a school or organisation" onBack={onBack} />
+      <PaneBody label="Add a school or organisation">
+        <form className="grid max-w-2xl gap-5" onSubmit={submit}>
+          <SelectField
+            label="What are you adding?"
+            value={kind}
+            onChange={(event) => setKind(event.target.value as GroupKind)}
+          >
+            <option value="school">A school</option>
+            <option value="organisation">An organisation</option>
+          </SelectField>
+          <Field name="name" label="Its name" required minLength={2} maxLength={120} />
+          <div className="grid gap-5 @4xl:grid-cols-2">
+            <Field name="town" label="Town" required minLength={2} maxLength={80} />
+            <SelectField name="state" label="State" required defaultValue="">
+              <option value="" disabled>
+                Choose
+              </option>
+              {states.map((name) => (
+                <option key={name} value={name}>
+                  {stateLabel(name)}
+                </option>
+              ))}
+            </SelectField>
+            <Field name="contact_name" label="Main contact" required maxLength={100} />
+            <SelectField key={kind} name="contact_role" label="Their role" required defaultValue="">
+              <option value="" disabled>
+                Choose
+              </option>
+              {(kind === "school" ? schoolRoles : organisationRoles).map((role) => (
+                <option key={role}>{role}</option>
+              ))}
+            </SelectField>
+            <Field name="phone" label="Their phone number" type="tel" required maxLength={20} />
+            <Field
+              name="admin_email"
+              label="Email of its main admin (optional)"
+              type="email"
+              maxLength={255}
+            />
+            <Field
+              name="student_limit"
+              label="Students allowed"
+              type="number"
+              min={1}
+              max={100000}
+              required
+            />
+            <Field
+              name="teacher_limit"
+              label="Mentors allowed"
+              type="number"
+              min={1}
+              max={10000}
+              required
+            />
+          </div>
+          <p className="text-muted-foreground">
+            We do not email the admin. Ask them to create an account on the Join page with that
+            email, confirm it, and open their dashboard to accept.
+          </p>
+          <Tick
+            label="I have confirmed that this is a real school or organisation"
+            required
+            checked={checked}
+            onChange={(event) => setChecked(event.target.checked)}
+          />
+          <FormError>{error}</FormError>
+          <button
+            type="submit"
+            disabled={busy}
+            className={smallButton("cta", "justify-self-start px-6 disabled:opacity-60")}
+          >
+            {busy ? "Adding…" : "Add it"}
+          </button>
+        </form>
+      </PaneBody>
+    </>
+  );
+}

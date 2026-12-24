@@ -6,7 +6,7 @@ import { StudyPage } from "@/components/study/StudyPage";
 import { site } from "@/lib/site";
 
 const title = `JAMB Duel | ${site.gamesLabel} | ${site.name}`;
-const description = "Two students, the same five JAMB questions. Who wins?";
+const description = "Two students, the same 10 JAMB questions. Who wins?";
 
 export const Route = createFileRoute("/game-room/duel/$id")({
   head: () => ({

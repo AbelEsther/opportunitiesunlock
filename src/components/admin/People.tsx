@@ -3,9 +3,8 @@ import { format, parseISO } from "date-fns";
 import { useState, type ReactNode } from "react";
 
 import { useCaseCounts } from "@/components/admin/Cases";
-import { MentorDetails } from "@/components/admin/MentorDetails";
+import { Mentors, Students, type Student } from "@/components/admin/PeopleDesk";
 import { matches, SearchBox } from "@/components/admin/SearchBox";
-import { DeleteAccount } from "@/components/admin/DeleteAccount";
 import { FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import {
@@ -86,13 +85,6 @@ export function Confirm({
   );
 }
 
-function Number({ person }: { person: Student | Mentor }) {
-  const number = numberOf(person);
-  return number ? (
-    <span className="mr-2 rounded-full bg-secondary px-3 py-0.5 text-sm">{number}</span>
-  ) : null;
-}
-
 function Section({
   title,
   empty,
@@ -116,9 +108,6 @@ function Section({
   );
 }
 
-type Student = AdminData["students"][number];
-type Mentor = AdminData["mentors"][number];
-
 export function People({
   data,
   section,
@@ -129,13 +118,12 @@ export function People({
   consent: number | undefined;
 }) {
   const [search, setSearch] = useState("");
-  const found = (row: Student | Mentor) => {
+  const found = (row: Student) => {
     const guardian = data.guardians.get(row.user_id);
     return matches(search, [
       row.full_name,
       row.email,
       numberOf(row),
-      "school_id" in row ? groupName(row.school_id) : "",
       ...row.subjects,
       guardian?.guardian_name,
       guardian?.guardian_email,
@@ -144,12 +132,9 @@ export function People({
   const box = (label: string, placeholder = "Name, number, email or subject") => (
     <SearchBox label={label} placeholder={placeholder} value={search} onChange={setSearch} />
   );
-  const groupName = (id: string | null) =>
-    data.schools.find((school) => school.id === id)?.name ?? site.owner;
   const waiting = data.students.filter(
     (row) => row.consent_status === "pending" && studentReview(row) !== "rejected",
   );
-  const approved = data.mentors.filter((row) => row.status === "approved" && !row.suspended);
 
   if (section === "overview") return <Overview data={data} consent={consent} />;
   if (section === "consent")
@@ -170,75 +155,7 @@ export function People({
         </Section>
       </div>
     );
-  return section === "students" ? (
-    <div className="grid gap-8">
-      {box("Search students")}
-      <Section title="Students" empty="No students found.">
-        {data.students.filter(found).map((student) => (
-          <StudentRow
-            key={student.user_id}
-            student={student}
-            group={groupName(student.school_id)}
-            mentors={approved.filter((mentor) => {
-              const teacher = data.teachers.get(mentor.user_id);
-              // Someone already linked stays in the list, so the menu shows them.
-              return (
-                mentor.user_id === student.mentor_id ||
-                !teacher ||
-                (teacher.status === "approved" && teacher.school_id === student.school_id)
-              );
-            })}
-          />
-        ))}
-      </Section>
-    </div>
-  ) : (
-    <div className="grid gap-8">
-      {box("Search mentors")}
-      <Section title="Mentors" empty="No mentors found.">
-        {data.mentors
-          .filter(
-            // The others are under Applications.
-            (row) => (row.status === "approved" || data.teachers.has(row.user_id)) && found(row),
-          )
-          .map((mentor) => (
-            <li
-              key={mentor.user_id}
-              className="flex flex-wrap items-center justify-between gap-4 py-4"
-            >
-              <div className="min-w-0">
-                <p className="text-lg font-semibold">
-                  <Number person={mentor} />
-                  {mentor.full_name}
-                </p>
-                <p className="break-words text-muted-foreground">
-                  {mentor.email}. {mentor.subjects.join(", ")}.{" "}
-                  {mentor.suspended
-                    ? "Paused"
-                    : mentor.status === "approved"
-                      ? "Approved"
-                      : mentor.status === "pending"
-                        ? "Waiting for their school"
-                        : "Rejected"}
-                  {data.teachers.has(mentor.user_id)
-                    ? `, teacher at ${data.schools.find(({ id }) => id === data.teachers.get(mentor.user_id)?.school_id)?.name}`
-                    : ""}
-                  {mentor.reviewed_at ? ` on ${day(mentor.reviewed_at)}` : ""}.
-                </p>
-                <Application mentor={mentor} />
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <Suspend person={mentor} />
-                <DeleteAccount id={mentor.user_id} name={mentor.full_name}>
-                  This removes their account and details. Their students will have no mentor, and
-                  classes they were going to teach will be cancelled.
-                </DeleteAccount>
-              </div>
-            </li>
-          ))}
-      </Section>
-    </div>
-  );
+  return section === "students" ? <Students data={data} /> : <Mentors data={data} />;
 }
 
 /** The numbers first. Each one opens its own section. */
@@ -300,25 +217,6 @@ function Overview({ data, consent }: { data: AdminData; consent: number | undefi
   );
 }
 
-/** Loads only when it is opened, because each one has a photo. */
-function Application({ mentor }: { mentor: Mentor }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button
-        type="button"
-        aria-expanded={open}
-        className="min-h-11 font-semibold text-primary underline underline-offset-4"
-        onClick={() => setOpen(!open)}
-      >
-        {open ? "Hide the application" : "See the application"}
-        <span className="sr-only"> from {mentor.full_name}</span>
-      </button>
-      {open ? <MentorDetails mentor={mentor} /> : null}
-    </>
-  );
-}
-
 function Consent({
   student,
   guardian,
@@ -335,8 +233,6 @@ ${student.full_name} has joined ${site.name}, a website run by ${site.owner} tha
 Because they are under 18, we need your consent before they can:
 - use the AI study tutor, which explains school topics
 - be linked with a mentor, whom we have checked and approved
-- send messages on the website to people in their own group, which our administrators can read
-- play ranked games, where a nickname and scores, never a real name, appear on leaderboards
 - send messages on the website to people in their own group, which our administrators can read
 - play ranked games, where a nickname and scores, never a real name, appear on leaderboards
 
@@ -380,107 +276,5 @@ Thank you.`;
       </div>
       <FormError>{error}</FormError>
     </li>
-  );
-}
-
-function StudentRow({
-  student,
-  mentors,
-  group,
-}: {
-  student: Student;
-  mentors: Mentor[];
-  group: string;
-}) {
-  const { busy, error, run } = useAction();
-  const review = studentReview(student);
-  const consent = {
-    not_required: "18 or over",
-    pending: "Consent waiting",
-    received: `Consent recorded${student.consent_recorded_at ? ` ${day(student.consent_recorded_at)}` : ""}`,
-  }[student.consent_status];
-  return (
-    <li className="flex flex-wrap items-center justify-between gap-4 py-4">
-      <div className="min-w-0 flex-1 basis-72">
-        <p className="text-lg font-semibold">
-          <Number person={student} />
-          {student.full_name}
-          {student.suspended ? " (paused)" : ""}
-          {review === "pending" ? " (waiting for review)" : ""}
-          {review === "rejected" ? " (rejected)" : ""}
-        </p>
-        <p className="break-words text-muted-foreground">
-          {student.email}. {student.subjects.join(", ")}. {consent}. Group: {group}.
-        </p>
-        <FormError>{error}</FormError>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <select
-          aria-label={`Mentor for ${student.full_name}`}
-          className="min-h-11 max-w-56 rounded-full border-2 border-input bg-background px-3 font-medium disabled:opacity-60"
-          disabled={
-            busy ||
-            student.consent_status === "pending" ||
-            student.suspended ||
-            review !== "approved"
-          }
-          value={student.mentor_id ?? ""}
-          onChange={(event) => {
-            const mentor = event.target.value;
-            void run(() =>
-              supabase.rpc("admin_link_student", {
-                p_student_id: student.user_id,
-                ...(mentor ? { p_mentor_id: mentor } : {}),
-              }),
-            );
-          }}
-        >
-          <option value="">No mentor</option>
-          {mentors.map((mentor) => (
-            <option key={mentor.user_id} value={mentor.user_id}>
-              {mentor.full_name}
-            </option>
-          ))}
-        </select>
-        <Suspend person={student} />
-        <DeleteAccount id={student.user_id} name={student.full_name}>
-          This removes their account, details, study plan, scores and quiz results. They would have
-          to sign up again.
-        </DeleteAccount>
-      </div>
-    </li>
-  );
-}
-
-function Suspend({ person }: { person: Student | Mentor }) {
-  const { busy, error, run } = useAction();
-  const set = (suspended: boolean) =>
-    void run(() =>
-      supabase.rpc("admin_set_suspended", { p_user_id: person.user_id, p_suspended: suspended }),
-    );
-  return (
-    <div>
-      {person.suspended ? (
-        <button
-          type="button"
-          disabled={busy}
-          className={buttonClass("outline", `${small} disabled:opacity-60`)}
-          onClick={() => set(false)}
-        >
-          Restore
-        </button>
-      ) : (
-        <Confirm
-          busy={busy}
-          label="Pause"
-          title={`Pause ${person.full_name}’s account?`}
-          onConfirm={() => set(true)}
-        >
-          They will not be able to use the tutor or mentoring until you restore it. Use this if a
-          parent withdraws consent, or if you are worried about someone’s behaviour.
-        </Confirm>
-      )}
-      <FormError>{error}</FormError>
-    </div>
   );
 }

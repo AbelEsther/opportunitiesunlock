@@ -6,8 +6,8 @@ export const FAST = 2;
 export const WRONG_IN_BEST = 4;
 export const BEST_SECONDS = 60;
 export const BEST_QUESTIONS = 20;
-export const DUEL_QUESTIONS = 5;
-export const DUEL_MINUTES = 4;
+export const DUEL_QUESTIONS = 10;
+export const DUEL_MINUTES = 8;
 export const ATTEMPTS = 3;
 export const BOARD_FROM = 5;
 

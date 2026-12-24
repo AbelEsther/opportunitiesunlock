@@ -3,13 +3,25 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { Field, FormError } from "@/components/account/fields";
-import { matches, SearchBox } from "@/components/admin/SearchBox";
+import { matches } from "@/components/admin/SearchBox";
+import { Ask } from "@/components/admin/Ask";
+import { Card } from "@/components/admin/Choose";
 import { DeleteAccount } from "@/components/admin/DeleteAccount";
+import { GroupPeople } from "@/components/admin/GroupPeople";
+import { NewSchool } from "@/components/admin/NewSchool";
 import { Tick } from "@/components/live/parts";
-import { buttonClass } from "@/components/site/buttons";
+import {
+  Mailbox,
+  PaneBody,
+  PaneHead,
+  smallButton,
+  useOpenMail,
+  type MailItem,
+} from "@/components/site/Mailbox";
 import { supabase } from "@/integrations/supabase/client";
 import type { AdminData } from "@/lib/account/admin";
 import { groupWord, schoolChecks, schoolExtra, type SchoolCheck } from "@/lib/account/school";
+import { change } from "@/lib/account/groups";
 import { signUps } from "@/lib/account/sign-ups";
 import { wat } from "@/lib/live/time";
 
@@ -19,23 +31,29 @@ import { Confirm, useAction } from "./People";
 const order = { pending: 0, active: 1, paused: 2 };
 const label = { pending: "Waiting for you", active: "Active", paused: "Paused" };
 
-type SchoolRow = AdminData["schools"][number];
+export type SchoolRow = AdminData["schools"][number];
+const NEW = "new";
 
-/** Schools that have been switched on. New ones wait under Applications. */
+/** Schools that have been switched on. New ones that registered themselves wait under Applications. */
 export function Schools({ data }: { data: AdminData }) {
+  const [open, setOpen] = useOpenMail();
   const [search, setSearch] = useState("");
   const waiting = signUps(data).schools.length;
-  const open = data.schools.filter(({ status }) => status !== "pending");
-  const schools = open
+  const news = useSchoolNews(data);
+  const rows = data.schools.filter(({ status }) => status !== "pending");
+  const shown = rows
     .filter((row) =>
       matches(search, [row.name, row.town, row.state, row.contact_name, row.phone, row.email]),
     )
     .sort((a, b) => order[a.status] - order[b.status]);
+  const chosen = rows.find(({ id }) => id === open);
   return (
-    <section>
-      <h2 className="text-3xl font-bold">Schools and organisations ({schools.length})</h2>
-      <p className="mt-2 max-w-2xl text-lg">
-        Schools and organisations you have approved.{" "}
+    <section aria-labelledby="schools">
+      <h2 id="schools" className="text-3xl font-bold">
+        Schools and organisations ({rows.length})
+      </h2>
+      <p className="mb-5 mt-2 max-w-3xl">
+        Open one to manage its admins, mentors and students.{" "}
         <Link
           to="/admin"
           search={{ section: "applications", kind: "school" }}
@@ -43,25 +61,46 @@ export function Schools({ data }: { data: AdminData }) {
         >
           {waiting === 1 ? "1 new school is waiting" : `${waiting} new schools are waiting`}
         </Link>{" "}
-        under Applications. The site does not take payments.
+        under Applications.
       </p>
-      {open.length ? (
-        <div className="mt-6">
-          <SearchBox
-            label="Search schools"
-            placeholder="School, town, state or contact"
-            value={search}
-            onChange={setSearch}
+      <Mailbox
+        label="Schools and organisations"
+        items={shown.map((row): MailItem => {
+          const { students, teachers } = news(row);
+          return {
+            id: row.id,
+            name: row.name,
+            about: `${groupWord(row) === "organisation" ? "Organisation" : "School"}, ${row.town}`,
+            preview: `${plural(students, "student")}, ${plural(teachers, "mentor")}`,
+            at: row.created_at,
+            ...(row.status === "active"
+              ? {}
+              : { flag: { text: label[row.status], tone: "plain" as const } }),
+          };
+        })}
+        open={open}
+        onOpen={setOpen}
+        search={{ label: "Search schools", value: search, onChange: setSearch }}
+        empty="None yet."
+        placeholder="Choose a school or organisation, or add one."
+        actions={
+          <button type="button" className={smallButton("cta")} onClick={() => setOpen(NEW)}>
+            Add a school or organisation
+          </button>
+        }
+      >
+        {open === NEW ? (
+          <NewSchool onBack={() => setOpen(null)} onDone={setOpen} />
+        ) : chosen ? (
+          <School
+            key={`${chosen.id}-${chosen.status}`}
+            data={data}
+            school={chosen}
+            news={news(chosen)}
+            onBack={() => setOpen(null)}
           />
-        </div>
-      ) : null}
-      {schools.length ? (
-        <SchoolList data={data} schools={schools} />
-      ) : (
-        <p className="mt-6 text-lg">
-          {open.length ? "No schools found." : "You have not approved a school yet."}
-        </p>
-      )}
+        ) : null}
+      </Mailbox>
     </section>
   );
 }
@@ -83,17 +122,6 @@ export function useSchoolNews(data: AdminData) {
   });
 }
 export type SchoolNews = { check: SchoolCheck | undefined; students: number; teachers: number };
-
-function SchoolList({ data, schools }: { data: AdminData; schools: SchoolRow[] }) {
-  const news = useSchoolNews(data);
-  return (
-    <ul className="mt-6 max-w-4xl divide-y border-y">
-      {schools.map((school) => (
-        <School key={`${school.id}-${school.status}`} school={school} news={news(school)} />
-      ))}
-    </ul>
-  );
-}
 
 /** Switching a school on needs its limits and, for a new one, a call to the school. */
 export function useSchoolSwitch(school: SchoolRow, { check }: SchoolNews) {
@@ -176,7 +204,7 @@ export function SchoolFacts({ school, news }: { school: SchoolRow; news: SchoolN
         >
           {school.phone}
         </a>
-        , {school.email}.
+        {school.email ? `, ${school.email}` : ""}.
       </p>
       <dl className="mt-3 grid max-w-3xl gap-1 [&_dd]:inline [&_dd]:break-words [&_dt]:inline [&_dt]:font-semibold">
         {(
@@ -213,56 +241,94 @@ export function SchoolFacts({ school, news }: { school: SchoolRow; news: SchoolN
   );
 }
 
-function School({ school, news }: { school: SchoolRow; news: SchoolNews }) {
+function School({
+  data,
+  school,
+  news,
+  onBack,
+}: {
+  data: AdminData;
+  school: SchoolRow;
+  news: SchoolNews;
+  onBack: () => void;
+}) {
   const { busy, error, ready, save, form } = useSchoolSwitch(school, news);
   const active = school.status === "active";
   return (
-    <li className="py-6">
-      <p className="mb-1 text-xl font-bold">
-        {school.name}{" "}
-        <span className="ml-1 inline-block rounded-full bg-secondary px-3 py-0.5 font-sans text-sm font-semibold tracking-normal">
-          {groupWord(school) === "organisation" ? "Organisation. " : ""}
-          {label[school.status]}
-        </span>
-      </p>
-      <SchoolFacts school={school} news={news} />
-      <div className="mt-4">{form}</div>
-      <div className="mt-4 flex flex-wrap gap-3">
-        {active ? (
-          <button
-            type="button"
-            className={buttonClass("cta", "min-h-11 disabled:opacity-60")}
-            disabled={busy || !ready}
-            onClick={() => save("active")}
-          >
-            Save limits
-          </button>
-        ) : null}
-        <Confirm
-          quiet={active}
-          label={active ? "Pause" : "Switch on"}
-          title={`${active ? "Pause" : "Switch on"} ${school.name}?`}
-          busy={busy || (!active && !ready)}
-          onConfirm={() => save(active ? "paused" : "active")}
-        >
-          {active
-            ? "The school and its teachers will not be able to see any students until you switch it on again."
-            : "The school and its teachers will be able to see their students again."}
-        </Confirm>
-        <Link
-          to="/admin"
-          search={{ section: "applications", show: "approved", open: `g-${school.id}` }}
-          className={buttonClass("outline", "min-h-11 px-5")}
-        >
-          Change decision
-        </Link>
-        <DeleteAccount id={school.owner_id} name={school.name}>
-          {deleteSchool}
-        </DeleteAccount>
-      </div>
-      <FormError>{error}</FormError>
-    </li>
+    <>
+      <PaneHead
+        name={school.name}
+        about={`${groupWord(school) === "organisation" ? "Organisation" : "School"}. ${label[school.status]}`}
+        onBack={onBack}
+        actions={
+          <>
+            <Confirm
+              quiet={active}
+              label={active ? "Pause" : "Switch on"}
+              title={`${active ? "Pause" : "Switch on"} ${school.name}?`}
+              busy={busy || (!active && !ready)}
+              onConfirm={() => save(active ? "paused" : "active")}
+            >
+              {active
+                ? "Its admins and mentors will not be able to see any students until you switch it on again."
+                : "Its admins and mentors will be able to see their students again."}
+            </Confirm>
+            <DeleteSchool school={school} />
+          </>
+        }
+      />
+      <PaneBody label="School or organisation">
+        <FormError>{error}</FormError>
+        <GroupPeople data={data} school={school} />
+        <Card title="Limits">
+          {form}
+          {active ? (
+            <button
+              type="button"
+              className={smallButton("cta", "mt-4 disabled:opacity-60")}
+              disabled={busy || !ready}
+              onClick={() => save("active")}
+            >
+              Save limits
+            </button>
+          ) : null}
+        </Card>
+        <Card title="Details">
+          <SchoolFacts school={school} news={news} />
+          {school.owner_id ? (
+            <Link
+              to="/admin"
+              search={{ section: "applications", show: "approved", open: `g-${school.id}` }}
+              className="mt-3 inline-block font-semibold text-primary underline underline-offset-4"
+            >
+              Change the decision to approve it
+            </Link>
+          ) : null}
+        </Card>
+      </PaneBody>
+    </>
   );
 }
-export const deleteSchool =
-  "This removes the school’s account and codes. Its teachers can no longer see students. The teachers’ and students’ own accounts stay.";
+
+export function DeleteSchool({ school }: { school: SchoolRow }) {
+  const { busy, error, run } = useAction();
+  const what =
+    "This removes the account and codes. Its mentors can no longer see students. The mentors’ and students’ own accounts stay.";
+  return school.owner_id ? (
+    <DeleteAccount id={school.owner_id} name={school.name}>
+      {what}
+    </DeleteAccount>
+  ) : (
+    <>
+      <Ask
+        label="Delete"
+        title={`Delete ${school.name}?`}
+        busy={busy}
+        onYes={() => void run(() => change("admin_delete_empty_school", { p_school: school.id }))}
+      >
+        {what} This cannot be undone.
+      </Ask>
+      <FormError>{error}</FormError>
+    </>
+  );
+}

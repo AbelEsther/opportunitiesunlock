@@ -30,7 +30,7 @@ import { DeleteAccount } from "./DeleteAccount";
 import { MentorDetails } from "./MentorDetails";
 import { useAction } from "./People";
 import {
-  deleteSchool,
+  DeleteSchool,
   SchoolFacts,
   useSchoolNews,
   useSchoolSwitch,
@@ -529,9 +529,7 @@ function SchoolPane({
             {form}
           </div>
         )}
-        <DeleteAccount id={school.owner_id} name={school.name}>
-          {deleteSchool}
-        </DeleteAccount>
+        <DeleteSchool school={school} />
       </PaneBody>
     </>
   );

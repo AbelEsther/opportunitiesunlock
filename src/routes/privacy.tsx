@@ -36,10 +36,10 @@ function PrivacyPage() {
         not receive them, and neither does a mentor.
       </p>
       <p>
-        You can delete this at any time with the “Delete my saved work” button on the{" "}
-        <Link to="/my-progress">My progress page</Link>. If you are not logged in, anyone who uses
-        the same browser can see your work, so delete it when you finish on a shared device. When
-        you log out, a copy of your work stays hidden in the browser for the next time you log in.
+        If you are not logged in, you can delete your work with the “Delete my saved work” button on
+        the <Link to="/my-progress">My progress page</Link>. Anyone who uses the same browser can
+        see your work, so delete it when you finish on a shared device. When you log out, a copy of
+        your work stays hidden in the browser for the next time you log in.
       </p>
 
       <h2>What we save when you create an account</h2>
@@ -53,8 +53,8 @@ function PrivacyPage() {
           <strong>Students’ study progress:</strong> while you are logged in as a student, we save
           your study times, study plan, test answers and scores to your account, so that they are
           there on any device. If you have a linked mentor, they can see your scores, your weak
-          topics and how many study sessions you have done. You can delete all of this yourself on
-          the <Link to="/my-progress">My progress page</Link>.
+          topics and how many study sessions you have done. You cannot change or delete a score, but
+          you can ask us to delete your information.
         </li>
         <li>
           <strong>Students under 18:</strong> a parent or guardian’s name and email address, so that
@@ -189,11 +189,20 @@ function PrivacyPage() {
           group. This is recorded too. They cannot read your chats with {site.owner}, or reports you
           send us.
         </li>
+        <li>Every administrator must use a second step to log in. Nobody can see your password.</li>
         <li>
-          Every administrator must use a second step to log in. We record what administrators do,
-          including each time one opens a safeguarding concern. Nobody can see your password.
+          <strong>Activity log:</strong> we keep a record of important changes, such as who joined a
+          group, who was given which mentor, and who set up a class, quiz or competition. It also
+          shows each time an administrator opens a safeguarding concern. Students and mentors are
+          shown by number. Nobody can change or delete it. Only {site.owner} administrators can read
+          it. If a school or organisation asks, we may show its admins the part about their own
+          group, without messages or safety concerns.
         </li>
-        <li>Our administrators can see what they need to run the programme and keep it safe.</li>
+        <li>
+          Our administrators can see what they need to run the programme and keep it safe. They can
+          also move you to a school or organisation. Its admins can then see your full name, number,
+          subjects, exam year and mentor.
+        </li>
       </ul>
 
       <h2>If you are under 18</h2>

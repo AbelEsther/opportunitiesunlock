@@ -68,9 +68,10 @@ export function useAdminData(enabled: boolean) {
       const counts = stats.data?.[0];
       if (!counts) throw new Error("Administrator access required.");
       const people = new Map(profiles.map((row) => [row.user_id, row]));
-      const extra = (id: string) => ({
-        email: people.get(id)?.email ?? "",
-        suspended: people.get(id)?.suspended ?? false,
+      // A school set up by us has no main admin until someone accepts.
+      const extra = (id: string | null) => ({
+        email: people.get(id ?? "")?.email ?? "",
+        suspended: people.get(id ?? "")?.suspended ?? false,
       });
       return {
         counts,

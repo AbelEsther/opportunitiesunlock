@@ -76,12 +76,14 @@ export type LogLine = {
   id: number;
   at: string;
   actor_email: string | null;
+  /** A number, or a name for a school. Missing on lines from before docs/database/assign-and-logs.sql. */
+  actor?: string | null;
   action: string;
   target: string | null;
   details: Record<string, unknown>;
 };
-export const readActivity = (before: number | null) =>
-  call<LogLine[]>("admin_activity", { p_before: before });
+export const readActivity = (before: number | null, by = "") =>
+  call<LogLine[]>("admin_activity", { p_before: before, ...(by ? { p_by: by } : {}) });
 
 /** Two-factor codes come from an app on a phone. The login service keeps and checks them, not our tables. */
 const fail = (error: { message: string } | null) => {

@@ -107,9 +107,19 @@ export function ClaimWork() {
 
 export function DeleteWork() {
   const status = useSyncStatus();
-  const inAccount = status !== "device" && status !== "off";
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
+  // A student's scores belong to their account, and only an administrator can delete them.
+  if (status !== "device")
+    return (
+      <p className="mt-2 max-w-2xl text-muted-foreground">
+        Your scores stay in your account and cannot be changed.{" "}
+        <Link to="/contact" className="font-semibold text-primary underline underline-offset-4">
+          Contact us
+        </Link>{" "}
+        if you want your information deleted.
+      </p>
+    );
   const remove = async () => {
     setState("busy");
     try {
@@ -136,14 +146,12 @@ export function DeleteWork() {
           <AlertDialogTitle>Delete your saved work?</AlertDialogTitle>
           <AlertDialogDescription className="text-base">
             This removes your subjects, study plan, answers, scores, notes and tutor lesson from
-            this device{inAccount ? ", and your plan and scores from your account" : ""}. You cannot
-            get them back.
+            this device. You cannot get them back.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {state === "failed" ? (
           <p role="alert" className="font-semibold text-destructive">
-            We could not delete it from your account. Nothing has been deleted. Check your
-            connection and try again.
+            We could not delete it. Try again.
           </p>
         ) : null}
         <AlertDialogFooter>

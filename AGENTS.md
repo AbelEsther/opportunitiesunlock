@@ -153,3 +153,10 @@ use the editor.
   server and never deletes an administrator. New tables that hold a person's data must cascade from their account.
 - Tutor counts are in each account's `app_metadata.tutor` (`src/lib/tutor/use.ts`). Administrators see counts only: tutor
   conversations are never stored.
+
+## Groups and the activity log
+
+`docs/database/assign-and-logs.sql`. A group is a row in `schools`, or null for Opportunities Unlock. `schools.owner_id` is
+null until the first admin accepts, so use `school_is_open(owner_id)`, never `account_is_active(owner_id)`. A mentor and their
+students are always in the same group. `admin_log` cannot be changed or deleted by anyone; write to it with `write_log`, by
+number and never by a student's name. Scores cannot be changed or deleted by students.

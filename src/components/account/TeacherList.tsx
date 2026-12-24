@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Confirm } from "@/components/live/Confirm";
 import { buttonClass } from "@/components/site/buttons";
 import { isMissing } from "@/lib/live/api";
-import { teacherList, useAccountAction } from "@/lib/account/school";
+import { teacherList, useAccountAction, type Invite } from "@/lib/account/school";
 import { rowProblem, type MentorRow } from "@/lib/account/spreadsheet";
 import { site } from "@/lib/site";
 
@@ -12,26 +12,41 @@ import { FormError } from "./fields";
 import { SheetUpload } from "./SheetUpload";
 
 /** A school adds its teachers from a spreadsheet. They join with those emails, and need no code. */
-export function TeacherList({ school, room }: { school: string; room: number }) {
+export function TeacherList({
+  school,
+  room,
+  admin,
+}: {
+  school: string;
+  room: number;
+  /** For our administrators, who can add to the list of any school or organisation. */
+  admin?: { id: string; invites: Invite[]; onChange: () => Promise<unknown> };
+}) {
   const invites = useQuery({
     queryKey: ["account", "school-invites"],
+    enabled: !admin,
     retry: (count, error) => count < 1 && !isMissing(error),
     queryFn: teacherList.invites,
   });
-  const { busy, error, run } = useAccountAction();
+  const { busy, error, run: change } = useAccountAction();
+  const run: typeof change = async (action) => {
+    const done = await change(action);
+    if (done) await admin?.onChange();
+    return done;
+  };
   const [rows, setRows] = useState<MentorRow[]>([]);
   const [note, setNote] = useState("");
   // The database part has not been added yet.
   if (isMissing(invites.error)) return null;
 
-  const waiting = invites.data ?? [];
+  const waiting = admin?.invites ?? invites.data ?? [];
   const checked = rows.map((row) => ({ row, problem: rowProblem(row, rows) }));
   const good = checked.filter(({ problem }) => !problem).map(({ row }) => row);
   const fresh = good.filter(({ email }) => !waiting.some((invite) => invite.email === email));
   const left = room - waiting.length;
 
   const add = async () => {
-    if (await run(() => teacherList.add(good))) {
+    if (await run(() => (admin ? teacherList.addTo(admin.id, good) : teacherList.add(good)))) {
       setRows([]);
       setNote(
         `${good.length} ${good.length === 1 ? "teacher is" : "teachers are"} on your list. Now send them the message below.`,
@@ -51,10 +66,10 @@ export function TeacherList({ school, room }: { school: string; room: number }) 
 
   return (
     <div className="mt-6 max-w-4xl rounded-2xl bg-tint p-5">
-      <h3 className="text-xl font-bold">Add your teachers from an Excel file</h3>
+      <h3 className="text-xl font-bold">Add {admin ? "" : "your "}teachers from an Excel file</h3>
       <p className="mt-2 max-w-2xl">
         List each teacher’s full name, email and subjects. When a teacher creates an account with
-        that email, their details are filled in and they join your school without a code.
+        that email, their details are filled in and they join {school} without a code.
       </p>
       <div className="mt-4">
         <SheetUpload
@@ -95,7 +110,8 @@ export function TeacherList({ school, room }: { school: string; room: number }) 
           ) : null}
           {fresh.length > left ? (
             <p className="mt-3 font-semibold">
-              Your school has room for {Math.max(0, left)} more. Contact us to add more teachers.
+              {school} has room for {Math.max(0, left)} more.{" "}
+              {admin ? "Raise the limit first." : "Contact us to add more teachers."}
             </p>
           ) : null}
           <div className="mt-4 flex flex-wrap gap-3">
@@ -163,9 +179,15 @@ export function TeacherList({ school, room }: { school: string; room: number }) 
                 <Confirm
                   label="Take off the list"
                   title={`Take ${invite.full_name} off the list?`}
-                  text="They will not be able to join your school with this email. You can add them again."
+                  text="They will not be able to join with this email. You can add them again."
                   yes="Take off the list"
-                  onYes={() => void run(() => teacherList.remove(invite.email))}
+                  onYes={() =>
+                    void run(() =>
+                      admin
+                        ? teacherList.removeFrom(admin.id, invite.email)
+                        : teacherList.remove(invite.email),
+                    )
+                  }
                 />
               </li>
             ))}

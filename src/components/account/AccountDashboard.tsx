@@ -9,6 +9,7 @@ import { toCheck, useMentorRequests } from "@/lib/account/links";
 import { groupWord } from "@/lib/account/school";
 import { SchoolInvite, useSchoolInvite } from "@/components/account/SchoolAdmins";
 import { MyMessages } from "@/components/account/MyMessages";
+import { SchoolLog } from "@/components/account/SchoolLog";
 import { SchoolHome } from "@/components/account/SchoolHome";
 import { StudentDetails } from "@/components/account/StudentDetails";
 import { LiveNotices } from "@/components/live/parts";
@@ -172,12 +173,14 @@ function SchoolPages({
   school: Extract<Account, { status: "school" }>["school"];
   section: DashboardSection;
 }) {
-  const unread =
-    unreadIn(useMyMessages(school.owner_id).data) + unreadChats(useChats(school.owner_id).data);
+  // Never empty for someone who can open this page.
+  const who = school.owner_id ?? "";
+  const unread = unreadIn(useMyMessages(who).data) + unreadChats(useChats(who).data);
   const open = section === "messages";
   const chats = section === "chats";
   const requests = section === "requests";
-  const waiting = toCheck(useMentorRequests(school.owner_id, school.status === "active").data);
+  const logs = section === "activity";
+  const waiting = toCheck(useMentorRequests(who, school.status === "active").data);
   return (
     <>
       <p className="mb-8 flex flex-wrap gap-3">
@@ -208,11 +211,22 @@ function SchoolPages({
               : `Mentor requests${waiting ? ` (${waiting} to check)` : ""}`}
           </Link>
         ) : null}
+        {school.status === "active" ? (
+          <Link
+            to="/dashboard"
+            search={logs ? {} : { section: "activity" }}
+            className={buttonClass("outline")}
+          >
+            {logs ? `Back to my ${groupWord(school)}` : "Activity log"}
+          </Link>
+        ) : null}
       </p>
       {open ? (
-        <MyMessages who={school.owner_id} side="school" grouped />
+        <MyMessages who={who} side="school" grouped />
       ) : requests && school.status === "active" ? (
-        <MentorRequests who={school.owner_id} school />
+        <MentorRequests who={who} school />
+      ) : logs && school.status === "active" ? (
+        <SchoolLog who={who} />
       ) : chats && school.status === "active" ? (
         <Oversight by="school" />
       ) : (

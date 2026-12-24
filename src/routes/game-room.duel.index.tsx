@@ -7,7 +7,7 @@ import { site } from "@/lib/site";
 import { findBySlug } from "@/lib/study/subjects";
 
 const title = `JAMB Duel | ${site.gamesLabel} | ${site.name}`;
-const description = "Two students, the same five JAMB questions. Who wins?";
+const description = "Two students, the same 10 JAMB questions. Who wins?";
 
 export const Route = createFileRoute("/game-room/duel/")({
   validateSearch: (search: Record<string, unknown>): { subject?: string } =>

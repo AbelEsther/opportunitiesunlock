@@ -27,6 +27,7 @@ import {
   caseTabs,
   classTabs,
   finishedTabs,
+  logTabs,
   signUpKinds,
   signUpTabs,
   tabIn,
@@ -172,7 +173,7 @@ function Sections({ data, section, who }: { data: AdminData; section: AdminSecti
       ) : section === "team" ? (
         <Team />
       ) : section === "activity" ? (
-        <Activity />
+        <Activity tab={logTabs.find((name) => name === wanted) ?? "log"} who={who} />
       ) : section === "impact" ? (
         <Impact data={data} />
       ) : (

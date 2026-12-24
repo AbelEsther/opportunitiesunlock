@@ -154,6 +154,14 @@ export const teacherList = {
       p_teachers: rows.map(({ name, email, subjects }) => ({ name, email, subjects })),
     }),
   remove: (p_email: string) => database.rpc("school_remove_invite", { p_email }),
+  /** The same two for our administrators, from docs/database/assign-and-logs.sql. */
+  addTo: (p_school: string, rows: readonly { name: string; email: string; subjects: string[] }[]) =>
+    database.rpc("admin_add_teachers", {
+      p_school,
+      p_teachers: rows.map(({ name, email, subjects }) => ({ name, email, subjects })),
+    }),
+  removeFrom: (p_school: string, p_email: string) =>
+    database.rpc("admin_remove_teacher_invite", { p_school, p_email }),
   accept: (args: {
     p_school_id: string;
     p_full_name: string;
