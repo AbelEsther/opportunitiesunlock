@@ -7,7 +7,6 @@ type InstallEvent = Event & {
 };
 
 let prompt: InstallEvent | null = null;
-let installed = false;
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((listener) => listener());
 
@@ -26,7 +25,6 @@ export function startApp() {
   });
   window.addEventListener("appinstalled", () => {
     prompt = null;
-    installed = true;
     tell();
   });
   // Not inside the Lovable editor's preview, where saved pages would hide the latest changes.
@@ -56,17 +54,6 @@ export function useInstall() {
     tell();
   };
 }
-
-/** True inside the installed app, and straight after installing it. */
-export const useIsInstalled = () =>
-  useSyncExternalStore(
-    subscribe,
-    () =>
-      installed ||
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true,
-    () => false,
-  );
 
 const subscribeOnline = (listener: () => void) => {
   window.addEventListener("online", listener);

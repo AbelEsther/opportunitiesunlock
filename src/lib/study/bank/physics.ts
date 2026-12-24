@@ -1,5 +1,6 @@
 import { generated, near, past, show, written, type Template } from "./make";
 import pastPapers from "./past/physics.json";
+import why from "./past/why/physics.json";
 
 const templates: Template[] = [
   {
@@ -328,5 +329,5 @@ export const questions = [
       "They have the same number of protons.",
     ],
   ]),
-  ...past("phy", pastPapers),
+  ...past("phy", pastPapers, { why }),
 ];

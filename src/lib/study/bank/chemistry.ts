@@ -1,5 +1,6 @@
 import { generated, near, past, show, type Template, written } from "./make";
 import pastPapers from "./past/chemistry.json";
+import why from "./past/why/chemistry.json";
 
 const compounds = [
   ["H₂O", 18],
@@ -381,5 +382,5 @@ export const questions = [
       "A neutron is electrically neutral.",
     ],
   ]),
-  ...past("che", pastPapers),
+  ...past("che", pastPapers, { why }),
 ];

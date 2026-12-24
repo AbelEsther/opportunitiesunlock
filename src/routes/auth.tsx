@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { AuthLayout } from "@/components/account/AuthLayout";
+import { mentorWith } from "@/components/account/WithSchool";
 import { Loading } from "@/components/study/StudyPage";
 import { buttonClass } from "@/components/site/buttons";
 import { useSessionUser } from "@/lib/account/session";
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/auth")({
   validateSearch: z.object({
     as: z.enum(kinds).optional().catch(undefined),
     apply: z.literal(true).optional().catch(undefined),
-    with: z.enum(["school", "us"]).optional().catch(undefined),
+    with: z.enum(mentorWith).optional().catch(undefined),
   }),
   head: () => ({
     meta: [

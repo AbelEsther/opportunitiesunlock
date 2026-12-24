@@ -5,7 +5,7 @@ import { z } from "zod";
 import { GoogleButton } from "@/components/account/GoogleButton";
 import { JoinOrLogIn } from "@/components/account/JoinOrLogIn";
 import { NewPassword } from "@/components/account/NewPassword";
-import { WithSchool } from "@/components/account/WithSchool";
+import { mentorWith, WithSchool } from "@/components/account/WithSchool";
 import { Field, FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import { AuthLayout } from "@/components/account/AuthLayout";
@@ -23,7 +23,7 @@ const description =
 export const Route = createFileRoute("/join")({
   validateSearch: z.object({
     as: z.enum(["mentor", "school"]).optional().catch(undefined),
-    with: z.enum(["school", "us"]).optional().catch(undefined),
+    with: z.enum(mentorWith).optional().catch(undefined),
   }),
   head: () => ({
     meta: [
@@ -171,11 +171,11 @@ function JoinPage() {
       <form method="post" className="grid max-w-md gap-6" onSubmit={(event) => void submit(event)}>
         {mentor ? (
           <WithSchool
-            school={school === undefined ? null : school === "school"}
-            onChange={(yes) =>
+            chosen={school}
+            onChange={(chosen) =>
               void navigate({
                 to: "/join",
-                search: { as: "mentor", with: yes ? "school" : "us" },
+                search: { as: "mentor", with: chosen },
                 replace: true,
                 resetScroll: false,
               })

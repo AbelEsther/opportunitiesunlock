@@ -12,6 +12,12 @@ const linkClass = "min-h-11 break-all font-semibold text-primary underline under
 export function MentorDetails({ mentor }: { mentor: AdminData["mentors"][number] }) {
   const { data: more, isError, isPending } = useFullApplication(mentor.user_id);
   const rows: [string, string][] = [
+    ...(more?.independent
+      ? ([["Mentoring with", "Other: not linked to any school or organisation"]] satisfies [
+          string,
+          string,
+        ][])
+      : []),
     ...(more
       ? ([
           ["Lives in", `${more.state}, ${more.country}. Time zone: ${more.time_zone}`],

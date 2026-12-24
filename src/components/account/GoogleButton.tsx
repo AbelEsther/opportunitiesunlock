@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { lovable } from "@/integrations/lovable";
 import { FormError } from "./fields";
+import type { MentorWith } from "./WithSchool";
 import { friendly } from "@/lib/account/details";
 import type { Kind } from "@/lib/account/kind";
 import { site } from "@/lib/site";
@@ -11,8 +12,8 @@ export function GoogleButton({
   apply = false,
 }: {
   kind: Kind;
-  /** For a new mentor: whether they mentor with a school. */
-  school?: "school" | "us" | undefined;
+  /** For a new mentor: who they will mentor with. */
+  school?: MentorWith | undefined;
   /** Goes on to the mentor application, with any type of account. */
   apply?: boolean;
 }) {

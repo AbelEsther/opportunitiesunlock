@@ -108,8 +108,9 @@ function JoinFirst() {
     <div className="max-w-xl">
       <h2 className="text-2xl font-bold">You need a free account for this</h2>
       <p className="mt-2 text-lg">
-        Join as a student to take the readiness test, get your own study plan and more. Anything you
-        have done on this device can be added to your account when you log in.
+        Join as a student to take the readiness test and the full mock exam, get your own study plan
+        and more. Anything you have done on this device can be added to your account when you log
+        in.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link to="/join" className={buttonClass("cta")}>

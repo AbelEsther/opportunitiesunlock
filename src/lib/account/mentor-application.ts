@@ -113,8 +113,12 @@ export type MentorAnswers = z.infer<typeof applicationSchema>;
 export const sendApplication = (
   answers: MentorAnswers,
   confirmed: Record<string, boolean>,
+  /** Not linked to any school or organisation: docs/database/independent-mentors.sql. */
+  independent: boolean,
 ): Promise<void> =>
-  call("submit_mentor_application", { p: { ...answers, confirmed, code_version: CODE_VERSION } });
+  call(independent ? "submit_independent_application" : "submit_mentor_application", {
+    p: { ...answers, confirmed, code_version: CODE_VERSION },
+  });
 
 /** For administrators. Null for someone who applied before the longer form. */
 export type FullApplication = Omit<
@@ -125,6 +129,8 @@ export type FullApplication = Omit<
   /** From before December 2026. Now it is with their other details. */
   linkedin: string | null;
   has_cv: boolean;
+  /** Missing until docs/database/independent-mentors.sql is applied. */
+  independent?: boolean;
   confirmed_at: string;
 };
 export const useFullApplication = (id: string, enabled = true) =>

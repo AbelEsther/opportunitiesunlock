@@ -106,11 +106,14 @@ export function MentorApplication({
   email,
   name = "",
   student = false,
+  independent = false,
 }: {
   id: string;
   email: string;
   name?: string;
   student?: boolean;
+  /** Not linked to any school or organisation. */
+  independent?: boolean;
 }) {
   const refresh = useRefreshAccount();
   const [answers, setAnswers] = useState(() => {
@@ -184,7 +187,7 @@ export function MentorApplication({
     setBusy(true);
     try {
       await savePerson(me.person);
-      await sendApplication(parsed.data, ticks);
+      await sendApplication(parsed.data, ticks, independent);
     } catch (problem) {
       setBusy(false);
       return setError(
@@ -445,8 +448,8 @@ export function ApplicationReceived({ student = false }: { student?: boolean }) 
     >
       <h2 className="text-2xl font-bold">Application received</h2>
       <p className="mt-3">
-        Thank you for applying to mentor with {site.owner}. Your application is awaiting review.
-        Mentor access will become available only after approval.
+        Thank you for applying to be a mentor. Your application is awaiting review. Mentor access
+        will become available only after approval.
       </p>
       {student ? (
         <p className="mt-3">You can keep using your student account while you wait.</p>

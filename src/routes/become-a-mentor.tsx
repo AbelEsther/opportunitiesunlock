@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { ApplicationReceived, MentorApplication } from "@/components/account/MentorApplication";
 import { MentorStart } from "@/components/account/MentorStart";
+import { mentorWith } from "@/components/account/WithSchool";
 import { StartMentoring } from "@/components/account/StartMentoring";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
@@ -14,7 +15,7 @@ const title = `${heading} | ${site.name}`;
 const description = "Help a student in Nigeria prepare for JAMB. Apply to be a mentor.";
 
 export const Route = createFileRoute("/become-a-mentor")({
-  validateSearch: z.object({ with: z.enum(["school", "us"]).optional().catch(undefined) }),
+  validateSearch: z.object({ with: z.enum(mentorWith).optional().catch(undefined) }),
   head: () => ({
     meta: [
       { title },
@@ -92,11 +93,7 @@ function Body() {
       return account.admin ? (
         <StartMentoring mentor={account.mentor} />
       ) : (
-        <MentorStart
-          id={account.email}
-          email={account.email}
-          startWith={school === undefined ? null : school === "school"}
-        />
+        <MentorStart id={account.email} email={account.email} startWith={school} />
       );
   }
 }

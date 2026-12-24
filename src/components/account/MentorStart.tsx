@@ -16,9 +16,9 @@ import { Field, FormError } from "./fields";
 import { MentorApplication } from "./MentorApplication";
 import { SubjectChoices } from "./SubjectChoices";
 import { TeacherJoin } from "./TeacherJoin";
-import { WithSchool } from "./WithSchool";
+import { WithSchool, type MentorWith } from "./WithSchool";
 
-/** The second half of joining as a mentor: with a school, or with Opportunities Unlock. */
+/** The second half of joining as a mentor: with a school, with Opportunities Unlock, or with neither. */
 export function MentorStart({
   id,
   email,
@@ -26,9 +26,9 @@ export function MentorStart({
 }: {
   id: string;
   email: string;
-  startWith: boolean | null;
+  startWith: MentorWith | undefined;
 }) {
-  const [school, setSchool] = useState(startWith);
+  const [chosen, setChosen] = useState(startWith);
   const invites = useQuery({
     queryKey: ["account", "my-invites", id],
     retry: false,
@@ -37,7 +37,7 @@ export function MentorStart({
   if (invites.isPending) return <Loading />;
   // If the check fails, they can still use a code or apply.
   const invite = invites.data?.[0];
-  if (invite && school !== false) {
+  if (invite && (chosen === undefined || chosen === "school")) {
     return (
       <>
         <AcceptInvite invite={invite} />
@@ -45,7 +45,7 @@ export function MentorStart({
           <button
             type="button"
             className="min-h-11 font-semibold text-primary underline underline-offset-4"
-            onClick={() => setSchool(false)}
+            onClick={() => setChosen("us")}
           >
             I do not want to mentor with this school
           </button>
@@ -56,12 +56,12 @@ export function MentorStart({
   return (
     <>
       <div className="mb-10 max-w-2xl">
-        <WithSchool school={school} onChange={setSchool} />
+        <WithSchool chosen={chosen} onChange={setChosen} />
       </div>
-      {school === null ? null : school ? (
+      {chosen === undefined ? null : chosen === "school" ? (
         <TeacherJoin />
       ) : (
-        <MentorApplication id={id} email={email} />
+        <MentorApplication id={id} email={email} independent={chosen === "none"} />
       )}
     </>
   );

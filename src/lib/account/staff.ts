@@ -13,4 +13,6 @@ export function useStaff(): Staff | null {
 
 /** Pages that only make sense for someone who is studying. */
 export const isStudentPage = (path: string) =>
-  /^\/(study-plan|my-progress|my-notes|readiness-test|get-started|weekly-quiz)(\/|$)/.test(path);
+  /^\/(study-plan|my-progress|my-notes|readiness-test|get-started|weekly-quiz|mock-exam)(\/|$)/.test(
+    path,
+  );
