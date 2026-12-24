@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { NeedsLogin } from "@/components/games/NeedsLogin";
 import { AddToPlan } from "@/components/live/AddToPlan";
 import { ExtraTimeChoice } from "@/components/live/ExtraTime";
 import { buttonClass } from "@/components/site/buttons";
@@ -63,56 +64,58 @@ function Play() {
     <StudyPage
       title={subject ? `${subject.name}${search.game ? `: ${game.name}` : " game"}` : "Play"}
     >
-      {!study ? (
-        <Loading />
-      ) : !subject ? (
-        <div>
-          <p className="text-lg">Choose a subject and a game to start.</p>
-          <Link to="/game-room" className={buttonClass("cta", "mt-6")}>
-            Go to the game room
-          </Link>
-        </div>
-      ) : (
-        <>
-          {session?.finished && last ? (
-            <p
-              className="mb-6 flex flex-wrap items-center gap-3 text-xl font-semibold"
-              role="status"
-            >
-              <Stars score={score} className="size-9" />
-              {score >= 90
-                ? "Three stars. Brilliant!"
-                : score >= 50
-                  ? "Well played. Can you win another star?"
-                  : "Good try. Read the answers below, then play again."}
-            </p>
-          ) : null}
-          <TestPage
-            key={subject.slug}
-            study={study}
-            testKey="quick"
-            subjects={[subject.name]}
-            facts={[
-              `There are up to ${GAME_QUESTIONS} questions, on ${topics.length ? topics.join(", ") : "all topics"}.`,
-              `You have ${minutes} minutes. The clock stops if you leave the page.`,
-              "The questions change each time, and new ones come first.",
-            ]}
-            choice={<ExtraTimeChoice value={extra} onChange={setExtra} />}
-            startLabel="Start the game"
-            create={(bank) =>
-              startQuickQuiz(bank, subject.name, chosen, GAME_QUESTIONS, minutes, study.seen)
-            }
-            after={
-              <>
-                <Link to="/game-room" className={buttonClass("cta")}>
-                  Play another game
-                </Link>
-                {weak.length ? <AddToPlan topics={weak} /> : null}
-              </>
-            }
-          />
-        </>
-      )}
+      <NeedsLogin>
+        {!study ? (
+          <Loading />
+        ) : !subject ? (
+          <div>
+            <p className="text-lg">Choose a subject and a game to start.</p>
+            <Link to="/game-room" className={buttonClass("cta", "mt-6")}>
+              Go to the game room
+            </Link>
+          </div>
+        ) : (
+          <>
+            {session?.finished && last ? (
+              <p
+                className="mb-6 flex flex-wrap items-center gap-3 text-xl font-semibold"
+                role="status"
+              >
+                <Stars score={score} className="size-9" />
+                {score >= 90
+                  ? "Three stars. Brilliant!"
+                  : score >= 50
+                    ? "Well played. Can you win another star?"
+                    : "Good try. Read the answers below, then play again."}
+              </p>
+            ) : null}
+            <TestPage
+              key={subject.slug}
+              study={study}
+              testKey="quick"
+              subjects={[subject.name]}
+              facts={[
+                `There are up to ${GAME_QUESTIONS} questions, on ${topics.length ? topics.join(", ") : "all topics"}.`,
+                `You have ${minutes} minutes. The clock stops if you leave the page.`,
+                "The questions change each time, and new ones come first.",
+              ]}
+              choice={<ExtraTimeChoice value={extra} onChange={setExtra} />}
+              startLabel="Start the game"
+              create={(bank) =>
+                startQuickQuiz(bank, subject.name, chosen, GAME_QUESTIONS, minutes, study.seen)
+              }
+              after={
+                <>
+                  <Link to="/game-room" className={buttonClass("cta")}>
+                    Play another game
+                  </Link>
+                  {weak.length ? <AddToPlan topics={weak} /> : null}
+                </>
+              }
+            />
+          </>
+        )}
+      </NeedsLogin>
     </StudyPage>
   );
 }

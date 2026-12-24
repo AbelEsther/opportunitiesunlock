@@ -4,6 +4,7 @@ export const adminSections = [
   "quiz",
   "game",
   "applications",
+  "requests",
   "consent",
   "students",
   "mentors",

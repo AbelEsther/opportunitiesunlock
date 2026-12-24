@@ -124,6 +124,9 @@ use the editor.
   when it is sent, so a school never sees words from before someone joined or after they left. Reports still go only to our administrators.
 - All message pages use `src/components/site/Mailbox.tsx`: a short list on the left, what is open beside it, one at a time on phones. What is
   open is in the address (`?open=`), so the back button works. Countries and states are chosen from `src/lib/account/places.ts`.
+- A student’s request for a mentor goes to an administrator of their group, then to the mentor (`docs/database/mentor-requests.sql`). Nobody
+  skips the administrator, not even with a mentor’s code. An administrator or school linking someone themselves needs no request.
+- The Game room needs a login (`NeedsLogin`). Practice, the mock and the tests do not. Mentors have no Settings: it is all in My details.
 - Extra time (`docs/database/extra-time.sql`) is added by whoever runs a class, live quiz or game, and always for everyone. There is no
   personal extra-time setting, by the owner’s choice. Practice and solo games offer it before they start; the mock and tests do not.
 - Every chat can be read by administrators, the page must always say so, and `admin_read_chat` records it. Keep the block on phone

@@ -13,11 +13,12 @@ export function Incoming({ id, kind }: { id: string; kind: "mentor" | "school" }
   return (
     <section aria-labelledby="asking" className="mb-10 rounded-2xl border-2 border-foreground p-5">
       <h2 id="asking" className="text-2xl font-bold">
-        Students asking to join ({query.data.length})
+        {kind === "mentor" ? "Students asking for you" : "Students asking to join"} (
+        {query.data.length})
       </h2>
       <p className="mt-1 max-w-2xl">
         {kind === "mentor"
-          ? "Say yes only if you have time to help them."
+          ? "An administrator has checked these. You decide: say yes only if you have time to help them."
           : "Say yes only to students of your school. Each one uses a student place."}
       </p>
       <ul className="mt-4 divide-y border-y">

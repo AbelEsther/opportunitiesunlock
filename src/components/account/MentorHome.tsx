@@ -22,7 +22,6 @@ import { nameOf } from "@/lib/study/progress";
 import { percent, weakTopics, type Result, type TopicScore } from "@/lib/study/session";
 import type { Tables } from "@/integrations/supabase/types";
 
-import { Details } from "./Details";
 import { ApplicationReceived } from "./MentorApplication";
 import { Incoming } from "./Incoming";
 import { MyMessages } from "./MyMessages";
@@ -42,21 +41,15 @@ export function MentorHome({
   const notice = teaches ? teacherNotice(mentor, teaches) : applicationNotice(mentor);
   return (
     <>
-      {section === "details" ? (
-        <Details
-          rows={[
-            ...(numberOf(mentor) ? [["Mentor number", numberOf(mentor)!] as const] : []),
-            ["Name", mentor.full_name],
-            ["Subjects", mentor.subjects.join(", ")],
+      {section === "details" || section === "profile" ? (
+        <Settings
+          account={account}
+          title="My details"
+          more={[
             ...(teaches ? [["School", teaches.name] as const] : []),
             ...(mentor.bio ? [["Introduction", mentor.bio] as const] : []),
           ]}
         />
-      ) : section === "profile" ? (
-        <>
-          <h2 className="mb-8 text-3xl font-bold">{site.settingsLabel}</h2>
-          <Settings account={account} />
-        </>
       ) : section === "messages" ? (
         <MyMessages who={mentor.user_id} side="mentor" grouped={teaches !== null} />
       ) : notice ? (
@@ -215,8 +208,9 @@ function Overview({ mentor, school }: { mentor: Tables<"mentors">; school: strin
           <h3 className="text-xl font-bold">Your mentor code</h3>
           <p className="mt-2 break-all font-mono text-2xl font-bold tracking-wide">{code}</p>
           <p className="mt-2">
-            Give this to students you want to help. They enter it under My mentor, and you accept
-            them here.{school ? " They must join your school first." : ""}
+            Give this to students you want to help. They enter it under My mentor. An administrator
+            of your group checks each request, then it comes here for you to accept or decline.
+            {school ? " They must join your school first." : ""}
           </p>
         </div>
       ) : null}

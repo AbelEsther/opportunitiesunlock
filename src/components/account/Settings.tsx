@@ -71,25 +71,38 @@ function detailsOf(account: Account): { type: string; rows: Rows } {
 const mail = (subject: string) =>
   `mailto:${site.contactEmail}?subject=${encodeURIComponent(subject)}`;
 
-/** Details, password and display choices. Students see it as Profile inside their dashboard. */
-export function Settings({ account }: { account: Extract<Account, { email: string }> }) {
+/** Details, password and display choices. Students see it as Profile inside their dashboard, and mentors as My details. */
+export function Settings({
+  account,
+  title = "Your details",
+  more = [],
+}: {
+  account: Extract<Account, { email: string }>;
+  title?: string;
+  /** Rows that only the dashboard has loaded. */
+  more?: Rows;
+}) {
   const logOut = useLogOut();
   const { type, rows } = detailsOf(account);
   return (
     <div className="grid max-w-2xl gap-12 text-lg">
       <section aria-labelledby="details">
-        <h2 id="details" className="text-2xl font-bold">
-          Your details
+        <h2
+          id="details"
+          className={title === "Your details" ? "text-2xl font-bold" : "text-3xl font-bold"}
+        >
+          {title}
         </h2>
         <dl className="mt-4 divide-y border-y">
           {[
             ["Type of account", type.replace(/^./, (letter) => letter.toUpperCase())],
             ["Email", account.email],
             ...rows,
+            ...more,
           ].map(([label, value]) => (
             <div key={label} className="grid gap-1 py-3 sm:grid-cols-[11rem_minmax(0,1fr)]">
               <dt className="font-semibold">{label}</dt>
-              <dd className="break-words">{value}</dd>
+              <dd className="whitespace-pre-line break-words">{value}</dd>
             </div>
           ))}
         </dl>

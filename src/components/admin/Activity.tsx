@@ -26,6 +26,7 @@ const actions: Record<string, string> = {
   students_exported: "Exported all students",
   safeguarding_opened: "Opened a safeguarding report",
   chat_read: "Read",
+  mentor_request: "Checked a mentor request:",
   message: "Changed a message",
   live_report: "Changed a report from a class or quiz",
   reply: "Answered a message",

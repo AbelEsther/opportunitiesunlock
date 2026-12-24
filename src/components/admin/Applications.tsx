@@ -2,8 +2,6 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 
 import { FormError } from "@/components/account/fields";
-import { TextArea } from "@/components/live/parts";
-import { buttonClass } from "@/components/site/buttons";
 import {
   Flag,
   Mailbox,
@@ -13,17 +11,6 @@ import {
   useOpenMail,
   type MailItem,
 } from "@/components/site/Mailbox";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import type { AdminData } from "@/lib/account/admin";
 import {
@@ -38,6 +25,7 @@ import { rejectSchool, reviewStudent, setPending } from "@/lib/account/sign-ups"
 import { wat } from "@/lib/live/time";
 import { cn } from "@/lib/utils";
 
+import { Ask } from "./Ask";
 import { DeleteAccount } from "./DeleteAccount";
 import { MentorDetails } from "./MentorDetails";
 import { useAction } from "./People";
@@ -327,58 +315,6 @@ function Decide({
         </Ask>
       )}
     </>
-  );
-}
-
-function Ask({
-  label,
-  title,
-  children,
-  busy,
-  cta = false,
-  reason = false,
-  onYes,
-}: {
-  label: string;
-  title: string;
-  children: ReactNode;
-  busy: boolean;
-  cta?: boolean;
-  /** Also asks for a reason, which the person sees. */
-  reason?: boolean;
-  onYes: (note: string) => void;
-}) {
-  const [note, setNote] = useState("");
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger
-        disabled={busy}
-        className={smallButton(cta ? "cta" : "outline", "disabled:opacity-60")}
-      >
-        {label}
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle className="break-words">{title}</AlertDialogTitle>
-          <AlertDialogDescription className="text-base">{children}</AlertDialogDescription>
-        </AlertDialogHeader>
-        {reason ? (
-          <TextArea
-            label="Reason (optional)"
-            hint="They will see it."
-            maxLength={1000}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-          />
-        ) : null}
-        <AlertDialogFooter>
-          <AlertDialogCancel className={buttonClass("outline", "mt-0")}>Cancel</AlertDialogCancel>
-          <AlertDialogAction className={buttonClass("cta")} onClick={() => onYes(note)}>
-            {label}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   );
 }
 

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 
 import { Settings } from "@/components/account/Settings";
 import { buttonClass } from "@/components/site/buttons";
@@ -26,6 +26,15 @@ export const Route = createFileRoute("/_authenticated/settings")({
 
 function SettingsPage() {
   const account = useAccount();
+  // Students and mentors have all of this on their dashboard. Schools and administrators do not.
+  if (account.status === "student" || account.status === "mentor")
+    return (
+      <Navigate
+        to="/dashboard"
+        search={{ section: account.status === "student" ? "profile" : "details" }}
+        replace
+      />
+    );
   return (
     <StudyPage title={site.settingsLabel}>
       {"email" in account ? (

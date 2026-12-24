@@ -11,5 +11,6 @@ export const dashboardSections = [
   "profile",
   "messages",
   "chats",
+  "requests",
 ] as const;
 export type DashboardSection = (typeof dashboardSections)[number];

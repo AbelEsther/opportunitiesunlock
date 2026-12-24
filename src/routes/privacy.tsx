@@ -71,9 +71,9 @@ function PrivacyPage() {
         <li>
           <strong>Finding each other:</strong> logged-in students can search for a school by name,
           and for an approved mentor in their own group. They see the mentor’s name, photo, subjects
-          and bio. If a student asks for a mentor, the mentor sees the name they like to be called,
-          their subjects and exam year. If they ask to join a school, the school sees their full
-          name, subjects and exam year.
+          and bio. If a student asks for a mentor, an administrator of their group checks it first.
+          Then the mentor sees the name they like to be called, their subjects and exam year. If
+          they ask to join a school, the school sees their full name, subjects and exam year.
         </li>
         <li>
           <strong>Your number:</strong> each student and approved mentor gets a number, such as 001.

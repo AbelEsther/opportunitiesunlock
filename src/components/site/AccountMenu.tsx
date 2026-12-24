@@ -85,9 +85,21 @@ export function AccountItems({
         </li>
       ))}
       <li>
-        <Link to="/settings" onClick={onChoose} className={className}>
-          {site.settingsLabel}
-        </Link>
+        {/* Students and mentors have these on their dashboard. */}
+        {account.status === "student" || account.status === "mentor" ? (
+          <Link
+            to="/dashboard"
+            search={{ section: account.status === "student" ? "profile" : "details" }}
+            onClick={onChoose}
+            className={className}
+          >
+            {account.status === "student" ? "Profile" : "My details"}
+          </Link>
+        ) : (
+          <Link to="/settings" onClick={onChoose} className={className}>
+            {site.settingsLabel}
+          </Link>
+        )}
       </li>
       <li className="mt-1 border-t pt-1">
         <button

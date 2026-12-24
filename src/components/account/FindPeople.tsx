@@ -86,7 +86,12 @@ function LastRequest({
     return (
       <div className="mb-6 rounded-xl border-2 border-foreground bg-background px-4 py-3">
         <p className="break-words">
-          You asked <strong>{request.name}</strong>. We are waiting for them to say yes.
+          You asked <strong>{request.name}</strong>.{" "}
+          {request.stage === "check"
+            ? "An administrator of your group checks it first. Then your mentor decides."
+            : request.kind === "mentor" && request.stage
+              ? "An administrator approved it. We are waiting for the mentor to say yes."
+              : "We are waiting for them to say yes."}
         </p>
         <button
           type="button"
@@ -101,7 +106,11 @@ function LastRequest({
   if (request?.status === "declined")
     return (
       <p className="mb-6 break-words">
-        {request.name} could not accept your request. You can ask someone else.
+        {request.stage === "refused"
+          ? `An administrator did not approve your request for ${request.name}.`
+          : `${request.name} could not accept your request.`}{" "}
+        You can ask someone else.
+        {request.note ? <span className="mt-1 block">Their reason: {request.note}</span> : null}
       </p>
     );
   return null;
@@ -215,7 +224,7 @@ function MentorList({
   );
 }
 
-/** Finds a mentor in the student’s own group: their school’s teachers, or ours. The mentor says yes before they are linked. */
+/** Finds a mentor in the student’s own group: their school’s teachers, or ours. An administrator of the group checks the request, then the mentor decides. */
 export function FindMentor({ id, schoolId }: { id: string; schoolId: string | null }) {
   const { requests, off } = useMyRequests(id);
   const { busy, error, run } = useAccountAction();
@@ -237,22 +246,29 @@ export function FindMentor({ id, schoolId }: { id: string; schoolId: string | nu
         onCancel={(asked) => void run(() => links.cancel(asked))}
       />
       <h3 className="text-lg font-bold">Find a mentor</h3>
+      <p className="mb-4 mt-1 max-w-2xl text-muted-foreground">
+        If a mentor gave you their code, enter it here. An administrator of your group checks each
+        request first, then the mentor decides.
+      </p>
+      <Search
+        name="mentor"
+        label="Mentor’s name or mentor code"
+        hint="At least 3 letters of the name, or the whole code"
+        nothing={
+          schoolId
+            ? "We could not find this mentor in your group. Check the spelling or the code."
+            : "We could not find this mentor. Check the spelling or the code. To have a teacher from your school, join your school first, under My school."
+        }
+        find={(p_search) => links.mentors({ p_search })}
+      >
+        {list}
+      </Search>
       {schoolId ? (
-        <div className="mt-3">
-          <p className="mb-2">These are the teachers in your group.</p>
+        <div className="mt-8">
+          <h4 className="mb-2 font-bold">Teachers in your group</h4>
           <SchoolMentors id={schoolId}>{list}</SchoolMentors>
         </div>
-      ) : (
-        <Search
-          name="mentor"
-          label="Mentor’s name or mentor code"
-          hint="At least 3 letters of the name, or the whole code"
-          nothing="We could not find this mentor. Check the spelling or the code. To have a teacher from your school, join your school first, under My school."
-          find={(p_search) => links.mentors({ p_search })}
-        >
-          {list}
-        </Search>
-      )}
+      ) : null}
       <FormError>{error}</FormError>
     </div>
   );

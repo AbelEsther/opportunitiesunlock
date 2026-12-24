@@ -3,6 +3,7 @@ import { Swords, Target, Zap } from "lucide-react";
 import { useState } from "react";
 
 import { SelectField } from "@/components/account/fields";
+import { NeedsLogin } from "@/components/games/NeedsLogin";
 import { PlayWithOthers } from "@/components/games/PlayWithOthers";
 import { LiveNotices } from "@/components/live/parts";
 import { buttonClass } from "@/components/site/buttons";
@@ -40,9 +41,11 @@ function GameRoom() {
       title={site.gamesLabel}
       intro="Take a break and still get better. Each game is 10 questions and takes a few minutes."
     >
-      <WeekReminder />
-      <LiveNotices />
-      {study ? <Games study={study} /> : <Loading />}
+      <NeedsLogin>
+        <WeekReminder />
+        <LiveNotices />
+        {study ? <Games study={study} /> : <Loading />}
+      </NeedsLogin>
     </StudyPage>
   );
 }

@@ -4,6 +4,8 @@ import { AdminOffers } from "@/components/admin/AdminOffers";
 import { AccountTypes } from "@/components/account/AccountTypes";
 import { MentorHome } from "@/components/account/MentorHome";
 import { Oversight } from "@/components/admin/Inbox";
+import { MentorRequests } from "@/components/admin/MentorRequests";
+import { toCheck, useMentorRequests } from "@/lib/account/links";
 import { groupWord } from "@/lib/account/school";
 import { SchoolInvite, useSchoolInvite } from "@/components/account/SchoolAdmins";
 import { MyMessages } from "@/components/account/MyMessages";
@@ -63,8 +65,12 @@ export function AccountDashboard({ section }: { section: DashboardSection }) {
       ) : (
         <Body account={account} section={section} />
       )}
-      {/* The owner asked for no log out on a student’s Profile, and mentors’ Settings has its own. */}
-      {"email" in account && section !== "profile" ? <LogOut email={account.email} /> : null}
+      {/* The owner asked for no log out on a student’s Profile, and mentors’ My details has its own. */}
+      {"email" in account &&
+      section !== "profile" &&
+      !(account.status === "mentor" && section === "details") ? (
+        <LogOut email={account.email} />
+      ) : null}
     </StudyPage>
   );
 }
@@ -170,6 +176,8 @@ function SchoolPages({
     unreadIn(useMyMessages(school.owner_id).data) + unreadChats(useChats(school.owner_id).data);
   const open = section === "messages";
   const chats = section === "chats";
+  const requests = section === "requests";
+  const waiting = toCheck(useMentorRequests(school.owner_id, school.status === "active").data);
   return (
     <>
       <p className="mb-8 flex flex-wrap gap-3">
@@ -189,9 +197,22 @@ function SchoolPages({
             {chats ? `Back to my ${groupWord(school)}` : "Your group’s chats"}
           </Link>
         ) : null}
+        {school.status === "active" ? (
+          <Link
+            to="/dashboard"
+            search={requests ? {} : { section: "requests" }}
+            className={buttonClass("outline")}
+          >
+            {requests
+              ? `Back to my ${groupWord(school)}`
+              : `Mentor requests${waiting ? ` (${waiting} to check)` : ""}`}
+          </Link>
+        ) : null}
       </p>
       {open ? (
         <MyMessages who={school.owner_id} side="school" grouped />
+      ) : requests && school.status === "active" ? (
+        <MentorRequests who={school.owner_id} school />
       ) : chats && school.status === "active" ? (
         <Oversight by="school" />
       ) : (

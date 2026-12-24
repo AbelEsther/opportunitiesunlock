@@ -30,6 +30,33 @@ export type MyRequest = {
   name: string;
   status: "pending" | "accepted" | "declined" | "cancelled";
   created_at: string;
+  /** Missing until docs/database/mentor-requests.sql is applied. */
+  stage?: "check" | "answer" | "refused";
+  note?: string | null;
+};
+/** From docs/database/mentor-requests.sql. */
+export type MentorRequest = {
+  id: string;
+  created_at: string;
+  student: string;
+  student_number: number | null;
+  subjects: string[];
+  exam_year: number;
+  state: string;
+  adult: boolean;
+  consent: boolean;
+  mentor: string;
+  mentor_subjects: string[];
+  mentor_students: number;
+  /** How many they said they can support, if they told us. */
+  mentor_limit: number | null;
+  /** "check" waits for the group's administrator, and "mentor" for the mentor. */
+  stage: "check" | "mentor" | "refused" | "accepted" | "declined" | "cancelled";
+  passed_at: string | null;
+  refused_at: string | null;
+  decided_at: string | null;
+  note: string | null;
+  checked_by: string | null;
 };
 export type Incoming = {
   id: string;
@@ -46,6 +73,12 @@ export const links = {
   askSchool: (p_school: string) => database.rpc("request_school", { p_school }),
   askMentor: (p_mentor: string) => database.rpc("request_mentor", { p_mentor }),
   cancel: (p_id: string) => database.rpc("cancel_link_request", { p_id }),
+  check: (p_id: string, p_decision: "approve" | "refuse" | "pending", note = "") =>
+    database.rpc("check_mentor_request", {
+      p_id,
+      p_decision,
+      ...(note.trim() ? { p_note: note } : {}),
+    }),
   answer: (p_id: string, p_accept: boolean) =>
     database.rpc("answer_link_request", { p_id, p_accept }),
 };
@@ -73,3 +106,22 @@ export const useIncoming = (id: string, enabled = true) =>
     refetchInterval: 60_000,
     queryFn: () => read<Incoming[]>("incoming_link_requests"),
   });
+
+/** For our administrators, or for a school's: the requests in their own group. Null means it is not switched on yet. */
+export const useMentorRequests = (who: string, enabled = true) =>
+  useQuery({
+    queryKey: ["account", "mentor-requests", who],
+    enabled: enabled && who !== "",
+    retry: false,
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      try {
+        return await read<MentorRequest[]>("mentor_requests");
+      } catch (error) {
+        if (isMissing(error as Error)) return null;
+        throw error;
+      }
+    },
+  });
+export const toCheck = (rows: MentorRequest[] | null | undefined) =>
+  rows?.filter(({ stage }) => stage === "check").length ?? 0;

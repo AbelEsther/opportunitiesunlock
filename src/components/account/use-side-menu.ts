@@ -51,7 +51,6 @@ const mentorGroups = (teaches: boolean, waiting: number, unread: number): SideGr
       ...(teaches ? [{ section: "students", label: "My students", count: waiting }] : []),
       { section: "messages", label: "Messages", count: unread },
       { section: "details", label: "My details" },
-      { section: "profile", label: site.settingsLabel },
     ],
   },
   ...(teaches
@@ -91,6 +90,7 @@ function adminGroups(waiting: Waiting): SideGroup[] {
       name: "People",
       items: [
         part("applications", "Applications"),
+        part("requests", "Mentor requests"),
         part("consent", "Parental consent"),
         part("students", "Students"),
         part("mentors", "Mentors"),
@@ -177,7 +177,9 @@ export function useSideMenu(): SideMenuProps | null {
     base: "/dashboard",
     current:
       path === "/settings"
-        ? "profile"
+        ? student
+          ? "profile"
+          : "details"
         : path !== "/dashboard"
           ? null
           : known && asked

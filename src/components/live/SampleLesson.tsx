@@ -1,3 +1,4 @@
+import { useSessionUser } from "@/lib/account/session";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -35,6 +36,8 @@ const steps = [
 
 /** Not a real class: a short written lesson that shows new students what to expect. */
 export function SampleLesson() {
+  // Games need a login. Practice does not.
+  const user = useSessionUser();
   const [step, setStep] = useState(-1);
   const [chosen, setChosen] = useState<string | null>(null);
   const now = steps[step];
@@ -97,7 +100,7 @@ export function SampleLesson() {
           <button type="button" className={buttonClass("cta")} onClick={() => setStep(step + 1)}>
             {step < 0 ? "Try the sample lesson" : "Next"}
           </button>
-        ) : (
+        ) : user ? (
           <Link
             to="/game-room/play"
             search={{ subject: "mathematics", topics: ["Sequences and series"], game: "topic" }}
@@ -105,6 +108,14 @@ export function SampleLesson() {
             onClick={() => removeSession("quick")}
           >
             Practise this topic
+          </Link>
+        ) : (
+          <Link
+            to="/practice/$subject"
+            params={{ subject: "mathematics" }}
+            className={buttonClass("cta")}
+          >
+            Practise Mathematics
           </Link>
         )}
       </div>
