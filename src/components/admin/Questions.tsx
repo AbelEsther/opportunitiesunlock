@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 
 import { Field, FormError, SelectField } from "@/components/account/fields";
-import { TextArea } from "@/components/live/parts";
+import { TextArea, Tick } from "@/components/live/parts";
 import {
   Flag,
   Mailbox,
@@ -24,10 +24,12 @@ import { wat } from "@/lib/live/time";
 import { subjects } from "@/lib/study/subjects";
 import { cn } from "@/lib/utils";
 
+import { Ask } from "./Ask";
 import { plural, Tabs } from "./board";
 import { matches } from "./SearchBox";
 
 const NEW = "new";
+const MANY = "many";
 const states = { pending: "To check", approved: "Approved", rejected: "Rejected" };
 
 /** The Super Admin reads every question for the Daily Brain Teaser and Spot the Mistake before students can. */
@@ -132,9 +134,14 @@ export function Questions({ tab }: { tab: ItemTab }) {
             empty={tab === "pending" ? "You have checked them all." : "None here."}
             placeholder="Choose a question to check it."
             actions={
-              <button type="button" className={smallButton("cta")} onClick={() => show(NEW)}>
-                Write a question
-              </button>
+              <>
+                <button type="button" className={smallButton("cta")} onClick={() => show(MANY)}>
+                  Approve several
+                </button>
+                <button type="button" className={smallButton()} onClick={() => show(NEW)}>
+                  Write a question
+                </button>
+              </>
             }
             filters={
               <select
@@ -149,7 +156,13 @@ export function Questions({ tab }: { tab: ItemTab }) {
               </select>
             }
           >
-            {open === NEW || (chosen && editing) ? (
+            {open === MANY ? (
+              <Many
+                items={shown.filter(({ status }) => status !== "approved")}
+                onBack={() => show(null)}
+                onDone={() => queries.invalidateQueries({ queryKey: ITEMS })}
+              />
+            ) : open === NEW || (chosen && editing) ? (
               <Write
                 key={open}
                 item={open === NEW ? null : (chosen ?? null)}
@@ -237,6 +250,119 @@ export function Questions({ tab }: { tab: ItemTab }) {
         </>
       )}
     </section>
+  );
+}
+
+/** Every question in the list, in full, with a tick box. The list follows the search and the game chosen. */
+function Many({
+  items,
+  onBack,
+  onDone,
+}: {
+  items: PlayItem[];
+  onBack: () => void;
+  onDone: () => Promise<unknown>;
+}) {
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const [working, setWorking] = useState<{ done: number; of: number } | null>(null);
+  const [note, setNote] = useState("");
+  const [error, setError] = useState("");
+  // Only what is on the screen, in case the search has changed since a box was ticked.
+  const picked = items.filter(({ id }) => ticked.has(id));
+  const all = items.length > 0 && picked.length === items.length;
+  const save = async (status: "approved" | "rejected") => {
+    setNote("");
+    setError("");
+    const queue = picked.map(({ id }) => id);
+    const of = queue.length;
+    let done = 0;
+    let problem = "";
+    setWorking({ done, of });
+    // A few at a time. Each one is saved and recorded by itself, so a lost connection loses nothing.
+    const worker = async () => {
+      for (let id = queue.shift(); id && !problem; id = queue.shift()) {
+        const result = await change("super_decide_item", { p_id: id, p_status: status });
+        if (result.error) problem = friendly(result.error);
+        else setWorking({ done: (done += 1), of });
+      }
+    };
+    await Promise.all(Array.from({ length: 5 }, worker));
+    await onDone();
+    setWorking(null);
+    setTicked(new Set());
+    setNote(
+      `${plural(done, "question")} ${status}.${problem ? ` ${of - done} not saved yet.` : ""}`,
+    );
+    setError(problem);
+  };
+  const busy = working !== null;
+  return (
+    <>
+      <PlainHead title="Approve several" onBack={onBack} />
+      <PaneBody label="Questions to approve">
+        <FormError>{error}</FormError>
+        <p role="status" className="font-semibold empty:hidden">
+          {working ? `Saving ${working.done} of ${working.of}…` : note}
+        </p>
+        {items.length ? (
+          <>
+            <p>
+              Read each one, then tick the ones that are right. To do one subject at a time, search
+              for it in the list first.
+            </p>
+            <Tick
+              label={`Tick all ${items.length}`}
+              checked={all}
+              disabled={busy}
+              onChange={() => setTicked(new Set(all ? [] : items.map(({ id }) => id)))}
+            />
+            <ul className="grid gap-4">
+              {items.map((item) => (
+                <li key={item.id} className="grid gap-2">
+                  <Tick
+                    label={`${item.number}. ${item.subject}`}
+                    hint={`${gameNames[item.kind]}. ${item.topic}${item.status === "rejected" ? ". Rejected before" : ""}`}
+                    checked={ticked.has(item.id)}
+                    disabled={busy}
+                    onChange={(event) => {
+                      const next = new Set(ticked);
+                      if (event.target.checked) next.add(item.id);
+                      else next.delete(item.id);
+                      setTicked(next);
+                    }}
+                  />
+                  <Preview item={item} />
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p>There is nothing here to approve.</p>
+        )}
+      </PaneBody>
+      {items.length ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-3 border-t p-3 @3xl:px-5">
+          <Ask
+            cta
+            label={`Approve ${picked.length}`}
+            title={`Approve ${plural(picked.length, "question")}?`}
+            busy={busy || !picked.length}
+            onYes={() => void save("approved")}
+          >
+            Students can be given them straight away. You can move any of them back to pending
+            later.
+          </Ask>
+          <Ask
+            label={`Reject ${picked.length}`}
+            title={`Reject ${plural(picked.length, "question")}?`}
+            busy={busy || !picked.length}
+            onYes={() => void save("rejected")}
+          >
+            Students will not see them. You can still approve them later.
+          </Ask>
+        </div>
+      ) : null}
+    </>
   );
 }
 
