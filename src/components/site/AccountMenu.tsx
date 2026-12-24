@@ -137,21 +137,23 @@ export function JoinButton({ className }: { className?: string }) {
 
 export function AccountMenu({
   className,
-  short = false,
+  short,
 }: {
   className: string;
-  /** For a header with little room: only the icon on a phone, and only the word on wider screens. */
-  short?: boolean;
+  /** What a phone has room for. The front page’s header shows only the word on wider screens. */
+  short: "icon" | "word";
 }) {
   return (
     <DropMenu
       label={
         <>
           <CircleUser
-            className={cn("mr-1 size-5 shrink-0", short && "sm:hidden")}
+            className={cn("mr-1 size-5 shrink-0", short === "icon" ? "sm:hidden" : "max-sm:hidden")}
             aria-hidden="true"
           />
-          <span className={short ? "max-sm:sr-only" : undefined}>{site.accountLabel}</span>
+          <span className={short === "icon" ? "max-sm:sr-only" : undefined}>
+            {site.accountLabel}
+          </span>
         </>
       }
       className={className}

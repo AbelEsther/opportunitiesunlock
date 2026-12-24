@@ -14,6 +14,7 @@ export const Route = createFileRoute("/live-quizzes/host")({
     id: text(search["id"]),
     copy: text(search["copy"]),
     week: text(search["week"]),
+    for: text(search["for"]),
   }),
   head: () => ({
     meta: [

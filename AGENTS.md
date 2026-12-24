@@ -202,3 +202,7 @@ number and never by a student's name. Scores cannot be changed or deleted by stu
 **Registration details** (`docs/database/person-details.sql`, `src/lib/account/person.ts`): every registration form shows `PersonFields` (age, gender, WhatsApp, social media) and saves it before the account is made. Only the person and our administrators read it. A student’s `is_adult` comes from the age.
 
 **One mentor** (`docs/database/one-mentor.sql`): a student has one mentor, and one unanswered offer at a time.
+
+**Notifications** (`src/components/site/Notifications.tsx`): news, reminders and study-week notes are in the bell in both headers, never in a box on a page.
+
+**A class without a link** (`docs/database/class-link-and-quiz.sql`): `meeting_url` may be empty. `live_list_classes` only says `has_link`; it never sends the link. `/live-quizzes/host?for=<class>` makes a quiz for a class.

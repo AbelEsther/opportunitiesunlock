@@ -29,7 +29,10 @@ export function ScheduleClassHere({ search }: { search?: ClassSearch | undefined
       <h2 className="mb-6 text-3xl font-bold">Schedule a class</h2>
       {id ? (
         <Saved title="Your class is saved." text="Invited students can see it when they log in.">
-          <button type="button" className={buttonClass("cta")} onClick={() => setId(undefined)}>
+          <Link to="/live-quizzes/host" search={{ for: id }} className={buttonClass("cta")}>
+            Create a live quiz for it
+          </Link>
+          <button type="button" className={buttonClass("outline")} onClick={() => setId(undefined)}>
             Schedule another class
           </button>
           <Link to="/live-classes/$id" params={{ id }} className={buttonClass("outline")}>

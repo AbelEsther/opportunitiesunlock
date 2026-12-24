@@ -122,6 +122,7 @@ function Join({ item, phase }: { item: LiveClass; phase: "later" | "open" | "liv
           <p className="text-lg">
             The <strong>Join class</strong> button appears here at{" "}
             {watClock(new Date(item.starts_at).getTime() - 600_000)}, ten minutes before the class.
+            {item.has_link === false ? " Your teacher has still to add the link." : ""}
           </p>
           <button
             type="button"
@@ -136,6 +137,11 @@ function Join({ item, phase }: { item: LiveClass; phase: "later" | "open" | "liv
             emails or texts.
           </p>
         </>
+      ) : item.has_link === false ? (
+        <p className="text-lg font-semibold">
+          Your teacher has not added the link yet. This page checks again by itself, so stay here or
+          come back in a few minutes.
+        </p>
       ) : (
         <>
           <button

@@ -6,9 +6,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useAccount } from "@/lib/account/use-account";
 import { isBehind, useMyStudents, usePlans } from "@/lib/account/mentor-plans";
 import { useSessionUser } from "@/lib/account/session";
-import { call, useLive, useLiveLists } from "@/lib/live/api";
+import { call, isHost, useLive, useLiveLists } from "@/lib/live/api";
 import type { Notice } from "@/lib/live/types";
-import { reminders, useNow, wat } from "@/lib/live/time";
+import { classPhase, reminders, useNow, wat } from "@/lib/live/time";
 import { endsWhen, weekEnding } from "@/lib/study/plan";
 import { useStudy } from "@/lib/study/store";
 import { cn } from "@/lib/utils";
@@ -96,7 +96,24 @@ function TheBell() {
           href: `/${to === "class" ? "live-classes" : "live-quizzes"}/${item}`,
         }))
       : [];
-  const soon = [...due, ...study].filter(({ id }) => !cleared.includes(id));
+  // Nobody can join a class without its link, so whoever runs it hears a day before.
+  const links: Item[] = isHost(lists.role)
+    ? lists.classes
+        .filter(
+          (item) =>
+            item.mine &&
+            item.has_link === false &&
+            !item.cancelled &&
+            classPhase(item, now) !== "over" &&
+            new Date(item.starts_at).getTime() - now < 24 * 60 * 60_000,
+        )
+        .map((item) => ({
+          id: `link-${item.id}`,
+          text: `${item.title} has no Google Meet or Zoom link yet. It starts ${wat(item.starts_at)}.`,
+          href: `/live-classes/${item.id}`,
+        }))
+    : [];
+  const soon = [...links, ...due, ...study].filter(({ id }) => !cleared.includes(id));
   const items: Item[] = [
     ...soon,
     ...(known ? (query.data ?? []) : []).map(({ id, body, link, created_at }) => ({

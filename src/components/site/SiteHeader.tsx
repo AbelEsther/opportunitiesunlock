@@ -126,7 +126,7 @@ export function SiteHeader() {
           <Notifications />
           {user ? (
             <AccountMenu
-              short
+              short="icon"
               className={buttonClass("cta", "min-h-11 whitespace-nowrap px-3 xl:px-4")}
             />
           ) : (

@@ -13,6 +13,8 @@ import { findSubject, subjects } from "@/lib/study/subjects";
 import { Invites } from "./Invites";
 import { TextArea, Tick } from "./parts";
 
+const NEW_QUIZ = "new";
+
 export function ClassForm({
   admin,
   school,
@@ -48,6 +50,8 @@ export function ClassForm({
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const get = (name: string) => String(form.get(name) ?? "").trim();
+    const quiz = get("quiz");
+    const next = quiz === NEW_QUIZ;
     const saved = await run(() =>
       call<string>("save_class", {
         p_id: old?.id ?? null,
@@ -65,14 +69,15 @@ export function ClassForm({
           notes_url: get("notes"),
           recorded: form.has("recorded"),
           practice_after: form.has("practice"),
-          quiz_id: get("quiz"),
+          quiz_id: next ? "" : quiz,
           teacher_id: get("teacher"),
           request_id: start.request ?? "",
         },
       }),
     );
     if (!saved) return;
-    if (onSaved) onSaved(saved.value);
+    if (next) void navigate({ to: "/live-quizzes/host", search: { for: saved.value } });
+    else if (onSaved) onSaved(saved.value);
     else void navigate({ to: "/live-classes/$id", params: { id: saved.value } });
   };
 
@@ -170,9 +175,8 @@ export function ClassForm({
       <Field
         name="link"
         type="url"
-        label="Google Meet or Zoom link"
-        hint="Only invited students can open it, from 10 minutes before the class."
-        required
+        label="Google Meet or Zoom link (you can add it later)"
+        hint="Only invited students can open it, from 10 minutes before the class. Without it, nobody can join."
         maxLength={500}
         placeholder="https://meet.google.com/"
         defaultValue={old?.meeting_url}
@@ -192,6 +196,7 @@ export function ClassForm({
         defaultValue={old?.quiz_id ?? ""}
       >
         <option value="">None</option>
+        <option value={NEW_QUIZ}>Create a new one next</option>
         {quizzes.map((quiz) => (
           <option key={quiz.id} value={quiz.id}>
             {quiz.title} ({quiz.subject})
@@ -218,8 +223,8 @@ export function ClassForm({
         {busy ? "Saving…" : old ? "Save and tell students" : "Schedule and tell students"}
       </button>
       <p className="text-muted-foreground">
-        Invited students see this under “Reminders and news” when they next open the site. We do not
-        send emails or texts.
+        Invited students see this under the bell at the top of the page when they next open the
+        site. We do not send emails or texts.
       </p>
     </form>
   );

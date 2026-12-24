@@ -9,6 +9,8 @@ import { call, useAction, useLive } from "@/lib/live/api";
 import { classPhase, endOf, useNow, watClock } from "@/lib/live/time";
 import type { HostClass, LiveClass } from "@/lib/live/types";
 
+import { call as callAny } from "@/lib/study/sync";
+
 import { Confirm } from "./Confirm";
 import { AddTime } from "./ExtraTime";
 import { Section, TextArea, Tick } from "./parts";
@@ -45,16 +47,19 @@ export function ClassHost({ item, who }: { item: LiveClass; who: string }) {
     <>
       {phase !== "over" && !item.cancelled ? (
         <div>
+          {data.meeting_url ? null : <AddLink id={item.id} />}
           <div className="flex flex-wrap gap-3">
-            <a
-              href={data.meeting_url}
-              target="_blank"
-              rel="noreferrer"
-              className={buttonClass("cta")}
-            >
-              Open the meeting
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
+            {data.meeting_url ? (
+              <a
+                href={data.meeting_url}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonClass("cta")}
+              >
+                Open the meeting
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            ) : null}
             <Link
               to="/live-classes/host"
               search={{ id: item.id }}
@@ -94,6 +99,33 @@ export function ClassHost({ item, who }: { item: LiveClass; who: string }) {
           </div>
         </div>
       ) : null}
+
+      {item.cancelled ? null : (
+        <Section id="quiz" title="Live quiz for this class">
+          {data.quiz_id ? (
+            <Link
+              to="/live-quizzes/$id"
+              params={{ id: data.quiz_id }}
+              className={buttonClass("outline")}
+            >
+              Open the quiz
+            </Link>
+          ) : (
+            <>
+              <p className="mb-4 max-w-2xl text-lg">
+                Make a quiz on {item.topic} for these students to take after the class.
+              </p>
+              <Link
+                to="/live-quizzes/host"
+                search={{ for: item.id }}
+                className={buttonClass("outline")}
+              >
+                Create a live quiz
+              </Link>
+            </>
+          )}
+        </Section>
+      )}
 
       <Section id="questions" title={`Questions from students (${data.questions.length})`}>
         {data.questions.length ? (
@@ -194,5 +226,34 @@ export function ClassHost({ item, who }: { item: LiveClass; who: string }) {
         </ul>
       </Section>
     </>
+  );
+}
+
+/** A class can be scheduled first, and the link added when they have it. */
+function AddLink({ id }: { id: string }) {
+  const { run, busy, error } = useAction();
+  return (
+    <form
+      className="mb-6 grid max-w-2xl gap-4 rounded-2xl border-2 border-foreground px-5 py-5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const p_url = String(new FormData(event.currentTarget).get("link")).trim();
+        void run(() => callAny("set_class_link", { p_id: id, p_url }));
+      }}
+    >
+      <Field
+        name="link"
+        type="url"
+        label="Add the Google Meet or Zoom link"
+        hint="Nobody can join until you add it. Invited students are told when it is ready."
+        required
+        maxLength={500}
+        placeholder="https://meet.google.com/"
+      />
+      <FormError>{error}</FormError>
+      <button type="submit" disabled={busy} className={buttonClass("cta", "justify-self-start")}>
+        {busy ? "Saving…" : "Save the link"}
+      </button>
+    </form>
   );
 }

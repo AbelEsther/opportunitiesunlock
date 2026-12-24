@@ -119,6 +119,7 @@ const messages: [RegExp, string][] = [
     /STUDENT_IS_WAITING/,
     "A student has one mentor, and another mentor has still to answer for this student. Take that request back first.",
   ],
+  [/NO_LINK_YET/, "The link has not been added yet. Try again in a few minutes."],
   [/VIEW_ONLY/, "You are only viewing, so nothing was saved."],
   [/ASK_DECIDED/, "This request has been answered already."],
   [/ASK_TAKEN_BACK/, "The mentor took this request back."],

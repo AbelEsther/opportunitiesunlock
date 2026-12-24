@@ -19,6 +19,8 @@ export type LiveClass = {
   notes_url: string | null;
   practice_after: boolean;
   quiz_id: string | null;
+  /** False until someone adds the meeting link. Missing until docs/database/class-link-and-quiz.sql is applied. */
+  has_link?: boolean;
   replay_url: string | null;
   summary: string | null;
   attended: boolean;

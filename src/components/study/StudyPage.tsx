@@ -91,6 +91,7 @@ export function StudyPage({
             <Notifications />
             {user ? (
               <AccountMenu
+                short="word"
                 className={cn(
                   linkClass,
                   ["/account", "/dashboard", "/settings", "/admin"].includes(path) &&
