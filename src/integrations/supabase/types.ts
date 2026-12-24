@@ -1622,6 +1622,37 @@ export type Database = {
           },
         ]
       }
+      person_details: {
+        Row: {
+          age: number
+          age_on: string
+          gender: string
+          socials: NonNullable<Json>
+          updated_at: string
+          user_id: string
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          age: number
+          age_on?: string
+          gender: string
+          socials?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+          whatsapp?: string | null
+        }
+        Update: {
+          age?: number
+          age_on?: string
+          gender?: string
+          socials?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
       platform_owner: {
         Row: {
           offered_at: string | null
@@ -2935,6 +2966,7 @@ export type Database = {
         Args: { p_game: string; p_paused: boolean }
         Returns: undefined
       }
+      admin_person_details: { Args: { p_user: string }; Returns: Json }
       admin_player_rounds: { Args: { p_student: string }; Returns: Json }
       admin_players: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_quiz_board: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -3059,6 +3091,7 @@ export type Database = {
       }
       can_be_answered: { Args: { p_user: string }; Returns: boolean }
       cancel_admin_invite: { Args: { p_id: string }; Returns: undefined }
+      cancel_assignment: { Args: { p_student: string }; Returns: undefined }
       cancel_link_request: { Args: { p_id: string }; Returns: undefined }
       cancel_ownership_offer: {
         Args: Record<PropertyKey, never>
@@ -3646,6 +3679,7 @@ export type Database = {
       my_mentor_asks: { Args: Record<PropertyKey, never>; Returns: Json }
       my_messages: { Args: Record<PropertyKey, never>; Returns: Json }
       my_open_school: { Args: Record<PropertyKey, never>; Returns: string }
+      my_person_details: { Args: Record<PropertyKey, never>; Returns: Json }
       my_picture: { Args: Record<PropertyKey, never>; Returns: Json }
       my_school_admin_invite: {
         Args: Record<PropertyKey, never>
@@ -3868,6 +3902,7 @@ export type Database = {
       }
       request_mentor: { Args: { p_mentor: string }; Returns: undefined }
       request_school: { Args: { p_school: string }; Returns: undefined }
+      save_my_details: { Args: { p: Json }; Returns: undefined }
       save_progress: {
         Args: { p_data: Json; p_version: number }
         Returns: number
@@ -3994,6 +4029,7 @@ export type Database = {
       }
       two_factor_ok: { Args: Record<PropertyKey, never>; Returns: boolean }
       verified_email: { Args: Record<PropertyKey, never>; Returns: string }
+      waiting_for_mentor: { Args: Record<PropertyKey, never>; Returns: Json }
       withdraw_my_story: { Args: { p_story_id: string }; Returns: undefined }
       word_count: { Args: { p: string }; Returns: number }
       write_log: {

@@ -344,6 +344,20 @@
       "when": 1798092646314,
       "tag": "0048_admin_names",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1798093114939,
+      "tag": "0049_person_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798093126985,
+      "tag": "0050_one_mentor",
+      "breakpoints": true
     }
   ]
 }
