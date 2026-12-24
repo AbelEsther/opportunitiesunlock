@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from "react";
 
 import { useSessionUser } from "@/lib/account/session";
 import { useStaff } from "@/lib/account/staff";
-import { planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
+import { planLinks, practiceLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
 
 import { ContactLink } from "./ContactLink";
 import { AccountItems, AccountMenu, JoinButton } from "./AccountMenu";
@@ -98,9 +98,7 @@ export function SiteHeader() {
             {site.homeLabel}
           </Link>
           {staff ? null : (
-            <Link to="/practice" className={wideLink}>
-              {site.practiceLabel}
-            </Link>
+            <DropMenu label={site.practiceLabel} links={practiceLinks} className={wideLink} />
           )}
           <PlanMenu className={wideLink} />
           <Link to="/live-classes" className={wideLink}>
@@ -162,11 +160,7 @@ export function SiteHeader() {
               </Link>
             </li>
             {staff ? null : (
-              <li>
-                <Link to="/practice" onClick={close} className={phoneLink}>
-                  {site.practiceLabel}
-                </Link>
-              </li>
+              <PhoneMenu label={site.practiceLabel} links={practiceLinks} onChoose={close} />
             )}
             {staff ? (
               <li>

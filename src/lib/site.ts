@@ -59,6 +59,13 @@ export const planLinks = [
   { label: site.gamesLabel, to: "/game-room" },
 ] as const;
 
+/** The pages under "Practice" in the header menu. The footer has only Practice itself, as the owner asked. */
+export const practiceLinks = [
+  { label: "Practice by subject", to: "/practice" },
+  { label: "Mock Exam", to: "/mock-exam" },
+  { label: "Wounds to Wings", to: "/practice/wounds-to-wings" },
+] as const;
+
 /** The pages under "Resources" in the header menu. */
 export const resourceLinks = [
   { label: DATES_LABEL, to: "/key-dates" },
@@ -68,4 +75,4 @@ export const resourceLinks = [
 ] as const;
 
 /** Any of the lists that open from a menu button. */
-export type MenuLinks = typeof planLinks | typeof resourceLinks;
+export type MenuLinks = typeof practiceLinks | typeof planLinks | typeof resourceLinks;

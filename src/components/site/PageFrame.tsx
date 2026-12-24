@@ -5,7 +5,7 @@ import { WhoseMenu } from "@/components/account/WhoseMenu";
 import { useSessionUser } from "@/lib/account/session";
 import { useStaff } from "@/lib/account/staff";
 import { useOnline } from "@/lib/app/use-app";
-import { planLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
+import { planLinks, practiceLinks, resourceLinks, site, type MenuLinks } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 import { ContactLink } from "./ContactLink";
@@ -68,9 +68,11 @@ export function PageHeader() {
             {site.homeLabel}
           </Link>
           {staff ? null : (
-            <Link to="/practice" className={navClass} activeProps={activeProps}>
-              {site.practiceLabel}
-            </Link>
+            <DropMenu
+              label={site.practiceLabel}
+              links={practiceLinks}
+              className={cn(navClass, "w-full", under(practiceLinks) && activeProps.className)}
+            />
           )}
           <PlanMenu
             active={activeProps.className}
