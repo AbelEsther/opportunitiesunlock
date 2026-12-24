@@ -31,6 +31,25 @@ export const isMember = (account: Account) =>
   !account.suspended &&
   !account.admin;
 
+/** Answers opened on this device. The database marks all of them as read at once, so we wait for the last one. */
+const SEEN = "unlockjamb:answers-read";
+const seen = new Set<number>();
+/** Kept on the device too, or a page that is loaded again would show them as new. */
+function loadSeen() {
+  try {
+    const saved: unknown = JSON.parse(window.localStorage.getItem(SEEN) ?? "[]");
+    if (Array.isArray(saved)) for (const id of saved) if (typeof id === "number") seen.add(id);
+  } catch {
+    // They show as new again, which does no harm.
+  }
+}
+function saveSeen() {
+  try {
+    window.localStorage.setItem(SEEN, JSON.stringify([...seen].slice(-300)));
+  } catch {
+    // The same.
+  }
+}
 export const messagesKey = (who: string) => ["account", "my-messages", who];
 export const useMyMessages = (who: string, enabled = true) =>
   useQuery({
@@ -38,13 +57,28 @@ export const useMyMessages = (who: string, enabled = true) =>
     enabled: enabled && who !== "",
     retry: false,
     refetchInterval: 60_000,
-    queryFn: () => call<MyMessage[]>("my_messages"),
+    queryFn: async () => {
+      loadSeen();
+      return (await call<MyMessage[]>("my_messages")).map((item) => ({
+        ...item,
+        replies: item.replies.map((reply) => ({
+          ...reply,
+          unread: reply.unread && !seen.has(reply.id),
+        })),
+      }));
+    },
   });
 export const unreadIn = (messages: MyMessage[] | undefined) =>
   messages?.reduce((sum, { replies }) => sum + replies.filter(({ unread }) => unread).length, 0) ??
   0;
 
-export const markRead = () => call<null>("read_my_messages");
+/** Opening one question reads its answers. */
+export async function openMessage(item: MyMessage, all: MyMessage[]) {
+  for (const { id } of item.replies) seen.add(id);
+  saveSeen();
+  if (all.some(({ replies }) => replies.some(({ id, unread }) => unread && !seen.has(id)))) return;
+  await call<null>("read_my_messages");
+}
 export const sendReply = (admin: boolean, p_source: MessageSource, p_id: string, body: string) =>
   call<null>(admin ? "admin_reply_case" : "reply_to_case", {
     p_source,

@@ -29,12 +29,13 @@ import { Field, FormError, SelectField } from "./fields";
 import { CvField, LongAnswer, Part, PhotoField } from "./MentorFields";
 import { SheetUpload } from "./SheetUpload";
 import { SubjectChoices } from "./SubjectChoices";
+import { WhereYouLive } from "./WhereYouLive";
 
 const empty = {
   full_name: "",
   country: "Nigeria",
   state: "",
-  time_zone: "",
+  time_zone: "Africa/Lagos",
   bio: "",
   subjects: [] as string[],
   qualification: "",
@@ -59,7 +60,6 @@ const zones = () => {
     return ["Africa/Lagos", "Europe/London", "America/New_York"];
   }
 };
-const myZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Lagos";
 
 /**
  * Typed answers are kept until this browser tab closes, because the form is long and a phone may reload the page.
@@ -67,7 +67,7 @@ const myZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa
  */
 const draftKey = (id: string) => `unlockjamb:mentor-draft:${id}`;
 function readDraft(id: string): Answers {
-  const start = { ...empty, time_zone: myZone() };
+  const start = { ...empty };
   try {
     const saved: unknown = JSON.parse(window.sessionStorage.getItem(draftKey(id)) ?? "{}");
     for (const key of Object.keys(empty) as (keyof Answers)[]) {
@@ -80,6 +80,8 @@ function readDraft(id: string): Answers {
       )
         Object.assign(start, { [key]: value });
     }
+    // Before version 2 the form chose the time zone from the device, so it was not the person's own choice.
+    if ((saved as { version?: unknown } | null)?.version !== 2) start.time_zone = empty.time_zone;
   } catch {
     // Start again with an empty form.
   }
@@ -87,7 +89,8 @@ function readDraft(id: string): Answers {
 }
 const saveDraft = (id: string, answers: Answers | null) => {
   try {
-    if (answers) window.sessionStorage.setItem(draftKey(id), JSON.stringify(answers));
+    if (answers)
+      window.sessionStorage.setItem(draftKey(id), JSON.stringify({ ...answers, version: 2 }));
     else window.sessionStorage.removeItem(draftKey(id));
   } catch {
     // The form still works.
@@ -246,16 +249,7 @@ export function MentorApplication({
           <p className="font-semibold">Email</p>
           <p className="mt-1 break-all">{email}</p>
         </div>
-        <div className={pair}>
-          <Field
-            label="Country"
-            autoComplete="country-name"
-            required
-            maxLength={120}
-            {...text("country")}
-          />
-          <Field label="State or region" required maxLength={120} {...text("state")} />
-        </div>
+        <WhereYouLive country={answers.country} state={answers.state} onChange={set} />
         <SelectField label="Time zone" required {...text("time_zone")}>
           {[...new Set([answers.time_zone, "Africa/Lagos", ...zones()])].map((zone) => (
             <option key={zone} value={zone}>
@@ -264,6 +258,11 @@ export function MentorApplication({
             </option>
           ))}
         </SelectField>
+        {answers.country !== "Nigeria" && answers.time_zone === "Africa/Lagos" ? (
+          <p className="text-muted-foreground">
+            This is Nigerian time. If you use a different time, choose your own time zone.
+          </p>
+        ) : null}
       </Part>
 
       <Part

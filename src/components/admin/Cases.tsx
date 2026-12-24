@@ -1,10 +1,19 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { FormError } from "@/components/account/fields";
 import { buttonClass } from "@/components/site/buttons";
 import { Lines, ReplyForm } from "@/components/site/Conversation";
+import {
+  Mailbox,
+  PaneBody,
+  PaneHead,
+  smallButton,
+  useOpenMail,
+  type MailItem,
+} from "@/components/site/Mailbox";
 import { Loading } from "@/components/study/StudyPage";
 import {
   Dialog,
@@ -13,7 +22,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { matches, SearchBox } from "@/components/admin/SearchBox";
+import { matches } from "@/components/admin/SearchBox";
 import { caseTabs, type CaseTab } from "@/lib/account/admin-sections";
 import { supabase } from "@/integrations/supabase/client";
 import { friendly } from "@/lib/account/details";
@@ -98,13 +107,54 @@ export function useCaseCounts() {
   };
 }
 
+const place = (item: Case) =>
+  item.source === "message"
+    ? "Contact page"
+    : item.quiz_id
+      ? "Live quiz"
+      : item.class_id
+        ? "Live class"
+        : "Classes, quizzes and chats";
+const from = (item: Case) =>
+  item.locked
+    ? "Private concern"
+    : (item.name ?? item.sender ?? (item.source === "message" ? "Visitor" : "Deleted account"));
+const title = (item: Case) =>
+  `${messageKinds[item.kind] ?? "Message"}${item.about ? `: ${item.about}` : ""}`;
+
+const caseItem = (item: Case): MailItem => {
+  const last = item.locked ? undefined : item.replies?.at(-1);
+  return {
+    id: item.id,
+    name: from(item),
+    about: title(item),
+    preview: item.locked
+      ? "Open it to read it. This is recorded."
+      : last
+        ? `${last.from_admin ? "You: " : ""}${last.body}`
+        : item.body,
+    at: last?.at ?? item.created_at,
+    ...(item.status === "resolved"
+      ? { flag: { text: "Resolved", tone: "plain" as const } }
+      : item.urgent
+        ? { flag: { text: "Read first", tone: "alert" as const } }
+        : item.status === "in_progress"
+          ? { flag: { text: "In progress", tone: "plain" as const } }
+          : {}),
+  };
+};
+
 /** Everything people have sent, with its history. Resolved items stay here. */
 export function Cases({ tab }: { tab: CaseTab }) {
   const [search, setSearch] = useState("");
+  const [kind, setKind] = useState("");
+  const [open, setOpen] = useOpenMail();
   const query = useCases();
   const all = query.data ?? [];
+  const chosen = all.find(({ id }) => id === open);
+  const kinds = [...new Set(all.map((item) => item.kind))];
   const shown = all
-    .filter((item) => tab === "all" || item.status === tab)
+    .filter((item) => (tab === "all" || item.status === tab) && (!kind || item.kind === kind))
     .filter((item) =>
       matches(search, [
         item.body,
@@ -123,10 +173,9 @@ export function Cases({ tab }: { tab: CaseTab }) {
       <h2 id="cases" className="text-3xl font-bold">
         Message report
       </h2>
-      <p className="mt-2 max-w-2xl text-lg">
-        Everything sent from the contact page, and concerns from live classes, live quizzes and
-        chats. They appear only here: we do not email you about them, so check often. You can answer
-        students, mentors and schools here. Answer everyone else by email.
+      <p className="mb-5 mt-2 max-w-3xl">
+        From the contact page, and concerns from live classes, live quizzes and chats. We do not
+        email you about them, so check often.
       </p>
       {query.isError ? (
         <p className="mt-6 text-lg">
@@ -137,49 +186,65 @@ export function Cases({ tab }: { tab: CaseTab }) {
       ) : !query.data ? (
         <Loading />
       ) : (
-        <>
-          <nav className="mb-6 mt-6 flex flex-wrap gap-2" aria-label="Show">
-            {caseTabs.map((name) => (
-              <Link
-                key={name}
-                to="/admin"
-                search={{
-                  section: "messages",
-                  ...(name === "new" ? {} : { show: name }),
-                }}
-                resetScroll={false}
-                aria-current={tab === name ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-11 items-center rounded-full border-2 border-foreground px-4 font-semibold",
-                  tab === name ? "bg-foreground text-background" : "hover:bg-secondary",
-                )}
-              >
-                {`${name === "all" ? "All" : statusName[name]} (${name === "all" ? all.length : all.filter(({ status }) => status === name).length})`}
-              </Link>
-            ))}
-          </nav>
-          <SearchBox
-            label="Search messages"
-            placeholder="Words, notes or email"
-            value={search}
-            onChange={setSearch}
-          />
-          {shown.length ? (
-            <ul className="mt-6 max-w-3xl divide-y border-y">
-              {shown.map((item) => (
-                <CaseRow key={item.id} listed={item} />
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-6 text-lg">Nothing here.</p>
-          )}
-        </>
+        <Mailbox
+          label="Messages"
+          items={shown.map(caseItem)}
+          open={open}
+          onOpen={setOpen}
+          search={{ label: "Search words, notes or email", value: search, onChange: setSearch }}
+          empty="Nothing here."
+          filters={
+            <>
+              <nav className="flex flex-wrap gap-1.5" aria-label="Show">
+                {caseTabs.map((name) => (
+                  <Link
+                    key={name}
+                    to="/admin"
+                    search={{
+                      section: "messages",
+                      ...(name === "new" ? {} : { show: name }),
+                    }}
+                    resetScroll={false}
+                    aria-current={tab === name ? "page" : undefined}
+                    className={cn(
+                      "inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 text-[0.9375rem] font-semibold",
+                      tab === name
+                        ? "bg-foreground text-background"
+                        : "bg-tint hover:bg-tint-strong",
+                    )}
+                  >
+                    {`${name === "all" ? "All" : statusName[name]} (${name === "all" ? all.length : all.filter(({ status }) => status === name).length})`}
+                  </Link>
+                ))}
+              </nav>
+              {kinds.length > 1 ? (
+                <select
+                  aria-label="Kind of message"
+                  className="min-h-11 w-full rounded-full border bg-background px-4"
+                  value={kind}
+                  onChange={(event) => setKind(event.target.value)}
+                >
+                  <option value="">All kinds</option>
+                  {kinds.map((name) => (
+                    <option key={name} value={name}>
+                      {messageKinds[name] ?? "Message"}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+            </>
+          }
+        >
+          {chosen ? (
+            <CasePane key={chosen.id} listed={chosen} onBack={() => setOpen(null)} />
+          ) : null}
+        </Mailbox>
       )}
     </section>
   );
 }
 
-function CaseRow({ listed }: { listed: Case }) {
+function CasePane({ listed, onBack }: { listed: Case; onBack: () => void }) {
   const [open, setOpen] = useState(false);
   const opened = useQuery({
     queryKey: [...KEY, "open", listed.id],
@@ -214,158 +279,181 @@ function CaseRow({ listed }: { listed: Case }) {
     }
     setBusy(false);
   };
+  const link = smallButton();
   return (
-    <li className="grid gap-3 py-6">
-      <p className="flex flex-wrap items-center gap-2 text-lg font-bold">
-        <span className="break-words">
-          {messageKinds[item.kind] ?? "Message"}
-          {item.about ? `: ${item.about}` : ""}
-        </span>
-        <span className="rounded-full bg-secondary px-3 py-0.5 text-sm font-semibold">
-          {statusName[item.status]}
-        </span>
-        <span className="rounded-full border px-3 py-0.5 text-sm font-semibold">
-          {item.source === "message"
-            ? "Contact page"
-            : item.quiz_id
-              ? "Live quiz"
-              : item.class_id
-                ? "Live class"
-                : "Classes, quizzes and chats"}
-        </span>
-        {item.urgent && item.status !== "resolved" ? (
-          <span className="rounded-full bg-destructive px-3 py-0.5 text-sm text-destructive-foreground">
-            Read first
-          </span>
-        ) : null}
-      </p>
-      {item.locked ? (
-        <div className="rounded-2xl bg-tint px-5 py-4">
-          <p>This is private. Open it only if you are dealing with it: each opening is recorded.</p>
-          <button
-            type="button"
-            disabled={open && opened.isFetching}
-            className={buttonClass("cta", "mt-3 min-h-11")}
-            onClick={() => (open ? void opened.refetch() : setOpen(true))}
-          >
-            {open && opened.isFetching ? "Opening…" : "Open this concern"}
-          </button>
-          <FormError>
-            {opened.isError ? "We could not open it. Check your connection and try again." : ""}
-          </FormError>
-        </div>
-      ) : (
-        <p className="whitespace-pre-line break-words text-lg">{item.body}</p>
-      )}
-      {item.pictures ? <Pictures id={item.id} count={item.pictures} /> : null}
-      {item.replies?.length ? (
-        <Lines
-          lines={item.replies.map(({ id, from_admin, body, at, by, read_at }) => ({
-            id,
-            mine: from_admin,
-            who: from_admin
-              ? `${by ?? "An administrator"}${read_at ? " (they have read it)" : ""}`
-              : (item.name ?? "They"),
-            body,
-            at,
-          }))}
-        />
-      ) : null}
-      {item.can_reply && !item.locked ? (
-        <ReplyForm
-          admin
-          source={item.source}
-          id={item.id}
-          label={`Reply to ${item.name ?? item.sender ?? "them"}`}
-          hint="They will see it under Messages on their dashboard, and can write back."
-          onSent={refresh}
-        />
-      ) : null}
-      {item.locked ? null : <History item={item} />}
-      <form
-        className="grid gap-3"
-        onSubmit={(event: FormEvent) => {
-          event.preventDefault();
-          if (note.trim()) void save();
-        }}
-      >
-        <label className="font-semibold">
-          Add a private note (optional)
-          <input
-            className="mt-2 min-h-12 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
-            placeholder="What did you do about it?"
-            maxLength={1000}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-          />
-        </label>
-        <div className="flex flex-wrap gap-3">
-          {item.status === "resolved" ? (
+    <>
+      <PaneHead
+        name={from(item)}
+        about={[
+          title(item),
+          place(item),
+          item.role ? kindName[item.role] : "",
+          item.locked || item.sender === from(item) ? "" : item.sender,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+        onBack={onBack}
+        actions={
+          item.status === "resolved" ? (
             <button
               type="button"
               disabled={busy}
-              className={buttonClass("outline", "min-h-11")}
+              className={link}
               onClick={() => void save("in_progress")}
             >
               Open it again
             </button>
           ) : (
             <>
-              <button
-                type="button"
-                disabled={busy}
-                className={buttonClass("cta", "min-h-11")}
-                onClick={() => void save("resolved")}
-              >
-                Mark as resolved
-              </button>
               {item.status === "new" ? (
                 <button
                   type="button"
                   disabled={busy}
-                  className={buttonClass("outline", "min-h-11")}
+                  className={link}
                   onClick={() => void save("in_progress")}
                 >
                   Start work on it
                 </button>
               ) : null}
+              <button
+                type="button"
+                disabled={busy}
+                className={smallButton("cta")}
+                onClick={() => void save("resolved")}
+              >
+                Mark as resolved
+              </button>
             </>
-          )}
-          {note.trim() ? (
-            <button type="submit" disabled={busy} className={buttonClass("outline", "min-h-11")}>
-              Save the note only
-            </button>
-          ) : null}
-          {item.sender && !item.can_reply ? (
-            <a
-              href={`mailto:${encodeURIComponent(item.sender)}?subject=${encodeURIComponent(`Your message to ${site.name}`)}&body=${encodeURIComponent(`\n\nYou wrote:\n${item.body.slice(0, 600)}`)}`}
-              className={buttonClass("outline", "min-h-11")}
-            >
-              Reply by email
-            </a>
-          ) : null}
-          {item.class_id ? (
-            <Link
-              to="/live-classes/$id"
-              params={{ id: item.class_id }}
-              className={buttonClass("outline", "min-h-11")}
-            >
-              Open the class
-            </Link>
-          ) : null}
-          {item.quiz_id ? (
-            <Link
-              to="/live-quizzes/$id"
-              params={{ id: item.quiz_id }}
-              className={buttonClass("outline", "min-h-11")}
-            >
-              Open the quiz
-            </Link>
-          ) : null}
-        </div>
+          )
+        }
+      />
+      <PaneBody {...(item.replies?.length ? { last: item.replies.at(-1)!.id } : {})}>
         <FormError>{error}</FormError>
-      </form>
-    </li>
+        {item.locked ? (
+          <div className="rounded-2xl border bg-background px-5 py-4">
+            <p>
+              This is private. Open it only if you are dealing with it: each opening is recorded.
+            </p>
+            <button
+              type="button"
+              disabled={open && opened.isFetching}
+              className={buttonClass("cta", "mt-3 min-h-11")}
+              onClick={() => (open ? void opened.refetch() : setOpen(true))}
+            >
+              {open && opened.isFetching ? "Opening…" : "Open this concern"}
+            </button>
+            <FormError>
+              {opened.isError ? "We could not open it. Check your connection and try again." : ""}
+            </FormError>
+          </div>
+        ) : (
+          <>
+            <Lines
+              lines={[
+                {
+                  id: "first",
+                  mine: false,
+                  who: from(item),
+                  body: item.body,
+                  at: item.created_at,
+                },
+              ]}
+            />
+            {item.pictures ? <Pictures id={item.id} count={item.pictures} /> : null}
+            {item.replies?.length ? (
+              <Lines
+                lines={item.replies.map(({ id, from_admin, body, at, by, read_at }) => ({
+                  id,
+                  mine: from_admin,
+                  who: from_admin
+                    ? `${by ?? "An administrator"}${read_at ? " (they have read it)" : ""}`
+                    : (item.name ?? "They"),
+                  body,
+                  at,
+                }))}
+              />
+            ) : null}
+            {item.class_id || item.quiz_id ? (
+              <p className="flex flex-wrap gap-2">
+                {item.class_id ? (
+                  <Link to="/live-classes/$id" params={{ id: item.class_id }} className={link}>
+                    Open the class
+                  </Link>
+                ) : null}
+                {item.quiz_id ? (
+                  <Link to="/live-quizzes/$id" params={{ id: item.quiz_id }} className={link}>
+                    Open the quiz
+                  </Link>
+                ) : null}
+              </p>
+            ) : null}
+          </>
+        )}
+        <details className="group rounded-2xl border bg-background">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-4 font-semibold hover:bg-tint [&::-webkit-details-marker]:hidden">
+            Tracking and private notes
+            <ChevronDown
+              className="size-5 transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </summary>
+          <div className="grid gap-4 border-t p-4">
+            {item.locked ? null : <History item={item} />}
+            <form
+              className="flex flex-wrap items-end gap-2"
+              onSubmit={(event: FormEvent) => {
+                event.preventDefault();
+                if (note.trim()) void save();
+              }}
+            >
+              <label className="min-w-0 flex-1 basis-60 font-semibold">
+                Add a private note
+                <input
+                  className="mt-1 min-h-11 w-full rounded-xl border-2 border-input bg-background px-4 font-normal"
+                  placeholder="What did you do about it?"
+                  maxLength={1000}
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={busy || !note.trim()}
+                className={cn(link, "disabled:opacity-50")}
+              >
+                Save the note
+              </button>
+            </form>
+          </div>
+        </details>
+      </PaneBody>
+      {item.locked ? null : item.can_reply ? (
+        <ReplyForm
+          admin
+          source={item.source}
+          id={item.id}
+          label={`Reply to ${item.name ?? item.sender ?? "them"}`}
+          note="They will see it under Messages on their dashboard, and can write back."
+          onSent={refresh}
+        />
+      ) : (
+        <div className="flex shrink-0 flex-wrap items-center gap-3 border-t p-4">
+          {item.sender ? (
+            <>
+              <a
+                href={`mailto:${encodeURIComponent(item.sender)}?subject=${encodeURIComponent(`Your message to ${site.name}`)}&body=${encodeURIComponent(`\n\nYou wrote:\n${item.body.slice(0, 600)}`)}`}
+                className={smallButton("cta")}
+              >
+                Reply by email
+              </a>
+              <p className="text-sm text-muted-foreground">This opens your own email app.</p>
+            </>
+          ) : (
+            <p className="text-muted-foreground">There is no way to reply to this one.</p>
+          )}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -377,9 +465,8 @@ const did: Record<Status, string> = {
 
 function History({ item }: { item: Case }) {
   return (
-    <div className="rounded-2xl bg-tint px-5 py-4">
-      <p className="font-semibold">Tracking</p>
-      <ol className="mt-2 grid gap-2">
+    <div>
+      <ol className="grid gap-2">
         <li className="break-words">
           Received {wat(item.created_at)} from {item.name ? `${item.name}, ` : ""}
           {item.role ? `${kindName[item.role]}, ` : ""}

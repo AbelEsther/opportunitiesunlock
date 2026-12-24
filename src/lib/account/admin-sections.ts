@@ -42,4 +42,4 @@ const tabsOf: Partial<Record<AdminSection, readonly string[]>> = {
 export const tabIn = (section: AdminSection | undefined, show: unknown) =>
   section && tabsOf[section]?.find((name) => name === show);
 
-export type AdminSearch = { section?: AdminSection; show?: string };
+export type AdminSearch = { section?: AdminSection; show?: string; open?: string };

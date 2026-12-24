@@ -1,13 +1,11 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 
-import { FormError } from "@/components/account/fields";
-import { TextArea } from "@/components/live/parts";
 import { friendly } from "@/lib/account/details";
 import { REPLY_LENGTH, sendReply, type MessageSource } from "@/lib/account/messages";
 import { wat } from "@/lib/live/time";
 import { cn } from "@/lib/utils";
 
-import { buttonClass } from "./buttons";
+import { Composer } from "./Mailbox";
 
 export type Line = { id: string | number; mine: boolean; who: string; body: string; at: string };
 
@@ -19,14 +17,16 @@ export function Lines({ lines }: { lines: Line[] }) {
         <li
           key={id}
           className={cn(
-            "w-fit max-w-[92%] rounded-2xl px-4 py-3",
-            mine ? "justify-self-end bg-primary text-primary-foreground" : "border bg-background",
+            "w-fit max-w-[88%] rounded-2xl px-4 py-2.5",
+            mine
+              ? "justify-self-end rounded-br-md bg-primary text-primary-foreground"
+              : "rounded-bl-md border bg-background",
           )}
         >
           <p className="break-words text-sm">
             <strong>{who}</strong>, {wat(at)}
           </p>
-          <p className="mt-1 whitespace-pre-line break-words">{body}</p>
+          <p className="mt-0.5 whitespace-pre-line break-words">{body}</p>
         </li>
       ))}
     </ol>
@@ -38,21 +38,20 @@ export function ReplyForm({
   source,
   id,
   label,
-  hint,
+  note,
   onSent,
 }: {
   admin?: boolean;
   source: MessageSource;
   id: string;
   label: string;
-  hint?: string;
+  note?: string;
   onSent: () => Promise<unknown>;
 }) {
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const send = async () => {
     if (!body.trim()) return setError("Write your reply first.");
     setBusy(true);
     setError("");
@@ -66,23 +65,16 @@ export function ReplyForm({
     return setBusy(false);
   };
   return (
-    <form className="grid gap-3" onSubmit={(event) => void submit(event)}>
-      <TextArea
-        label={label}
-        {...(hint ? { hint } : {})}
-        rows={3}
-        maxLength={REPLY_LENGTH}
-        value={body}
-        onChange={(event) => setBody(event.target.value)}
-      />
-      <FormError>{error}</FormError>
-      <button
-        type="submit"
-        disabled={busy}
-        className={buttonClass("cta", "min-h-11 justify-self-start disabled:opacity-60")}
-      >
-        {busy ? "Sending…" : "Send reply"}
-      </button>
-    </form>
+    <Composer
+      label={label}
+      {...(note ? { note } : {})}
+      send="Send reply"
+      busy={busy}
+      error={error}
+      maxLength={REPLY_LENGTH}
+      value={body}
+      onChange={setBody}
+      onSend={() => void send()}
+    />
   );
 }

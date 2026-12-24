@@ -1,3 +1,4 @@
+import { stateLabel } from "@/lib/account/places";
 import { useState, type FormEvent } from "react";
 
 import { buttonClass } from "@/components/site/buttons";
@@ -82,7 +83,9 @@ export function StudentDetails({ chosen }: { chosen: readonly string[] }) {
         >
           <option value="">Choose</option>
           {states.map((name) => (
-            <option key={name}>{name}</option>
+            <option key={name} value={name}>
+              {stateLabel(name)}
+            </option>
           ))}
         </SelectField>
         <SelectField

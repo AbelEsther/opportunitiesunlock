@@ -24,6 +24,14 @@ import { wat } from "@/lib/live/time";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
+import {
+  Composer,
+  PaneBody,
+  PaneHead,
+  PlainHead,
+  smallButton,
+  type MailItem,
+} from "@/components/site/Mailbox";
 import { Field, FormError, SelectField } from "./fields";
 
 /** Who is looking. `grouped` is true for someone in a school or organisation, not in Opportunities Unlock. */
@@ -38,119 +46,25 @@ const kindText = {
 };
 const LENGTH = 2000;
 
-export function Chats({
-  who,
-  side,
-  grouped = false,
-}: {
-  who: string;
-  side: ChatSide;
-  grouped?: boolean;
-}) {
-  const queries = useQueryClient();
-  const query = useChats(who);
-  const [open, setOpen] = useState<string | "new" | null>(null);
-  const refresh = () => queries.invalidateQueries({ queryKey: chatsKey });
-  if (query.isPending) return <Loading />;
-  if (query.isError)
-    return <p className="text-lg">We could not load your chats. Check your connection.</p>;
-  const rows = query.data;
-  if (!rows)
-    return (
-      <p className="max-w-2xl text-lg">
-        {side === "student"
-          ? "You can message people once your account is approved and we have any consent you need."
-          : "Chats are not open for this account yet."}
-      </p>
-    );
-  const row = rows.find(({ id }) => id === open);
-  if (row)
-    return (
-      <Chat key={row.id} row={row} side={side} grouped={grouped} onBack={() => setOpen(null)} />
-    );
-  if (open === "new")
-    return (
-      <NewChat
-        side={side}
-        grouped={grouped}
-        onBack={() => setOpen(null)}
-        onSent={async (id) => {
-          await refresh();
-          setOpen(id);
-        }}
-      />
-    );
-  return (
-    <div className="grid max-w-3xl gap-6">
-      <button
-        type="button"
-        className={buttonClass("cta", "justify-self-start")}
-        onClick={() => setOpen("new")}
-      >
-        New message
-      </button>
-      {rows.length ? (
-        <ul className="divide-y border-y">
-          {rows.map((item) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                className="flex w-full items-start justify-between gap-4 px-2 py-4 text-left hover:bg-secondary"
-                onClick={() => setOpen(item.id)}
-              >
-                <span className="min-w-0">
-                  <span className="block break-words text-lg font-semibold">{item.name}</span>
-                  <span className="block text-sm text-muted-foreground">
-                    {[item.kind ? kindText[item.kind] : "", item.group, wat(item.last_at)]
-                      .filter(Boolean)
-                      .join(", ")}
-                  </span>
-                  <span className={cn("mt-1 block truncate", item.unread > 0 && "font-semibold")}>
-                    {item.last}
-                  </span>
-                </span>
-                {item.unread ? (
-                  <span className="shrink-0 rounded-full bg-cta px-2.5 text-sm font-bold text-cta-foreground">
-                    {item.unread}
-                    <span className="sr-only"> new</span>
-                  </span>
-                ) : null}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="text-lg">No chats yet.</p>
-      )}
-    </div>
-  );
-}
-
-function Back({ onBack }: { onBack: () => void }) {
-  return (
-    <button
-      type="button"
-      className="inline-flex min-h-11 items-center gap-2 justify-self-start font-semibold text-primary"
-      onClick={onBack}
-    >
-      <ArrowLeft className="size-5" aria-hidden="true" />
-      All chats
-    </button>
-  );
-}
-
 /** Shown wherever someone writes, so that nobody thinks a chat is private. */
-function Rules({ side, grouped }: { side: ChatSide; grouped: boolean }) {
-  if (side === "admin") return null;
-  return (
-    <p className="rounded-2xl bg-tint px-4 py-3">
-      {grouped
-        ? `The admins of your school or organisation, and ${site.owner} administrators, can read chats, to keep students safe.`
-        : `${site.owner} administrators can read chats, to keep students safe.`}
-      {side === "school" ? "" : " You cannot send phone numbers, emails or links."}
-    </p>
-  );
-}
+const rules = (side: ChatSide, grouped: boolean) =>
+  side === "admin"
+    ? undefined
+    : `${
+        grouped
+          ? `The admins of your school or organisation, and ${site.owner} administrators, can read chats, to keep students safe.`
+          : `${site.owner} administrators can read chats, to keep students safe.`
+      }${side === "school" ? "" : " You cannot send phone numbers, emails or links."}`;
+
+export const chatItem = (row: ChatRow): MailItem => ({
+  id: row.id,
+  name: row.name,
+  about: [row.kind ? kindText[row.kind] : "", row.group].filter(Boolean).join(", "),
+  preview: row.last,
+  at: row.last_at,
+  unread: row.unread,
+  ...(row.stopped ? { flag: { text: "Stopped", tone: "plain" as const } } : {}),
+});
 
 function useSend(onSent: (id: string) => Promise<unknown>) {
   const [body, setBody] = useState("");
@@ -172,7 +86,7 @@ function useSend(onSent: (id: string) => Promise<unknown>) {
   return { body, setBody, busy, error, setError, send };
 }
 
-function Chat({
+export function Chat({
   row,
   side,
   grouped,
@@ -187,13 +101,10 @@ function Chat({
   const query = useChat(row.id);
   const refresh = () => queries.invalidateQueries({ queryKey: chatsKey });
   const { body, setBody, busy, error, setError, send } = useSend(refresh);
-  const end = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState(false);
   const last = query.data?.at(-1)?.id;
   const { unread } = row;
 
-  useEffect(() => {
-    if (last) end.current?.scrollIntoView({ block: "nearest" });
-  }, [last]);
   useEffect(() => {
     // Opening it marked it as read, so the numbers in the menu can go.
     if (last && unread)
@@ -204,71 +115,28 @@ function Chat({
 
   const stop = (on: boolean) =>
     void stopChat(row.id, on).then(refresh, (problem) => setError(friendly(problem as Error)));
+  const note = rules(side, grouped);
   return (
-    <section aria-labelledby="chat" className="grid max-w-3xl gap-5">
-      <Back onBack={onBack} />
-      <div>
-        <h3 id="chat" className="break-words text-2xl font-bold">
-          {row.name}
-        </h3>
-        <p className="text-muted-foreground">
-          {[row.kind ? kindText[row.kind] : "", row.group].filter(Boolean).join(", ")}
-        </p>
-      </div>
-      <Rules side={side} grouped={grouped} />
-      {query.isError ? (
-        <p>We could not load this chat. Check your connection.</p>
-      ) : !query.data ? (
-        <Loading />
-      ) : (
-        <div className="max-h-[60dvh] overflow-y-auto rounded-2xl border p-4" tabIndex={0}>
-          <Lines
-            lines={query.data.map(({ id, body, at, mine, by }) => ({
-              id,
-              mine,
-              who: mine ? (by ?? "You") : row.name,
-              body,
-              at,
-            }))}
-          />
-          <div ref={end} />
-        </div>
-      )}
-      {row.can_send ? (
-        <form
-          className="grid gap-3"
-          onSubmit={(event: FormEvent) => {
-            event.preventDefault();
-            void send(row.id, null);
-          }}
-        >
-          <TextArea
-            label="Your message"
-            rows={3}
-            maxLength={LENGTH}
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
-          />
-          <button
-            type="submit"
-            disabled={busy}
-            className={buttonClass("cta", "justify-self-start disabled:opacity-60")}
-          >
-            {busy ? "Sending…" : "Send"}
-          </button>
-        </form>
-      ) : (
-        <p className="font-semibold">
-          {row.stopped === "me"
-            ? "You stopped this chat. Neither of you can write."
-            : row.stopped === "them"
-              ? "This chat has been stopped."
-              : "You can read this chat, but you are not in the same group now, so neither of you can write."}
-        </p>
-      )}
-      <FormError>{error}</FormError>
-      {row.team || side === "admin" ? null : (
-        <div className="flex flex-wrap items-start gap-3">
+    <>
+      <PaneHead
+        name={row.name}
+        about={[row.kind ? kindText[row.kind] : "", row.group].filter(Boolean).join(", ")}
+        onBack={onBack}
+        actions={
+          row.team || side === "admin" ? null : (
+            <button
+              type="button"
+              aria-expanded={more}
+              className={smallButton()}
+              onClick={() => setMore(!more)}
+            >
+              {row.stopped === null ? "Stop or report" : "Report or restart"}
+            </button>
+          )
+        }
+      />
+      {more ? (
+        <div className="flex max-h-[60%] shrink-0 flex-wrap items-start gap-3 overflow-y-auto border-b p-4">
           {row.stopped === "me" ? (
             <button type="button" className={buttonClass("outline")} onClick={() => stop(false)}>
               Start this chat again
@@ -284,8 +152,48 @@ function Chat({
           ) : null}
           <Report id={row.id} />
         </div>
+      ) : null}
+      <PaneBody {...(last ? { last } : {})}>
+        {query.isError ? (
+          <p>We could not load this chat. Check your connection.</p>
+        ) : !query.data ? (
+          <Loading />
+        ) : (
+          <Lines
+            lines={query.data.map(({ id, body, at, mine, by }) => ({
+              id,
+              mine,
+              who: mine ? (by ?? "You") : row.name,
+              body,
+              at,
+            }))}
+          />
+        )}
+      </PaneBody>
+      {row.can_send ? (
+        <Composer
+          label="Your message"
+          {...(note ? { note } : {})}
+          busy={busy}
+          error={error}
+          maxLength={LENGTH}
+          value={body}
+          onChange={setBody}
+          onSend={() => void send(row.id, null)}
+        />
+      ) : (
+        <div className="shrink-0 border-t p-4">
+          <p className="font-semibold">
+            {row.stopped === "me"
+              ? "You stopped this chat. Neither of you can write."
+              : row.stopped === "them"
+                ? "This chat has been stopped."
+                : "You can read this chat, but you are not in the same group now, so neither of you can write."}
+          </p>
+          <FormError>{error}</FormError>
+        </div>
       )}
-    </section>
+    </>
   );
 }
 
@@ -343,7 +251,7 @@ function Report({ id }: { id: string }) {
 }
 
 /** First the kind of person, then the name. Administrators choose the group before both. */
-function NewChat({
+export function NewChat({
   side,
   grouped,
   onBack,
@@ -377,13 +285,13 @@ function NewChat({
     return void send(null, person === TEAM ? null : person);
   };
   return (
-    <section aria-labelledby="new-chat" className="grid max-w-xl gap-5">
-      <Back onBack={onBack} />
-      <h3 id="new-chat" className="text-2xl font-bold">
-        New message
-      </h3>
-      <Rules side={side} grouped={grouped} />
-      <form className="grid gap-5" onSubmit={submit}>
+    <>
+      <PlainHead title="New message" onBack={onBack} />
+      <form
+        className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto p-4 @3xl:p-6"
+        onSubmit={submit}
+      >
+        <p className="text-muted-foreground">{rules(side, grouped)}</p>
         {admin ? (
           <SelectField
             label="Group"
@@ -468,6 +376,6 @@ function NewChat({
           {busy ? "Sending…" : "Send"}
         </button>
       </form>
-    </section>
+    </>
   );
 }

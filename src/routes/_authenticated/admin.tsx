@@ -16,6 +16,7 @@ import { Schools } from "@/components/admin/Schools";
 import { Cases } from "@/components/admin/Cases";
 import { ClassDesk } from "@/components/admin/ClassDesk";
 import { Finished } from "@/components/admin/Finished";
+import { openIn } from "@/components/site/Mailbox";
 import { buttonClass } from "@/components/site/buttons";
 import { Loading, StudyPage } from "@/components/study/StudyPage";
 import { useAdminData, type AdminData } from "@/lib/account/admin";
@@ -41,9 +42,11 @@ export const Route = createFileRoute("/_authenticated/admin")({
   validateSearch: (search: Record<string, unknown>): AdminSearch => {
     const section = adminSections.find((name) => name === search["section"]);
     const show = tabIn(section, search["show"]);
+    const open = openIn(search["open"]);
     return {
       ...(section && section !== "overview" ? { section } : {}),
       ...(show ? { show } : {}),
+      ...(open ? { open } : {}),
     };
   },
   beforeLoad: async ({ context }) => {

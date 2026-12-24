@@ -1,3 +1,4 @@
+import { stateLabel } from "@/lib/account/places";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
@@ -201,7 +202,9 @@ function SchoolFields({ kind, busy, error }: { kind: GroupKind; busy: boolean; e
       <SelectField name="state" label="State" required defaultValue="">
         <option value="">Choose</option>
         {states.map((name) => (
-          <option key={name}>{name}</option>
+          <option key={name} value={name}>
+            {stateLabel(name)}
+          </option>
         ))}
       </SelectField>
       <Field

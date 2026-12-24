@@ -1,32 +1,117 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { Chats } from "@/components/account/Chats";
-import { SelectField } from "@/components/account/fields";
-import { buttonClass } from "@/components/site/buttons";
+import { Chat, chatItem, NewChat } from "@/components/account/Chats";
 import { Lines } from "@/components/site/Conversation";
-import { readChat, useAllChats, type Overseer, type SeenChat } from "@/lib/account/chats";
+import { Mailbox, PaneBody, PaneHead, smallButton, useOpenMail } from "@/components/site/Mailbox";
+import { Loading } from "@/components/study/StudyPage";
+import {
+  chatsKey,
+  readChat,
+  useAllChats,
+  useChats,
+  type Overseer,
+  type SeenChat,
+} from "@/lib/account/chats";
 import { isMissing } from "@/lib/live/api";
-import { wat } from "@/lib/live/time";
 import { site } from "@/lib/site";
 
-import { BoardState, Pill, plural } from "./board";
-import { matches, SearchBox } from "./SearchBox";
+import { BoardState, plural } from "./board";
+import { matches } from "./SearchBox";
 
 /** Administrators write to anyone here. Any administrator can answer a chat with Opportunities Unlock. */
 export function Inbox({ who }: { who: string }) {
+  const queries = useQueryClient();
+  const query = useChats(who);
+  const [open, setOpen] = useOpenMail();
+  const [search, setSearch] = useState("");
+  const [group, setGroup] = useState("");
+  const rows = query.data ?? [];
+  const row = rows.find(({ id }) => id === open);
+  const back = () => setOpen(null);
+  const shown = rows.filter(
+    (chat) =>
+      (!group || chat.group === group) && matches(search, [chat.name, chat.group, chat.last]),
+  );
   return (
     <section aria-labelledby="inbox">
       <h2 id="inbox" className="text-3xl font-bold">
         Messages
       </h2>
-      <p className="mb-6 mt-2 max-w-2xl text-lg">
-        Message a student, a mentor, someone in a school or organisation, or another administrator.
+      <p className="mb-5 mt-2 max-w-3xl">
         Except to administrators, your messages come from “{site.owner}”, and every administrator
         can read and answer them.
       </p>
-      <Chats who={who} side="admin" />
+      {query.isPending ? (
+        <Loading />
+      ) : query.isError ? (
+        <p className="text-lg">We could not load your chats. Check your connection.</p>
+      ) : !query.data ? (
+        <p className="text-lg">Chats are not open for this account yet.</p>
+      ) : (
+        <Mailbox
+          label="Chats"
+          items={shown.map(chatItem)}
+          open={open}
+          onOpen={setOpen}
+          search={{ label: "Search chats", value: search, onChange: setSearch }}
+          empty="No chats yet."
+          actions={
+            <button
+              type="button"
+              className={smallButton("cta", "w-full")}
+              onClick={() => setOpen("new")}
+            >
+              New message
+            </button>
+          }
+          filters={
+            <GroupFilter names={rows.map((r) => r.group)} value={group} onChange={setGroup} />
+          }
+        >
+          {row ? (
+            <Chat key={row.id} row={row} side="admin" grouped={false} onBack={back} />
+          ) : open === "new" ? (
+            <NewChat
+              side="admin"
+              grouped={false}
+              onBack={back}
+              onSent={async (id) => {
+                await queries.invalidateQueries({ queryKey: chatsKey });
+                setOpen(id);
+              }}
+            />
+          ) : null}
+        </Mailbox>
+      )}
     </section>
+  );
+}
+
+/** Only when there is more than one group to choose from. */
+function GroupFilter({
+  names,
+  value,
+  onChange,
+}: {
+  names: readonly (string | null)[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const groups = [...new Set(names.filter((name) => name !== null))].sort();
+  if (groups.length < 2) return null;
+  return (
+    <select
+      aria-label="Group"
+      className="min-h-11 w-full rounded-full border bg-background px-4"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    >
+      <option value="">All groups</option>
+      {groups.map((name) => (
+        <option key={name}>{name}</option>
+      ))}
+    </select>
   );
 }
 
@@ -36,25 +121,26 @@ const kinds: Record<string, string> = { student: "student", mentor: "mentor", sc
 export function Oversight({ by = "team" }: { by?: Overseer }) {
   const team = by === "team";
   const query = useAllChats(by);
+  const [open, setOpen] = useOpenMail();
   const [search, setSearch] = useState("");
   const [group, setGroup] = useState("");
   const all = query.data ?? [];
-  const groups = [...new Set(all.map((chat) => chat.group))].sort();
+  const chat = all.find(({ id }) => id === open);
   const shown = all.filter(
-    (chat) =>
-      (!group || chat.group === group) &&
-      matches(search, [chat.a, chat.b, chat.group, `chat ${chat.number}`]),
+    (item) =>
+      (!group || item.group === group) &&
+      matches(search, [item.a, item.b, item.group, `chat ${item.number}`]),
   );
   return (
     <section aria-labelledby="chats">
       <h2 id="chats" className="text-3xl font-bold">
         {team ? "Everyone’s chats" : "Your group’s chats"}
       </h2>
-      <p className="mb-6 mt-2 max-w-2xl text-lg">
+      <p className="mb-5 mt-2 max-w-3xl">
         {team
           ? "Chats between students, mentors and the people who run a group."
           : "Chats between your students, teachers and admins, written while they were in your group. Your own chats are under Messages."}{" "}
-        Read one only to keep someone safe: each time you open a chat, it is recorded
+        Open one only to keep someone safe: each time you open a chat, it is recorded
         {team ? "" : `, and ${site.owner} can see the record`}.
       </p>
       {!query.data && isMissing(query.error) ? (
@@ -62,67 +148,55 @@ export function Oversight({ by = "team" }: { by?: Overseer }) {
       ) : !query.data ? (
         <BoardState query={query} />
       ) : (
-        <>
-          <div className="grid max-w-3xl gap-5 sm:grid-cols-2">
-            <SearchBox
-              label="Search chats"
-              placeholder={team ? "Name, number or group" : "Name or number"}
-              value={search}
-              onChange={setSearch}
-            />
-            {team ? (
-              <SelectField
-                label="Group"
-                value={group}
-                onChange={(event) => setGroup(event.target.value)}
-              >
-                <option value="">All groups</option>
-                {groups.map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </SelectField>
-            ) : null}
-          </div>
-          {shown.length ? (
-            <ul className="mt-6 max-w-3xl divide-y border-y">
-              {shown.map((chat) => (
-                <Seen key={chat.id} chat={chat} by={by} />
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-6 text-lg">{all.length ? "Nothing matches." : "No chats yet."}</p>
-          )}
-        </>
+        <Mailbox
+          label="Chats"
+          items={shown.map((item) => ({
+            id: item.id,
+            name: `${item.a} and ${item.b}`,
+            ...(team ? { about: item.group } : {}),
+            preview: `Chat ${item.number}, ${plural(item.messages, "message")}`,
+            at: item.last_at,
+            ...(item.stopped ? { flag: { text: "Stopped", tone: "plain" as const } } : {}),
+          }))}
+          open={open}
+          onOpen={setOpen}
+          search={{ label: "Search by name or number", value: search, onChange: setSearch }}
+          empty="No chats yet."
+          placeholder="Choose a chat to read it here. This is recorded."
+          filters={
+            team ? (
+              <GroupFilter names={all.map((c) => c.group)} value={group} onChange={setGroup} />
+            ) : null
+          }
+        >
+          {chat ? <Seen key={chat.id} chat={chat} by={by} onBack={() => setOpen(null)} /> : null}
+        </Mailbox>
       )}
     </section>
   );
 }
 
-function Seen({ chat, by }: { chat: SeenChat; by: Overseer }) {
-  const [open, setOpen] = useState(false);
+function Seen({ chat, by, onBack }: { chat: SeenChat; by: Overseer; onBack: () => void }) {
   const query = useQuery({
     queryKey: ["admin", "chats", by, "read", chat.id],
-    enabled: open,
     retry: false,
     queryFn: () => readChat(by, chat.id),
   });
   const kind = (value: string | null) => (value ? ` (${kinds[value] ?? value})` : "");
+  const last = query.data?.at(-1)?.id;
   return (
-    <li className="grid gap-3 py-5">
-      <p className="flex flex-wrap items-center gap-2 text-lg font-semibold">
-        <span className="break-words">
-          {chat.a}
-          {kind(chat.a_kind)} and {chat.b}
-          {kind(chat.b_kind)}
-        </span>
-        {chat.stopped ? <Pill>Stopped</Pill> : null}
-      </p>
-      <p className="text-muted-foreground">
-        Chat {chat.number}, {chat.group}. {plural(chat.messages, "message")}, last{" "}
-        {wat(chat.last_at)}
-      </p>
-      {open && query.data ? (
-        <div className="max-h-[60dvh] overflow-y-auto rounded-2xl border p-4" tabIndex={0}>
+    <>
+      <PaneHead
+        name={`${chat.a}${kind(chat.a_kind)} and ${chat.b}${kind(chat.b_kind)}`}
+        about={`Chat ${chat.number}, ${chat.group}${chat.stopped ? ". Stopped" : ""}`}
+        onBack={onBack}
+      />
+      <PaneBody {...(last ? { last } : {})}>
+        {query.isError ? (
+          <p>We could not open it. Check your connection and try again.</p>
+        ) : !query.data ? (
+          <Loading />
+        ) : (
           <Lines
             lines={query.data.map(({ id, body, at, who, first }) => ({
               id,
@@ -132,21 +206,11 @@ function Seen({ chat, by }: { chat: SeenChat; by: Overseer }) {
               at,
             }))}
           />
-        </div>
-      ) : null}
-      {open && query.isError ? <p>We could not open it. Close it and try again.</p> : null}
-      <button
-        type="button"
-        aria-expanded={open}
-        className={buttonClass("outline", "min-h-11 justify-self-start")}
-        onClick={() => setOpen(!open)}
-      >
-        {open ? "Close this chat" : "Read this chat"}
-        <span className="sr-only">
-          {" "}
-          between {chat.a} and {chat.b}
-        </span>
-      </button>
-    </li>
+        )}
+      </PaneBody>
+      <p className="shrink-0 border-t p-4 text-muted-foreground">
+        You can read this chat, but not write in it. Opening it was recorded.
+      </p>
+    </>
   );
 }
