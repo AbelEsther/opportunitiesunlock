@@ -3089,6 +3089,7 @@ export type Database = {
         Returns: {
           created_at: string
           exam_year: number
+          for_mentor: boolean
           id: string
           name: string
           subjects: string[]
@@ -3686,6 +3687,16 @@ export type Database = {
         Returns: undefined
       }
       set_my_parent_updates: { Args: { p_agree: boolean }; Returns: undefined }
+      start_mentoring: {
+        Args: {
+          p_adult: boolean
+          p_bio: string
+          p_conduct: boolean
+          p_full_name: string
+          p_subjects: string[]
+        }
+        Returns: undefined
+      }
       story_permission_ok: { Args: { _story_id: string }; Returns: boolean }
       student_is_approved: { Args: { p_id: string }; Returns: boolean }
       submit_mentor_application: { Args: { p: Json }; Returns: undefined }
